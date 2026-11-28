@@ -102,7 +102,7 @@ function say(clip, opts = {}) {
 const CLEAN = new Set(['her', '609245', '597623', '593111']);
 function choose(kind, pitch, any) {
   if (kind === 'chirp' && !any && Math.random() < 0.8) {
-    const hers = LIB.calls.filter(c => c.xc === 'her' && bufs.has(c.id)), fresh = hers.filter(c => c !== LIB.calls.find(d => d.id === recent[recent.length - 1]));
+    const hers = LIB.calls.filter(c => c.xc === 'her' && c.kind === 'chirp' && bufs.has(c.id)), fresh = hers.filter(c => c !== LIB.calls.find(d => d.id === recent[recent.length - 1]));
     if (hers.length) return pick(fresh.length ? fresh : hers);
   }
   const ok = c => bufs.has(c.id) && c.kind === kind && (any || CLEAN.has(c.xc) || !LIB.calls.some(d => d.kind === kind && CLEAN.has(d.xc)));
@@ -153,9 +153,11 @@ function warble(o = {}) {
 function chirpRun(n, target, lvl) {
   let d = 0;
   for (let i = 0; i < n; i++) {
-    const c = choose('chirp', target * rand(0.92, 1.08)); if (!c) break;
+    // her quick scratchy burst, mixed in now and then (and more once the two of them are chatting back and forth)
+    const bursts = LIB.calls.filter(b => b.kind === 'burst' && b.n === 1 && bufs.has(b.id)), isB = bursts.length && Math.random() < (streak >= 2 ? 0.3 : 0.18);
+    const c = isB ? pick(bursts) : choose('chirp', target * rand(0.92, 1.08)); if (!c) break;
     if (i) voiceFree += Math.random() < 0.8 ? rand(0.05, 0.14) : rand(0.2, 0.32);
-    const [r1, r2] = c.xc === 'her' ? herRate() : [clamp(target / c.pitch, 0.93, 1.07) * rand(0.98, 1.02)];
+    const [r1, r2] = c.kind === 'burst' ? [rand(0.95, 1.05), rand(0.95, 1.05)] : c.xc === 'her' ? herRate() : [clamp(target / c.pitch, 0.93, 1.07) * rand(0.98, 1.02)];
     const p = play(bufs.get(c.id), {rate: r1, rate2: r2, level: lvl * rand(0.8, 1)});
     d = p.end; recent.push(c.id); if (recent.length > 7) recent.shift();
   }
@@ -519,6 +521,12 @@ function reply(f, tries = 0) {
     const r = pick(sh), d = play(r.song.buf, {off: r.a, len: r.b - r.a, rate: rand(0.98, 1.02), level: rand(0.8, 1), fadeIn: 0.01, fadeOut: 0.03}).end;
     markOutput(d * 1000 + 80); lastSoundEnd = Date.now() + d * 1000; pending = {id: null, t: Date.now() + d * 1000};
     $('#lastReply').textContent = 'Answered in your recording\'s voice · ' + d.toFixed(2) + ' s'; setCap('Answering'); return;
+  }
+  // now and then her three-burst sound on its own, more often once they get going
+  const trip = LIB.calls.find(b => b.kind === 'burst' && b.n === 3 && bufs.has(b.id));
+  if (trip && Math.random() < (streak >= 2 ? 0.15 : 0.07)) {
+    const d = say(trip, {rate: rand(0.95, 1.05), level: rand(0.8, 1)}); pending = {id: null, t: Date.now() + d * 1000};
+    $('#lastReply').textContent = 'Her scratchy burst · ' + d.toFixed(2) + ' s'; setCap('Answering'); return;
   }
   // a longer call or chatter is often a few clean notes from the same close bird, strung together the way budgies do
   if (kind !== 'chirp' && Math.random() < 0.6) {
