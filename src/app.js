@@ -54,7 +54,7 @@ function loadSounds() {
   loading = Promise.all([
     ...LIB.calls.map(c => decode(c.b64).then(b => { if (b) bufs.set(c.id, b); })),
     ...LIB.beds.map(c => decode(c.b64).then(b => { if (b) bedBufs.set(c.id, b); }))
-  ]);
+  ]).then(() => builtSongs());
   return loading;
 }
 // How open the beak should be right now, taken from the sound actually playing.
@@ -101,10 +101,13 @@ function say(clip, opts = {}) {
 // Her own chirp (from your clips) comes first: she answers it, so most of Perchy's chirps are hers.
 const CLEAN = new Set(['her', '609245', '597623', '593111']);
 function choose(kind, pitch, any) {
-  // One bird: whenever her own sounds are loaded, every call Perchy makes is hers (a phrase or chatter becomes one of her
-  // chirps). The wild recordings are kept for the passing flock, so answers never switch to another bird's voice.
+  // Answers use only close, clean birds: hers (a phrase or chatter becomes one of her chirps) and the tomattka bird.
+  // The wild recordings are kept for the passing flock.
   if (!any && (kind === 'chirp' || kind === 'phrase' || kind === 'chatter')) {
     const hers = LIB.calls.filter(c => c.xc === 'her' && c.kind === 'chirp' && bufs.has(c.id)), fresh = hers.filter(c => c !== LIB.calls.find(d => d.id === recent[recent.length - 1]));
+    // Kyle chose to mix in a second close, clean bird (tomattka's, Freesound CC0): about 3 answers in 10 use its calls
+    const tom = LIB.calls.filter(c => c.kind === 'tomchirp' && bufs.has(c.id) && c.id !== recent[recent.length - 1]);
+    if (tom.length && Math.random() < 0.3) return pick(tom);
     if (hers.length) return pick(fresh.length ? fresh : hers);
   }
   const ok = c => bufs.has(c.id) && c.kind === kind && (any || CLEAN.has(c.xc) || !LIB.calls.some(d => d.kind === kind && CLEAN.has(d.xc)));
@@ -130,6 +133,13 @@ function warble(o = {}) {
   // bird's, never both at once, and the runs follow one another without overlapping.
   // Every warble is hers (one bird): three warbles made only from pieces of your bird's own chirps and bursts, re-ordered and
   // bent a little, with the note timing of real warbles. Kyle picked these by ear.
+  // about a third of warbles are a short stretch of the tomattka bird's singing
+  if (BUILT && BUILT.length && !songVoice() && Math.random() < 0.35) {
+    const sg = pick(BUILT), lvl = o.level == null ? 0.7 : o.level, want = clamp(o.sec || rand(1.2, 2.6), 1, 4);
+    const st0 = sg.bouts.length ? pick(sg.bouts)[0] : rand(0, sg.buf.duration - want), off = clamp(st0 - 0.05, 0, Math.max(0, sg.buf.duration - want));
+    const p = play(sg.buf, {off, len: want, rate: rand(0.98, 1.02), level: lvl * rand(0.85, 1), fadeIn: 0.03, fadeOut: 0.12});
+    const t = p.at + p.d - ctx.currentTime; markOutput(t * 1000 + 80); lastSoundEnd = Date.now() + t * 1000; return t;
+  }
   const hw = LIB.calls.filter(c => c.kind === 'herwarble' && bufs.has(c.id));
   if (hw.length && !songVoice()) {
     const c = pick(hw.filter(h => h.id !== recent[recent.length - 1]).length ? hw.filter(h => h.id !== recent[recent.length - 1]) : hw), want = o.sec || rand(1.2, c.dur), lvl = o.level == null ? 0.7 : o.level;
