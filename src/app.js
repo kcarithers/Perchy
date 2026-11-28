@@ -73,17 +73,24 @@ function hush() {
   LIVE.clear(); voiceFree = now; outputUntil = performance.now() + 300; lastSoundEnd = Date.now(); singing = 0; singUi();
 }
 function play(buf, o = {}) {
-  const at = Math.max(ctx.currentTime + (o.delay || 0), o.queue === false ? 0 : voiceFree), off = o.off || 0, rate = o.rate || 1;
-  const len = Math.min(o.len || buf.duration - off, buf.duration - off), d = len / rate, lv = o.level == null ? 1 : o.level, fi = o.fadeIn || 0.004, fo = o.fadeOut || 0.01;
-  const src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = rate;
+  const at = Math.max(ctx.currentTime + (o.delay || 0), o.queue === false ? 0 : voiceFree), off = o.off || 0, rate = o.rate || 1, rate2 = o.rate2 || rate;
+  const len = Math.min(o.len || buf.duration - off, buf.duration - off), d = len / ((rate + rate2) / 2), lv = o.level == null ? 1 : o.level, fi = o.fadeIn || 0.004, fo = o.fadeOut || 0.01;
+  const src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.setValueAtTime(rate, at); if (rate2 !== rate) src.playbackRate.linearRampToValueAtTime(rate2, at + d);
   const g = ctx.createGain(); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(lv, at + fi); g.gain.setValueAtTime(lv, at + Math.max(fi, d - fo)); g.gain.linearRampToValueAtTime(0, at + d);
   src.connect(g); g.connect(o.far ? far : voice); src.start(at, off, len);
   if (!o.far) { voiceFree = at + d; const n = {src, g}; LIVE.add(n); src.onended = () => LIVE.delete(n); }
   return {at, d, end: at + d - ctx.currentTime};
 }
+// Your bird's own chirp, a little different every time, the way she varies it: a touch higher or lower, sometimes bending
+// up or down at the end (the speed glides while it plays).
+function herRate() {
+  const r = rand(0.95, 1.05), u = Math.random();
+  return u < 0.5 ? [r, r] : u < 0.75 ? [r * rand(0.96, 0.99), r * rand(1.03, 1.07)] : [r * rand(1.02, 1.05), r * rand(0.93, 0.97)];
+}
 function say(clip, opts = {}) {
   const buf = bufs.get(clip.id); if (!buf) return 0;
-  const rate = opts.rate || 1, p = play(buf, {rate, level: opts.level, far: opts.far, queue: !opts.far}), d = p.end;
+  const [r1, r2] = clip.xc === 'her' && !opts.far ? herRate() : [opts.rate || 1, opts.rate || 1];
+  const p = play(buf, {rate: r1, rate2: r2, level: opts.level, far: opts.far, queue: !opts.far}), d = p.end;
   markOutput(d * 1000 + 80);
   if (!opts.far) lastSoundEnd = Date.now() + d * 1000;
   recent.push(clip.id); if (recent.length > 7) recent.shift();
@@ -91,8 +98,13 @@ function say(clip, opts = {}) {
 }
 // Pick a real call that suits the moment: near the bird's pitch, not one just used, and more often the ones your bird answers.
 // Near calls come from the clean, close recordings (one bird, no flock behind it); the rest are kept for the distant flock.
-const CLEAN = new Set(['609245', '597623', '593111']);
+// Her own chirp (from your clips) comes first: she answers it, so most of Perchy's chirps are hers.
+const CLEAN = new Set(['her', '609245', '597623', '593111']);
 function choose(kind, pitch, any) {
+  if (kind === 'chirp' && !any && Math.random() < 0.8) {
+    const hers = LIB.calls.filter(c => c.xc === 'her' && bufs.has(c.id)), fresh = hers.filter(c => c !== LIB.calls.find(d => d.id === recent[recent.length - 1]));
+    if (hers.length) return pick(fresh.length ? fresh : hers);
+  }
   const ok = c => bufs.has(c.id) && c.kind === kind && (any || CLEAN.has(c.xc) || !LIB.calls.some(d => d.kind === kind && CLEAN.has(d.xc)));
   let pool = LIB.calls.filter(c => ok(c) && !recent.includes(c.id));
   if (!pool.length) pool = LIB.calls.filter(ok);
@@ -143,7 +155,8 @@ function chirpRun(n, target, lvl) {
   for (let i = 0; i < n; i++) {
     const c = choose('chirp', target * rand(0.92, 1.08)); if (!c) break;
     if (i) voiceFree += Math.random() < 0.8 ? rand(0.05, 0.14) : rand(0.2, 0.32);
-    const p = play(bufs.get(c.id), {rate: clamp(target / c.pitch, 0.93, 1.07) * rand(0.98, 1.02), level: lvl * rand(0.8, 1)});
+    const [r1, r2] = c.xc === 'her' ? herRate() : [clamp(target / c.pitch, 0.93, 1.07) * rand(0.98, 1.02)];
+    const p = play(bufs.get(c.id), {rate: r1, rate2: r2, level: lvl * rand(0.8, 1)});
     d = p.end; recent.push(c.id); if (recent.length > 7) recent.shift();
   }
   markOutput(d * 1000 + 80); lastSoundEnd = Date.now() + d * 1000; return d;
