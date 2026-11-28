@@ -1111,11 +1111,6 @@ const Bird = (() => {
       const F = footPt(i), f = feet[i], sd = i ? 1 : -1, sq = 0.09 * Math.sin(PI * f.grip), fx = k => 0.34 * Math.sin(PI * clamp(f.flex * 1.5 - k * 0.5, 0, 1)), curl = 1 - 0.5 * f.lift + sq - fx(0), curl2 = 1 - 0.5 * f.lift + sq - fx(1), tks = 1 - 0.45 * ease(f.tk);
       g.setTransform(Math.cos(an) * s * tks, -Math.sin(an) * s * tks, Math.sin(an) * s * tks, Math.cos(an) * s * tks, cx + F[0] * sc, cy - F[1] * sc);
       const open = 0.16 * (1 - Math.min(curl, curl2)) + 0.3 * f.lift;                       // the toes part a little as the foot opens
-      { const bd = clamp(ch.byaw.x / 7, -1, 1), bl = 3.8 * Math.abs(bd) * (1 - 0.5 * f.lift); if (bl > 0.6) {            // one back toe shows, lying along the top of the perch and pointing away behind the bird
-        const x0 = sd * 0.3 + bd * 1.6, y0 = -2.3, x1 = x0 + bd * bl, y1 = -3.0, bg = g.createLinearGradient(x0, 0, x1, 0); bg.addColorStop(0, FOOT[0]); bg.addColorStop(1, FOOT[2]);
-        g.lineCap = 'round'; g.strokeStyle = 'rgba(30,18,14,.2)'; g.lineWidth = 1.9; g.beginPath(); g.moveTo(x0, y0 + 0.9); g.lineTo(x1, y1 + 0.9); g.stroke();
-        g.strokeStyle = FOOT[3]; g.lineWidth = 0.9; g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo(x1 + bd * 1.4, y1 - 0.2, x1 + bd * 1.9, y1 + 0.9); g.stroke();
-        g.strokeStyle = bg; g.lineWidth = 1.75; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.strokeStyle = 'rgba(255,244,236,.3)'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(x0, y0 - 0.5); g.lineTo(x1, y1 - 0.5); g.stroke(); } }
       toe(-1.5 - open + sd * 0.3, -1.5, -0.13 - open * 0.3 + sd * 0.05, curl, 2.6, sd < 0 ? 1 : 0.88); toe(1.5 + open + sd * 0.3, -1.5, 0.13 + open * 0.3 + sd * 0.05, curl2, 2.6, sd < 0 ? 0.88 : 1);   // two toes come over the front of the perch, side by side in a narrow V
       const gr = g.createRadialGradient(sd * 0.3 - 0.6, -2.2, 0, sd * 0.3, -1.4, 3.6); gr.addColorStop(0, FOOT[1]); gr.addColorStop(0.6, FOOT[0]); gr.addColorStop(1, FOOT[2]);
       g.fillStyle = gr; g.beginPath(); g.ellipse(sd * 0.3, -1.9, 3.1, 1.7, 0, 0, 7); g.fill(); g.globalAlpha = 1;     // the pad where the toes meet, on the crest of the branch
