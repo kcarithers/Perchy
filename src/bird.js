@@ -165,12 +165,14 @@ const Bird = (() => {
     const r = rng(20261126), B = clamp(spec.build, 0, 1), list = [], TL = clamp(spec.tailLen, 0.6, 1.4); CAP = clamp(spec.cap, 0, 1);
     const add = (bone, f, w, l, mat, o) => list.push(Object.assign({bone, x: f.p[0], y: f.p[1], z: f.p[2], nx: f.n[0], ny: f.n[1], nz: f.n[2], tx: f.t[0], ty: f.t[1], tz: f.t[2], w, l, m: MATS[mat], v: Math.floor(r() * V), kind: 0, anchor: 0.22, lift: 0.14, fl: 1, br: 0, ph: r() * 6.283, ao: 1, bias: 0, fan: 0, two: 0, a: 1}, o || {}));
     // body: rows of feathers from the neck down to the rump
+    const shoulderF = [];
     for (let t = 1.03; t > -0.035;) {
       const l = t > 0.86 ? 8.5 : t < 0.14 ? 9 : 12.5, w = l * 0.74, rad = Math.max(2, prof(t, B)), n = Math.max(5, Math.round(2 * PI * rad / (w * 0.5))), o0 = r() * 6.28;
       for (let i = 0; i < n; i++) {
         const phi = o0 + (i + (r() - 0.5) * 0.5) * 2 * PI / n, tt = t + (r() - 0.5) * 0.012, f = bodyFrame(tt, phi, 0, B), cs = Math.cos(phi);
         if (tt > 0.835 + 0.035 * noise(phi * 6, 1.7) && cs > -0.35) continue;
         const back = (cs < -0.5 && tt > 0.6) || (cs < 0.3 && tt > 0.8), mat = back ? 'mantle' : (cs > 0.2 && tt < 0.6 ? 'belly' : 'body');
+        if (back && Math.abs(Math.sin(phi)) > 0.42) { shoulderF.push({f, w: w * 0.9, l: l * 0.72, tt, sd: f.p[0] > 0 ? 1 : -1}); add(0, f, w, l, 'body', {br: 0.3, ao: 0.9}); continue; }   // the wing-coloured feathers on each shoulder belong to the wing and travel with it; plain body feathers lie beneath
         add(0, f, back ? w * 0.9 : w, back ? l * 0.72 : l, mat, {br: Math.sin(PI * clamp(tt, 0, 1)) * (0.55 + 0.45 * cs), ao: tt > 0.86 ? lerp(1, 0.8, sstep(0.86, 1, tt)) * (cs > 0 ? 1 : 1.1) : 1, th: tt > 0.86 && cs > 0.3 ? 1 : 0});
       }
       t -= l * 0.36 / AXL;
@@ -185,6 +187,7 @@ const Bird = (() => {
       const SH = [sd * 19, 75, -3], WA = norm([sd * 0.84, -0.44, -0.4]), WN = norm([sd * 0.28, 0.42, 0.86]), WT = norm(cross(WN, [WA[0] * sd, WA[1] * sd, WA[2] * sd])), WL = 74;
       if (WT[1] > 0) { WT[0] = -WT[0]; WT[1] = -WT[1]; WT[2] = -WT[2]; }
       const open = (u, v, ang, lift) => { const ca = Math.cos(ang), sa = Math.sin(ang), ch0 = 46 * (1 - 0.3 * u); return {sx: SH[0] + WA[0] * u * WL + WT[0] * v * ch0 + WN[0] * lift, sy: SH[1] + WA[1] * u * WL + WT[1] * v * ch0 + WN[1] * lift, sz: SH[2] + WA[2] * u * WL + WT[2] * v * ch0 + WN[2] * lift, stx: WT[0] * ca + WA[0] * sa, sty: WT[1] * ca + WA[1] * sa, stz: WT[2] * ca + WA[2] * sa, snx: WN[0], sny: WN[1], snz: WN[2], sp: 1, su: clamp(u, 0, 1)}; };
+      for (const q of shoulderF) if (q.sd === sd) { const k = clamp((1.03 - q.tt) / 0.43, 0, 1); add(bone, {p: [q.f.p[0] + q.f.n[0] * 0.8, q.f.p[1] + q.f.n[1] * 0.8, q.f.p[2] + q.f.n[2] * 0.8], n: q.f.n, t: q.f.t}, q.w, q.l, 'mantle', Object.assign({bias: 1.5, br: 0.4}, open(0.01 + 0.12 * k, 0.04 + 0.22 * noise(q.tt * 31, q.f.p[2] * 0.7 + 3), 0.1, 3), {sw: q.w * 1.15, sl: q.l * 1.15})); }
       for (let t = 0.83; t > 0.2;) {
         const k = (0.83 - t) / 0.63, l = 5.5 + 10.5 * k, w = l * 0.86, rad = prof(t, B) + 3, a0 = (88 - 30 * Math.sin(PI * Math.pow(Math.min(1, k * 1.15), 0.6))) * RAD, a1 = 179 * RAD, n = Math.max(2, Math.round((a1 - a0) * rad / (w * 0.52)));
         for (let i = 0; i <= n; i++) { const phi = a0 + (i + (r() - 0.5) * 0.4) / n * (a1 - a0); add(bone, bodyFrame(t + (r() - 0.5) * 0.01, sd * phi, 1 + 2.8 * Math.min(1, k * 2.5), B), k < 0.3 && r() > k / 0.3 ? w * 0.9 : w, k < 0.3 && r() > k / 0.3 ? l * 0.8 : l, r() > k / 0.26 ? 'bar' : 'scallop', Object.assign({bias: 3, lift: 0.1, fl: 0.6, br: 0.3}, open(0.02 + k * 0.84 + (r() - 0.5) * 0.05, (i / n) * 0.5, k * 0.6, 2.4 - (i / n) * 1.6), {sw: w * 1.25, sl: l * 1.25})); }
@@ -760,9 +763,20 @@ const Bird = (() => {
     gr = c.createRadialGradient(34, 26, 0, 34, 26, 70); gr.addColorStop(0, 'rgba(255,250,214,.42)'); gr.addColorStop(1, 'rgba(255,250,214,0)'); c.fillStyle = gr; c.fillRect(0, 0, 120, 120);
     bgC = c0;
   }
-  const FOOT = ['#dcb09f', '#f1d3c6', '#b3806f', '#b89a88'];      // warm flesh pink, with pale horn claws
+  const FOOT = ['#e6bcb0', '#f6ddd4', '#bb8c80', '#6a5650'];      // pale flesh pink, with dark-tipped claws
   function footPt(i) { const an = ch.angle.x * RAD, f = feet[i], s = spec.size, P = [f.u * Math.cos(an), f.u * Math.sin(an) + (f.lift * 3.2 + 0.7 * Math.sin(PI * f.flex)) * s]; if (f.tk <= 0) return P;
     const m = M[0], a = [(i ? 1 : -1) * 4, 15, 4], k = ease(f.tk); return [lerp(P[0], m.t[0] + s * (m.m[0] * a[0] + m.m[1] * a[1] + m.m[2] * a[2]), k), lerp(P[1], m.t[1] + s * (m.m[3] * a[0] + m.m[4] * a[1] + m.m[5] * a[2]), k) + 2.5 * s * Math.sin(PI * k)]; }
+  function drawShanks() {                                       // the lower leg stands clear in front of the belly feathers, fading up into them
+    const s = spec.size, m = M[0];
+    for (let i = 0; i < 2; i++) {
+      const sd = i ? 1 : -1, a = [sd * 5, 13, 3], F = footPt(i), al = 1 - sstep(0.1, 0.5, feet[i].tk); if (al < 0.02) continue;
+      const ax = cx + (m.t[0] + s * (m.m[0] * a[0] + m.m[1] * a[1] + m.m[2] * a[2])) * sc, ay = cy - (m.t[1] + s * (m.m[3] * a[0] + m.m[4] * a[1] + m.m[5] * a[2])) * sc, fx = cx + F[0] * sc, fy = cy - (F[1] + 1.2 * s) * sc;
+      const ux = (ax - fx) * 0.45, uy = ay - fy, ul = Math.hypot(ux, uy) || 1, L = Math.min(ul * 0.75, 5.5 * s * sc), tx = fx + ux / ul * L, ty = fy + uy / ul * L;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.lineCap = 'round'; g.globalAlpha = al;
+      for (const [w, col, dx] of [[4.3, FOOT[2], 0.25], [3.6, FOOT[0], 0], [1.3, FOOT[1], -0.6]]) { const c = hex(col), gr = g.createLinearGradient(fx, fy, tx, ty); gr.addColorStop(0, css(c, 1)); gr.addColorStop(0.55, css(c, 1)); gr.addColorStop(1, css(c, 0)); g.strokeStyle = gr; g.lineWidth = w * s * sc; g.beginPath(); g.moveTo(fx + dx * s * sc, fy); g.lineTo(tx + dx * s * sc, ty); g.stroke(); }
+      g.globalAlpha = 1;
+    }
+  }
   function drawLegs() {                                         // only a short length of leg shows below the belly feathers, angled out to the foot
     const s = spec.size, m = M[0];
     for (let i = 0; i < 2; i++) {
@@ -776,9 +790,9 @@ const Bird = (() => {
   // It is drawn round the branch's curve (so it shortens at the top and again as it goes under), shaded darker toward the underside,
   // with a crease at each joint and a dark claw curling out of sight.
   function toe(x0, y0, ang, curl, w, len) {
-    const tn = Math.tan(ang), top = y0, R = RB - top / 2, A1 = 122 * len * (0.5 + 0.5 * curl), N = 14, Y = a => top + R * (1 - Math.cos(a * RAD)), X = y => x0 + tn * (y - y0);
+    const tn = Math.tan(ang), top = y0, R = RB - top / 2, A1 = 138 * len * (0.5 + 0.5 * curl), N = 14, Y = a => top + R * (1 - Math.cos(a * RAD)), X = y => x0 + tn * (y - y0);
     const hw = t => w * 0.5 * (1 - 0.42 * t * t) * (1 - 0.15 * Math.cos(2 * PI * t * 3) * (t > 0.06 ? 1 : 0));   // padded between the joints, pinched at them
-    const y1 = Y(A1), ye = Y(Math.min(176, A1 + 17));
+    const y1 = Y(A1), ye = Y(Math.min(176, A1 + 15));
     // its shadow on the bark
     g.fillStyle = 'rgba(30,18,14,.2)'; g.beginPath(); g.moveTo(X(top) + hw(0) + 0.9, top + 0.6); for (let i = 1; i <= N; i++) { const t = i / N, y = Y(A1 * t); g.lineTo(X(y) + hw(t) + 1.1, y + 0.5); } for (let i = N; i >= 0; i--) { const t = i / N, y = Y(A1 * t); g.lineTo(X(y) - hw(t) * 0.4, y + 0.5); } g.fill();
     // the claw first, so the toe overlaps its root
@@ -796,15 +810,21 @@ const Bird = (() => {
     for (let k = 1; k < 18; k++) { const t = k / 18, main = k % 6 === 0, y = Y(A1 * t), h = hw(t), bow = 0.75 * Math.cos(A1 * t * RAD) ; g.strokeStyle = main ? 'rgba(128,84,72,.42)' : 'rgba(140,100,90,.1)'; g.lineWidth = main ? 0.4 : 0.22; g.beginPath(); g.moveTo(X(y) - h, y); g.quadraticCurveTo(X(y), y - bow * 1.6, X(y) + h, y); g.stroke(); }   // joint creases, bowed the way the toe bends
     g.restore();
   }
-  function drawToes() {                                         // the front pair of toes on each foot lie side by side over the top of the branch (the back pair is hidden behind it)
+  function drawToes(over) {                                         // the front pair of toes on each foot lie side by side over the top of the branch (the back pair is hidden behind it)
     const s = spec.size * sc, an = ch.angle.x * RAD;
     for (let i = 0; i < 2; i++) {
+      if (over) { g.globalAlpha = 1 - sstep(0.1, 0.5, feet[i].tk); if (g.globalAlpha < 0.02) continue; }
       const F = footPt(i), f = feet[i], sd = i ? 1 : -1, sq = 0.09 * Math.sin(PI * f.grip), fx = k => 0.34 * Math.sin(PI * clamp(f.flex * 1.5 - k * 0.5, 0, 1)), curl = 1 - 0.5 * f.lift + sq - fx(0), curl2 = 1 - 0.5 * f.lift + sq - fx(1), tks = 1 - 0.45 * ease(f.tk);
       g.setTransform(Math.cos(an) * s * tks, -Math.sin(an) * s * tks, Math.sin(an) * s * tks, Math.cos(an) * s * tks, cx + F[0] * sc, cy - F[1] * sc);
       const open = 0.16 * (1 - Math.min(curl, curl2)) + 0.3 * f.lift;                       // the toes part a little as the foot opens
-      toe(-2.3 - open + sd * 0.3, -1.4, -0.3 - open * 0.3 + sd * 0.05, curl, 2.5, sd < 0 ? 0.84 : 0.66); toe(2.3 + open + sd * 0.3, -1.4, 0.3 + open * 0.3 + sd * 0.05, curl2, 2.5, sd < 0 ? 0.66 : 0.84); toe(sd * 0.3, -1.7, sd * 0.03, (curl + curl2) / 2, 2.8, 1.04);   // three toes show from the front: a long middle one and a shorter one each side, fanned apart
+      { const bd = clamp(ch.byaw.x / 7, -1, 1), bl = 3.8 * Math.abs(bd) * (1 - 0.5 * f.lift); if (bl > 0.6) {            // one back toe shows, lying along the top of the perch and pointing away behind the bird
+        const x0 = sd * 0.3 + bd * 1.6, y0 = -2.3, x1 = x0 + bd * bl, y1 = -3.0, bg = g.createLinearGradient(x0, 0, x1, 0); bg.addColorStop(0, FOOT[0]); bg.addColorStop(1, FOOT[2]);
+        g.lineCap = 'round'; g.strokeStyle = 'rgba(30,18,14,.2)'; g.lineWidth = 1.9; g.beginPath(); g.moveTo(x0, y0 + 0.9); g.lineTo(x1, y1 + 0.9); g.stroke();
+        g.strokeStyle = FOOT[3]; g.lineWidth = 0.9; g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo(x1 + bd * 1.4, y1 - 0.2, x1 + bd * 1.9, y1 + 0.9); g.stroke();
+        g.strokeStyle = bg; g.lineWidth = 1.75; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.strokeStyle = 'rgba(255,244,236,.3)'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(x0, y0 - 0.5); g.lineTo(x1, y1 - 0.5); g.stroke(); } }
+      toe(-1.5 - open + sd * 0.3, -1.5, -0.13 - open * 0.3 + sd * 0.05, curl, 2.6, sd < 0 ? 1 : 0.88); toe(1.5 + open + sd * 0.3, -1.5, 0.13 + open * 0.3 + sd * 0.05, curl2, 2.6, sd < 0 ? 0.88 : 1);   // two toes come over the front of the perch, side by side in a narrow V
       const gr = g.createRadialGradient(sd * 0.3 - 0.6, -2.2, 0, sd * 0.3, -1.4, 3.6); gr.addColorStop(0, FOOT[1]); gr.addColorStop(0.6, FOOT[0]); gr.addColorStop(1, FOOT[2]);
-      g.fillStyle = gr; g.beginPath(); g.ellipse(sd * 0.3, -1.9, 3.1, 1.7, 0, 0, 7); g.fill();     // the pad where the toes meet, on the crest of the branch
+      g.fillStyle = gr; g.beginPath(); g.ellipse(sd * 0.3, -1.9, 3.1, 1.7, 0, 0, 7); g.fill(); g.globalAlpha = 1;     // the pad where the toes meet, on the crest of the branch
     }
   }
   function draw() {
@@ -818,7 +838,7 @@ const Bird = (() => {
     g.drawImage(branchC.c, -branchC.L / 2, -branchC.H / 2 + RB, branchC.L, branchC.H);
     const sh = g.createRadialGradient(ch.perch.x, 2, 0, ch.perch.x, 2, 34 * spec.size); sh.addColorStop(0, 'rgba(24,16,22,' + (0.42 * (1 - clamp(FLY.y / 30, 0, 1))).toFixed(3) + ')'); sh.addColorStop(1, 'rgba(24,16,22,0)');
     g.save(); g.beginPath(); g.rect(-branchC.L / 2, 0.4, branchC.L, RB * 2 - 0.6); g.clip(); g.fillStyle = sh; g.scale(1, 0.5); g.fillRect(ch.perch.x - 60, -20, 120, 80); g.restore();
-    if (FLY.y < 3) { drawLegs(); drawToes(); } drawItems(split, n);      // the belly feathers lie over the tops of the feet
+    if (FLY.y < 3) { drawLegs(); drawToes(); } drawItems(split, n); if (FLY.y < 3) { drawShanks(); drawToes(true); }      // the feet and lower legs stand clear in front of the belly feathers
     g.setTransform(1, 0, 0, 1, 0, 0);
     if (ch.dim.x > 0.01) { g.fillStyle = 'rgba(8,12,34,' + (0.46 * ch.dim.x).toFixed(3) + ')'; g.fillRect(0, 0, cw, ch_); }
   }
