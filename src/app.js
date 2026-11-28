@@ -126,6 +126,18 @@ function warble(o = {}) {
   }
   // One bird at a time: a warble comes from one recording (one bird at one distance), in your bird's own voice or a wild
   // bird's, never both at once, and the runs follow one another without overlapping.
+  // Most warbles are hers: three warbles made only from pieces of your bird's own chirps and bursts, re-ordered and
+  // bent a little, with the note timing of real warbles. Kyle picked these by ear.
+  const hw = LIB.calls.filter(c => c.kind === 'herwarble' && bufs.has(c.id));
+  if (hw.length && !songVoice() && Math.random() < 0.6) {
+    const c = pick(hw.filter(h => h.id !== recent[recent.length - 1]).length ? hw.filter(h => h.id !== recent[recent.length - 1]) : hw), want = o.sec || rand(1.2, c.dur), lvl = o.level == null ? 0.7 : o.level;
+    const len = Math.min(c.dur, Math.max(1, want)), off = rand(0, c.dur - len);
+    const p = play(bufs.get(c.id), {off, len, rate: rand(0.97, 1.03), level: lvl * rand(0.85, 1), fadeIn: 0.02, fadeOut: 0.08});
+    recent.push(c.id); if (recent.length > 7) recent.shift();
+    let end = p.at + p.d;
+    if (o.words !== false && livePhrases().length && Math.random() < 0.22) { voiceFree += rand(0.05, 0.3); sayPhrase(null, {level: lvl * 1.1, queued: true}); end = voiceFree; }
+    const t = end - ctx.currentTime; markOutput(t * 1000 + 80); lastSoundEnd = Date.now() + t * 1000; return t;
+  }
   const own = RUNS.filter(r => bufs.has(r.c.id) && r.c.kind === 'own'), wild = RUNS.filter(r => bufs.has(r.c.id) && r.c.kind !== 'own');
   if (!own.length && !wild.length) return 0;
   const songRuns = songVoice() ? songBouts(0.5, 3.2) : [];
