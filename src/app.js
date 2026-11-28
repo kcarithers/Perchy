@@ -680,10 +680,10 @@ $('#sayBtn').addEventListener('pointerdown', e => {
 });
 $('#sayBtn').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#sayBtn').dispatchEvent(new PointerEvent('pointerdown')); } });
 // Settings in full screen: a row of small topic icons along the bottom. A held press on one opens a short strip with only that topic's
-// controls, and the bird moves up into the space that is left. A touch on the bird, or on the lit icon, closes it without making a call.
+// controls, laid over the bottom of the scene while the bird stays exactly where it is. A touch on the bird, or on the lit icon, closes it without making a call.
 const homes = []; let topic = '', sheetAt = 0;
 const wideMq = matchMedia('(min-aspect-ratio:5/4)');
-function fitStage() { $('#stage').style.height = topic && !wideMq.matches ? Math.max(120, stageBox.clientHeight - $('#sheet').offsetHeight) + 'px' : ''; }
+function fitStage() { $('#stage').style.height = ''; }      // the strip lies over the scene: the bird keeps its size and place
 function setSheet(t) {
   t = t || ''; if (t === topic) return;
   while (homes.length) { const [el, mark] = homes.pop(); mark.replaceWith(el); }
@@ -709,7 +709,13 @@ for (const b of $('#tbar').children) {
   });
   b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSheet(b.dataset.t === topic ? '' : b.dataset.t); } });
 }
-document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('solo')) setSolo(false); });
+// On entering true full screen the browser shows its own notice across the bottom for a few seconds; the icons wait just above it until it has gone
+let fsNewT = 0;
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement && document.body.classList.contains('solo')) setSolo(false);
+  clearTimeout(fsNewT); document.body.classList.toggle('fs-new', !!document.fullscreenElement);
+  if (document.fullscreenElement) fsNewT = setTimeout(() => document.body.classList.remove('fs-new'), 6500);
+});
 document.addEventListener('keydown', e => { if (e.key !== 'Escape' || !document.body.classList.contains('solo')) return; if (topic) setSheet(''); else setSolo(false); });
 // ---------- touch to call ----------
 // A touch anywhere on the picture (a finger, or your bird's beak) makes Perchy look at the spot and call.
