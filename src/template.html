@@ -125,7 +125,7 @@ label.field{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
 .meter i{display:block;height:100%;width:0;background:var(--green);transition:width .08s linear}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.92rem;margin:0}
 .kv dt{color:var(--muted)} .kv dd{margin:0}
-.plist{list-style:none;margin:0;padding:0;display:grid;gap:6px}.plist li{display:flex;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 8px 6px 12px}.plist li span{flex:1;min-width:0;overflow-wrap:anywhere}.plist button{min-height:38px;padding:6px 12px}
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:6px}.plist li{display:flex;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 8px 6px 12px}.plist li span{flex:1;min-width:0;overflow-wrap:anywhere}.plist button{min-height:38px;padding:6px 12px}.plist li.off span{opacity:.45;text-decoration:line-through}
 #recBtn.rec{background:var(--warn);border-color:var(--warn);color:#fff}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .tile{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -248,7 +248,7 @@ label.field{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
 
       <div class="card">
         <h2>Your phrases</h2>
-        <p class="small muted">Pet budgies pick up words their people say a lot and slip them into their warble. Type a phrase you often say, tap Record, say it, and tap again to stop. Perchy says it slowly in a low, buzzy budgie voice made from your bird's own warble, the way talking budgies do. It slips your phrases into its warble now and then, sometimes says one when it is in a chatty mood, and in full screen the speech-bubble button at the top says one with a single tap.</p>
+        <p class="small muted">Pet budgies pick up words their people say a lot and slip them into their warble. Six common phrases come built in (spoken by a natural computer voice and turned into the same budgie voice as yours); turn off any you don't want. Type a phrase you often say, tap Record, say it, and tap again to stop. Perchy says it slowly in a low, buzzy budgie voice made from your bird's own warble, the way talking budgies do. It slips your phrases into its warble now and then, sometimes says one when it is in a chatty mood, and in full screen the speech-bubble button at the top says one with a single tap.</p>
         <div class="row"><input type="text" id="phraseText" maxlength="40" placeholder="For example: pretty bird" aria-label="The phrase"><button class="btn" id="recBtn">Record</button></div>
         <label class="field" for="phraseHigh">Budgie voice: deeper to higher<input type="range" id="phraseHigh" min="0" max="1" step="0.05"></label>
         <ul class="plist" id="phraseList"></ul>
