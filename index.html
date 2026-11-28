@@ -1322,8 +1322,11 @@ function warble(o = {}) {
   const songRuns = songVoice() ? songBouts(0.5, 3.2) : [];
   let ok = songRuns.length ? songRuns : S.set.ownVoice && own.length && (Math.random() < 0.55 || !wild.length) ? own : wild.length ? wild : own;
   if (ok === wild) { const xc = o.xc && wild.some(r => r.c.xc === o.xc) ? o.xc : pick(wild).c.xc; ok = wild.filter(r => r.c.xc === xc); }
-  const target = o.pitch || S.pitch, want = o.sec || rand(1.2, 2.4), lvl = o.level == null ? 0.7 : o.level, start = Math.max(ctx.currentTime + 0.03, voiceFree);
+  // How long a warble lasts follows real budgie warbles (Tobin et al. 2017, 429 warbles): usually 1.3 to 3.7 s, about 2 s
+  // typical, now and then much longer.
+  const target = o.pitch || S.pitch, want = o.sec || clamp(Math.exp(Math.log(2) + 0.6 * gauss()), 1, 6), lvl = o.level == null ? 0.7 : o.level, start = Math.max(ctx.currentTime + 0.03, voiceFree);
   let last = null, end = start;
+  if (!songRuns.length && Math.random() < 0.6) end = noteWarble(ok.map(r => r.c), target, want, lvl, start);
   for (let k = 0; k < 3 && end - start < want - 0.4; k++) {
     const left = want - (end - start), fit = ok.filter(r => r !== last && r.b - r.a <= left + 0.5 && r.b - r.a >= Math.min(0.6, left));
     const pool = fit.length ? fit : ok; let r = pick(pool);
@@ -1339,6 +1342,27 @@ function warble(o = {}) {
   const t = end - ctx.currentTime;
   markOutput(t * 1000 + 80); lastSoundEnd = Date.now() + t * 1000;
   return t;
+}
+// Note by note, the way real warbles are put together (Tobin et al. 2017, 8,894 notes): about 7 notes a second, and a bird
+// often says the same note again two to six times before moving on (the commonest note repeats itself 3 times in 4).
+// Every note is a real recorded note from one recording; only the order and the repeats are chosen here.
+function gauss() { return Math.sqrt(-2 * Math.log(Math.random() || 1e-9)) * Math.cos(2 * Math.PI * Math.random()); }
+function noteWarble(calls, target, want, lvl, start) {
+  const pool = [...new Set(calls)].filter(c => (c.notes || []).length >= 2 && bufs.has(c.id));
+  if (!pool.length) return start;
+  let c = pick(pool); for (let i = 0; i < 10 && c.pitch && Math.abs(Math.log(c.pitch / target)) > 0.08; i++) c = pick(pool);
+  let i = 0, run = 1, end = start;
+  const base = c.kind === 'own' ? 1 : clamp(target / (c.pitch || target), 0.95, 1.05);
+  for (let k = 0; k < 60 && end - start < want; k++) {
+    const [a, b] = c.notes[i];
+    voiceFree = Math.max(voiceFree, end + (k ? (Math.random() < 0.85 ? rand(0.02, 0.07) : rand(0.12, 0.25)) : 0));
+    const p = play(bufs.get(c.id), {off: Math.max(0, a - 0.01), len: b - a + 0.04, rate: base * rand(0.97, 1.03), level: lvl * rand(0.8, 1), fadeIn: 0.008, fadeOut: 0.025});
+    end = p.at + p.d;
+    const u = Math.random();
+    if (u < (run < 3 ? 0.45 : run < 6 ? 0.3 : 0.05)) run++;   // the same note again
+    else { run = 1; if (u < 0.8 && i + 1 < c.notes.length) i++; else { c = pick(pool); i = Math.floor(Math.random() * c.notes.length); } }
+  }
+  return end;
 }
 // A run of single clean notes from one close bird: a two- to four-note call, or a burst of chatter, each note a touch different
 function chirpRun(n, target, lvl) {
