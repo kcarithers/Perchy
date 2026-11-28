@@ -388,20 +388,29 @@ function renderSongs() {
 // from a different spot each time), otherwise woven from one wild bird's warble with strings of clean notes and the odd pause.
 let singing = 0;   // Date.now() when the current song ends
 function singUi() { const on = Date.now() < singing; for (const b of ['#singBtn', '#singFsBtn']) { const e = $(b); if (!e) continue; e.classList.toggle('on', on); if (e.id === 'singBtn') e.textContent = on ? 'Stop singing' : 'Sing'; } }
+// A built-in song: a clean recording of one budgie singing (tomattka on Freesound), used only when Perchy sings, so its
+// answers stay in your bird's own voice and the two voices never mix in one exchange.
+let BUILT = null;
+async function builtSongs() {
+  if (BUILT) return BUILT; BUILT = [];
+  for (const s of LIB.songs || []) { try { const buf = await decode(s.b64); if (buf) { const {notes, bouts} = await analyzeSong(buf); BUILT.push({id: s.id, name: s.name, buf, bouts, notes, builtin: true}); } } catch (e) {} }
+  return BUILT;
+}
 async function sing(o = {}) {
   ensureAudio(); await loadSounds(); if (!bufs.size && !SONGS.length) return 0;
   const len = o.sec || rand(30, 60), lvl = o.level == null ? 0.85 : o.level; let d;
-  const s = o.song || (SONGS.length ? pick(SONGS) : null);
+  const built = SONGS.length || o.song ? [] : await builtSongs();
+  const s = o.song || (SONGS.length ? pick(SONGS) : built.length && Math.random() < 0.5 ? pick(built) : null);
   if (s) {
     const starts = s.bouts.map(b => b[0]).filter(a => a < s.buf.duration - 6), off = Math.max(0, (starts.length ? pick(starts) : 0) - 0.3);
     d = play(s.buf, {off, len: Math.min(len, s.buf.duration - off), level: lvl, fadeIn: 0.3, fadeOut: 1.5}).end;
   } else {
     const xcs = (RUNS || []).filter(r => r.c.kind !== 'own').map(r => r.c.xc), xc = xcs.length ? pick(xcs) : null, start = Math.max(ctx.currentTime, voiceFree);
-    while (voiceFree - start < len) {
+    for (let k = 0, was = -1; k < 200 && voiceFree - start < len; k++) {
+      if (voiceFree === was) break; was = voiceFree;   // nothing more to play
       if (Math.random() < 0.7) warble({sec: rand(1.6, 3.2), level: lvl * rand(0.75, 1), words: Math.random() < 0.3, xc, pitch: S.pitch * rand(0.95, 1.05)});
       else chirpRun(Math.round(rand(1, 5)), S.pitch * rand(0.92, 1.08), lvl * rand(0.7, 1));
       voiceFree += Math.random() < 0.8 ? rand(0.06, 0.3) : rand(0.8, 2);
-      if (!RUNS) break;
     }
     d = voiceFree - ctx.currentTime;
   }
