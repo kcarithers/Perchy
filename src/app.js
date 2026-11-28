@@ -126,13 +126,28 @@ function warble(o = {}) {
   }
   // One bird at a time: a warble comes from one recording (one bird at one distance), in your bird's own voice or a wild
   // bird's, never both at once, and the runs follow one another without overlapping.
+  // Most warbles are hers: three warbles made only from pieces of your bird's own chirps and bursts, re-ordered and
+  // bent a little, with the note timing of real warbles. Kyle picked these by ear.
+  const hw = LIB.calls.filter(c => c.kind === 'herwarble' && bufs.has(c.id));
+  if (hw.length && !songVoice() && Math.random() < 0.6) {
+    const c = pick(hw.filter(h => h.id !== recent[recent.length - 1]).length ? hw.filter(h => h.id !== recent[recent.length - 1]) : hw), want = o.sec || rand(1.2, c.dur), lvl = o.level == null ? 0.7 : o.level;
+    const len = Math.min(c.dur, Math.max(1, want)), off = rand(0, c.dur - len);
+    const p = play(bufs.get(c.id), {off, len, rate: rand(0.97, 1.03), level: lvl * rand(0.85, 1), fadeIn: 0.02, fadeOut: 0.08});
+    recent.push(c.id); if (recent.length > 7) recent.shift();
+    let end = p.at + p.d;
+    if (o.words !== false && livePhrases().length && Math.random() < 0.22) { voiceFree += rand(0.05, 0.3); sayPhrase(null, {level: lvl * 1.1, queued: true}); end = voiceFree; }
+    const t = end - ctx.currentTime; markOutput(t * 1000 + 80); lastSoundEnd = Date.now() + t * 1000; return t;
+  }
   const own = RUNS.filter(r => bufs.has(r.c.id) && r.c.kind === 'own'), wild = RUNS.filter(r => bufs.has(r.c.id) && r.c.kind !== 'own');
   if (!own.length && !wild.length) return 0;
   const songRuns = songVoice() ? songBouts(0.5, 3.2) : [];
   let ok = songRuns.length ? songRuns : S.set.ownVoice && own.length && (Math.random() < 0.55 || !wild.length) ? own : wild.length ? wild : own;
   if (ok === wild) { const xc = o.xc && wild.some(r => r.c.xc === o.xc) ? o.xc : pick(wild).c.xc; ok = wild.filter(r => r.c.xc === xc); }
-  const target = o.pitch || S.pitch, want = o.sec || rand(1.2, 2.4), lvl = o.level == null ? 0.7 : o.level, start = Math.max(ctx.currentTime + 0.03, voiceFree);
+  // How long a warble lasts follows real budgie warbles (Tobin et al. 2017, 429 warbles): usually 1.3 to 3.7 s, about 2 s
+  // typical, now and then much longer.
+  const target = o.pitch || S.pitch, want = o.sec || clamp(Math.exp(Math.log(2) + 0.6 * gauss()), 1, 6), lvl = o.level == null ? 0.7 : o.level, start = Math.max(ctx.currentTime + 0.03, voiceFree);
   let last = null, end = start;
+  if (!songRuns.length && Math.random() < 0.6) end = noteWarble(ok.map(r => r.c), target, want, lvl, start);
   for (let k = 0; k < 3 && end - start < want - 0.4; k++) {
     const left = want - (end - start), fit = ok.filter(r => r !== last && r.b - r.a <= left + 0.5 && r.b - r.a >= Math.min(0.6, left));
     const pool = fit.length ? fit : ok; let r = pick(pool);
@@ -144,10 +159,31 @@ function warble(o = {}) {
     end = p.at + p.d;
   }
   // now and then a budgie slips a word it has picked up into its warble
-  if (o.words !== false && PHRASES.length && Math.random() < 0.22) { voiceFree += rand(0.05, 0.3); sayPhrase(null, {level: lvl * 1.1, queued: true}); end = voiceFree; }
+  if (o.words !== false && livePhrases().length && Math.random() < 0.22) { voiceFree += rand(0.05, 0.3); sayPhrase(null, {level: lvl * 1.1, queued: true}); end = voiceFree; }
   const t = end - ctx.currentTime;
   markOutput(t * 1000 + 80); lastSoundEnd = Date.now() + t * 1000;
   return t;
+}
+// Note by note, the way real warbles are put together (Tobin et al. 2017, 8,894 notes): about 7 notes a second, and a bird
+// often says the same note again two to six times before moving on (the commonest note repeats itself 3 times in 4).
+// Every note is a real recorded note from one recording; only the order and the repeats are chosen here.
+function gauss() { return Math.sqrt(-2 * Math.log(Math.random() || 1e-9)) * Math.cos(2 * Math.PI * Math.random()); }
+function noteWarble(calls, target, want, lvl, start) {
+  const pool = [...new Set(calls)].filter(c => (c.notes || []).length >= 2 && bufs.has(c.id));
+  if (!pool.length) return start;
+  let c = pick(pool); for (let i = 0; i < 10 && c.pitch && Math.abs(Math.log(c.pitch / target)) > 0.08; i++) c = pick(pool);
+  let i = 0, run = 1, end = start;
+  const base = c.kind === 'own' ? 1 : clamp(target / (c.pitch || target), 0.95, 1.05);
+  for (let k = 0; k < 60 && end - start < want; k++) {
+    const [a, b] = c.notes[i];
+    voiceFree = Math.max(voiceFree, end + (k ? (Math.random() < 0.85 ? rand(0.02, 0.07) : rand(0.12, 0.25)) : 0));
+    const p = play(bufs.get(c.id), {off: Math.max(0, a - 0.01), len: b - a + 0.04, rate: base * rand(0.97, 1.03), level: lvl * rand(0.8, 1), fadeIn: 0.008, fadeOut: 0.025});
+    end = p.at + p.d;
+    const u = Math.random();
+    if (u < (run < 3 ? 0.45 : run < 6 ? 0.3 : 0.05)) run++;   // the same note again
+    else { run = 1; if (u < 0.8 && i + 1 < c.notes.length) i++; else { c = pick(pool); i = Math.floor(Math.random() * c.notes.length); } }
+  }
+  return end;
 }
 // A run of single clean notes from one close bird: a two- to four-note call, or a burst of chatter, each note a touch different
 function chirpRun(n, target, lvl) {
@@ -227,8 +263,9 @@ async function budgify(buf, high = st.phraseHigh) {
   const g = m ? 0.85 / m : 1, fn = Math.round(sr * 0.02); for (let i = 0; i < x.length; i++) x[i] *= g * Math.min(1, i / fn, (x.length - 1 - i) / fn);
   return r;
 }
+const livePhrases = () => PHRASES.filter(p => !(p.builtin && (st.offPhrases || []).includes(p.id)));
 function sayPhrase(p, o = {}) {
-  if (!PHRASES.length || !ctx) return 0; p = p || pick(PHRASES);
+  const live = livePhrases(); if (!ctx || (!p && !live.length)) return 0; p = p || pick(live);
   const q = play(p.buf, {rate: rand(0.97, 1.04), level: o.level == null ? 0.8 : o.level, fadeIn: 0.01, fadeOut: 0.02}), d = q.end;
   if (!o.queued) { markOutput(d * 1000 + 80); lastSoundEnd = Date.now() + d * 1000; }
   return d;
@@ -239,7 +276,10 @@ function renderPhrases() {
   for (const p of PHRASES) {
     const li = document.createElement('li'), t = document.createElement('span'); t.textContent = p.text;
     const play = document.createElement('button'); play.className = 'btn'; play.textContent = '▶ Hear it'; play.onclick = () => { ensureAudio(); sayPhrase(p, {level: 0.9}); };
-    const del = document.createElement('button'); del.className = 'btn ghost'; del.textContent = 'Delete'; del.onclick = () => { PHRASES = PHRASES.filter(q => q !== p); DB.del(p.id); renderPhrases(); };
+    const del = document.createElement('button'); del.className = 'btn ghost';
+    if (p.builtin) { const off = (st.offPhrases || []).includes(p.id); li.classList.toggle('off', off); del.textContent = off ? 'Turn on' : 'Turn off';
+      del.onclick = () => { const o = new Set(st.offPhrases || []); o.has(p.id) ? o.delete(p.id) : o.add(p.id); st.offPhrases = [...o]; save(); renderPhrases(); }; }
+    else { del.textContent = 'Delete'; del.onclick = () => { PHRASES = PHRASES.filter(q => q !== p); DB.del(p.id); renderPhrases(); }; }
     li.append(t, play, del); ul.append(li);
   }
 }
@@ -247,6 +287,11 @@ async function loadPhrases() {
   const rows = await DB.all(); ensureAudio();
   const mk = (pcm, sr) => { const b = ctx.createBuffer(1, pcm.length, sr); b.copyToChannel(pcm, 0); return b; };
   PHRASES = rows.map(r => ({id: r.id, text: r.text, buf: mk(r.pcm, r.sr), raw: r.raw ? mk(r.raw, r.rsr) : null, high: r.high, v: r.v}));
+  // the built-in phrases: a natural computer voice saying them, which Perchy turns into its budgie voice here, like your own recordings
+  for (const b of LIB.phrases || []) {
+    try { const u = Uint8Array.from(atob(b.b64), c => c.charCodeAt(0)), raw = await ctx.decodeAudioData(u.buffer);
+      PHRASES.push({id: b.id, text: b.text, raw, buf: await budgify(raw), high: st.phraseHigh, v: VOICE_V, builtin: true}); } catch (e) {}
+  }
   renderPhrases();
   for (const p of PHRASES) if (p.raw && (p.high !== st.phraseHigh || p.v !== VOICE_V)) await remake(p);
 }
@@ -254,7 +299,7 @@ async function loadPhrases() {
 async function remake(p) {
   if (!p.raw) return false;
   const out = await budgify(p.raw); p.buf = out; p.high = st.phraseHigh; p.v = VOICE_V;
-  DB.put({id: p.id, text: p.text, sr: out.sampleRate, pcm: out.getChannelData(0).slice(), rsr: p.raw.sampleRate, raw: p.raw.getChannelData(0).slice(), high: p.high, v: VOICE_V});
+  if (!p.builtin) DB.put({id: p.id, text: p.text, sr: out.sampleRate, pcm: out.getChannelData(0).slice(), rsr: p.raw.sampleRate, raw: p.raw.getChannelData(0).slice(), high: p.high, v: VOICE_V});
   return true;
 }
 const Rec = {mr: null, stream: null, chunks: [], t: 0, stopT: 0, busy: false};
@@ -277,7 +322,7 @@ async function recDone() {
     if (Date.now() - Rec.t < 400) throw new Error('short');
     const raw = await new Blob(Rec.chunks, {type: mr.mimeType}).arrayBuffer(), buf = await ctx.decodeAudioData(raw), out = await budgify(buf);
     const text = $('#phraseText').value.trim(), id = 'p' + Date.now().toString(36), pcm = out.getChannelData(0).slice();
-    DB.put({id, text, sr: out.sampleRate, pcm, rsr: buf.sampleRate, raw: buf.getChannelData(0).slice(), high: st.phraseHigh, v: VOICE_V}); PHRASES.push({id, text, buf: out, raw: buf, high: st.phraseHigh, v: VOICE_V}); if (PHRASES.length > 8) { DB.del(PHRASES[0].id); PHRASES.shift(); }
+    DB.put({id, text, sr: out.sampleRate, pcm, rsr: buf.sampleRate, raw: buf.getChannelData(0).slice(), high: st.phraseHigh, v: VOICE_V}); PHRASES.push({id, text, buf: out, raw: buf, high: st.phraseHigh, v: VOICE_V}); const mine = PHRASES.filter(q => !q.builtin); if (mine.length > 8) { DB.del(mine[0].id); PHRASES = PHRASES.filter(q => q !== mine[0]); }
     $('#phraseText').value = ''; renderPhrases(); sayPhrase(PHRASES[PHRASES.length - 1], {level: 0.9});
   } catch (e) { toast(e.message === 'short' ? 'Hold the button while you speak' : "That recording didn't work. Try again"); }
   Rec.busy = false; Rec.listening = false; $('#recBtn').textContent = 'Record';
@@ -548,7 +593,7 @@ function callOut(manual) {
   // in a sociable or playful spell it sometimes warbles to itself, the sound a contented budgie makes.
   const mood = manual ? '' : Bird.mood, quiet = mood === 'sleepy' || mood === 'grooming';
   if (quiet && Math.random() < 0.6) return;
-  if ((mood === 'social' || mood === 'playful') && PHRASES.length && Math.random() < 0.15) {
+  if ((mood === 'social' || mood === 'playful') && livePhrases().length && Math.random() < 0.15) {
     const d = sayPhrase(null, {level: rand(0.55, 0.75)}); pending = {id: null, t: Date.now() + d * 1000}; missedCallOuts++;
     $('#lastReply').textContent = 'Said one of your phrases · ' + d.toFixed(2) + ' s'; return;
   }
@@ -680,9 +725,9 @@ $('#soloBtn').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key
 $('#fullBtn').onclick = () => setSolo(true);
 // In full screen, one tap on the speech button makes Perchy say one of your phrases, picked at random
 $('#sayBtn').addEventListener('pointerdown', e => {
-  e.preventDefault(); ensureAudio(); if (!PHRASES.length) { toast('Record a phrase first, under Your phrases'); return; }
+  e.preventDefault(); ensureAudio(); if (!livePhrases().length) { toast('Turn on or record a phrase first, under Your phrases'); return; }
   if (Date.now() < touchBusy) return;
-  const p = pick(PHRASES), d = sayPhrase(p, {level: 0.9}); touchBusy = Date.now() + d * 1000 + 300;
+  const p = pick(livePhrases()), d = sayPhrase(p, {level: 0.9}); touchBusy = Date.now() + d * 1000 + 300;
   pending = {id: null, t: Date.now() + d * 1000}; nextCallOut = Math.max(nextCallOut, Date.now() + 25000);
   Bird.startAct('bob', performance.now()); $('#lastReply').textContent = 'Said “' + p.text + '” · ' + d.toFixed(2) + ' s';
 });
