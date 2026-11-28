@@ -101,7 +101,9 @@ function say(clip, opts = {}) {
 // Her own chirp (from your clips) comes first: she answers it, so most of Perchy's chirps are hers.
 const CLEAN = new Set(['her', '609245', '597623', '593111']);
 function choose(kind, pitch, any) {
-  if (kind === 'chirp' && !any && Math.random() < 0.8) {
+  // One bird: whenever her own sounds are loaded, every call Perchy makes is hers (a phrase or chatter becomes one of her
+  // chirps). The wild recordings are kept for the passing flock, so answers never switch to another bird's voice.
+  if (!any && (kind === 'chirp' || kind === 'phrase' || kind === 'chatter')) {
     const hers = LIB.calls.filter(c => c.xc === 'her' && c.kind === 'chirp' && bufs.has(c.id)), fresh = hers.filter(c => c !== LIB.calls.find(d => d.id === recent[recent.length - 1]));
     if (hers.length) return pick(fresh.length ? fresh : hers);
   }
@@ -126,10 +128,10 @@ function warble(o = {}) {
   }
   // One bird at a time: a warble comes from one recording (one bird at one distance), in your bird's own voice or a wild
   // bird's, never both at once, and the runs follow one another without overlapping.
-  // Most warbles are hers: three warbles made only from pieces of your bird's own chirps and bursts, re-ordered and
+  // Every warble is hers (one bird): three warbles made only from pieces of your bird's own chirps and bursts, re-ordered and
   // bent a little, with the note timing of real warbles. Kyle picked these by ear.
   const hw = LIB.calls.filter(c => c.kind === 'herwarble' && bufs.has(c.id));
-  if (hw.length && !songVoice() && Math.random() < 0.6) {
+  if (hw.length && !songVoice()) {
     const c = pick(hw.filter(h => h.id !== recent[recent.length - 1]).length ? hw.filter(h => h.id !== recent[recent.length - 1]) : hw), want = o.sec || rand(1.2, c.dur), lvl = o.level == null ? 0.7 : o.level;
     const len = Math.min(c.dur, Math.max(1, want)), off = rand(0, c.dur - len);
     const p = play(bufs.get(c.id), {off, len, rate: rand(0.97, 1.03), level: lvl * rand(0.85, 1), fadeIn: 0.02, fadeOut: 0.08});
@@ -574,7 +576,7 @@ function reply(f, tries = 0) {
     $('#lastReply').textContent = 'Her scratchy burst · ' + d.toFixed(2) + ' s'; setCap('Answering'); return;
   }
   // a longer call or chatter is often a few clean notes from the same close bird, strung together the way budgies do
-  if (kind !== 'chirp' && Math.random() < 0.6) {
+  if (kind !== 'chirp' && (Math.random() < 0.6 || LIB.calls.some(c => c.xc === 'her' && c.kind === 'chirp' && bufs.has(c.id)))) {
     const d = chirpRun(kind === 'chatter' ? Math.round(rand(4, 7)) : Math.round(rand(2, 4)), target, rand(0.8, 1)); pending = {id: null, t: Date.now() + d * 1000};
     $('#lastReply').textContent = (kind === 'chatter' ? 'Chatter' : 'Phrase') + ' of single notes · ' + d.toFixed(2) + ' s'; setCap('Answering');
     setTimeout(() => { if (awake) setCap(quietNow() ? 'Quiet hours' : 'Listening'); }, d * 1000 + 700); return;
