@@ -331,6 +331,7 @@ const Bird = (() => {
     if (Math.abs(gaze.yaw - baseYaw) > 50) baseYaw = clamp(lerp(baseYaw, gaze.yaw, 0.4), -38, 38);
     looks = looks > 0 ? looks - 1 : (rnd() < 0.28 ? 1 + Math.floor(rnd() * 2) : 0);     // birds often look in quick twos and threes
     nextLook = T + (looks > 0 ? rr(0.22, 0.5) : (rnd() < 0.16 ? rr(3, 6) : rr(0.6, 2.6)) / (lively * MOODS[mood].look));
+    if (!big && rnd() < 0.07) { const sd = rnd() < 0.5 ? -1 : 1; gaze.yaw = sd * rr(98, 122); gaze.pitch = rr(4, 14); gaze.roll = sd * rr(0, 8); gaze.ext = rr(-0.5, 0.8); looks = 0; nextLook = T + rr(2.2, 4.5); }   // the long look back over one shoulder, held
     const now = {yaw: gaze.yaw, pitch: gaze.pitch, roll: gaze.roll};
     if (!looks && rnd() < 0.1 && Math.abs(now.yaw - prev.yaw) > 25) { gq.push({t: T + rr(0.3, 0.45), set: prev}, {t: T + rr(0.75, 0.95), set: now}); nextLook = Math.max(nextLook, T + 1.6); }   // a double take
     else if (rnd() < 0.34) gq.push({t: T + rr(0.16, 0.36), d: [rr(-7, 7), rr(-5, 5), rr(-9, 9)]});                 // a small correction just after landing
@@ -759,7 +760,7 @@ const Bird = (() => {
     gr = c.createRadialGradient(34, 26, 0, 34, 26, 70); gr.addColorStop(0, 'rgba(255,250,214,.42)'); gr.addColorStop(1, 'rgba(255,250,214,0)'); c.fillStyle = gr; c.fillRect(0, 0, 120, 120);
     bgC = c0;
   }
-  const FOOT = ['#c7b4b4', '#e4d8d6', '#948288', '#45403f'];
+  const FOOT = ['#dcb09f', '#f1d3c6', '#b3806f', '#b89a88'];      // warm flesh pink, with pale horn claws
   function footPt(i) { const an = ch.angle.x * RAD, f = feet[i], s = spec.size, P = [f.u * Math.cos(an), f.u * Math.sin(an) + (f.lift * 3.2 + 0.7 * Math.sin(PI * f.flex)) * s]; if (f.tk <= 0) return P;
     const m = M[0], a = [(i ? 1 : -1) * 4, 15, 4], k = ease(f.tk); return [lerp(P[0], m.t[0] + s * (m.m[0] * a[0] + m.m[1] * a[1] + m.m[2] * a[2]), k), lerp(P[1], m.t[1] + s * (m.m[3] * a[0] + m.m[4] * a[1] + m.m[5] * a[2]), k) + 2.5 * s * Math.sin(PI * k)]; }
   function drawLegs() {                                         // only a short length of leg shows below the belly feathers, angled out to the foot
@@ -777,22 +778,22 @@ const Bird = (() => {
   function toe(x0, y0, ang, curl, w, len) {
     const tn = Math.tan(ang), top = y0, R = RB - top / 2, A1 = 122 * len * (0.5 + 0.5 * curl), N = 14, Y = a => top + R * (1 - Math.cos(a * RAD)), X = y => x0 + tn * (y - y0);
     const hw = t => w * 0.5 * (1 - 0.42 * t * t) * (1 - 0.15 * Math.cos(2 * PI * t * 3) * (t > 0.06 ? 1 : 0));   // padded between the joints, pinched at them
-    const y1 = Y(A1), ye = Y(Math.min(176, A1 + 24));
+    const y1 = Y(A1), ye = Y(Math.min(176, A1 + 17));
     // its shadow on the bark
     g.fillStyle = 'rgba(30,18,14,.2)'; g.beginPath(); g.moveTo(X(top) + hw(0) + 0.9, top + 0.6); for (let i = 1; i <= N; i++) { const t = i / N, y = Y(A1 * t); g.lineTo(X(y) + hw(t) + 1.1, y + 0.5); } for (let i = N; i >= 0; i--) { const t = i / N, y = Y(A1 * t); g.lineTo(X(y) - hw(t) * 0.4, y + 0.5); } g.fill();
     // the claw first, so the toe overlaps its root
-    g.fillStyle = FOOT[3]; g.beginPath(); g.moveTo(X(y1) - hw(1) * 0.85, y1 - 1.4); g.quadraticCurveTo(X(ye) - hw(1) * 0.5, (y1 + ye) / 2 + 0.4, X(ye), ye + 0.5); g.quadraticCurveTo(X(ye) + hw(1) * 0.5, (y1 + ye) / 2 + 0.4, X(y1) + hw(1) * 0.85, y1 - 1.4); g.fill(); g.strokeStyle = 'rgba(190,180,176,.5)'; g.lineWidth = 0.3; g.beginPath(); g.moveTo(X(y1) - hw(1) * 0.45, y1 + 0.3); g.quadraticCurveTo(X(ye) - hw(1) * 0.3, (y1 + ye) / 2 + 0.3, X(ye) - 0.1, ye); g.stroke();
+    g.fillStyle = FOOT[3]; g.beginPath(); g.moveTo(X(y1) - hw(1) * 0.85, y1 - 1.4); g.quadraticCurveTo(X(ye) - hw(1) * 0.5, (y1 + ye) / 2 + 0.4, X(ye), ye + 0.5); g.quadraticCurveTo(X(ye) + hw(1) * 0.5, (y1 + ye) / 2 + 0.4, X(y1) + hw(1) * 0.85, y1 - 1.4); g.fill(); g.strokeStyle = 'rgba(244,228,214,.4)'; g.lineWidth = 0.25; g.beginPath(); g.moveTo(X(y1) - hw(1) * 0.45, y1 + 0.3); g.quadraticCurveTo(X(ye) - hw(1) * 0.3, (y1 + ye) / 2 + 0.3, X(ye) - 0.1, ye); g.stroke();
     // the toe
     g.beginPath(); g.moveTo(X(top) - hw(0), top); for (let i = 1; i <= N; i++) { const t = i / N, y = Y(A1 * t); g.lineTo(X(y) - hw(t), y); }
     g.quadraticCurveTo(X(y1), y1 + hw(1) * 1.1, X(y1) + hw(1), y1); for (let i = N - 1; i >= 0; i--) { const t = i / N, y = Y(A1 * t); g.lineTo(X(y) + hw(t), y); } g.quadraticCurveTo(X(top), top - hw(0) * 0.9, X(top) - hw(0), top);
-    const mixh = (c, t) => 'rgb(' + mixc(hex(c), [70, 46, 46], t).map(Math.round).join(',') + ')', gr = g.createLinearGradient(0, top - 1, 0, y1 + 1);
+    const mixh = (c, t) => 'rgb(' + mixc(hex(c), [86, 52, 44], t).map(Math.round).join(',') + ')', gr = g.createLinearGradient(0, top - 1, 0, y1 + 1);
     gr.addColorStop(0, FOOT[1]); gr.addColorStop(0.16, FOOT[1]); gr.addColorStop(0.4, FOOT[0]); gr.addColorStop(0.72, mixh(FOOT[2], 0.25)); gr.addColorStop(1, mixh(FOOT[2], 0.78));
     g.fillStyle = gr; g.fill();
     g.save(); g.clip();
     const sg = g.createLinearGradient(X((top + y1) / 2) - w * 0.5, 0, X((top + y1) / 2) + w * 0.5, 0); sg.addColorStop(0, 'rgba(255,246,240,.28)'); sg.addColorStop(0.45, 'rgba(255,246,240,0)'); sg.addColorStop(1, 'rgba(96,60,60,.42)');
     g.fillStyle = sg; g.fillRect(x0 - w * 2 - 14, top - 2, w * 4 + 28, y1 - top + 6);          // round across its width
     g.strokeStyle = 'rgba(120,78,76,.6)'; g.lineWidth = 0.34; g.lineCap = 'round';
-    for (let k = 1; k < 18; k++) { const t = k / 18, main = k % 6 === 0, y = Y(A1 * t), h = hw(t), bow = 0.75 * Math.cos(A1 * t * RAD) ; g.strokeStyle = main ? 'rgba(104,78,82,.5)' : 'rgba(120,96,98,.16)'; g.lineWidth = main ? 0.4 : 0.22; g.beginPath(); g.moveTo(X(y) - h, y); g.quadraticCurveTo(X(y), y - bow * 1.6, X(y) + h, y); g.stroke(); }   // joint creases, bowed the way the toe bends
+    for (let k = 1; k < 18; k++) { const t = k / 18, main = k % 6 === 0, y = Y(A1 * t), h = hw(t), bow = 0.75 * Math.cos(A1 * t * RAD) ; g.strokeStyle = main ? 'rgba(128,84,72,.42)' : 'rgba(140,100,90,.1)'; g.lineWidth = main ? 0.4 : 0.22; g.beginPath(); g.moveTo(X(y) - h, y); g.quadraticCurveTo(X(y), y - bow * 1.6, X(y) + h, y); g.stroke(); }   // joint creases, bowed the way the toe bends
     g.restore();
   }
   function drawToes() {                                         // the front pair of toes on each foot lie side by side over the top of the branch (the back pair is hidden behind it)
@@ -801,7 +802,7 @@ const Bird = (() => {
       const F = footPt(i), f = feet[i], sd = i ? 1 : -1, sq = 0.09 * Math.sin(PI * f.grip), fx = k => 0.34 * Math.sin(PI * clamp(f.flex * 1.5 - k * 0.5, 0, 1)), curl = 1 - 0.5 * f.lift + sq - fx(0), curl2 = 1 - 0.5 * f.lift + sq - fx(1), tks = 1 - 0.45 * ease(f.tk);
       g.setTransform(Math.cos(an) * s * tks, -Math.sin(an) * s * tks, Math.sin(an) * s * tks, Math.cos(an) * s * tks, cx + F[0] * sc, cy - F[1] * sc);
       const open = 0.16 * (1 - Math.min(curl, curl2)) + 0.3 * f.lift;                       // the toes part a little as the foot opens
-      toe(-1.3 - open + sd * 0.3, -1.5, -0.24 - open * 0.3 + sd * 0.05, curl, 3.0, sd < 0 ? 1 : 0.8); toe(1.3 + open + sd * 0.3, -1.5, 0.24 + open * 0.3 + sd * 0.05, curl2, 3.0, sd < 0 ? 0.8 : 1);
+      toe(-2.3 - open + sd * 0.3, -1.4, -0.3 - open * 0.3 + sd * 0.05, curl, 2.5, sd < 0 ? 0.84 : 0.66); toe(2.3 + open + sd * 0.3, -1.4, 0.3 + open * 0.3 + sd * 0.05, curl2, 2.5, sd < 0 ? 0.66 : 0.84); toe(sd * 0.3, -1.7, sd * 0.03, (curl + curl2) / 2, 2.8, 1.04);   // three toes show from the front: a long middle one and a shorter one each side, fanned apart
       const gr = g.createRadialGradient(sd * 0.3 - 0.6, -2.2, 0, sd * 0.3, -1.4, 3.6); gr.addColorStop(0, FOOT[1]); gr.addColorStop(0.6, FOOT[0]); gr.addColorStop(1, FOOT[2]);
       g.fillStyle = gr; g.beginPath(); g.ellipse(sd * 0.3, -1.9, 3.1, 1.7, 0, 0, 7); g.fill();     // the pad where the toes meet, on the crest of the branch
     }
