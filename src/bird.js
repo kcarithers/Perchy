@@ -164,7 +164,7 @@ const Bird = (() => {
   const BONE = {body: 0, head: 1, jaw: 2, neck: 3, tail: 4, wingR: 5, wingL: 6};
   function build() {
     const r = rng(20261126), B = clamp(spec.build, 0, 1), list = [], TL = clamp(spec.tailLen, 0.6, 1.4); CAP = clamp(spec.cap, 0, 1);
-    const add = (bone, f, w, l, mat, o) => list.push(Object.assign({bone, x: f.p[0], y: f.p[1], z: f.p[2], nx: f.n[0], ny: f.n[1], nz: f.n[2], tx: f.t[0], ty: f.t[1], tz: f.t[2], w, l, m: MATS[mat], v: Math.floor(r() * V), kind: 0, anchor: 0.22, lift: 0.14, fl: 1, br: 0, ph: r() * 6.283, ao: 1, bias: 0, fan: 0, two: 0, a: 1}, o || {}));
+    const hatCut = [].concat(WEAR[spec.wear] || []).some(q => q.under), add = (bone, f, w, l, mat, o) => { const it = Object.assign({bone, x: f.p[0], y: f.p[1], z: f.p[2], nx: f.n[0], ny: f.n[1], nz: f.n[2], tx: f.t[0], ty: f.t[1], tz: f.t[2], w, l, m: MATS[mat], v: Math.floor(r() * V), kind: 0, anchor: 0.22, lift: 0.14, fl: 1, br: 0, ph: r() * 6.283, ao: 1, bias: 0, fan: 0, two: 0, a: 1}, o || {}); if (hatCut && bone === 1 && it.kind < 2) { const dy = it.y - 12.4, dz = it.z + 1.6, ly = dy * 0.9877 - dz * 0.1564, lz = dy * 0.1564 + dz * 0.9877; if (ly > 0.3 && Math.hypot(it.x / 0.93, lz / 1.04) < 9.6) return; } list.push(it); };   // under a hat the top of the skull is left bare, so no feather can show through the hat
     // body: rows of feathers from the neck down to the rump
     const shoulderF = [];
     for (let t = 1.03; t > -0.035;) {
@@ -278,7 +278,7 @@ const Bird = (() => {
     }
     for (const sgn of [1, -1]) { const e = headFrame(57 * RAD, sgn * 72 * RAD, 1.5); add(1, e, 1, 1, 'spot', {kind: 2, bias: 2.5, lift: 0, fl: 0.4, side: sgn}); }
     add(1, {p: [0, -5, 16.5], n: [0, 0, 1], t: [0, -1, 0]}, 1, 1, 'spot', {kind: 3, bias: 7, lift: 0, fl: 0, two: 1});
-    if (WEAR[spec.wear]) { const bs = new Set([].concat(WEAR[spec.wear]).map(q => q.bone ?? 1)); for (const wb of bs) for (const fr of [0, 1]) add(wb, wb === 1 ? {p: [0, 14, -1], n: [0, 1, 0], t: [0, 0, 1]} : bodyFrame(0.86, 0, 2, 0.5), 1, 1, 'spot', {kind: 4, bias: fr ? (wb === 1 ? 22 : 34) : -22, lift: 0, fl: 0, two: 1, wf: fr, wb}); }   // something worn on the head: its far side is drawn before the head's feathers and its near side after them     // the beak, drawn as one smooth piece
+    if (WEAR[spec.wear]) { const bs = new Set([].concat(WEAR[spec.wear]).map(q => q.bone ?? 1)); for (const wb of bs) for (const fr of [0, 1]) add(wb, wb === 1 ? {p: [0, 14, -1], n: [0, 1, 0], t: [0, 0, 1]} : bodyFrame(0.86, 0, 2, 0.5), 1, 1, 'spot', {kind: 4, bias: fr ? (wb === 1 ? 30 : 60) : -22, lift: 0, fl: 0, two: 1, wf: fr, wb}); }   // something worn on the head: its far side is drawn before the head's feathers and its near side after them     // the beak, drawn as one smooth piece
     // the back of the head is skin, not a shell: feathers low on the nape follow the head only part-way, so the neck bends and stretches
     for (const f of list) if (f.bone === 1 && (f.kind === 0 || f.m === MATS.faceU)) {
       const pale = f.m === MATS.face || f.m === MATS.faceU || f.m === MATS.cheek, w = lerp(1, sstep(74, 102, f.y * HS + HC[1]), pale ? sstep(-3, -10, f.z) : sstep(3, -7, f.z));   // the face itself stays in one piece
@@ -681,29 +681,31 @@ const Bird = (() => {
     const party = mk(48, 8, (u, v) => { const q = cone(u, v); return place(q[0], q[1], q[2], Math.sin(q[3]), 0.42, Math.cos(q[3])); },
       (u, v) => v < 0.07 ? [246, 240, 228] : (Math.floor((u + v * 0.45) * 8) % 2 ? [232, 78, 96] : [250, 214, 92]), {gems: [{p: place(0, HH + 0.8, 0, 0, 1, 0), r: 2.3, c: [246, 240, 228], soft: 1, top: 1}], spec: 0.15});
     // a shape turned on a lathe (hats): pf(u, v) gives [x, y, z] before it is set on the head; normals come from the surface itself
-    const lathe = (nu, nv, pf, col, extra) => { const e = 0.004, m = mk(nu, nv, (u, v) => { const v0 = clamp(v, e, 1 - e), q = pf(u, v), a = sub(pf(u + e, v0), pf(u - e, v0)), b = sub(pf(u, v0 + e), pf(u, v0 - e)), n = norm(cross(b, a)); return place(q[0], q[1], q[2], n[0], n[1], n[2]); }, col, extra); return m; };
+    const HD = 1.2, placeH = (x, y, z, nx, ny, nz) => place(x, y - HD, z + 0.4, nx, ny, nz);   // hats are pulled down onto the head
+    const lathe = (nu, nv, pf, col, extra) => { const e = 0.004, m = mk(nu, nv, (u, v) => { const v0 = clamp(v, e, 1 - e), q = pf(u, v), a = sub(pf(u + e, v0), pf(u - e, v0)), b = sub(pf(u, v0 + e), pf(u, v0 - e)), n = norm(cross(a, b)); return placeH(q[0], q[1], q[2], n[0], n[1], n[2]); }, col, extra); return m; };
     const seg = (v, pts) => { let i = 0; while (i < pts.length - 2 && v > pts[i + 1][0]) i++; const a = pts[i], b = pts[i + 1], k = clamp((v - a[0]) / (b[0] - a[0]), 0, 1); return [lerp(a[1], b[1], k), lerp(a[2], b[2], k)]; };
     // an old-time fedora: snap brim, black band, creased top
-    const FP = [[0, 9.0, 0.5], [0.12, 16.2, 0.2], [0.14, 16.4, 0.7], [0.3, 9.8, 1.1], [0.42, 9.6, 3.6], [0.72, 8.6, 9.6], [0.8, 7.6, 10.5], [1, 0.01, 10.7]];
+    const FP = [[0, 0.01, 1.4], [0.04, 9.0, 0.5], [0.12, 16.2, 0.2], [0.14, 16.4, 0.7], [0.3, 9.8, 1.1], [0.42, 9.6, 3.6], [0.72, 8.6, 9.6], [0.8, 7.6, 10.5], [1, 0.01, 10.7]];
     const fed = (u, v) => { const a = u * 2 * PI, q = seg(v, FP), r = q[0], out = clamp((r - 9.6) / 6.6, 0, 1), top = sstep(0.7, 1, v), x = Math.sin(a) * r * 0.93, z = Math.cos(a) * r * 1.04;
-      return [x, q[1] + out * out * (1.5 - 2.6 * Math.max(0, Math.cos(a))) - top * 2.1 * Math.exp(-x * x / 9) * sstep(-9, 2, z) - top * 1.1 * sstep(1, 8, z), z]; };
-    const fedora = lathe(64, 30, fed, (u, v) => v < 0.135 ? [34, 34, 40] : v >= 0.305 && v < 0.42 ? [16, 16, 20] : (v >= 0.42 && v < 0.74 && Math.floor(u * 64) % 4 === 0 ? [104, 104, 114] : [66, 66, 76]), {gems: [], spec: 0.1, under: 0.13});
+      return [x, q[1] + out * out * (1.1 - 2.2 * Math.max(0, Math.cos(a))) - top * 2.1 * Math.exp(-x * x / 9) * sstep(-9, 2, z) - top * 1.1 * sstep(1, 8, z), z]; };
+    const fedora = lathe(64, 30, fed, (u, v) => v < 0.04 ? [12, 12, 15] : v < 0.135 ? [34, 34, 40] : v >= 0.305 && v < 0.42 ? [16, 16, 20] : (v >= 0.42 && v < 0.74 && Math.floor(u * 64) % 4 === 0 ? [104, 104, 114] : [66, 66, 76]), {gems: [], spec: 0.1, under: 0.3});
     // a witch's hat: wide brim, tall crooked point, orange band and a gold buckle
-    const WH = 25, WP = [[0, 9.0, 0.5], [0.12, 18, 0.1], [0.14, 18.2, 0.6], [0.3, 9.6, 1.2], [0.4, 8.6, 4.2], [1, 0.05, WH]];
+    const WH = 25, WP = [[0, 0.01, 1.4], [0.04, 9.0, 0.5], [0.12, 18, 0.1], [0.14, 18.2, 0.6], [0.3, 9.6, 1.2], [0.4, 8.6, 4.2], [1, 0.05, WH]];
     const wit = (u, v) => { const a = u * 2 * PI, q = seg(v, WP), k = clamp((q[1] - 4) / (WH - 4), 0, 1), out = clamp((q[0] - 9.6) / 8.4, 0, 1); return [Math.sin(a) * q[0] * 0.93 + 5.5 * k * k, q[1] - 2.5 * k * k * k + out * out * (0.6 + 1.2 * Math.sin(a * 3 + 1)), Math.cos(a) * q[0] * 1.04 - 7 * k * k * k]; };
-    const witch = lathe(56, 30, wit, (u, v) => v < 0.135 ? [22, 18, 30] : v >= 0.305 && v < 0.4 ? [236, 122, 32] : [44, 36, 58], {gems: [{p: place(0, 2.7, 9.9, 0, 0.2, 1), r: 1.9, c: [240, 196, 70]}, {p: place(0, 2.7, 10.3, 0, 0.2, 1), r: 0.95, c: [236, 122, 32], soft: 1}], spec: 0.12, under: 0.13});
+    const witch = lathe(56, 30, wit, (u, v) => v < 0.04 ? [10, 8, 14] : v < 0.135 ? [22, 18, 30] : v >= 0.305 && v < 0.4 ? [236, 122, 32] : [44, 36, 58], {gems: [{p: placeH(0, 2.7, 9.9, 0, 0.2, 1), r: 1.9, c: [240, 196, 70]}, {p: placeH(0, 2.7, 10.3, 0, 0.2, 1), r: 0.95, c: [236, 122, 32], soft: 1}], spec: 0.12, under: 0.3});
     // dark glasses: a lens over each eye, a bridge over the cere and arms running back
-    const shades = [];
+    const shades = [], GOLD = [226, 178, 62];
     for (const sg of [1, -1]) {
-      const e = headFrame(57 * RAD, sg * 72 * RAD, 1.5), n = e.n, t = norm(sub(e.t, n.map(c => c * (e.t[0] * n[0] + e.t[1] * n[1] + e.t[2] * n[2])))), b = cross(n, t), c0 = [e.p[0] + n[0] * 1.7, e.p[1] + n[1] * 1.7 + 0.5, e.p[2] + n[2] * 1.7];
-      shades.push(mk(28, 5, (u, v) => { const a = u * 2 * PI, r = 5.0 * v, ca = Math.cos(a) * 1.12, sa = Math.sin(a) * 0.9, d = 0.9 * (1 - v * v), w = 0.55 * v; return [c0[0] + r * (ca * t[0] + sa * b[0]) + n[0] * d, c0[1] + r * (ca * t[1] + sa * b[1]) + n[1] * d, c0[2] + r * (ca * t[2] + sa * b[2]) + n[2] * d, ...norm([n[0] + w * (ca * t[0] + sa * b[0]), n[1] + w * (ca * t[1] + sa * b[1]), n[2] + w * (ca * t[2] + sa * b[2])])]; },
-        (u, v) => v > 0.78 ? [26, 26, 30] : [8, 9, 14], {gems: [], spec: 0.9}));
-      shades.push(mk(14, 1, (u, v) => { const f = headFrame(lerp(60, 128, u) * RAD, sg * lerp(66, 80, u) * RAD, 2.6 - 1.2 * u); return [f.p[0], f.p[1] + 1.6 + (v - 0.5) * 1.5, f.p[2], ...f.n]; }, () => [22, 22, 26], {gems: [], spec: 0.5, flat: 1}));
+      const e = headFrame(55 * RAD, sg * 70 * RAD, 1.5), n = norm([e.n[0] * 0.8, e.n[1] * 0.8 + 0.05, e.n[2] * 0.8 + 0.42]), t = norm(cross([0, 1, 0], n)), b = cross(n, t), c0 = [e.p[0] + e.n[0] * 2.6, e.p[1] + e.n[1] * 2.6 + 0.2, e.p[2] + e.n[2] * 2.6 + 0.8];
+      const sh = a => { const ca = Math.cos(a), sa = Math.sin(a); return 1 / Math.pow(Math.pow(Math.abs(ca) / 5.6, 3) + Math.pow(Math.abs(sa) / (sa > 0 ? 3.6 : 4.6), 3), 1 / 3); };   // a rounded, slightly teardrop lens, wider than tall
+      shades.push(mk(32, 6, (u, v) => { const a = u * 2 * PI, r = sh(a) * v, ca = Math.cos(a), sa = Math.sin(a), w = 0.12 * v; return [c0[0] + r * (ca * t[0] + sa * b[0]), c0[1] + r * (ca * t[1] + sa * b[1]), c0[2] + r * (ca * t[2] + sa * b[2]), ...norm([n[0] + w * (ca * t[0] + sa * b[0]), n[1] + w * (ca * t[1] + sa * b[1]), n[2] + w * (ca * t[2] + sa * b[2])])]; },
+        (u, v) => { if (v > 0.8) return GOLD; const a = u * 2 * PI, x = Math.cos(a) * v * sg, y = Math.sin(a) * v, gl = Math.abs(x * 0.7 + y - 0.25) < 0.1 && v < 0.7; return gl ? [150, 164, 190] : mixc([12, 14, 22], [58, 42, 32], clamp(0.5 - y * 0.9, 0, 1)); }, {gems: [], spec: 0.5, flat: 1, two: 1}));
+      shades.push(mk(14, 1, (u, v) => { const f = headFrame(lerp(66, 126, u) * RAD, sg * lerp(68, 80, u) * RAD, 2.8 - 1.6 * u); return [f.p[0], f.p[1] + 2.4 + (v - 0.5) * 0.9, f.p[2], ...f.n]; }, () => GOLD, {gems: [], spec: 0.6, flat: 1}));
     }
-    shades.push(mk(16, 1, (u, v) => { const f = headFrame(lerp(46, 40, Math.sin(u * PI)) * RAD, lerp(-62, 62, u) * RAD, 1.2); return [f.p[0], f.p[1] + (v - 0.5) * 1.5, f.p[2], ...f.n]; }, () => [22, 22, 26], {gems: [], spec: 0.5, flat: 1}));
+    for (const dy of [0, 2.2]) shades.push(mk(16, 1, (u, v) => { const f = headFrame(lerp(44, 37 - dy * 2.2, Math.sin(u * PI)) * RAD, lerp(-58, 58, u) * RAD, 1.6); return [f.p[0], f.p[1] + dy * 0.5 + (v - 0.5) * 0.8, f.p[2] + 0.6, ...f.n]; }, () => GOLD, {gems: [], spec: 0.6, flat: 1}));
     // a heavy gold chain round the neck with a medallion on the chest
-    const beads = [], NB = 46; for (let k = 0; k < NB; k++) { const ph = (k + 0.5) / NB * 2 * PI - PI, c = 0.5 + 0.5 * Math.cos(ph), f = bodyFrame(lerp(1.0, 0.8, c * c), ph, 3.2, 0.5); beads.push({p: [...f.p, ...f.n], r: 1.25, c: [236, 186, 62]}); }
-    { const f = bodyFrame(0.765, 0, 4.2, 0.5); beads.push({p: [...f.p, ...f.n], r: 3.6, c: [240, 190, 60]}, {p: [f.p[0], f.p[1], f.p[2] + 0.6, ...f.n], r: 2.2, c: [206, 150, 40]}); }
+    const beads = [], NB = 54; for (let k = 0; k < NB; k++) { const ph = (k + 0.5) / NB * 2 * PI - PI, c = 0.5 + 0.5 * Math.cos(ph), f = bodyFrame(lerp(1.0, 0.74, c * c), ph, 2.4 + 2.8 * c, 0.5); if (Math.abs(ph) < 1.45) beads.push({p: [...f.p, ...f.n], r: 1.9, c: k % 2 ? [246, 196, 52] : [222, 160, 30], ol: 1}); }
+    { const f = bodyFrame(0.69, 0, 6.5, 0.5); beads.push({p: [...f.p, ...f.n], r: 5.6, c: [246, 198, 56], ol: 1, top: 1}, {p: [f.p[0], f.p[1], f.p[2] + 0.6, ...f.n], r: 4.3, c: [226, 166, 34], top: 1, txt: '$'}); }
     const chain = {nu: 0, nv: 0, v: [], w: new Float32Array(0), gems: beads, bone: 0, spec: 0};
     return {crown, party, fedora, witch, shades, gangster: shades.concat([chain])};
   })();
@@ -720,7 +722,7 @@ const Bird = (() => {
       const W = ms.nv + 1;
       for (let i = 0; i < ms.nu; i++) for (let j = 0; j < ms.nv; j++) {
         const a = i * W + j, bq = a + 1, c = a + W + 1, d = a + W, nz = (w[a * 4 + 3] + w[c * 4 + 3]) / 2, near = nz >= 0, z = (w[a * 4 + 2] + w[c * 4 + 2]) / 2;
-        let fr = near; if (ms.flat) { if (!near) continue; } else if (ms.under) { if (!near) continue; fr = !((j + 0.5) / ms.nv < ms.under && z < zc); }   // the underside of a brim on the far side belongs behind the head
+        let fr = near; if (ms.flat) { if (!near && !ms.two) continue; } else if (ms.under) { if (!near) continue; const vv = (j + 0.5) / ms.nv; fr = !(vv < 0.04 || (vv < ms.under && z < zc)); }   // the dark inside of the hat also sits behind the head   // the underside of a brim on the far side belongs behind the head
         if (fr !== !!front) continue; if (!near && !ms.open && !ms.flat) continue;
         const v = ms.v[a], n = N(v), sg = near ? 1 : -1, lit = Math.pow(0.5 + 0.5 * sg * (n[0] * LX + n[1] * LY + n[2] * LZ), 0.9), sp = near ? Math.pow(Math.max(0, (n[0] * HX + n[1] * HY + n[2] * HZ) / hl), 18) : 0;
         const base = near || !ms.inner ? ms.col(i / ms.nu, j / ms.nv) : ms.inner, cc = mixc(shade(base, (0.3 + 0.75 * lit) * (near ? 1 : 0.8)), [255, 250, 226], sp * ms.spec);
@@ -731,10 +733,12 @@ const Bird = (() => {
     g.setTransform(1, 0, 0, 1, 0, 0); g.lineJoin = 'round'; g.lineWidth = Math.max(0.5, 0.1 * ss);
     for (const q of wq) { const w = q.w; g.fillStyle = g.strokeStyle = q.col; g.beginPath(); g.moveTo(w[q.a * 4], w[q.a * 4 + 1]); g.lineTo(w[q.b * 4], w[q.b * 4 + 1]); g.lineTo(w[q.c * 4], w[q.c * 4 + 1]); g.lineTo(w[q.d * 4], w[q.d * 4 + 1]); g.closePath(); g.fill(); g.stroke(); }
     for (const ms of [].concat(parts)) { if ((ms.bone ?? 1) !== bone) continue; for (const jm of ms.gems) {                                   // pearls, stones, chain links and the like: little shaded beads
-      const n = N(jm.p), near = jm.top ? true : n[2] >= (bone === 1 ? 0 : -0.25); if (near !== !!front) continue; if (!near && bone !== 1) continue;
+      const n = N(jm.p), near = jm.top ? n[2] >= -0.5 || bone === 1 : n[2] >= (bone === 1 ? 0 : -0.25); if (near !== !!front) continue; if (!near && bone !== 1) continue;
       const q = P(jm.p), r = jm.r * HS * ss, gr = g.createRadialGradient(q[0] - r * 0.3, q[1] - r * 0.35, r * 0.05, q[0], q[1], r);
       gr.addColorStop(0, css(mixc(jm.c, [255, 255, 255], jm.soft ? 0.3 : 0.75), 1)); gr.addColorStop(0.35, css(jm.c, 1)); gr.addColorStop(1, css(shade(jm.c, near ? 0.55 : 0.4), 1));
       g.fillStyle = gr; g.beginPath(); g.arc(q[0], q[1], r, 0, 7); g.fill();
+      if (jm.ol) { g.strokeStyle = 'rgba(70,40,6,0.85)'; g.lineWidth = Math.max(0.6, 0.32 * ss); g.stroke(); }
+      if (jm.txt) { g.fillStyle = 'rgba(92,56,8,0.95)'; g.font = '700 ' + (r * 1.55) + 'px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(jm.txt, q[0], q[1] + r * 0.06); }
     } }
   }
   const quads = []; let UA = 0, UC = 1, US = 0; const UH = [3.4, 13.0], upr = (y, z) => { const dy = y - UH[0], dz = z - UH[1]; return [UH[0] + dy * UC + dz * US, UH[1] - dy * US + dz * UC]; };
