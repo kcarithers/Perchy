@@ -1002,9 +1002,61 @@ $('#saveFlock').onclick = () => {
 };
 $('#delFlock').onclick = () => { st.flocks = st.flocks.filter(f => f.id !== st.flock); st.flock = ''; $('#flockName').value = ''; renderFlocks(); save(); };
 renderFlocks();
+// ---------- the song: a short groove the birds dance to ----------
+// An original slow-jam instrumental made here from plain tones (drums, bass, electric piano, a small lead line); no bird voice is involved.
+// The birds read the beat from the same clock the music is scheduled on, so the dancing stays in time. At the last chord they all fly off.
+const SONG = {bpm: 88, intro: 4, beats: 40};
+let song = null;
+function songBtns() { for (const b of [$('#songBtn'), $('#songSideBtn')]) if (b) { b.textContent = song ? 'Stop song' : b.id === 'songBtn' ? 'Play song' : 'Song'; b.classList.toggle('on', !!song); } }
+function stopSong(fly) {
+  if (!song) return; const s = song; song = null; clearTimeout(s.timer);
+  try { s.bus.gain.cancelScheduledValues(ctx.currentTime); s.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.05); setTimeout(() => { try { s.bus.disconnect(); } catch (e) {} }, 600); } catch (e) {}
+  if (!fly) for (const b of FL) b.stopDance();
+  songBtns();
+}
+function playSong() {
+  if (song) { stopSong(); return; }
+  ensureAudio(); if (!awake) { toast('Wake Perchy first'); return; }
+  const spb = 60 / SONG.bpm, t0 = ctx.currentTime + 0.3, bus = ctx.createGain(), T = b => t0 + b * spb, N = m => 440 * Math.pow(2, (m - 69) / 12);
+  bus.gain.value = 0.55; bus.connect(master);
+  const nb = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  const env = (g, t, a, peak, d, sus, hold, rel) => { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak * sus), t + a + d); g.gain.setValueAtTime(Math.max(0.0002, peak * sus), t + Math.max(a + d, hold)); g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(a + d, hold) + rel); return t + Math.max(a + d, hold) + rel + 0.05; };
+  const noiseHit = (t, type, f, q, peak, dec) => { const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = nb; fl.type = type; fl.frequency.value = f; fl.Q.value = q; s.connect(fl); fl.connect(g); g.connect(bus); g.gain.setValueAtTime(peak, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dec); s.start(t, Math.random() * 0.5); s.stop(t + dec + 0.05); };
+  const kick = t => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(46, t + 0.11); g.gain.setValueAtTime(0.95, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32); o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.36); };
+  const snare = (t, v = 1) => { noiseHit(t, 'bandpass', 1900, 0.8, 0.5 * v, 0.17); noiseHit(t + 0.012, 'highpass', 5200, 0.5, 0.2 * v, 0.1); const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(210, t); o.frequency.exponentialRampToValueAtTime(150, t + 0.08); g.gain.setValueAtTime(0.3 * v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1); o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.13); };
+  const hat = (t, v, open) => noiseHit(t, 'highpass', 8200, 0.6, 0.16 * v, open ? 0.22 : 0.045);
+  const snap = t => { noiseHit(t, 'bandpass', 2600, 2.5, 0.42, 0.06); noiseHit(t + 0.018, 'bandpass', 1500, 1.5, 0.2, 0.09); };
+  const bass = (t, m, len) => { const o = ctx.createOscillator(), o2 = ctx.createOscillator(), fl = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = 'triangle'; o2.type = 'sine'; o.frequency.value = N(m); o2.frequency.value = N(m); fl.type = 'lowpass'; fl.frequency.setValueAtTime(700, t); fl.frequency.exponentialRampToValueAtTime(260, t + 0.25); o.connect(fl); o2.connect(fl); fl.connect(g); g.connect(bus); const e = env(g, t, 0.012, 0.5, 0.12, 0.75, len * spb, 0.09); o.start(t); o2.start(t); o.stop(e); o2.stop(e); };
+  // an electric piano: a sine rung by a second sine that fades fast, which gives the soft bell at the start of each note
+  const key = (t, m, len, v = 1) => { const c = ctx.createOscillator(), md = ctx.createOscillator(), mg = ctx.createGain(), g = ctx.createGain(), f = N(m); c.frequency.value = f; md.frequency.value = f * 2; mg.gain.setValueAtTime(f * 1.6 * v, t); mg.gain.exponentialRampToValueAtTime(f * 0.12, t + 0.35); md.connect(mg); mg.connect(c.frequency); c.detune.value = (Math.random() - 0.5) * 8; c.connect(g); g.connect(keys); const e = env(g, t, 0.006, 0.17 * v, 0.5, 0.45, len * spb, 0.35); c.start(t); md.start(t); c.stop(e); md.stop(e); };
+  const keys = ctx.createGain(), trem = ctx.createOscillator(), tg = ctx.createGain(), klp = ctx.createBiquadFilter(); klp.type = 'lowpass'; klp.frequency.value = 3200; trem.frequency.value = 4.6; tg.gain.value = 0.16; trem.connect(tg); tg.connect(keys.gain); keys.connect(klp); klp.connect(bus); trem.start(t0); trem.stop(T(SONG.beats + 6));
+  const CH = [[38, [53, 57, 60, 64]], [43, [53, 57, 59, 64]], [36, [52, 55, 59, 62]], [33, [55, 61, 65, 68]]];      // Dm9, G13, Cmaj9, A7 with a sharp five
+  const LEAD = [[0.5, 69, 0.5], [1, 72, 0.5], [1.5, 74, 1.2], [3, 77, 0.7], [3.75, 76, 0.5], [4.5, 74, 1.3], [6, 72, 0.5], [6.5, 69, 1.3], [8.5, 67, 0.5], [9, 71, 0.5], [9.5, 74, 1.2], [11, 76, 0.9], [12, 77, 0.7], [12.75, 76, 0.7], [13.5, 73, 2]];
+  const sw = 0.07;                                              // the late sixteenths drag a little, which is where the lazy feel comes from
+  for (const v of CH[0][1]) key(T(0), v, 3.6, 0.9); bass(T(0), 38, 3); snap(T(1)); snap(T(3)); for (const b of [3, 3.5, 3.75]) hat(T(b), 0.8);
+  for (let bar = 1; bar <= 8; bar++) {
+    const b0 = bar * 4, [root, ch] = CH[(bar - 1) % 4], second = bar > 4;
+    for (const b of [0, 1.75, 2.5]) kick(T(b0 + b + (b % 0.5 ? sw : 0))); snare(T(b0 + 1)); snare(T(b0 + 3)); if (second) snare(T(b0 + 3.75 + sw), 0.35);
+    for (let i = 0; i < 8; i++) { hat(T(b0 + i * 0.5), i % 2 ? 0.55 : 0.9, second && i === 7); if (i % 2) hat(T(b0 + i * 0.5 + 0.25 + sw), 0.3); }
+    bass(T(b0), root, 1.3); bass(T(b0 + 1.75 + sw), root, 0.6); bass(T(b0 + 2.5), root + 12, 0.45); bass(T(b0 + 3.5), root + (bar % 4 === 0 ? 1 : 7), 0.45);
+    for (const v of ch) { key(T(b0), v, 1.4); key(T(b0 + 1.5), v, 0.8, 0.75); key(T(b0 + 2.75 + sw), v, 1, 0.6); }
+  }
+  for (const rep of [0, 1]) for (const [b, m, l] of LEAD) key(T(4 + rep * 16 + b), m + 12 * 0, l, rep ? 1.25 : 1.05), rep && key(T(4 + rep * 16 + b), m + 12, l, 0.45);
+  { const b0 = 36; for (const v of CH[0][1]) key(T(b0), v, 2.6); bass(T(b0), 38, 2.2); kick(T(b0)); snare(T(b0 + 1)); kick(T(b0 + 1.75 + sw)); for (let i = 0; i < 4; i++) hat(T(b0 + i * 0.5), 0.8);
+    for (const [b, v] of [[2, 0.5], [2.5, 0.6], [2.75, 0.7], [3, 0.8], [3.25, 0.85], [3.5, 0.95], [3.75, 1]]) snare(T(b0 + b), v);            // a roll into the last chord
+    kick(T(40)); hat(T(40), 1, true); bass(T(40), 38, 4); for (const v of [50, 57, 60, 64, 69, 76]) key(T(40), v, 5, 1.1); }
+  const secs = SONG.beats * spb + 0.3, lat = (ctx.outputLatency || ctx.baseLatency || 0);
+  const beat = () => (ctx.currentTime - lat - t0) / spb;
+  FL.forEach((b, i) => b.dance({beat, secs: secs + 1, seed: 11 + i * 17 + Math.floor(Math.random() * 1000), amp: [1, 0.9, 1.1][i], lag: 0.1 - i * 0.015, intro: SONG.intro, last: 9}));
+  markOutput((secs + 6) * 1000); nextCallOut = Math.max(nextCallOut, Date.now() + (secs + 14) * 1000); nextFlock = Math.max(nextFlock, Date.now() + (secs + 20) * 1000);
+  song = {bus, timer: setTimeout(() => { FL.forEach((b, i) => setTimeout(() => b.actNow('fly'), i * 140 + Math.random() * 120)); const s = song; setTimeout(() => { if (song === s) stopSong(true); }, 6500); }, (secs - 0.12) * 1000)};
+  songBtns();
+}
+$('#songBtn').onclick = playSong;
+{ const b = document.createElement('button'); b.type = 'button'; b.id = 'songSideBtn'; b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); playSong(); }); $('#sideL').append(b); songBtns(); }
 $('#flockN').onchange = e => setFlock(+e.target.value);
 $('#flockCur').onchange = e => editBird(+e.target.value);
 setFlock(st.count || 1, true);
 showBird(st.show); renderTiles(); setStatus();
 setInterval(tick, 1000);
-window.__perchy = {S, Mic, LIB, Bird, FL, setFlock, editBird, warble, sing, hush, songs: () => SONGS, addSong, chirpRun, reply, callOut, loadSounds, budgify, sayPhrase, phrases: () => PHRASES, out: () => voice, ctx: () => ctx, state: () => ({awake, streak, heard: S.n, answered: S.answered, lastCall: $('#lastCall').textContent, lastReply: $('#lastReply').textContent})};
+window.__perchy = {S, Mic, LIB, Bird, playSong, stopSong, FL, setFlock, editBird, warble, sing, hush, songs: () => SONGS, addSong, chirpRun, reply, callOut, loadSounds, budgify, sayPhrase, phrases: () => PHRASES, out: () => voice, ctx: () => ctx, state: () => ({awake, streak, heard: S.n, answered: S.answered, lastCall: $('#lastCall').textContent, lastReply: $('#lastReply').textContent})};
