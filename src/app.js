@@ -738,7 +738,7 @@ $('#phraseHigh').onchange = async e => {
 };
 renderPhrases(); loadPhrases();
 bind('#quietOn', 'quiet', on => { setStatus(); toast(on ? 'Perchy will stay quiet from 8:30 PM to 7 AM' : 'Perchy will make sounds at any hour'); });
-const showBird = on => { $('#hiddenMsg').hidden = on; $('#stage').style.visibility = on ? 'visible' : 'hidden'; Bird.setVisible(on); };
+const showBird = on => { $('#hiddenMsg').hidden = on; $('#stage').style.visibility = on ? 'visible' : 'hidden'; document.querySelectorAll('.xbird').forEach(c => { c.style.visibility = on ? 'visible' : 'hidden'; }); Bird.setVisible(on); };
 bind('#showBird', 'show', showBird);
 // Full screen: fill the window with just the bird, and ask the browser for true full screen where it allows it (iPhones do not)
 const stageBox = $('#stage').parentElement;
@@ -871,40 +871,41 @@ const SPEC_KEYS = ['body', 'face', 'marks', 'cheek', 'cere', 'markAmt', 'size', 
 function fillControls(sp) { document.querySelectorAll('#custom [data-k]').forEach(el => { el.value = sp[el.dataset.k]; }); $('#wearPick').value = sp.wear || ''; }
 const CERE0 = '#5b86d8';                                        // the cere is its own choice (blue unless you change it); a variety never changes it
 if (!/^#[0-9a-f]{6}$/i.test(st.cere || '')) { const mine = st.birds.find(b => b.id === st.bird); st.cere = mine && mine.cere ? mine.cere : CERE0; }
+let EB = Bird, es = st;                                         // the bird the designer is changing, and where its settings are kept (the first bird's are in st itself)
 function renderBirds() {
   for (const [sel, list, none] of [['#birdPick', Bird.PRESETS, 'Choose a variety'], ['#myPick', st.birds, st.birds.length ? 'Choose a saved bird' : 'None saved yet']]) {
-    const box = $(sel), here = !st.edited && list.some(b => b.id === st.bird); box.innerHTML = '';
+    const box = $(sel), here = !es.edited && list.some(b => b.id === es.bird); box.innerHTML = '';
     const o0 = document.createElement('option'); o0.value = ''; o0.textContent = none; o0.disabled = list.length > 0; box.append(o0);
     for (const b of list) { const o = document.createElement('option'); o.value = b.id; o.textContent = b.name; box.append(o); }
-    box.value = here ? st.bird : ''; box.classList.toggle('on', here); box.disabled = !list.length;
+    box.value = here ? es.bird : ''; box.classList.toggle('on', here); box.disabled = !list.length;
   }
-  const mine = st.birds.some(b => b.id === st.bird); $('#delBird').hidden = !mine;
-  document.querySelectorAll('#cereChips button').forEach(b => b.classList.toggle('on', b.dataset.c.toLowerCase() === st.cere.toLowerCase())); $('#cerePick').value = st.cere;
+  const mine = st.birds.some(b => b.id === es.bird); $('#delBird').hidden = !mine;
+  document.querySelectorAll('#cereChips button').forEach(b => b.classList.toggle('on', b.dataset.c.toLowerCase() === es.cere.toLowerCase())); $('#cerePick').value = es.cere;
 }
 function chooseBird(id) {
   const b = allBirds().find(x => x.id === id) || Bird.PRESETS[0], own = st.birds.includes(b);
-  const cur = st.spec || Bird.getSpec(), keep = {};
+  const cur = es.spec || EB.getSpec(), keep = {};
   if (!own && cur) for (const k of ['size', 'build', 'fluff', 'tailLen', 'barStart', 'cap', 'wear']) if (cur[k] !== undefined && !(k === 'wear' && b.wear)) keep[k] = cur[k];   // a variety changes colours only; size and shape stay as you set them
-  if (own && b.cere) st.cere = b.cere;                         // one of your own birds brings the cere it was saved with
-  st.bird = b.id; st.spec = Object.assign({}, b, keep, {cere: st.cere}); st.edited = false; Bird.setSpec(st.spec); fillControls(Bird.getSpec()); $('#birdName').value = own ? b.name : '';
-  $('#stage').setAttribute('aria-label', 'Perchy, a ' + b.name.toLowerCase() + ' budgie on a branch'); renderBirds(); save();
+  if (own && b.cere) es.cere = b.cere;                         // one of your own birds brings the cere it was saved with
+  es.bird = b.id; es.spec = Object.assign({}, b, keep, {cere: es.cere}); es.edited = false; EB.setSpec(es.spec); fillControls(EB.getSpec()); $('#birdName').value = own ? b.name : '';
+  if (es === st) $('#stage').setAttribute('aria-label', 'Perchy, a ' + b.name.toLowerCase() + ' budgie on a branch'); renderBirds(); save();
 }
 for (const sel of ['#birdPick', '#myPick']) $(sel).onchange = e => { if (e.target.value) chooseBird(e.target.value); };
-function setCere(c) { st.cere = c; st.spec = Object.assign({}, Bird.getSpec(), st.spec || {}, {cere: c}); Bird.setSpec(st.spec); renderBirds(); save(); }
+function setCere(c) { es.cere = c; es.spec = Object.assign({}, EB.getSpec(), es.spec || {}, {cere: c}); EB.setSpec(es.spec); renderBirds(); save(); }
 document.querySelectorAll('#cereChips button').forEach(b => { b.onclick = () => setCere(b.dataset.c); });
 $('#cerePick').oninput = e => setCere(e.target.value);
 let specT;
-$('#wearPick').onchange = e => { st.spec = Object.assign({}, Bird.getSpec(), st.spec || {}, {wear: e.target.value}); st.edited = true; Bird.setSpec(st.spec); renderBirds(); save(); };
+$('#wearPick').onchange = e => { es.spec = Object.assign({}, EB.getSpec(), es.spec || {}, {wear: e.target.value}); es.edited = true; EB.setSpec(es.spec); renderBirds(); save(); };
 document.querySelectorAll('#custom [data-k]').forEach(el => { el.oninput = () => {
-  const k = el.dataset.k; st.spec = Object.assign({}, Bird.getSpec(), st.spec || {}, {[k]: el.type === 'range' ? +el.value : el.value}); if (k === 'body' || k === 'face') st.spec.tail = '';
-  st.edited = true; clearTimeout(specT); specT = setTimeout(() => { Bird.setSpec(st.spec); renderBirds(); save(); }, 40);
+  const k = el.dataset.k; es.spec = Object.assign({}, EB.getSpec(), es.spec || {}, {[k]: el.type === 'range' ? +el.value : el.value}); if (k === 'body' || k === 'face') es.spec.tail = '';
+  es.edited = true; clearTimeout(specT); specT = setTimeout(() => { EB.setSpec(es.spec); renderBirds(); save(); }, 40);
 }; });
 $('#custBtn').onclick = () => { const open = $('#custom').hidden; $('#custom').hidden = !open; $('#custBtn').setAttribute('aria-expanded', String(open)); $('#custBtn').textContent = open ? 'Done' : 'Customize'; };
 $('#saveBird').onclick = () => {
-  const name = $('#birdName').value.trim() || 'My bird ' + (st.birds.length + 1), b = Object.assign({}, Bird.getSpec(), {name, id: 'my' + Date.now().toString(36)});
+  const name = $('#birdName').value.trim() || 'My bird ' + (st.birds.length + 1), b = Object.assign({}, EB.getSpec(), {name, id: 'my' + Date.now().toString(36)});
   st.birds.push(b); if (st.birds.length > 12) st.birds.shift(); chooseBird(b.id); toast(name + ' saved');
 };
-$('#delBird').onclick = () => { st.birds = st.birds.filter(b => b.id !== st.bird); chooseBird('sky'); };
+$('#delBird').onclick = () => { st.birds = st.birds.filter(b => b.id !== es.bird); chooseBird('sky'); };
 $('#lively').value = st.lively; $('#lively').oninput = e => { st.lively = +e.target.value; Bird.setLively(st.lively); save(); };
 function setBg(c) { st.bg = c; Bird.setBg(c); save(); document.querySelectorAll('#bgChips button').forEach(b => b.classList.toggle('on', (b.dataset.c || '') === c)); if (c) $('#bgPick').value = c; }
 document.querySelectorAll('#bgChips button').forEach(b => { b.onclick = () => setBg(b.dataset.c || ''); });
@@ -926,6 +927,44 @@ if (st.spec) st.spec.cere = st.cere;
 Bird.init($('#stage'), {getEnv: voiceEnv, spec: st.spec || Object.assign({}, allBirds().find(b => b.id === st.bird) || Bird.PRESETS[0], {cere: st.cere}), angle: st.angle, lively: st.lively, near: st.near, drift: st.drift !== false});
 setBg(st.bg || '');
 fillControls(Bird.getSpec()); renderBirds();
+
+// ---------- up to three birds ----------
+// Companions are whole birds of their own, each on a clear layer over the first bird's picture, with their own look, outfit and movements.
+// Sounds and listening belong to the first bird only.
+const FL = [Bird], FL_DEF = [{bird: 'green', wear: ''}, {bird: 'yellow', wear: ''}];
+if (!Array.isArray(st.slots)) st.slots = [];
+for (const k of ['setAngle', 'setLively', 'setAsleep', 'setVisible', 'listenUp']) { const o = Bird[k]; Bird[k] = (...a) => { o(...a); for (const b of FL.slice(1)) b[k](...a); }; }
+{ const o = Bird.notice; Bird.notice = () => { o(); for (const b of FL.slice(1)) setTimeout(() => b.notice(), 80 + Math.random() * 500); }; }
+{ const o = Bird.setNear; Bird.setNear = v => o(FL.length > 1 ? 0 : v); const d = Bird.setDrift; Bird.setDrift = v => d(FL.length > 1 ? false : v); }
+{ const o = Bird.touch; Bird.touch = (x, y) => { const n = FL.length; if (n < 2) return o(x, y); const u = (x + 1) / 2, i = Math.max(0, Math.min(n - 1, Math.floor(u * n))); (i ? FL[i].touch : o)((u * n - i - 0.5) * 2, y); }; }
+function slotFor(i) {
+  let sl = st.slots[i - 1];
+  if (!sl || !sl.spec) { const d = FL_DEF[i - 1], pr = Bird.PRESETS.find(b => b.id === d.bird) || Bird.PRESETS[i % Bird.PRESETS.length]; sl = st.slots[i - 1] = {bird: pr.id, cere: i === 1 ? CERE0 : '#d6a391', edited: false}; sl.spec = Object.assign({}, pr, {cere: sl.cere, wear: d.wear}); }
+  return sl;
+}
+function editBird(i) {
+  i = Math.max(0, Math.min(FL.length - 1, i | 0)); EB = FL[i]; es = i ? slotFor(i) : st;
+  $('#flockCur').value = String(i); fillControls(EB.getSpec()); const mine = st.birds.find(b => b.id === es.bird && !es.edited); $('#birdName').value = mine ? mine.name : ''; renderBirds();
+}
+function setFlock(n, quiet) {
+  n = Math.max(1, Math.min(3, n | 0)) || 1; st.count = n;
+  while (FL.length < n) {
+    const i = FL.length, cv = document.createElement('canvas'), b = Bird.make(); cv.className = 'xbird'; cv.setAttribute('aria-hidden', 'true'); (FL.length > 1 ? FL[FL.length - 1].cv : $('#stage')).after(cv);
+    b.cv = cv; b.init(cv, {getEnv: () => 0, spec: slotFor(i).spec, angle: st.angle, lively: st.lively, near: 0, drift: false, overlay: true}); FL.push(b);
+    if (awake) b.setAsleep(false); b.setVisible(st.show !== false && $('#stage').style.visibility !== 'hidden');
+  }
+  while (FL.length > n) { const b = FL.pop(); b.setVisible(false); b.cv.remove(); }
+  FL.forEach((b, i) => b.setPlace(i, n));
+  for (const b of FL.slice(1)) b.cv.style.visibility = $('#stage').style.visibility;
+  document.body.classList.toggle('flock2', n === 2); document.body.classList.toggle('flock3', n === 3);
+  Bird.setNear(st.near); Bird.setDrift(st.drift !== false); $('#near').disabled = $('#drift').disabled = n > 1;
+  $('#flockN').value = String(n); $('#flockCurBox').hidden = n < 2;
+  $('#flockCur').innerHTML = ''; for (let i = 0; i < n; i++) { const o = document.createElement('option'); o.value = String(i); o.textContent = 'Bird ' + (i + 1) + (n === 2 ? [' (left)', ' (right)'][i] : [' (left)', ' (middle)', ' (right)'][i]); $('#flockCur').append(o); }
+  editBird(Math.min(FL.indexOf(EB) < 0 ? 0 : FL.indexOf(EB), n - 1)); if (!quiet) save();
+}
+$('#flockN').onchange = e => setFlock(+e.target.value);
+$('#flockCur').onchange = e => editBird(+e.target.value);
+setFlock(st.count || 1, true);
 showBird(st.show); renderTiles(); setStatus();
 setInterval(tick, 1000);
-window.__perchy = {S, Mic, LIB, Bird, warble, sing, hush, songs: () => SONGS, addSong, chirpRun, reply, callOut, loadSounds, budgify, sayPhrase, phrases: () => PHRASES, out: () => voice, ctx: () => ctx, state: () => ({awake, streak, heard: S.n, answered: S.answered, lastCall: $('#lastCall').textContent, lastReply: $('#lastReply').textContent})};
+window.__perchy = {S, Mic, LIB, Bird, FL, setFlock, editBird, warble, sing, hush, songs: () => SONGS, addSong, chirpRun, reply, callOut, loadSounds, budgify, sayPhrase, phrases: () => PHRASES, out: () => voice, ctx: () => ctx, state: () => ({awake, streak, heard: S.n, answered: S.answered, lastCall: $('#lastCall').textContent, lastReply: $('#lastReply').textContent})};
