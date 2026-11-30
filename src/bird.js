@@ -3,6 +3,7 @@
 // body, head, wing or tail whose shape and colours come from a handful of settings (the "spec"). Every frame the
 // skeleton is posed, each feather is turned to follow it, lit, and painted back to front. Because the pose is driven
 // by springs, every movement has real in-between frames: nothing ever jumps from one picture to another.
+const SHARED = {branch: null};                                  // the one painted branch, which every bird on the page sits on
 const makeBird = () => {
   const PI = Math.PI, RAD = PI / 180;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -844,7 +845,7 @@ const makeBird = () => {
     for (let i = 0; i < 60; i++) { const x = r() * L, y = Hh / 2 - RB + r() * RB, a = 2 + r() * 7; gr = c.createRadialGradient(x, y, 0, x, y, a); gr.addColorStop(0, 'rgba(176,190,150,.22)'); gr.addColorStop(1, 'rgba(176,190,150,0)'); c.fillStyle = gr; c.fillRect(x - a, y - a, 2 * a, 2 * a); }   // lichen
     gr = c.createLinearGradient(0, Hh / 2 - RB, 0, Hh / 2 + RB); gr.addColorStop(0, 'rgba(255,240,206,.34)'); gr.addColorStop(0.22, 'rgba(255,240,206,0)'); gr.addColorStop(0.62, 'rgba(20,12,18,0)'); gr.addColorStop(1, 'rgba(20,12,24,.5)');
     c.fillStyle = gr; c.fillRect(0, 0, L, Hh); c.restore();
-    branchC = {c: c0, L, H: Hh};
+    branchC = {c: c0, L, H: Hh}; SHARED.branch = branchC;
   }
   let bgCol = '';
   function paintBg() {
@@ -931,6 +932,7 @@ const makeBird = () => {
     drawItems(0, split);
     g.setTransform(Math.cos(an) * sc, -Math.sin(an) * sc, Math.sin(an) * sc, Math.cos(an) * sc, cx, cy);
     if (!overlay) g.drawImage(branchC.c, -branchC.L / 2 - home, -branchC.H / 2 + RB, branchC.L, branchC.H);
+    else if (SHARED.branch) { const B = SHARED.branch; g.globalCompositeOperation = 'source-atop'; g.drawImage(B.c, -B.L / 2 - home, -B.H / 2 + RB, B.L, B.H); g.globalCompositeOperation = 'source-over'; }   // a companion's tail hangs behind the branch: the branch is painted again over just those feathers
     const sh = g.createRadialGradient(ch.perch.x, 2, 0, ch.perch.x, 2, 34 * spec.size); sh.addColorStop(0, 'rgba(24,16,22,' + (0.42 * (1 - clamp(FLY.y / 30, 0, 1))).toFixed(3) + ')'); sh.addColorStop(1, 'rgba(24,16,22,0)');
     g.save(); g.beginPath(); g.rect(-750, 0.4, 1500, RB * 2 - 0.6); g.clip(); g.fillStyle = sh; g.scale(1, 0.5); g.fillRect(ch.perch.x - 60, -20, 120, 80); g.restore();
     if (FLY.y < 3) { drawLegs(); drawToes(); } drawItems(split, n); if (FLY.y < 3) { drawShanks(); drawToes(true); }      // the feet and lower legs stand clear in front of the belly feathers
