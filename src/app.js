@@ -789,7 +789,10 @@ async function fsSound(k) {
 }
 const FS_SOUNDS = [['Chirp', 'chirp'], ['Chatter', 'chatter'], ['Scratch', 'scratch'], ['Warble', 'warble'], ['Talk', 'talk'], ['Long talk', 'long'], ['Sing', 'sing']];
 const FS_MOVES = [['Wing', 'spread'], ['Stretch', 'stretch'], ['Shuffle', 'shuffle'], ['Preen', 'preen'], ['Yawn', 'yawn'], ['Shake', 'shake'], ['Tail wag', 'tailwag'], ['Peer', 'peer'], ['Turn', 'turn'], ['Head bob', 'bob'], ['Grind', 'grind'], ['Forehead', 'puff'], ['Fly', 'fly'], ['Look', 'notice']];
-for (const [box, list, run] of [['#sideL', FS_SOUNDS, fsSound], ['#sideR', FS_MOVES, k => { if (k === 'notice') Bird.notice(); else Bird.actNow(k); }]]) {
+for (const [box, list, run] of [['#sideL', FS_SOUNDS, fsSound], ['#sideR', FS_MOVES, doMove]]) {
+  { const m = document.createElement('button'), L = box === '#sideL', key = L ? 'minL' : 'minR', name = L ? 'Sounds' : 'Moves', show = () => { $(box).classList.toggle('min', !!st[key]); m.textContent = (st[key] ? '+ ' : '− ') + name; m.setAttribute('aria-expanded', String(!st[key])); m.title = st[key] ? 'Show the ' + name.toLowerCase() + ' buttons' : 'Hide the ' + name.toLowerCase() + ' buttons'; };
+    m.type = 'button'; m.className = 'side-min'; m.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); st[key] = !st[key]; show(); save(); }); $(box).append(m); show();   // each column folds away to this one small button
+    if (!L) { const w = document.createElement('div'); w.className = 'who'; w.id = 'whoSide'; w.hidden = true; $(box).append(w); } }
   for (const [label, k] of list) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (k === 'sing') b.id = 'singSideBtn';
     b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); ensureAudio(); if (!awake) { toast('Tap Perchy to wake it first'); return; } run(k); });
@@ -919,7 +922,7 @@ for (const [label, act] of [['Spread wing', 'spread'], ['Stretch', 'stretch'], [
   const b = document.createElement('button'); b.className = 'btn'; b.textContent = label; $('#actBtns').append(b);
   b.onclick = async () => {
     if (!awake) { toast('Wake Perchy first'); return; }
-    if (act === 'chirp') { await loadSounds(); callOut(true); } else if (act === 'notice') Bird.notice(); else Bird.actNow(act);
+    if (act === 'chirp') { await loadSounds(); callOut(true); } else doMove(act);
   };
 }
 
@@ -934,6 +937,7 @@ fillControls(Bird.getSpec()); renderBirds();
 const FL = [Bird], FL_DEF = [{bird: 'green', wear: ''}, {bird: 'yellow', wear: ''}];
 if (!Array.isArray(st.slots)) st.slots = [];
 for (const k of ['setAngle', 'setLively', 'setAsleep', 'setVisible', 'listenUp']) { const o = Bird[k]; Bird[k] = (...a) => { o(...a); for (const b of FL.slice(1)) b[k](...a); }; }
+const noticeOne = Bird.notice;
 { const o = Bird.notice; Bird.notice = () => { o(); for (const b of FL.slice(1)) setTimeout(() => b.notice(), 80 + Math.random() * 500); }; }
 { const o = Bird.setNear; Bird.setNear = v => o(FL.length > 1 ? 0 : v); const d = Bird.setDrift; Bird.setDrift = v => d(FL.length > 1 ? false : v); }
 { const o = Bird.touch; Bird.touch = (x, y) => { const n = FL.length; if (n < 2) return o(x, y); const u = (x + 1) / 2, i = Math.max(0, Math.min(n - 1, Math.floor(u * n))); (i ? FL[i].touch : o)((u * n - i - 0.5) * 2, y); }; }
@@ -960,8 +964,44 @@ function setFlock(n, quiet) {
   Bird.setNear(st.near); Bird.setDrift(st.drift !== false); $('#near').disabled = $('#drift').disabled = n > 1;
   $('#flockN').value = String(n); $('#flockCurBox').hidden = n < 2;
   $('#flockCur').innerHTML = ''; for (let i = 0; i < n; i++) { const o = document.createElement('option'); o.value = String(i); o.textContent = 'Bird ' + (i + 1) + (n === 2 ? [' (left)', ' (right)'][i] : [' (left)', ' (middle)', ' (right)'][i]); $('#flockCur').append(o); }
-  editBird(Math.min(FL.indexOf(EB) < 0 ? 0 : FL.indexOf(EB), n - 1)); if (!quiet) save();
+  editBird(Math.min(FL.indexOf(EB) < 0 ? 0 : FL.indexOf(EB), n - 1)); renderWho(); if (!quiet) save();
 }
+// Which bird the movement buttons move: all of them, or one you pick. (Sounds always come from one bird.)
+function doMove(k) {
+  const n = FL.length, w = n > 1 && st.who !== 'all' && +st.who < n ? +st.who : -1;
+  (w < 0 ? FL : [FL[w]]).forEach((b, i) => setTimeout(() => { if (k === 'notice') (b === Bird ? noticeOne : b.notice)(); else b.actNow(k); }, i * (120 + Math.random() * 260)));
+}
+function renderWho() {
+  const n = FL.length, names = n === 2 ? ['Left', 'Right'] : ['Left', 'Middle', 'Right']; if (st.who === undefined || (st.who !== 'all' && +st.who >= n)) st.who = 'all';
+  for (const box of [$('#whoSide'), $('#whoRow')]) {
+    if (!box) continue; box.hidden = n < 2; box.innerHTML = ''; if (n < 2) continue;
+    if (box.id === 'whoRow') { const t = document.createElement('span'); t.textContent = 'These buttons move:'; box.append(t); }
+    for (const [label, v] of [['All birds', 'all'], ...names.slice(0, n).map((x, i) => [x, String(i)])]) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = box.id === 'whoSide' && v === 'all' ? 'All' : label; b.className = (box.id === 'whoRow' ? 'btn ' : '') + (String(st.who) === v ? 'on' : ''); b.setAttribute('aria-pressed', String(String(st.who) === v));
+      b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); st.who = v; renderWho(); save(); if (v !== 'all' && awake) FL[+v].actNow('bob'); }); box.append(b);   // the chosen bird bobs, so you see which one it is
+    }
+  }
+}
+// A group is the whole set on screen: how many birds, and each one's look and outfit. Saved on this device, like single birds.
+if (!Array.isArray(st.flocks)) st.flocks = [];
+function renderFlocks() {
+  const box = $('#flockPick'); box.innerHTML = ''; const o0 = document.createElement('option'); o0.value = ''; o0.textContent = st.flocks.length ? 'Choose a saved group' : 'None saved yet'; o0.disabled = st.flocks.length > 0; box.append(o0);
+  for (const f of st.flocks) { const o = document.createElement('option'); o.value = f.id; o.textContent = f.name + ' (' + f.birds.length + (f.birds.length > 1 ? ' birds)' : ' bird)'); box.append(o); }
+  const here = st.flocks.some(f => f.id === st.flock); box.value = here ? st.flock : ''; box.disabled = !st.flocks.length; box.classList.toggle('on', here); $('#delFlock').hidden = !here;
+}
+function loadFlock(id) {
+  const f = st.flocks.find(x => x.id === id); if (!f) return; const c = x => JSON.parse(JSON.stringify(x));
+  f.birds.forEach((b, i) => { const t = i ? (st.slots[i - 1] = {}) : st; t.bird = b.bird; t.spec = c(b.spec); t.cere = b.cere || b.spec.cere || CERE0; t.edited = !!b.edited; if (FL[i]) FL[i].setSpec(t.spec); });
+  st.flock = id; EB = Bird; es = st; setFlock(f.birds.length, true); FL.forEach((b, i) => { if (i) b.setSpec(st.slots[i - 1].spec); }); $('#flockName').value = f.name; renderFlocks(); save();
+}
+$('#flockPick').onchange = e => { if (e.target.value) loadFlock(e.target.value); };
+$('#saveFlock').onclick = () => {
+  const name = $('#flockName').value.trim() || 'My group ' + (st.flocks.length + 1), birds = FL.map((b, i) => { const t = i ? slotFor(i) : st; return {bird: t.bird, spec: b.getSpec(), cere: t.cere, edited: !!t.edited}; });
+  const same = st.flocks.find(f => f.name === name), f = same || {id: 'fl' + Date.now().toString(36), name}; f.birds = JSON.parse(JSON.stringify(birds)); if (!same) st.flocks.push(f); if (st.flocks.length > 12) st.flocks.shift();
+  st.flock = f.id; renderFlocks(); save(); toast(name + ' saved');
+};
+$('#delFlock').onclick = () => { st.flocks = st.flocks.filter(f => f.id !== st.flock); st.flock = ''; $('#flockName').value = ''; renderFlocks(); save(); };
+renderFlocks();
 $('#flockN').onchange = e => setFlock(+e.target.value);
 $('#flockCur').onchange = e => editBird(+e.target.value);
 setFlock(st.count || 1, true);

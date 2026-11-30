@@ -921,7 +921,7 @@ const makeBird = () => {
     cw = cv.width; ch_ = cv.height; sc = Math.min(cw / 118, ch_ / 192); cx = cw / 2; cy = ch_ * 0.775;
     roam = clamp(cw / sc / 2 - 44, 4, 60); home = 0;
     if (slotN > 1) {                                             // several birds share the branch: each keeps to its own stretch, and all shrink a little if the picture is narrow
-      sc = Math.min(sc, cw / (slotN * 52 + 16)); const slot = Math.min(84, (cw / sc - 16) / slotN), an = ch.angle.x * RAD; home = (slotI - (slotN - 1) / 2) * slot; roam = clamp(slot / 2 - 25, 1.5, 30);
+      sc = Math.min(sc, cw / (slotN * 62 + 10)); const slot = Math.min(84, (cw / sc - 16) / slotN), an = ch.angle.x * RAD; home = (slotI - (slotN - 1) / 2) * slot; roam = clamp(slot / 2 - 25, 1.5, 30);
       cx += home * Math.cos(an) * sc; cy -= home * Math.sin(an) * sc;
     }
     const k = slotN > 1 ? 0 : ease(clamp(ch.zoom.x, 0, 1));                      // close up, the view grows about the head and chest, and follows the bird along the branch
