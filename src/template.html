@@ -67,6 +67,16 @@ body.solo .stage .say-btn{display:grid;place-items:center;position:absolute;z-in
 .say-btn:active,.say-btn.on{background:var(--green);color:var(--green-ink)}
 body.solo .stage .sing-btn{right:calc(max(12px,env(safe-area-inset-right,0px)) + 104px)}
 .tbar,.sheet{display:none}
+.side{display:none}
+body.solo .side{display:flex;flex-direction:column;gap:7px;position:absolute;z-index:6;top:calc(max(12px,env(safe-area-inset-top,0px)) + 54px);bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 60px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;padding:2px;transition:bottom .5s ease}
+body.solo .side::-webkit-scrollbar{display:none}
+body.solo .side-l{left:max(10px,env(safe-area-inset-left,0px));align-items:flex-start}
+body.solo .side-r{right:max(10px,env(safe-area-inset-right,0px));align-items:flex-end}
+body.solo.fs-new:not(.sheet-open) .side{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 148px)}
+.side button{flex:0 0 auto;border:0;border-radius:999px;padding:7px 13px;min-height:36px;font:700 .82rem var(--body);color:#fff;background:rgba(16,28,18,.45);cursor:pointer;white-space:nowrap;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.side button:active,.side button.on{background:var(--green);color:var(--green-ink)}
+body.solo.sheet-open .side,body.solo.no-side .side{display:none}
+@media (max-height:520px){body.solo .side{gap:5px;top:calc(max(10px,env(safe-area-inset-top,0px)) + 50px)}.side button{min-height:30px;padding:5px 11px;font-size:.76rem}}
 body.solo .tbar{display:flex;gap:10px;position:absolute;z-index:6;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom,0px));transition:bottom .5s ease}
 body.solo.fs-new:not(.sheet-open) .tbar{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 88px)}
 .tbar button{width:44px;height:44px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:rgba(16,28,18,.45);color:#fff;cursor:pointer;touch-action:none;transition:transform .6s linear,background .6s linear}
@@ -159,6 +169,8 @@ label.field{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
           <button type="button" data-t="move" aria-label="Movements (press and hold)" title="Movements"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15c3-7 6-7 8 0s5 7 8 0"/><path d="m17.500 14 2.500 1 .8-2.600"/></svg></button>
           <button type="button" data-t="more" aria-label="More settings (press and hold)" title="More settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></button>
         </div>
+        <div class="side side-l" id="sideL" role="group" aria-label="Sounds"></div>
+        <div class="side side-r" id="sideR" role="group" aria-label="Movements"></div>
         <div class="sheet" id="sheet" role="dialog" aria-label="Settings" aria-hidden="true"><div class="sheet-body" id="sheetBody"></div></div>
       </div>
       <div class="ctl" id="ctlA">
@@ -182,6 +194,7 @@ label.field{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
           <button type="button" data-c="#e8dcd0" style="background:#e8dcd0" aria-label="Pale" title="Pale"></button>
           <label class="bgpick" title="Any colour">Other<input type="color" id="cerePick" value="#5b86d8" aria-label="Any cere colour"></label>
         </div>
+        <label class="field" data-topic="bird">Wearing<select id="wearPick"><option value="">Nothing</option><option value="crown">Crown</option><option value="party">Party hat</option></select></label>
         <div data-topic="bird" class="design" id="custom" hidden>
           <div class="swatches">
             <label>Body<input type="color" data-k="body"></label>
@@ -248,7 +261,7 @@ label.field{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
 
       <div class="card">
         <h2>Your phrases</h2>
-        <p class="small muted">Pet budgies pick up words their people say a lot and slip them into their warble. Type a phrase you often say, tap Record, say it, and tap again to stop. Perchy says it slowly in a low, buzzy budgie voice made from your bird's own warble, the way talking budgies do. It slips your phrases into its warble now and then, sometimes says one when it is in a chatty mood, and in full screen the speech-bubble button at the top says one with a single tap.</p>
+        <p class="small muted">Pet budgies pick up words their people say a lot and slip them into their warble. Type a phrase you often say, tap Record, say it, and tap again to stop. Perchy says it slowly in a low, buzzy budgie voice made from your bird's own warble, the way talking budgies do. It slips your phrases into its warble now and then, sometimes says one when it is in a chatty mood, and in full screen the speech-bubble button at the top says one with a single tap. The built-in phrases come ready-made in a budgie voice, each in a couple of variations.</p>
         <div class="row"><input type="text" id="phraseText" maxlength="40" placeholder="For example: pretty bird" aria-label="The phrase"><button class="btn" id="recBtn">Record</button></div>
         <label class="field" for="phraseHigh">Budgie voice: deeper to higher<input type="range" id="phraseHigh" min="0" max="1" step="0.05"></label>
         <ul class="plist" id="phraseList"></ul>
@@ -268,6 +281,8 @@ label.field{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
         <label class="switch" for="callOut"><input type="checkbox" id="callOut"><span><b>Call out when it's quiet</b><span>A soft contact call every minute or so, the way flockmates check in.</span></span></label>
         <label class="switch" for="ownVoice"><input type="checkbox" id="ownVoice"><span><b>Warble in your bird's own voice</b><span>Some of Perchy's warbling uses your bird's own song, cut from your videos. Off by default: it carries your room's echo, so Perchy can sound like two birds.</span></span></label>
         <label class="switch" for="bgFlock"><input type="checkbox" id="bgFlock"><span><b>Flock in the distance</b><span>Ten seconds or so of a real wild flock chattering, every few minutes.</span></span></label>
+        <label class="switch" for="longTalk"><input type="checkbox" id="longTalk"><span><b>Chatter in a budgie voice</b><span>Now and then, in a sociable mood, a long run of talking in its budgie voice.</span></span></label>
+        <label class="switch" for="sideBtns"><input type="checkbox" id="sideBtns"><span><b>Quick buttons in full screen</b><span>Sounds down the left side, movements down the right. Turn off if your bird pecks at them.</span></span></label>
         <label class="switch" for="quietOn"><input type="checkbox" id="quietOn"><span><b>Stay quiet overnight</b><span>No sounds from 8:30 PM to 7 AM.</span></span></label>
         <label class="switch" for="showBird"><input type="checkbox" id="showBird"><span><b>Show Perchy on screen</b><span>Turn off if your bird fixates on the screen or seems wary of it.</span></span></label>
         <label class="field" for="sens">Listening sensitivity <input type="range" id="sens" min="0" max="100"></label>
@@ -281,7 +296,7 @@ label.field{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
   </div>
 
   <p class="small muted">Set the phone or tablet at perch height near the cage, plugged in, and keep this page open. Start at a low volume and watch how your bird takes it. Everything runs on this device and nothing is recorded or uploaded.</p>
-  <p class="small muted" id="credits">Every sound is a real budgie: your own bird, from your videos (most of Perchy's chirps are her own chirp, with her quick scratchy burst mixed in, varied a little each time), and wild budgies cut from recordings shared on <a href="https://xeno-canto.org/species/Melopsittacus-undulatus" target="_blank" rel="noopener">xeno-canto.org</a> under each recordist's Creative Commons license: Marc Anderson (XC134241, XC172266, XC335524, XC593111, XC594060, XC594061, XC594062, XC597623, XC609245). Budgie singing and chirps by tomattka and a passing flock by diarchangeli, Freesound (CC0); thank you.</p>
+  <p class="small muted" id="credits">Every sound is a real budgie: your own bird, from your videos (most of Perchy's chirps are her own chirp, with her quick scratchy burst mixed in, varied a little each time), and wild budgies cut from recordings shared on <a href="https://xeno-canto.org/species/Melopsittacus-undulatus" target="_blank" rel="noopener">xeno-canto.org</a> under each recordist's Creative Commons license: Marc Anderson (XC134241, XC172266, XC335524, XC593111, XC594060, XC594061, XC594062, XC597623, XC609245). Perchy's built-in talking is made from short pieces of a budgie's warble shaped into words. Budgie singing and chirps by tomattka and a passing flock by diarchangeli, Freesound (CC0); thank you.</p>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 
