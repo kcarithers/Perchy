@@ -50,6 +50,8 @@ a{color:inherit}
 .stage{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 body.solo .stage,body.solo #stage,body.solo .solo-btn{touch-action:none}
 .solo-btn{transition:transform .7s linear,background .7s linear}.solo-btn.holding{transform:scale(1.35);background:rgba(190,60,40,.8)}
+.stage .xbird{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+body.flock2:not(.solo) #stage{aspect-ratio:1/1}body.flock3:not(.solo) #stage{aspect-ratio:4/3}
 .stage .cap{pointer-events:none;position:absolute;left:10px;bottom:10px;line-height:1.3;font-size:.86rem;font-weight:700;color:#fff;background:rgba(16,28,18,.55);padding:5px 11px;border-radius:999px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .stage .solo-btn{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(16,28,18,.45);color:#fff;font-size:1.1rem;cursor:pointer;line-height:1}
 .stage .hiddenmsg{position:absolute;inset:0;display:grid;place-items:center;line-height:1.4;color:#1b281d;font-weight:700}
@@ -186,6 +188,10 @@ label.field{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
           <label class="field" for="birdPick">Common variety<select id="birdPick"></select></label>
           <label class="field" for="myPick">Your saved birds<select id="myPick"></select></label>
         </div>
+        <div data-topic="bird" class="pickrow">
+          <label class="field" for="flockN">Birds on screen<select id="flockN"><option value="1">1 bird</option><option value="2">2 birds</option><option value="3">3 birds</option></select></label>
+          <label class="field" for="flockCur" id="flockCurBox" hidden>You are changing<select id="flockCur"></select></label>
+        </div>
         <h3 data-topic="bird" class="picklabel">Cere colour (the band above the beak)</h3>
         <div data-topic="bird" class="bgchips" id="cereChips">
           <button type="button" data-c="#5b86d8" style="background:#5b86d8" aria-label="Blue" title="Blue"></button>
@@ -312,7 +318,7 @@ window.PERCHY_SOUNDS = {"calls":[{"id":0,"xc":"609245","kind":"chirp","dur":0.36
 // body, head, wing or tail whose shape and colours come from a handful of settings (the "spec"). Every frame the
 // skeleton is posed, each feather is turned to follow it, lit, and painted back to front. Because the pose is driven
 // by springs, every movement has real in-between frames: nothing ever jumps from one picture to another.
-const Bird = (() => {
+const makeBird = () => {
   const PI = Math.PI, RAD = PI / 180;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -473,7 +479,7 @@ const Bird = (() => {
   const BONE = {body: 0, head: 1, jaw: 2, neck: 3, tail: 4, wingR: 5, wingL: 6};
   function build() {
     const r = rng(20261126), B = clamp(spec.build, 0, 1), list = [], TL = clamp(spec.tailLen, 0.6, 1.4); CAP = clamp(spec.cap, 0, 1);
-    const add = (bone, f, w, l, mat, o) => list.push(Object.assign({bone, x: f.p[0], y: f.p[1], z: f.p[2], nx: f.n[0], ny: f.n[1], nz: f.n[2], tx: f.t[0], ty: f.t[1], tz: f.t[2], w, l, m: MATS[mat], v: Math.floor(r() * V), kind: 0, anchor: 0.22, lift: 0.14, fl: 1, br: 0, ph: r() * 6.283, ao: 1, bias: 0, fan: 0, two: 0, a: 1}, o || {}));
+    const hatCut = [].concat(WEAR[spec.wear] || []).some(q => q.under), add = (bone, f, w, l, mat, o) => { const it = Object.assign({bone, x: f.p[0], y: f.p[1], z: f.p[2], nx: f.n[0], ny: f.n[1], nz: f.n[2], tx: f.t[0], ty: f.t[1], tz: f.t[2], w, l, m: MATS[mat], v: Math.floor(r() * V), kind: 0, anchor: 0.22, lift: 0.14, fl: 1, br: 0, ph: r() * 6.283, ao: 1, bias: 0, fan: 0, two: 0, a: 1}, o || {}); if (hatCut && bone === 1 && it.kind < 2) { const dy = it.y - 12.4, dz = it.z + 1.6, ly = dy * 0.9877 - dz * 0.1564, lz = dy * 0.1564 + dz * 0.9877; if (ly > 0.3 && Math.hypot(it.x / 0.93, lz / 1.04) < 9.6) return; } list.push(it); };   // under a hat the top of the skull is left bare, so no feather can show through the hat
     // body: rows of feathers from the neck down to the rump
     const shoulderF = [];
     for (let t = 1.03; t > -0.035;) {
@@ -587,7 +593,7 @@ const Bird = (() => {
     }
     for (const sgn of [1, -1]) { const e = headFrame(57 * RAD, sgn * 72 * RAD, 1.5); add(1, e, 1, 1, 'spot', {kind: 2, bias: 2.5, lift: 0, fl: 0.4, side: sgn}); }
     add(1, {p: [0, -5, 16.5], n: [0, 0, 1], t: [0, -1, 0]}, 1, 1, 'spot', {kind: 3, bias: 7, lift: 0, fl: 0, two: 1});
-    if (WEAR[spec.wear]) { const bs = new Set([].concat(WEAR[spec.wear]).map(q => q.bone ?? 1)); for (const wb of bs) for (const fr of [0, 1]) add(wb, wb === 1 ? {p: [0, 14, -1], n: [0, 1, 0], t: [0, 0, 1]} : bodyFrame(0.86, 0, 2, 0.5), 1, 1, 'spot', {kind: 4, bias: fr ? (wb === 1 ? 22 : 34) : -22, lift: 0, fl: 0, two: 1, wf: fr, wb}); }   // something worn on the head: its far side is drawn before the head's feathers and its near side after them     // the beak, drawn as one smooth piece
+    if (WEAR[spec.wear]) { const bs = new Set([].concat(WEAR[spec.wear]).map(q => q.bone ?? 1)); for (const wb of bs) for (const fr of [0, 1]) add(wb, wb === 1 ? {p: [0, 14, -1], n: [0, 1, 0], t: [0, 0, 1]} : bodyFrame(0.86, 0, 2, 0.5), 1, 1, 'spot', {kind: 4, bias: fr ? (wb === 1 ? 30 : 60) : -22, lift: 0, fl: 0, two: 1, wf: fr, wb}); }   // something worn on the head: its far side is drawn before the head's feathers and its near side after them     // the beak, drawn as one smooth piece
     // the back of the head is skin, not a shell: feathers low on the nape follow the head only part-way, so the neck bends and stretches
     for (const f of list) if (f.bone === 1 && (f.kind === 0 || f.m === MATS.faceU)) {
       const pale = f.m === MATS.face || f.m === MATS.faceU || f.m === MATS.cheek, w = lerp(1, sstep(74, 102, f.y * HS + HC[1]), pale ? sstep(-3, -10, f.z) : sstep(3, -7, f.z));   // the face itself stays in one piece
@@ -614,6 +620,7 @@ const Bird = (() => {
   const FAST = {byaw: 0, broll: 0, hyaw: 0, hroll: 0, tyaw: 0, bx: 0};   // quick shakes and wags, added straight onto the pose (the springs would swallow anything this fast)
   let foreUntil = 0;
   let tlag = 0, tailBend = 0, mood = 'relaxed', moodUntil = 8, moodAt = 0, sleptAt = 0, heard = 0, heardAt = -99, tuckSide = 0;
+  let overlay = false, slotI = 0, slotN = 1, home = 0;        // a companion is drawn on its own clear layer over the first bird's picture; each bird has its own stretch of branch
   let near = 0, drift = false, zoomT = 0, nextDrift = 12;      // how close the bird is to the camera: 0 is the whole bird, 1 is head and shoulders filling the view
   let roam = 34;                                                // how far along the branch the bird may wander
 
@@ -990,29 +997,31 @@ const Bird = (() => {
     const party = mk(48, 8, (u, v) => { const q = cone(u, v); return place(q[0], q[1], q[2], Math.sin(q[3]), 0.42, Math.cos(q[3])); },
       (u, v) => v < 0.07 ? [246, 240, 228] : (Math.floor((u + v * 0.45) * 8) % 2 ? [232, 78, 96] : [250, 214, 92]), {gems: [{p: place(0, HH + 0.8, 0, 0, 1, 0), r: 2.3, c: [246, 240, 228], soft: 1, top: 1}], spec: 0.15});
     // a shape turned on a lathe (hats): pf(u, v) gives [x, y, z] before it is set on the head; normals come from the surface itself
-    const lathe = (nu, nv, pf, col, extra) => { const e = 0.004, m = mk(nu, nv, (u, v) => { const v0 = clamp(v, e, 1 - e), q = pf(u, v), a = sub(pf(u + e, v0), pf(u - e, v0)), b = sub(pf(u, v0 + e), pf(u, v0 - e)), n = norm(cross(b, a)); return place(q[0], q[1], q[2], n[0], n[1], n[2]); }, col, extra); return m; };
+    const HD = 1.2, placeH = (x, y, z, nx, ny, nz) => place(x, y - HD, z + 0.4, nx, ny, nz);   // hats are pulled down onto the head
+    const lathe = (nu, nv, pf, col, extra) => { const e = 0.004, m = mk(nu, nv, (u, v) => { const v0 = clamp(v, e, 1 - e), q = pf(u, v), a = sub(pf(u + e, v0), pf(u - e, v0)), b = sub(pf(u, v0 + e), pf(u, v0 - e)), n = norm(cross(a, b)); return placeH(q[0], q[1], q[2], n[0], n[1], n[2]); }, col, extra); return m; };
     const seg = (v, pts) => { let i = 0; while (i < pts.length - 2 && v > pts[i + 1][0]) i++; const a = pts[i], b = pts[i + 1], k = clamp((v - a[0]) / (b[0] - a[0]), 0, 1); return [lerp(a[1], b[1], k), lerp(a[2], b[2], k)]; };
     // an old-time fedora: snap brim, black band, creased top
-    const FP = [[0, 9.0, 0.5], [0.12, 16.2, 0.2], [0.14, 16.4, 0.7], [0.3, 9.8, 1.1], [0.42, 9.6, 3.6], [0.72, 8.6, 9.6], [0.8, 7.6, 10.5], [1, 0.01, 10.7]];
+    const FP = [[0, 0.01, 1.4], [0.04, 9.0, 0.5], [0.12, 16.2, 0.2], [0.14, 16.4, 0.7], [0.3, 9.8, 1.1], [0.42, 9.6, 3.6], [0.72, 8.6, 9.6], [0.8, 7.6, 10.5], [1, 0.01, 10.7]];
     const fed = (u, v) => { const a = u * 2 * PI, q = seg(v, FP), r = q[0], out = clamp((r - 9.6) / 6.6, 0, 1), top = sstep(0.7, 1, v), x = Math.sin(a) * r * 0.93, z = Math.cos(a) * r * 1.04;
-      return [x, q[1] + out * out * (1.5 - 2.6 * Math.max(0, Math.cos(a))) - top * 2.1 * Math.exp(-x * x / 9) * sstep(-9, 2, z) - top * 1.1 * sstep(1, 8, z), z]; };
-    const fedora = lathe(64, 30, fed, (u, v) => v < 0.135 ? [34, 34, 40] : v >= 0.305 && v < 0.42 ? [16, 16, 20] : (v >= 0.42 && v < 0.74 && Math.floor(u * 64) % 4 === 0 ? [104, 104, 114] : [66, 66, 76]), {gems: [], spec: 0.1, under: 0.13});
+      return [x, q[1] + out * out * (1.1 - 2.2 * Math.max(0, Math.cos(a))) - top * 2.1 * Math.exp(-x * x / 9) * sstep(-9, 2, z) - top * 1.1 * sstep(1, 8, z), z]; };
+    const fedora = lathe(64, 30, fed, (u, v) => v < 0.04 ? [12, 12, 15] : v < 0.135 ? [34, 34, 40] : v >= 0.305 && v < 0.42 ? [16, 16, 20] : (v >= 0.42 && v < 0.74 && Math.floor(u * 64) % 4 === 0 ? [104, 104, 114] : [66, 66, 76]), {gems: [], spec: 0.1, under: 0.3});
     // a witch's hat: wide brim, tall crooked point, orange band and a gold buckle
-    const WH = 25, WP = [[0, 9.0, 0.5], [0.12, 18, 0.1], [0.14, 18.2, 0.6], [0.3, 9.6, 1.2], [0.4, 8.6, 4.2], [1, 0.05, WH]];
+    const WH = 25, WP = [[0, 0.01, 1.4], [0.04, 9.0, 0.5], [0.12, 18, 0.1], [0.14, 18.2, 0.6], [0.3, 9.6, 1.2], [0.4, 8.6, 4.2], [1, 0.05, WH]];
     const wit = (u, v) => { const a = u * 2 * PI, q = seg(v, WP), k = clamp((q[1] - 4) / (WH - 4), 0, 1), out = clamp((q[0] - 9.6) / 8.4, 0, 1); return [Math.sin(a) * q[0] * 0.93 + 5.5 * k * k, q[1] - 2.5 * k * k * k + out * out * (0.6 + 1.2 * Math.sin(a * 3 + 1)), Math.cos(a) * q[0] * 1.04 - 7 * k * k * k]; };
-    const witch = lathe(56, 30, wit, (u, v) => v < 0.135 ? [22, 18, 30] : v >= 0.305 && v < 0.4 ? [236, 122, 32] : [44, 36, 58], {gems: [{p: place(0, 2.7, 9.9, 0, 0.2, 1), r: 1.9, c: [240, 196, 70]}, {p: place(0, 2.7, 10.3, 0, 0.2, 1), r: 0.95, c: [236, 122, 32], soft: 1}], spec: 0.12, under: 0.13});
+    const witch = lathe(56, 30, wit, (u, v) => v < 0.04 ? [10, 8, 14] : v < 0.135 ? [22, 18, 30] : v >= 0.305 && v < 0.4 ? [236, 122, 32] : [44, 36, 58], {gems: [{p: placeH(0, 2.7, 9.9, 0, 0.2, 1), r: 1.9, c: [240, 196, 70]}, {p: placeH(0, 2.7, 10.3, 0, 0.2, 1), r: 0.95, c: [236, 122, 32], soft: 1}], spec: 0.12, under: 0.3});
     // dark glasses: a lens over each eye, a bridge over the cere and arms running back
-    const shades = [];
+    const shades = [], GOLD = [226, 178, 62];
     for (const sg of [1, -1]) {
-      const e = headFrame(57 * RAD, sg * 72 * RAD, 1.5), n = e.n, t = norm(sub(e.t, n.map(c => c * (e.t[0] * n[0] + e.t[1] * n[1] + e.t[2] * n[2])))), b = cross(n, t), c0 = [e.p[0] + n[0] * 1.7, e.p[1] + n[1] * 1.7 + 0.5, e.p[2] + n[2] * 1.7];
-      shades.push(mk(28, 5, (u, v) => { const a = u * 2 * PI, r = 5.0 * v, ca = Math.cos(a) * 1.12, sa = Math.sin(a) * 0.9, d = 0.9 * (1 - v * v), w = 0.55 * v; return [c0[0] + r * (ca * t[0] + sa * b[0]) + n[0] * d, c0[1] + r * (ca * t[1] + sa * b[1]) + n[1] * d, c0[2] + r * (ca * t[2] + sa * b[2]) + n[2] * d, ...norm([n[0] + w * (ca * t[0] + sa * b[0]), n[1] + w * (ca * t[1] + sa * b[1]), n[2] + w * (ca * t[2] + sa * b[2])])]; },
-        (u, v) => v > 0.78 ? [26, 26, 30] : [8, 9, 14], {gems: [], spec: 0.9}));
-      shades.push(mk(14, 1, (u, v) => { const f = headFrame(lerp(60, 128, u) * RAD, sg * lerp(66, 80, u) * RAD, 2.6 - 1.2 * u); return [f.p[0], f.p[1] + 1.6 + (v - 0.5) * 1.5, f.p[2], ...f.n]; }, () => [22, 22, 26], {gems: [], spec: 0.5, flat: 1}));
+      const e = headFrame(55 * RAD, sg * 70 * RAD, 1.5), n = norm([e.n[0] * 0.8, e.n[1] * 0.8 + 0.05, e.n[2] * 0.8 + 0.42]), t = norm(cross([0, 1, 0], n)), b = cross(n, t), c0 = [e.p[0] + e.n[0] * 2.6, e.p[1] + e.n[1] * 2.6 + 0.2, e.p[2] + e.n[2] * 2.6 + 0.8];
+      const sh = a => { const ca = Math.cos(a), sa = Math.sin(a); return 1 / Math.pow(Math.pow(Math.abs(ca) / 5.6, 3) + Math.pow(Math.abs(sa) / (sa > 0 ? 3.6 : 4.6), 3), 1 / 3); };   // a rounded, slightly teardrop lens, wider than tall
+      shades.push(mk(32, 6, (u, v) => { const a = u * 2 * PI, r = sh(a) * v, ca = Math.cos(a), sa = Math.sin(a), w = 0.12 * v; return [c0[0] + r * (ca * t[0] + sa * b[0]), c0[1] + r * (ca * t[1] + sa * b[1]), c0[2] + r * (ca * t[2] + sa * b[2]), ...norm([n[0] + w * (ca * t[0] + sa * b[0]), n[1] + w * (ca * t[1] + sa * b[1]), n[2] + w * (ca * t[2] + sa * b[2])])]; },
+        (u, v) => { if (v > 0.8) return GOLD; const a = u * 2 * PI, x = Math.cos(a) * v * sg, y = Math.sin(a) * v, gl = Math.abs(x * 0.7 + y - 0.25) < 0.1 && v < 0.7; return gl ? [150, 164, 190] : mixc([12, 14, 22], [58, 42, 32], clamp(0.5 - y * 0.9, 0, 1)); }, {gems: [], spec: 0.5, flat: 1, two: 1}));
+      shades.push(mk(14, 1, (u, v) => { const f = headFrame(lerp(66, 126, u) * RAD, sg * lerp(68, 80, u) * RAD, 2.8 - 1.6 * u); return [f.p[0], f.p[1] + 2.4 + (v - 0.5) * 0.9, f.p[2], ...f.n]; }, () => GOLD, {gems: [], spec: 0.6, flat: 1}));
     }
-    shades.push(mk(16, 1, (u, v) => { const f = headFrame(lerp(46, 40, Math.sin(u * PI)) * RAD, lerp(-62, 62, u) * RAD, 1.2); return [f.p[0], f.p[1] + (v - 0.5) * 1.5, f.p[2], ...f.n]; }, () => [22, 22, 26], {gems: [], spec: 0.5, flat: 1}));
+    for (const dy of [0, 2.2]) shades.push(mk(16, 1, (u, v) => { const f = headFrame(lerp(44, 37 - dy * 2.2, Math.sin(u * PI)) * RAD, lerp(-58, 58, u) * RAD, 1.6); return [f.p[0], f.p[1] + dy * 0.5 + (v - 0.5) * 0.8, f.p[2] + 0.6, ...f.n]; }, () => GOLD, {gems: [], spec: 0.6, flat: 1}));
     // a heavy gold chain round the neck with a medallion on the chest
-    const beads = [], NB = 46; for (let k = 0; k < NB; k++) { const ph = (k + 0.5) / NB * 2 * PI - PI, c = 0.5 + 0.5 * Math.cos(ph), f = bodyFrame(lerp(1.0, 0.8, c * c), ph, 3.2, 0.5); beads.push({p: [...f.p, ...f.n], r: 1.25, c: [236, 186, 62]}); }
-    { const f = bodyFrame(0.765, 0, 4.2, 0.5); beads.push({p: [...f.p, ...f.n], r: 3.6, c: [240, 190, 60]}, {p: [f.p[0], f.p[1], f.p[2] + 0.6, ...f.n], r: 2.2, c: [206, 150, 40]}); }
+    const beads = [], NB = 54; for (let k = 0; k < NB; k++) { const ph = (k + 0.5) / NB * 2 * PI - PI, c = 0.5 + 0.5 * Math.cos(ph), f = bodyFrame(lerp(1.0, 0.74, c * c), ph, 2.4 + 2.8 * c, 0.5); if (Math.abs(ph) < 1.45) beads.push({p: [...f.p, ...f.n], r: 1.9, c: k % 2 ? [246, 196, 52] : [222, 160, 30], ol: 1}); }
+    { const f = bodyFrame(0.69, 0, 6.5, 0.5); beads.push({p: [...f.p, ...f.n], r: 5.6, c: [246, 198, 56], ol: 1, top: 1}, {p: [f.p[0], f.p[1], f.p[2] + 0.6, ...f.n], r: 4.3, c: [226, 166, 34], top: 1, txt: '$'}); }
     const chain = {nu: 0, nv: 0, v: [], w: new Float32Array(0), gems: beads, bone: 0, spec: 0};
     return {crown, party, fedora, witch, shades, gangster: shades.concat([chain])};
   })();
@@ -1029,7 +1038,7 @@ const Bird = (() => {
       const W = ms.nv + 1;
       for (let i = 0; i < ms.nu; i++) for (let j = 0; j < ms.nv; j++) {
         const a = i * W + j, bq = a + 1, c = a + W + 1, d = a + W, nz = (w[a * 4 + 3] + w[c * 4 + 3]) / 2, near = nz >= 0, z = (w[a * 4 + 2] + w[c * 4 + 2]) / 2;
-        let fr = near; if (ms.flat) { if (!near) continue; } else if (ms.under) { if (!near) continue; fr = !((j + 0.5) / ms.nv < ms.under && z < zc); }   // the underside of a brim on the far side belongs behind the head
+        let fr = near; if (ms.flat) { if (!near && !ms.two) continue; } else if (ms.under) { if (!near) continue; const vv = (j + 0.5) / ms.nv; fr = !(vv < 0.04 || (vv < ms.under && z < zc)); }   // the dark inside of the hat also sits behind the head   // the underside of a brim on the far side belongs behind the head
         if (fr !== !!front) continue; if (!near && !ms.open && !ms.flat) continue;
         const v = ms.v[a], n = N(v), sg = near ? 1 : -1, lit = Math.pow(0.5 + 0.5 * sg * (n[0] * LX + n[1] * LY + n[2] * LZ), 0.9), sp = near ? Math.pow(Math.max(0, (n[0] * HX + n[1] * HY + n[2] * HZ) / hl), 18) : 0;
         const base = near || !ms.inner ? ms.col(i / ms.nu, j / ms.nv) : ms.inner, cc = mixc(shade(base, (0.3 + 0.75 * lit) * (near ? 1 : 0.8)), [255, 250, 226], sp * ms.spec);
@@ -1040,10 +1049,12 @@ const Bird = (() => {
     g.setTransform(1, 0, 0, 1, 0, 0); g.lineJoin = 'round'; g.lineWidth = Math.max(0.5, 0.1 * ss);
     for (const q of wq) { const w = q.w; g.fillStyle = g.strokeStyle = q.col; g.beginPath(); g.moveTo(w[q.a * 4], w[q.a * 4 + 1]); g.lineTo(w[q.b * 4], w[q.b * 4 + 1]); g.lineTo(w[q.c * 4], w[q.c * 4 + 1]); g.lineTo(w[q.d * 4], w[q.d * 4 + 1]); g.closePath(); g.fill(); g.stroke(); }
     for (const ms of [].concat(parts)) { if ((ms.bone ?? 1) !== bone) continue; for (const jm of ms.gems) {                                   // pearls, stones, chain links and the like: little shaded beads
-      const n = N(jm.p), near = jm.top ? true : n[2] >= (bone === 1 ? 0 : -0.25); if (near !== !!front) continue; if (!near && bone !== 1) continue;
+      const n = N(jm.p), near = jm.top ? n[2] >= -0.5 || bone === 1 : n[2] >= (bone === 1 ? 0 : -0.25); if (near !== !!front) continue; if (!near && bone !== 1) continue;
       const q = P(jm.p), r = jm.r * HS * ss, gr = g.createRadialGradient(q[0] - r * 0.3, q[1] - r * 0.35, r * 0.05, q[0], q[1], r);
       gr.addColorStop(0, css(mixc(jm.c, [255, 255, 255], jm.soft ? 0.3 : 0.75), 1)); gr.addColorStop(0.35, css(jm.c, 1)); gr.addColorStop(1, css(shade(jm.c, near ? 0.55 : 0.4), 1));
       g.fillStyle = gr; g.beginPath(); g.arc(q[0], q[1], r, 0, 7); g.fill();
+      if (jm.ol) { g.strokeStyle = 'rgba(70,40,6,0.85)'; g.lineWidth = Math.max(0.6, 0.32 * ss); g.stroke(); }
+      if (jm.txt) { g.fillStyle = 'rgba(92,56,8,0.95)'; g.font = '700 ' + (r * 1.55) + 'px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(jm.txt, q[0], q[1] + r * 0.06); }
     } }
   }
   const quads = []; let UA = 0, UC = 1, US = 0; const UH = [3.4, 13.0], upr = (y, z) => { const dy = y - UH[0], dz = z - UH[1]; return [UH[0] + dy * UC + dz * US, UH[1] - dy * US + dz * UC]; };
@@ -1207,24 +1218,28 @@ const Bird = (() => {
   function draw() {
     const an = ch.angle.x * RAD;
     g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-    const bs = Math.max(cw, ch_) * (1.15 + 0.3 * zoomK); g.drawImage(bgC, (cw - bs) / 2, (ch_ - bs) / 2 + 0.06 * zoomK * ch_, bs, bs);
+    if (overlay) g.clearRect(0, 0, cw, ch_); else { const bs = Math.max(cw, ch_) * (1.15 + 0.3 * zoomK); g.drawImage(bgC, (cw - bs) / 2, (ch_ - bs) / 2 + 0.06 * zoomK * ch_, bs, bs); }
     pose(); const n = project();
     let split = 0; while (split < n && depth[order[split]] < -1.5) split++;
     drawItems(0, split);
     g.setTransform(Math.cos(an) * sc, -Math.sin(an) * sc, Math.sin(an) * sc, Math.cos(an) * sc, cx, cy);
-    g.drawImage(branchC.c, -branchC.L / 2, -branchC.H / 2 + RB, branchC.L, branchC.H);
+    if (!overlay) g.drawImage(branchC.c, -branchC.L / 2 - home, -branchC.H / 2 + RB, branchC.L, branchC.H);
     const sh = g.createRadialGradient(ch.perch.x, 2, 0, ch.perch.x, 2, 34 * spec.size); sh.addColorStop(0, 'rgba(24,16,22,' + (0.42 * (1 - clamp(FLY.y / 30, 0, 1))).toFixed(3) + ')'); sh.addColorStop(1, 'rgba(24,16,22,0)');
-    g.save(); g.beginPath(); g.rect(-branchC.L / 2, 0.4, branchC.L, RB * 2 - 0.6); g.clip(); g.fillStyle = sh; g.scale(1, 0.5); g.fillRect(ch.perch.x - 60, -20, 120, 80); g.restore();
+    g.save(); g.beginPath(); g.rect(-750, 0.4, 1500, RB * 2 - 0.6); g.clip(); g.fillStyle = sh; g.scale(1, 0.5); g.fillRect(ch.perch.x - 60, -20, 120, 80); g.restore();
     if (FLY.y < 3) { drawLegs(); drawToes(); } drawItems(split, n); if (FLY.y < 3) { drawShanks(); drawToes(true); }      // the feet and lower legs stand clear in front of the belly feathers
     g.setTransform(1, 0, 0, 1, 0, 0);
-    if (ch.dim.x > 0.01) { g.fillStyle = 'rgba(8,12,34,' + (0.46 * ch.dim.x).toFixed(3) + ')'; g.fillRect(0, 0, cw, ch_); }
+    if (ch.dim.x > 0.01) { if (overlay) g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(8,12,34,' + (0.46 * ch.dim.x).toFixed(3) + ')'; g.fillRect(0, 0, cw, ch_); g.globalCompositeOperation = 'source-over'; }
   }
   function resize() {
     const dpr = Math.min(2, window.devicePixelRatio || 1) * quality, w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
     if (w && h && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; }
     cw = cv.width; ch_ = cv.height; sc = Math.min(cw / 118, ch_ / 192); cx = cw / 2; cy = ch_ * 0.775;
-    roam = clamp(cw / sc / 2 - 44, 4, 60);
-    const k = ease(clamp(ch.zoom.x, 0, 1));                      // close up, the view grows about the head and chest, and follows the bird along the branch
+    roam = clamp(cw / sc / 2 - 44, 4, 60); home = 0;
+    if (slotN > 1) {                                             // several birds share the branch: each keeps to its own stretch, and all shrink a little if the picture is narrow
+      sc = Math.min(sc, cw / (slotN * 52 + 16)); const slot = Math.min(84, (cw / sc - 16) / slotN), an = ch.angle.x * RAD; home = (slotI - (slotN - 1) / 2) * slot; roam = clamp(slot / 2 - 25, 1.5, 30);
+      cx += home * Math.cos(an) * sc; cy -= home * Math.sin(an) * sc;
+    }
+    const k = slotN > 1 ? 0 : ease(clamp(ch.zoom.x, 0, 1));                      // close up, the view grows about the head and chest, and follows the bird along the branch
     if (k > 0.001) { const z = 1 + 1.7 * k; sc *= z; cx = cw / 2 - k * ch.perch.x * sc * spec.size; cy = lerp(0.775, 0.5, k) * ch_ + (84 + ({party: 15, witch: 22, shades: 0, gangster: 0}[spec.wear] ?? (WEAR[spec.wear] ? 9 : 0))) * k * spec.size * sc; }   // close up, leave room for whatever is worn on the head
     zoomK = k;
   }
@@ -1244,8 +1259,9 @@ const Bird = (() => {
   return {
     PRESETS, DEFAULT,
     get mood() { return mood; },
-    init(canvas, opts) { cv = canvas; g = cv.getContext('2d'); getEnv = opts.getEnv; paintBg(); paintBranch(); setSpec(opts.spec || spec); branchAngle = opts.angle || 0; ch.angle.x = ch.angle.t = branchAngle; lively = opts.lively || 1; near = zoomT = ch.zoom.x = clamp(+opts.near || 0, 0, 1); drift = !!opts.drift; ch.hyaw.x = 124; ch.hpitch.x = 16; ch.hy.x = -5; },
+    init(canvas, opts) { cv = canvas; g = cv.getContext('2d'); getEnv = opts.getEnv; overlay = !!opts.overlay; if (!overlay) { paintBg(); paintBranch(); } setSpec(opts.spec || spec); branchAngle = opts.angle || 0; ch.angle.x = ch.angle.t = branchAngle; lively = opts.lively || 1; near = zoomT = ch.zoom.x = clamp(+opts.near || 0, 0, 1); drift = !!opts.drift; ch.hyaw.x = 124; ch.hpitch.x = 16; ch.hy.x = -5; },
     setSpec, getSpec: () => Object.assign({}, spec),
+    setPlace(i, n) { slotI = i; slotN = Math.max(1, n); },
     setBg(c) { bgCol = /^#[0-9a-f]{6}$/i.test(c || '') ? c : ''; paintBg(); }, setAngle(a) { branchAngle = clamp(+a || 0, -30, 30); }, setLively(l) { lively = clamp(+l || 1, 0.4, 2); }, setNear(n) { near = clamp(+n || 0, 0, 1); zoomT = near; nextDrift = T + 10; }, setDrift(d) { drift = !!d; nextDrift = T + rr(6, 12); },
     setVisible(on) { visible = on; if (on && !raf && !manual) { last = 0; raf = requestAnimationFrame(frame); } },
     setAsleep(a) { if (a === asleep) return; asleep = a; act = null; queue = []; gq.length = 0; micro = null; freezeUntil = 0; if (a) { sleepSide = rnd() < 0.5 ? -1 : 1; sleptAt = T; tuckSide = rnd() < 0.5 ? 0 : 1; } else { setMood('relaxed', rr(8, 14)); look(true); gaze.yaw = rr(-10, 10); nextIdle = T + 1.2; queue.push(['shake']); nextBlink = T + 0.6; } },
@@ -1275,7 +1291,8 @@ const Bird = (() => {
       setGaze(y, p, r) { gq.length = 0; gaze.ext = 0; gaze.yaw = y; gaze.pitch = p; gaze.roll = r; held = true; queue = []; }, setBase(y) { baseYaw = y; }, free() { held = false; nextLook = T; nextIdle = T + 1; }, count: () => NS
     }
   };
-})();
+};
+const Bird = makeBird(); Bird.make = makeBird;                  // the bird on the page, and a way to make companions for it
 
 // ---------- helpers ----------
 const $ = s => document.querySelector(s);
@@ -2017,7 +2034,7 @@ $('#phraseHigh').onchange = async e => {
 };
 renderPhrases(); loadPhrases();
 bind('#quietOn', 'quiet', on => { setStatus(); toast(on ? 'Perchy will stay quiet from 8:30 PM to 7 AM' : 'Perchy will make sounds at any hour'); });
-const showBird = on => { $('#hiddenMsg').hidden = on; $('#stage').style.visibility = on ? 'visible' : 'hidden'; Bird.setVisible(on); };
+const showBird = on => { $('#hiddenMsg').hidden = on; $('#stage').style.visibility = on ? 'visible' : 'hidden'; document.querySelectorAll('.xbird').forEach(c => { c.style.visibility = on ? 'visible' : 'hidden'; }); Bird.setVisible(on); };
 bind('#showBird', 'show', showBird);
 // Full screen: fill the window with just the bird, and ask the browser for true full screen where it allows it (iPhones do not)
 const stageBox = $('#stage').parentElement;
@@ -2150,40 +2167,41 @@ const SPEC_KEYS = ['body', 'face', 'marks', 'cheek', 'cere', 'markAmt', 'size', 
 function fillControls(sp) { document.querySelectorAll('#custom [data-k]').forEach(el => { el.value = sp[el.dataset.k]; }); $('#wearPick').value = sp.wear || ''; }
 const CERE0 = '#5b86d8';                                        // the cere is its own choice (blue unless you change it); a variety never changes it
 if (!/^#[0-9a-f]{6}$/i.test(st.cere || '')) { const mine = st.birds.find(b => b.id === st.bird); st.cere = mine && mine.cere ? mine.cere : CERE0; }
+let EB = Bird, es = st;                                         // the bird the designer is changing, and where its settings are kept (the first bird's are in st itself)
 function renderBirds() {
   for (const [sel, list, none] of [['#birdPick', Bird.PRESETS, 'Choose a variety'], ['#myPick', st.birds, st.birds.length ? 'Choose a saved bird' : 'None saved yet']]) {
-    const box = $(sel), here = !st.edited && list.some(b => b.id === st.bird); box.innerHTML = '';
+    const box = $(sel), here = !es.edited && list.some(b => b.id === es.bird); box.innerHTML = '';
     const o0 = document.createElement('option'); o0.value = ''; o0.textContent = none; o0.disabled = list.length > 0; box.append(o0);
     for (const b of list) { const o = document.createElement('option'); o.value = b.id; o.textContent = b.name; box.append(o); }
-    box.value = here ? st.bird : ''; box.classList.toggle('on', here); box.disabled = !list.length;
+    box.value = here ? es.bird : ''; box.classList.toggle('on', here); box.disabled = !list.length;
   }
-  const mine = st.birds.some(b => b.id === st.bird); $('#delBird').hidden = !mine;
-  document.querySelectorAll('#cereChips button').forEach(b => b.classList.toggle('on', b.dataset.c.toLowerCase() === st.cere.toLowerCase())); $('#cerePick').value = st.cere;
+  const mine = st.birds.some(b => b.id === es.bird); $('#delBird').hidden = !mine;
+  document.querySelectorAll('#cereChips button').forEach(b => b.classList.toggle('on', b.dataset.c.toLowerCase() === es.cere.toLowerCase())); $('#cerePick').value = es.cere;
 }
 function chooseBird(id) {
   const b = allBirds().find(x => x.id === id) || Bird.PRESETS[0], own = st.birds.includes(b);
-  const cur = st.spec || Bird.getSpec(), keep = {};
+  const cur = es.spec || EB.getSpec(), keep = {};
   if (!own && cur) for (const k of ['size', 'build', 'fluff', 'tailLen', 'barStart', 'cap', 'wear']) if (cur[k] !== undefined && !(k === 'wear' && b.wear)) keep[k] = cur[k];   // a variety changes colours only; size and shape stay as you set them
-  if (own && b.cere) st.cere = b.cere;                         // one of your own birds brings the cere it was saved with
-  st.bird = b.id; st.spec = Object.assign({}, b, keep, {cere: st.cere}); st.edited = false; Bird.setSpec(st.spec); fillControls(Bird.getSpec()); $('#birdName').value = own ? b.name : '';
-  $('#stage').setAttribute('aria-label', 'Perchy, a ' + b.name.toLowerCase() + ' budgie on a branch'); renderBirds(); save();
+  if (own && b.cere) es.cere = b.cere;                         // one of your own birds brings the cere it was saved with
+  es.bird = b.id; es.spec = Object.assign({}, b, keep, {cere: es.cere}); es.edited = false; EB.setSpec(es.spec); fillControls(EB.getSpec()); $('#birdName').value = own ? b.name : '';
+  if (es === st) $('#stage').setAttribute('aria-label', 'Perchy, a ' + b.name.toLowerCase() + ' budgie on a branch'); renderBirds(); save();
 }
 for (const sel of ['#birdPick', '#myPick']) $(sel).onchange = e => { if (e.target.value) chooseBird(e.target.value); };
-function setCere(c) { st.cere = c; st.spec = Object.assign({}, Bird.getSpec(), st.spec || {}, {cere: c}); Bird.setSpec(st.spec); renderBirds(); save(); }
+function setCere(c) { es.cere = c; es.spec = Object.assign({}, EB.getSpec(), es.spec || {}, {cere: c}); EB.setSpec(es.spec); renderBirds(); save(); }
 document.querySelectorAll('#cereChips button').forEach(b => { b.onclick = () => setCere(b.dataset.c); });
 $('#cerePick').oninput = e => setCere(e.target.value);
 let specT;
-$('#wearPick').onchange = e => { st.spec = Object.assign({}, Bird.getSpec(), st.spec || {}, {wear: e.target.value}); st.edited = true; Bird.setSpec(st.spec); renderBirds(); save(); };
+$('#wearPick').onchange = e => { es.spec = Object.assign({}, EB.getSpec(), es.spec || {}, {wear: e.target.value}); es.edited = true; EB.setSpec(es.spec); renderBirds(); save(); };
 document.querySelectorAll('#custom [data-k]').forEach(el => { el.oninput = () => {
-  const k = el.dataset.k; st.spec = Object.assign({}, Bird.getSpec(), st.spec || {}, {[k]: el.type === 'range' ? +el.value : el.value}); if (k === 'body' || k === 'face') st.spec.tail = '';
-  st.edited = true; clearTimeout(specT); specT = setTimeout(() => { Bird.setSpec(st.spec); renderBirds(); save(); }, 40);
+  const k = el.dataset.k; es.spec = Object.assign({}, EB.getSpec(), es.spec || {}, {[k]: el.type === 'range' ? +el.value : el.value}); if (k === 'body' || k === 'face') es.spec.tail = '';
+  es.edited = true; clearTimeout(specT); specT = setTimeout(() => { EB.setSpec(es.spec); renderBirds(); save(); }, 40);
 }; });
 $('#custBtn').onclick = () => { const open = $('#custom').hidden; $('#custom').hidden = !open; $('#custBtn').setAttribute('aria-expanded', String(open)); $('#custBtn').textContent = open ? 'Done' : 'Customize'; };
 $('#saveBird').onclick = () => {
-  const name = $('#birdName').value.trim() || 'My bird ' + (st.birds.length + 1), b = Object.assign({}, Bird.getSpec(), {name, id: 'my' + Date.now().toString(36)});
+  const name = $('#birdName').value.trim() || 'My bird ' + (st.birds.length + 1), b = Object.assign({}, EB.getSpec(), {name, id: 'my' + Date.now().toString(36)});
   st.birds.push(b); if (st.birds.length > 12) st.birds.shift(); chooseBird(b.id); toast(name + ' saved');
 };
-$('#delBird').onclick = () => { st.birds = st.birds.filter(b => b.id !== st.bird); chooseBird('sky'); };
+$('#delBird').onclick = () => { st.birds = st.birds.filter(b => b.id !== es.bird); chooseBird('sky'); };
 $('#lively').value = st.lively; $('#lively').oninput = e => { st.lively = +e.target.value; Bird.setLively(st.lively); save(); };
 function setBg(c) { st.bg = c; Bird.setBg(c); save(); document.querySelectorAll('#bgChips button').forEach(b => b.classList.toggle('on', (b.dataset.c || '') === c)); if (c) $('#bgPick').value = c; }
 document.querySelectorAll('#bgChips button').forEach(b => { b.onclick = () => setBg(b.dataset.c || ''); });
@@ -2205,9 +2223,47 @@ if (st.spec) st.spec.cere = st.cere;
 Bird.init($('#stage'), {getEnv: voiceEnv, spec: st.spec || Object.assign({}, allBirds().find(b => b.id === st.bird) || Bird.PRESETS[0], {cere: st.cere}), angle: st.angle, lively: st.lively, near: st.near, drift: st.drift !== false});
 setBg(st.bg || '');
 fillControls(Bird.getSpec()); renderBirds();
+
+// ---------- up to three birds ----------
+// Companions are whole birds of their own, each on a clear layer over the first bird's picture, with their own look, outfit and movements.
+// Sounds and listening belong to the first bird only.
+const FL = [Bird], FL_DEF = [{bird: 'green', wear: ''}, {bird: 'yellow', wear: ''}];
+if (!Array.isArray(st.slots)) st.slots = [];
+for (const k of ['setAngle', 'setLively', 'setAsleep', 'setVisible', 'listenUp']) { const o = Bird[k]; Bird[k] = (...a) => { o(...a); for (const b of FL.slice(1)) b[k](...a); }; }
+{ const o = Bird.notice; Bird.notice = () => { o(); for (const b of FL.slice(1)) setTimeout(() => b.notice(), 80 + Math.random() * 500); }; }
+{ const o = Bird.setNear; Bird.setNear = v => o(FL.length > 1 ? 0 : v); const d = Bird.setDrift; Bird.setDrift = v => d(FL.length > 1 ? false : v); }
+{ const o = Bird.touch; Bird.touch = (x, y) => { const n = FL.length; if (n < 2) return o(x, y); const u = (x + 1) / 2, i = Math.max(0, Math.min(n - 1, Math.floor(u * n))); (i ? FL[i].touch : o)((u * n - i - 0.5) * 2, y); }; }
+function slotFor(i) {
+  let sl = st.slots[i - 1];
+  if (!sl || !sl.spec) { const d = FL_DEF[i - 1], pr = Bird.PRESETS.find(b => b.id === d.bird) || Bird.PRESETS[i % Bird.PRESETS.length]; sl = st.slots[i - 1] = {bird: pr.id, cere: i === 1 ? CERE0 : '#d6a391', edited: false}; sl.spec = Object.assign({}, pr, {cere: sl.cere, wear: d.wear}); }
+  return sl;
+}
+function editBird(i) {
+  i = Math.max(0, Math.min(FL.length - 1, i | 0)); EB = FL[i]; es = i ? slotFor(i) : st;
+  $('#flockCur').value = String(i); fillControls(EB.getSpec()); const mine = st.birds.find(b => b.id === es.bird && !es.edited); $('#birdName').value = mine ? mine.name : ''; renderBirds();
+}
+function setFlock(n, quiet) {
+  n = Math.max(1, Math.min(3, n | 0)) || 1; st.count = n;
+  while (FL.length < n) {
+    const i = FL.length, cv = document.createElement('canvas'), b = Bird.make(); cv.className = 'xbird'; cv.setAttribute('aria-hidden', 'true'); (FL.length > 1 ? FL[FL.length - 1].cv : $('#stage')).after(cv);
+    b.cv = cv; b.init(cv, {getEnv: () => 0, spec: slotFor(i).spec, angle: st.angle, lively: st.lively, near: 0, drift: false, overlay: true}); FL.push(b);
+    if (awake) b.setAsleep(false); b.setVisible(st.show !== false && $('#stage').style.visibility !== 'hidden');
+  }
+  while (FL.length > n) { const b = FL.pop(); b.setVisible(false); b.cv.remove(); }
+  FL.forEach((b, i) => b.setPlace(i, n));
+  for (const b of FL.slice(1)) b.cv.style.visibility = $('#stage').style.visibility;
+  document.body.classList.toggle('flock2', n === 2); document.body.classList.toggle('flock3', n === 3);
+  Bird.setNear(st.near); Bird.setDrift(st.drift !== false); $('#near').disabled = $('#drift').disabled = n > 1;
+  $('#flockN').value = String(n); $('#flockCurBox').hidden = n < 2;
+  $('#flockCur').innerHTML = ''; for (let i = 0; i < n; i++) { const o = document.createElement('option'); o.value = String(i); o.textContent = 'Bird ' + (i + 1) + (n === 2 ? [' (left)', ' (right)'][i] : [' (left)', ' (middle)', ' (right)'][i]); $('#flockCur').append(o); }
+  editBird(Math.min(FL.indexOf(EB) < 0 ? 0 : FL.indexOf(EB), n - 1)); if (!quiet) save();
+}
+$('#flockN').onchange = e => setFlock(+e.target.value);
+$('#flockCur').onchange = e => editBird(+e.target.value);
+setFlock(st.count || 1, true);
 showBird(st.show); renderTiles(); setStatus();
 setInterval(tick, 1000);
-window.__perchy = {S, Mic, LIB, Bird, warble, sing, hush, songs: () => SONGS, addSong, chirpRun, reply, callOut, loadSounds, budgify, sayPhrase, phrases: () => PHRASES, out: () => voice, ctx: () => ctx, state: () => ({awake, streak, heard: S.n, answered: S.answered, lastCall: $('#lastCall').textContent, lastReply: $('#lastReply').textContent})};
+window.__perchy = {S, Mic, LIB, Bird, FL, setFlock, editBird, warble, sing, hush, songs: () => SONGS, addSong, chirpRun, reply, callOut, loadSounds, budgify, sayPhrase, phrases: () => PHRASES, out: () => voice, ctx: () => ctx, state: () => ({awake, streak, heard: S.n, answered: S.answered, lastCall: $('#lastCall').textContent, lastReply: $('#lastReply').textContent})};
 
 })();
 </script>
