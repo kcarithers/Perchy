@@ -373,7 +373,26 @@ const makeBird = () => {
     back: {yaw: 132, pitch: 10, roll: -20, hy: -1.5, hx: 2, byaw: -13, wing: 0, tyaw: 8, bp: -3},
     tail: {yaw: 128, pitch: 50, roll: -18, hy: -8, hx: 4, byaw: -22, wing: 0.1, tyaw: 34, bp: 6}
   };
+  const DMOVES = ['nod', 'look', 'wings', 'step', 'tilt', 'tail', 'turn', 'dip'], dhash = (a, b) => { const x = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return x - Math.floor(x); };
   const ACTS = {
+    // Dancing to music. The beat comes from the music's own clock, so every move lands on it. All the birds share one groove (a bounce on each beat,
+    // a sway over two); on top of it each bird picks its own move bar by bar, and on set bars they all do the same one together.
+    dance: {make(d) { gq.length = 0; gaze.yaw = 0; gaze.pitch = 0; gaze.roll = 0; gaze.ext = 1.2; return {dur: d.secs, beat: d.beat, seed: d.seed | 0, amp: d.amp || 1, lag: d.lag || 0, intro: d.intro || 0, home: ch.perch.t, last: d.last || 1e9}; },
+      run(a, p, o) {
+        const b = a.beat() + a.lag; if (b < 0) { o.hy += 1.5; o.crest = 1; return; }
+        const fb = b - Math.floor(b), bar = Math.floor(b / 4), intro = b < a.intro, A = a.amp * (intro ? 0.45 : 1), kb = Math.pow(1 - fb, 2.2), sn = Math.floor(b) % 2 ? kb : 0, s2 = Math.sin(PI * b), s4 = Math.sin(PI * b / 2);
+        o.by -= 3.4 * kb * A; o.hpitch += 9 * kb * A; o.hy += 1 - 1.2 * kb; o.broll += 6.5 * s2 * A; o.bx += 3 * s2 * A; o.tpitch += 5 * kb * A; o.tyaw -= 5 * s2 * A; o.crest = 0.7; o.lid = 0;
+        if (intro) return;
+        const uni = bar % 4 === 0 || bar >= a.last, mv = bar >= a.last ? 'wings' : uni ? ['turn', 'wings', 'tail', 'dip'][(bar >> 2) % 4] : DMOVES[Math.floor(dhash(a.seed, bar) * DMOVES.length)], sd = uni ? 1 : dhash(a.seed + 7, bar) < 0.5 ? -1 : 1;
+        if (mv === 'nod') { o.hpitch += 11 * kb * A; o.hy -= 1.6 * kb; }
+        else if (mv === 'look') { o.hyaw += sd * 44 * Math.tanh(3 * s4); o.hroll += 8 * s2; }
+        else if (mv === 'wings') { const w = (uni ? 0.62 : 0.5) * sn * A; if (uni) o.spR = o.spL = w; else if (Math.floor(b / 2) % 2 ? sd > 0 : sd < 0) o.spR = w; else o.spL = w; o.hy += 1.2 * sn; }
+        else if (mv === 'step') { o.perch = clamp(a.home + sd * 5 * Math.sin(PI * b / 2), -roam, roam); }
+        else if (mv === 'tilt') { o.hroll += sd * 20 * Math.tanh(2.5 * s2); o.hyaw += sd * 10 * s4; }
+        else if (mv === 'tail') { o.tfan = 0.9 * kb; o.tyaw += 16 * s2; o.tpitch += 9 * kb; o.bpitch += 3 * kb; }
+        else if (mv === 'turn') { o.byaw += sd * 28 * Math.tanh(2 * s4); o.hroll += sd * 6 * s2; }
+        else { o.by -= 3.2 * sn * A; o.bpitch += 9 * sn * A; o.hpitch -= 6 * sn; o.tfan = 0.5 * sn; }
+      } },
     // sidestepping: the feet do the walking (see the foot code); the head looks where it is going first
     shuffle: {make() { const dir = ch.perch.t > roam * 0.5 ? -1 : ch.perch.t < -roam * 0.5 ? 1 : (rnd() < 0.5 ? -1 : 1), steps = 1 + Math.floor(rnd() * 5), per = rr(0.4, 0.54), lens = []; let tot = 0; for (let i = 0; i < steps; i++) { const l = rr(4.6, 7.6) * (i === steps - 1 ? 0.7 : 1); lens.push(l); tot += l; } return {dur: 0.3 + steps * per, lead: 0.3 / (0.3 + steps * per), steps, dir, from: ch.perch.t, lens, pause: steps > 2 && rnd() < 0.35 ? 1 + Math.floor(rnd() * (steps - 2)) : -1}; },
       run(a, p, o) { const q = clamp((p - a.lead) / (1 - a.lead), 0, 1) * a.steps, i = Math.min(a.steps - 1, Math.floor(q)), f = q - i; let d = 0; for (let k = 0; k < i; k++) d += a.lens[k]; d += a.lens[i] * ease(clamp(f * 1.25, 0, 1));
@@ -970,6 +989,7 @@ const makeBird = () => {
     // turn the head toward a touched spot (x, y from -1 to 1 across the picture, measured from the bird's head) and perk up
     touch(x, y) { if (asleep || (act && act.name === 'fly')) return; if (act && act.name !== 'bob') act = null; queue = []; gq.length = 0; freezeUntil = 0; gaze.ext = 2; if (mood !== 'social') setMood('curious', rr(8, 14)); gaze.yaw = clamp(x * TOUCH_YAW, -78, 78); gaze.pitch = clamp(y * TOUCH_PITCH, -24, 30); gaze.roll = (x < 0 ? -1 : 1) * rr(6, 16); stillUntil = T + 1.3; sleekUntil = T + 1.6; nextLook = T + 1.5; nextIdle = Math.max(nextIdle, T + 2); ch.by.v += 18; },
     listenUp(sec) { if (asleep) return; gq.length = 0; gaze.ext = 2.5; gaze.yaw = (rnd() < 0.5 ? -1 : 1) * rr(30, 70); gaze.pitch = rr(-12, -2); gaze.roll = rr(-18, 18); stillUntil = Math.max(stillUntil, T + Math.min(sec, 2.5)); sleekUntil = T + sec; },
+    dance(d) { if (asleep || !d) return false; queue = []; micro = null; freezeUntil = 0; start('dance', d); return true; }, stopDance() { if (act && act.name === 'dance') { act = null; nextIdle = T + 1.5; } },
     actNow(type) { if (asleep || !ACTS[type]) return false; queue = []; start(type, type === 'bob' ? 1 : undefined); nextIdle = T + 6; return true; },
     startAct(type, now, energy) { if (!asleep && ACTS[type]) { if (act) queue = [[type, energy]]; else start(type, energy); } },
     test: {
