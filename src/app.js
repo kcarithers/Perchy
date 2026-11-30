@@ -867,8 +867,8 @@ stageBox.addEventListener('contextmenu', e => e.preventDefault());
 if (!Array.isArray(st.birds)) st.birds = [];
 if ({blue: 1, green: 1, yellow: 1}[st.bird]) st.bird = st.bird === 'blue' ? 'sky' : st.bird;   // names used by the earlier version
 const allBirds = () => [...Bird.PRESETS, ...st.birds];
-const SPEC_KEYS = ['body', 'face', 'marks', 'cheek', 'cere', 'markAmt', 'size', 'build', 'fluff', 'tailLen', 'barStart', 'cap'];
-function fillControls(sp) { document.querySelectorAll('#custom [data-k]').forEach(el => { el.value = sp[el.dataset.k]; }); }
+const SPEC_KEYS = ['body', 'face', 'marks', 'cheek', 'cere', 'markAmt', 'size', 'build', 'fluff', 'tailLen', 'barStart', 'cap', 'wear'];
+function fillControls(sp) { document.querySelectorAll('#custom [data-k]').forEach(el => { el.value = sp[el.dataset.k]; }); $('#wearPick').value = sp.wear || ''; }
 const CERE0 = '#5b86d8';                                        // the cere is its own choice (blue unless you change it); a variety never changes it
 if (!/^#[0-9a-f]{6}$/i.test(st.cere || '')) { const mine = st.birds.find(b => b.id === st.bird); st.cere = mine && mine.cere ? mine.cere : CERE0; }
 function renderBirds() {
@@ -884,7 +884,7 @@ function renderBirds() {
 function chooseBird(id) {
   const b = allBirds().find(x => x.id === id) || Bird.PRESETS[0], own = st.birds.includes(b);
   const cur = st.spec || Bird.getSpec(), keep = {};
-  if (!own && cur) for (const k of ['size', 'build', 'fluff', 'tailLen', 'barStart', 'cap']) if (cur[k] !== undefined) keep[k] = cur[k];   // a variety changes colours only; size and shape stay as you set them
+  if (!own && cur) for (const k of ['size', 'build', 'fluff', 'tailLen', 'barStart', 'cap', 'wear']) if (cur[k] !== undefined && !(k === 'wear' && b.wear)) keep[k] = cur[k];   // a variety changes colours only; size and shape stay as you set them
   if (own && b.cere) st.cere = b.cere;                         // one of your own birds brings the cere it was saved with
   st.bird = b.id; st.spec = Object.assign({}, b, keep, {cere: st.cere}); st.edited = false; Bird.setSpec(st.spec); fillControls(Bird.getSpec()); $('#birdName').value = own ? b.name : '';
   $('#stage').setAttribute('aria-label', 'Perchy, a ' + b.name.toLowerCase() + ' budgie on a branch'); renderBirds(); save();
@@ -894,6 +894,7 @@ function setCere(c) { st.cere = c; st.spec = Object.assign({}, Bird.getSpec(), s
 document.querySelectorAll('#cereChips button').forEach(b => { b.onclick = () => setCere(b.dataset.c); });
 $('#cerePick').oninput = e => setCere(e.target.value);
 let specT;
+$('#wearPick').onchange = e => { st.spec = Object.assign({}, Bird.getSpec(), st.spec || {}, {wear: e.target.value}); st.edited = true; Bird.setSpec(st.spec); renderBirds(); save(); };
 document.querySelectorAll('#custom [data-k]').forEach(el => { el.oninput = () => {
   const k = el.dataset.k; st.spec = Object.assign({}, Bird.getSpec(), st.spec || {}, {[k]: el.type === 'range' ? +el.value : el.value}); if (k === 'body' || k === 'face') st.spec.tail = '';
   st.edited = true; clearTimeout(specT); specT = setTimeout(() => { Bird.setSpec(st.spec); renderBirds(); save(); }, 40);

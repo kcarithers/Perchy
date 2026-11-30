@@ -194,6 +194,7 @@ label.field{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
           <button type="button" data-c="#e8dcd0" style="background:#e8dcd0" aria-label="Pale" title="Pale"></button>
           <label class="bgpick" title="Any colour">Other<input type="color" id="cerePick" value="#5b86d8" aria-label="Any cere colour"></label>
         </div>
+        <label class="field" data-topic="bird">Wearing<select id="wearPick"><option value="">Nothing</option><option value="crown">Crown</option><option value="party">Party hat</option></select></label>
         <div data-topic="bird" class="design" id="custom" hidden>
           <div class="swatches">
             <label>Body<input type="color" data-k="body"></label>
@@ -323,9 +324,10 @@ const Bird = (() => {
   const noise = (t, k) => Math.sin(t + k * 12.9898) * 0.5 + Math.sin(t * 2.17 + k * 78.233) * 0.3 + Math.sin(t * 4.31 + k * 37.719) * 0.2;
 
   // ----- what a bird is made of: every one of these can be changed in the app -----
-  const DEFAULT = {name: 'Sky blue', body: '#45bfe6', face: '#f7f7f3', marks: '#1d1d24', markAmt: 1, cheek: '#5a4fd0', cere: '#b98f66', tail: '', size: 1, build: 0.5, fluff: 0.25, tailLen: 1, barStart: 0.85, cap: 0};
+  const DEFAULT = {name: 'Sky blue', body: '#45bfe6', face: '#f7f7f3', marks: '#1d1d24', markAmt: 1, cheek: '#5a4fd0', cere: '#b98f66', tail: '', size: 1, build: 0.5, fluff: 0.25, tailLen: 1, barStart: 0.85, cap: 0, wear: ''};
   const PRESETS = [
     {id: 'sky', name: 'Sky blue', body: '#45bfe6', face: '#f7f7f3', cheek: '#5a4fd0', cere: '#b98f66'},
+    {id: 'queeny', name: 'Queeny (with crown)', body: '#45bfe6', face: '#f7f7f3', cheek: '#5a4fd0', cere: '#b98f66', wear: 'crown'},
     {id: 'green', name: 'Green', body: '#6cc83f', face: '#f6e254', cheek: '#5b52cc', cere: '#5b86d8'},
     {id: 'yellow', name: 'Yellow', body: '#f5dc48', face: '#f8e65c', cheek: '#f3f1ea', cere: '#d6a391', markAmt: 0.06, tail: '#f4eccb'},
     {id: 'cobalt', name: 'Cobalt', body: '#3f6fdc', face: '#f7f7f3', cheek: '#5b3fc4', cere: '#5b86d8'},
@@ -584,7 +586,8 @@ const Bird = (() => {
       const f = headFrame(dth * RAD, PI + sgn * dp * RAD, 1.2); add(1, f, 5.6 * (1 + 0.5 * CAP), 6 * (1 + 0.5 * CAP), 'spot', {kind: 1, anchor: 0.5, lift: 0, fl: 0.6, bias: 1.2, a: clamp(spec.markAmt * 4, 0, 1), th: 1});
     }
     for (const sgn of [1, -1]) { const e = headFrame(57 * RAD, sgn * 72 * RAD, 1.5); add(1, e, 1, 1, 'spot', {kind: 2, bias: 2.5, lift: 0, fl: 0.4, side: sgn}); }
-    add(1, {p: [0, -5, 16.5], n: [0, 0, 1], t: [0, -1, 0]}, 1, 1, 'spot', {kind: 3, bias: 7, lift: 0, fl: 0, two: 1});     // the beak, drawn as one smooth piece
+    add(1, {p: [0, -5, 16.5], n: [0, 0, 1], t: [0, -1, 0]}, 1, 1, 'spot', {kind: 3, bias: 7, lift: 0, fl: 0, two: 1});
+    if (WEAR[spec.wear]) for (const fr of [0, 1]) add(1, {p: [0, 14, -1], n: [0, 1, 0], t: [0, 0, 1]}, 1, 1, 'spot', {kind: 4, bias: fr ? 22 : -22, lift: 0, fl: 0, two: 1, wf: fr});   // something worn on the head: its far side is drawn before the head's feathers and its near side after them     // the beak, drawn as one smooth piece
     // the back of the head is skin, not a shell: feathers low on the nape follow the head only part-way, so the neck bends and stretches
     for (const f of list) if (f.bone === 1 && (f.kind === 0 || f.m === MATS.faceU)) {
       const pale = f.m === MATS.face || f.m === MATS.faceU || f.m === MATS.cheek, w = lerp(1, sstep(74, 102, f.y * HS + HC[1]), pale ? sstep(-3, -10, f.z) : sstep(3, -7, f.z));   // the face itself stays in one piece
@@ -892,6 +895,7 @@ const Bird = (() => {
       const i = order[q], f = S[i], o8 = i * 8, X = cx + scr[o8] * sc, Y = cy - scr[o8 + 1] * sc;
       if (f.kind === 2) { drawEye(f, X, Y, o8); continue; }
       if (f.kind === 3) { drawBeak(); continue; }
+      if (f.kind === 4) { drawWear(f.wf); continue; }
       let tx = scr[o8 + 2], ty = scr[o8 + 3], bx = scr[o8 + 4], by = scr[o8 + 5];
       const m = f.m, k = clamp(Math.round(scr[o8 + 6] * (K - 1) + (f.kind || f.bone === 1 ? 0 : (f.v - 1) * 0.35)), 0, K - 1), sx = (f.v * K + k) * (m.w + 2);
       if (f.kind === 1) {                                      // smooth dab: a disc lying on the surface
@@ -972,6 +976,46 @@ const Bird = (() => {
     });
     return out;
   })();
+  // Things the bird can wear. Each is a small smooth mesh fixed to the skull, so it rides every bob, tilt and yawn with the head.
+  const WEAR = (() => {
+    const TI = 9 * RAD, ct = Math.cos(TI), st = Math.sin(TI), C = [0, 13.6, -1.6];
+    const place = (x, y, z, nx, ny, nz) => [C[0] + x, C[1] + y * ct + z * st, C[2] - y * st + z * ct, ...norm([nx, ny * ct + nz * st, -ny * st + nz * ct])];   // set on the crown of the head, tipped a little back
+    const mk = (nu, nv, fn, col, extra) => { const v = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) v.push(fn(i / nu, j / nv)); return Object.assign({nu, nv, v, w: new Float32Array(v.length * 4), col}, extra); };
+    const NP = 5, peak = u => Math.pow(1 - Math.abs(2 * ((u * NP + 0.5) % 1) - 1), 1.25), crownH = u => 3.1 + 5.4 * peak(u);
+    const ring = (u, h) => { const a = u * 2 * PI, fl = 1 + 0.05 * h; return [Math.sin(a) * 8.9 * fl, h, Math.cos(a) * 9.7 * fl, a]; };
+    const gems = []; for (let k = 0; k < NP; k++) { const u = k / NP, t = ring(u, crownH(u) + 0.5), b = ring(u, 1.6); gems.push({p: place(t[0], t[1], t[2], Math.sin(t[3]), 0.2, Math.cos(t[3])), r: 1.15, c: [246, 242, 232]}, {p: place(b[0] * 1.02, b[1], b[2] * 1.02, Math.sin(b[3]), 0, Math.cos(b[3])), r: 1.0, c: k % 2 ? [60, 96, 200] : [196, 40, 58]}); }
+    const crown = mk(80, 6, (u, v) => { const q = ring(u, v * crownH(u)); return place(q[0], q[1], q[2], Math.sin(q[3]), 0.12, Math.cos(q[3])); },
+      (u, v) => { const h = (v + 0.5 / 6) * crownH(u); return h < 0.75 || (h > 2.7 && h < 3.3) ? [188, 138, 40] : [232, 186, 64]; }, {gems, inner: [150, 104, 34], spec: 0.75, open: 1});
+    const HH = 17, cone = (u, v) => { const a = u * 2 * PI, r = 7.4 * (1 - v) + 0.15; return [Math.sin(a) * r, v * HH, Math.cos(a) * r * 1.06, a]; };
+    const party = mk(48, 8, (u, v) => { const q = cone(u, v); return place(q[0], q[1], q[2], Math.sin(q[3]), 0.42, Math.cos(q[3])); },
+      (u, v) => v < 0.07 ? [246, 240, 228] : (Math.floor((u + v * 0.45) * 8) % 2 ? [232, 78, 96] : [250, 214, 92]), {gems: [{p: place(0, HH + 0.8, 0, 0, 1, 0), r: 2.3, c: [246, 240, 228], soft: 1, top: 1}], spec: 0.15});
+    return {crown, party};
+  })();
+  const wq = [];
+  function drawWear(front) {
+    const ms = WEAR[spec.wear]; if (!ms) return;
+    const s = spec.size, ss = s * sc, b = M[1], m = b.m, w = ms.w, HX = LX, HY = LY, HZ = LZ + 1, hl = Math.hypot(HX, HY, HZ);
+    const P = v => { const x = v[0] * HS, y = v[1] * HS, z = v[2] * HS; return [cx + (b.t[0] + s * (m[0] * x + m[1] * y + m[2] * z)) * sc, cy - (b.t[1] + s * (m[3] * x + m[4] * y + m[5] * z)) * sc, m[6] * x + m[7] * y + m[8] * z]; };
+    const N = v => [m[0] * v[3] + m[1] * v[4] + m[2] * v[5], m[3] * v[3] + m[4] * v[4] + m[5] * v[5], m[6] * v[3] + m[7] * v[4] + m[8] * v[5]];
+    for (let i = 0; i < ms.v.length; i++) { const v = ms.v[i], q = P(v), n = N(v); w[i * 4] = q[0]; w[i * 4 + 1] = q[1]; w[i * 4 + 2] = q[2]; w[i * 4 + 3] = n[2]; }
+    wq.length = 0; const W = ms.nv + 1;
+    for (let i = 0; i < ms.nu; i++) for (let j = 0; j < ms.nv; j++) {
+      const a = i * W + j, bq = a + 1, c = a + W + 1, d = a + W, nz = (w[a * 4 + 3] + w[c * 4 + 3]) / 2, near = nz >= 0;
+      if (near !== !!front) continue; if (!near && !ms.open) continue;
+      const v = ms.v[a], n = N(v), sg = near ? 1 : -1, lit = Math.pow(0.5 + 0.5 * sg * (n[0] * LX + n[1] * LY + n[2] * LZ), 0.9), sp = near ? Math.pow(Math.max(0, (n[0] * HX + n[1] * HY + n[2] * HZ) / hl), 18) : 0;
+      const base = near ? ms.col(i / ms.nu, j / ms.nv) : ms.inner, cc = mixc(shade(base, (0.3 + 0.75 * lit) * (near ? 1 : 0.8)), [255, 250, 226], sp * ms.spec);
+      wq.push({z: (w[a * 4 + 2] + w[c * 4 + 2]) / 2, a, b: bq, c, d, col: css(cc)});
+    }
+    wq.sort((p, q) => p.z - q.z);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.lineJoin = 'round'; g.lineWidth = Math.max(0.5, 0.1 * ss);
+    for (const q of wq) { g.fillStyle = g.strokeStyle = q.col; g.beginPath(); g.moveTo(w[q.a * 4], w[q.a * 4 + 1]); g.lineTo(w[q.b * 4], w[q.b * 4 + 1]); g.lineTo(w[q.c * 4], w[q.c * 4 + 1]); g.lineTo(w[q.d * 4], w[q.d * 4 + 1]); g.closePath(); g.fill(); g.stroke(); }
+    for (const jm of ms.gems) {                                   // pearls, stones and the like: little shaded beads
+      const n = N(jm.p), near = jm.top ? true : n[2] >= 0; if (near !== !!front) continue;
+      const q = P(jm.p), r = jm.r * HS * ss, gr = g.createRadialGradient(q[0] - r * 0.3, q[1] - r * 0.35, r * 0.05, q[0], q[1], r);
+      gr.addColorStop(0, css(mixc(jm.c, [255, 255, 255], jm.soft ? 0.3 : 0.75), 1)); gr.addColorStop(0.35, css(jm.c, 1)); gr.addColorStop(1, css(shade(jm.c, near ? 0.55 : 0.4), 1));
+      g.fillStyle = gr; g.beginPath(); g.arc(q[0], q[1], r, 0, 7); g.fill();
+    }
+  }
   const quads = []; let UA = 0, UC = 1, US = 0; const UH = [3.4, 13.0], upr = (y, z) => { const dy = y - UH[0], dz = z - UH[1]; return [UH[0] + dy * UC + dz * US, UH[1] - dy * US + dz * UC]; };
   function drawBeak() {
     const s = spec.size, ss = s * sc, HX = LX, HY = LY, HZ = LZ + 1, hl = Math.hypot(HX, HY, HZ), cere = hex(spec.cere);
@@ -1151,7 +1195,7 @@ const Bird = (() => {
     cw = cv.width; ch_ = cv.height; sc = Math.min(cw / 118, ch_ / 192); cx = cw / 2; cy = ch_ * 0.775;
     roam = clamp(cw / sc / 2 - 44, 4, 60);
     const k = ease(clamp(ch.zoom.x, 0, 1));                      // close up, the view grows about the head and chest, and follows the bird along the branch
-    if (k > 0.001) { const z = 1 + 1.7 * k; sc *= z; cx = cw / 2 - k * ch.perch.x * sc * spec.size; cy = lerp(0.775, 0.5, k) * ch_ + 84 * k * spec.size * sc; }
+    if (k > 0.001) { const z = 1 + 1.7 * k; sc *= z; cx = cw / 2 - k * ch.perch.x * sc * spec.size; cy = lerp(0.775, 0.5, k) * ch_ + (84 + (spec.wear === 'party' ? 15 : WEAR[spec.wear] ? 9 : 0)) * k * spec.size * sc; }   // close up, leave room for whatever is worn on the head
     zoomK = k;
   }
   function frame(now) {
@@ -1165,7 +1209,7 @@ const Bird = (() => {
     const old = spec; spec = Object.assign({}, DEFAULT, s);
     for (const k of ['size', 'build', 'fluff', 'tailLen', 'markAmt', 'barStart', 'cap']) spec[k] = +spec[k];
     spec.size = clamp(spec.size, 0.8, 1.2);
-    buildAtlas(); if (!NS || old.build !== spec.build || old.tailLen !== spec.tailLen || old.markAmt !== spec.markAmt || old.barStart !== spec.barStart || old.cap !== spec.cap) build();
+    buildAtlas(); if (!NS || old.build !== spec.build || old.tailLen !== spec.tailLen || old.markAmt !== spec.markAmt || old.barStart !== spec.barStart || old.cap !== spec.cap || old.wear !== spec.wear) build();
   }
   return {
     PRESETS, DEFAULT,
@@ -2072,8 +2116,8 @@ stageBox.addEventListener('contextmenu', e => e.preventDefault());
 if (!Array.isArray(st.birds)) st.birds = [];
 if ({blue: 1, green: 1, yellow: 1}[st.bird]) st.bird = st.bird === 'blue' ? 'sky' : st.bird;   // names used by the earlier version
 const allBirds = () => [...Bird.PRESETS, ...st.birds];
-const SPEC_KEYS = ['body', 'face', 'marks', 'cheek', 'cere', 'markAmt', 'size', 'build', 'fluff', 'tailLen', 'barStart', 'cap'];
-function fillControls(sp) { document.querySelectorAll('#custom [data-k]').forEach(el => { el.value = sp[el.dataset.k]; }); }
+const SPEC_KEYS = ['body', 'face', 'marks', 'cheek', 'cere', 'markAmt', 'size', 'build', 'fluff', 'tailLen', 'barStart', 'cap', 'wear'];
+function fillControls(sp) { document.querySelectorAll('#custom [data-k]').forEach(el => { el.value = sp[el.dataset.k]; }); $('#wearPick').value = sp.wear || ''; }
 const CERE0 = '#5b86d8';                                        // the cere is its own choice (blue unless you change it); a variety never changes it
 if (!/^#[0-9a-f]{6}$/i.test(st.cere || '')) { const mine = st.birds.find(b => b.id === st.bird); st.cere = mine && mine.cere ? mine.cere : CERE0; }
 function renderBirds() {
@@ -2089,7 +2133,7 @@ function renderBirds() {
 function chooseBird(id) {
   const b = allBirds().find(x => x.id === id) || Bird.PRESETS[0], own = st.birds.includes(b);
   const cur = st.spec || Bird.getSpec(), keep = {};
-  if (!own && cur) for (const k of ['size', 'build', 'fluff', 'tailLen', 'barStart', 'cap']) if (cur[k] !== undefined) keep[k] = cur[k];   // a variety changes colours only; size and shape stay as you set them
+  if (!own && cur) for (const k of ['size', 'build', 'fluff', 'tailLen', 'barStart', 'cap', 'wear']) if (cur[k] !== undefined && !(k === 'wear' && b.wear)) keep[k] = cur[k];   // a variety changes colours only; size and shape stay as you set them
   if (own && b.cere) st.cere = b.cere;                         // one of your own birds brings the cere it was saved with
   st.bird = b.id; st.spec = Object.assign({}, b, keep, {cere: st.cere}); st.edited = false; Bird.setSpec(st.spec); fillControls(Bird.getSpec()); $('#birdName').value = own ? b.name : '';
   $('#stage').setAttribute('aria-label', 'Perchy, a ' + b.name.toLowerCase() + ' budgie on a branch'); renderBirds(); save();
@@ -2099,6 +2143,7 @@ function setCere(c) { st.cere = c; st.spec = Object.assign({}, Bird.getSpec(), s
 document.querySelectorAll('#cereChips button').forEach(b => { b.onclick = () => setCere(b.dataset.c); });
 $('#cerePick').oninput = e => setCere(e.target.value);
 let specT;
+$('#wearPick').onchange = e => { st.spec = Object.assign({}, Bird.getSpec(), st.spec || {}, {wear: e.target.value}); st.edited = true; Bird.setSpec(st.spec); renderBirds(); save(); };
 document.querySelectorAll('#custom [data-k]').forEach(el => { el.oninput = () => {
   const k = el.dataset.k; st.spec = Object.assign({}, Bird.getSpec(), st.spec || {}, {[k]: el.type === 'range' ? +el.value : el.value}); if (k === 'body' || k === 'face') st.spec.tail = '';
   st.edited = true; clearTimeout(specT); specT = setTimeout(() => { Bird.setSpec(st.spec); renderBirds(); save(); }, 40);
