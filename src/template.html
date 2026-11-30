@@ -78,6 +78,9 @@ body.solo.fs-new:not(.sheet-open) .side{bottom:calc(max(10px,env(safe-area-inset
 .side button{flex:0 0 auto;border:0;border-radius:999px;padding:7px 13px;min-height:36px;font:700 .82rem var(--body);color:#fff;background:rgba(16,28,18,.45);cursor:pointer;white-space:nowrap;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .side button:active,.side button.on{background:var(--green);color:var(--green-ink)}
 body.solo.sheet-open .side,body.solo.no-side .side{display:none}
+.side.min>:not(.side-min){display:none}.side.min{bottom:auto!important}.side .side-min{background:rgba(16,28,18,.7);font-size:.76rem;min-height:30px;padding:5px 11px}
+.side .who{display:flex;gap:4px}.side .who[hidden]{display:none}.side .who button{padding:5px 9px;min-height:30px;font-size:.74rem}
+#whoRow{align-items:center;gap:6px;flex-wrap:wrap}#whoRow[hidden]{display:none}#whoRow span{font-weight:700;font-size:.9rem}#whoRow .btn{padding:6px 11px;min-height:36px;font-size:.86rem}#whoRow .btn.on{background:var(--green);color:var(--green-ink)}
 @media (max-height:520px){body.solo .side{gap:5px;top:calc(max(10px,env(safe-area-inset-top,0px)) + 50px)}.side button{min-height:30px;padding:5px 11px;font-size:.76rem}}
 body.solo .tbar{display:flex;gap:10px;position:absolute;z-index:6;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom,0px));transition:bottom .5s ease}
 body.solo.fs-new:not(.sheet-open) .tbar{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 88px)}
@@ -192,6 +195,10 @@ label.field{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
           <label class="field" for="flockN">Birds on screen<select id="flockN"><option value="1">1 bird</option><option value="2">2 birds</option><option value="3">3 birds</option></select></label>
           <label class="field" for="flockCur" id="flockCurBox" hidden>You are changing<select id="flockCur"></select></label>
         </div>
+        <div data-topic="bird" class="pickrow">
+          <label class="field" for="flockPick">Saved groups of birds<select id="flockPick"></select></label>
+        </div>
+        <div data-topic="bird" class="row"><input type="text" id="flockName" maxlength="18" placeholder="Name this group" aria-label="Name this group of birds"><button class="btn" id="saveFlock">Save this group</button><button class="btn ghost" id="delFlock" hidden>Delete</button></div>
         <h3 data-topic="bird" class="picklabel">Cere colour (the band above the beak)</h3>
         <div data-topic="bird" class="bgchips" id="cereChips">
           <button type="button" data-c="#5b86d8" style="background:#5b86d8" aria-label="Blue" title="Blue"></button>
@@ -242,6 +249,7 @@ label.field{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
       <div class="card design">
         <h2>Try each movement</h2>
         <p class="small muted">Tap one to see Perchy do it now. Perchy also does all of these unprompted.</p>
+        <div data-topic="move" class="row who" id="whoRow" hidden></div>
         <div data-topic="move" class="row" id="actBtns"></div>
       </div>
       <p data-topic="sound" class="note" id="micNote" hidden></p>
