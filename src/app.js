@@ -1091,6 +1091,8 @@ function playTrack(tr, from) {
   const places = n === 1 ? ['LCR'] : n === 2 ? ['LC', 'R'] : ['L', 'C', 'R'], idx = {L: 0, C: n === 3 ? 1 : 0, R: n - 1};
   const now = () => el.currentTime, beat = () => (now() - tr.off) * tr.bpm / 60, envAt = t => { const x = t * 40, i = Math.floor(x), a = tr.envA[i] || 0, b = tr.envA[i + 1] || 0; return (a + (b - a) * (x - i)) / 255; };
   let ci = 0; const holds = FL.map(() => 0);
+  // with nobody to look at a bird looks off to one side or the other, changing every few seconds, and only rarely straight out at the viewer
+  const away = (k, t) => { const i = Math.floor((t + k * 0.9) / 2.7), h = Math.abs(Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1; return h < 0.07 ? 0 : [-44, -30, -20, 20, 30, 44][Math.floor(h * 6) % 6]; };
   const cueFor = k => () => {
     const t = now(); while (ci < tr.cues.length - 1 && t >= tr.cues[ci][1]) ci++; while (ci > 0 && t < tr.cues[ci][0]) ci--;
     const c = tr.cues[ci], me = places[k], sings = [...me].some(p => c[2].includes(p)), tgt = c[3] ? idx[c[3]] : -1, chorus = c[2].length === 3 || /chorus|belt|hit|party|climax/.test(c[4]);
@@ -1101,7 +1103,7 @@ function playTrack(tr, from) {
     let mv = cueMove(c[4], me.length > 1 ? (c[2] && me.includes(c[2][0]) ? c[2][0] : me[0]) : me, sings, tgt), amp = [0.45, 0.9, 1.45][en] * (sings ? 1 : 0.85);
     if (backing && mv !== 'hop' && mv !== 'pose' && mv !== 'tilt' && mv !== 'salute') { mv = 'nod'; amp *= 0.6; }      // behind a soloist the other two pull in to a small nod, turned toward the singer
     const to = backing ? lead : tgt;
-    return {sing, hold: holds[k], look: to < 0 || to === k ? 0 : (to > k ? 1 : -1) * 56, mv, uni: /sync|unison|trio_chorus/.test(c[4]), amp, en, solo: solo && lead === k ? 1 : 0, sd: k < (n - 1) / 2 ? -1 : 1, slot: k, prog: (t - c[0]) / (c[1] - c[0])};
+    return {sing, hold: holds[k], look: to < 0 || to === k ? away(k, t) : (to > k ? 1 : -1) * 56, mv, uni: /sync|unison|trio_chorus/.test(c[4]), amp, en, solo: solo && lead === k ? 1 : 0, sd: k < (n - 1) / 2 ? -1 : 1, slot: k, prog: (t - c[0]) / (c[1] - c[0])};
   };
   FL.forEach((b, i) => b.dance({beat, cue: cueFor(i), secs: tr.secs + 3, seed: 5 + i * 23 + Math.floor(Math.random() * 1000), amp: [1, 0.92, 1.08][i], lag: 0.12, intro: 0, last: 1e9}));
   const quiet = () => { markOutput(8000); nextCallOut = Math.max(nextCallOut, Date.now() + 20000); nextFlock = Math.max(nextFlock, Date.now() + 30000); };

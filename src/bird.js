@@ -385,7 +385,7 @@ const makeBird = () => {
         const q = a.cue ? a.cue() : null;
         if (q) {
           if (q.look != null) { gaze.yaw = q.look; gaze.pitch = 0; nextLook = T + 1; }
-          if (q.sing > 0.03) { const s = q.sing; o.jaw = Math.max(o.jaw, 0.28 + 1.75 * s); o.throat = s; o.hpitch -= 8 * s; o.hy += 2 * s; o.tpitch += 4 * s; o.lidAdd = Math.max(o.lidAdd, 0.32 * s); o.fluffAdd += 0.22 * (q.hold || 0); }   // singing with the whole body: beak, throat, lifted head, chest filling on held notes
+          if (q.sing > 0.03) { const s = q.sing; o.jaw = Math.max(o.jaw, 0.28 + 1.75 * s); o.throat = s; o.hpitch -= 9 * s + 15 * s * s + 12 * (q.hold || 0); o.hy += 2 * s + 1.5 * (q.hold || 0); o.tpitch += 4 * s; o.lidAdd = Math.max(o.lidAdd, 0.32 * s); o.fluffAdd += 0.22 * (q.hold || 0); }   // singing with the whole body: beak, throat, lifted head, chest filling on held notes
           if (q.solo) { o.bpitch += 8; o.hz += 2.5; o.by += 1.2; o.fluffAdd += 0.12; }                        // the soloist steps up: leans out toward the room
           if (q.mv === 'freeze') { o.hy += 2.4; o.spR = o.spL = 0.45; o.tfan = 0.8; o.crest = 1; o.lid = 0; return; }
         }
