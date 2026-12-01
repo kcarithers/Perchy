@@ -1159,11 +1159,12 @@ const MOVE_KEYS = {head_bob: 'bob', tail_wag: 'tailwag', wing: 'spread', forehea
 function sheetTrack(sh) {
   const L = {left: 'L', center: 'C', middle: 'C', right: 'R', left_mid: 'L', right_mid: 'R', all: 'LCR'}, EN = {low: 0, medium: 1, high: 2, max: 2}, str = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').slice(0, n);
   const cues = (Array.isArray(sh.events) ? sh.events : []).slice(0, 400).map(e => [+e.start || 0, +e.end || 0, (Array.isArray(e.singers) ? e.singers : []).map(x => L[x] || '').join(''), L[e.listeners_look_at] || '', str(e.action, 60).toLowerCase(), e.intensity != null ? (+e.intensity < 0.34 ? 0 : +e.intensity < 0.6 ? 1 : 2) : EN[e.energy] ?? 1,
-    e.move ? {move: MOVE_KEYS[String(e.move).toLowerCase()] || '', second: MOVE_KEYS[String(e.secondary_move || '').toLowerCase()] || '', inten: clampN(+e.intensity || 0.5, 0, 1), pre: clampN(+e.pre_trigger_sec || 0, 0, 2), target: L[e.target] || '', cam: /camera/i.test(e.lyric_ref || '')} : null]).filter(c => c[1] > c[0]).sort((a, b) => a[0] - b[0]);
+    e.move ? {move: MOVE_KEYS[String(e.move).toLowerCase()] || '', second: MOVE_KEYS[String(e.secondary_move || '').toLowerCase()] || '', inten: clampN(+e.intensity || 0.5, 0, 1), pre: clampN(+e.pre_trigger_sec || 0, 0, 2), target: L[e.target] || '', cam: /camera/i.test(e.lyric_ref || ''), look: /camera/i.test(e.look_at || '') ? 'cam' : (L[e.look_at] || '').length === 1 ? L[e.look_at] : ''} : null]).filter(c => c[1] > c[0]).sort((a, b) => a[0] - b[0]);
   return {title: str(sh.title, 60), src: /^songs\/[\w.-]+\.(mp3|m4a|ogg|wav)$/i.test(sh.audio || '') ? sh.audio : '', bpm: clampN(+sh.bpm || 120, 40, 240), off: +sh.first_beat_sec || 0, secs: +sh.duration_sec || (cues.length ? cues[cues.length - 1][1] : 60), cues, moves: cues.some(c => c[6]), act: str(sh.act_id, 40), pic: /^songs\/[\w.-]+\.(jpg|jpeg|png|webp)$/i.test(sh.backdrop || '') ? sh.backdrop : ''};
 }
 function clampN(v, a, b) { return Math.max(a, Math.min(b, v)); }
-try { for (const sh of JSON.parse($('#tracksData').textContent).tracks || []) { const t = sheetTrack(sh), id = String(sh.track_id || '').toLowerCase().replace(/[^a-z0-9_]+/g, '_'); if (id && t.src && t.cues.length) TRACKS[id] = t; } } catch (e) {}
+// a sheet without a sound file that carries the title of a song already here replaces that song's cues
+try { for (const sh of JSON.parse($('#tracksData').textContent).tracks || []) { const t = sheetTrack(sh), id = String(sh.track_id || '').toLowerCase().replace(/[^a-z0-9_]+/g, '_'); const old = Object.values(TRACKS).find(x => x.title === t.title); if (!t.cues.length) continue; if (!t.src && old) { old.cues = t.cues; old.moves = t.moves; } else if (id && t.src) TRACKS[id] = t; } } catch (e) {}
 const songList = () => Object.keys(TRACKS).map(id => { const a = allActs().find(x => x.song === id || x.act_id === TRACKS[id].act); return [id, TRACKS[id].title + (a ? ' (' + a.display_name + ')' : '')]; }).concat([['jam', 'Slow jam (no singing)']]);
 // which move an action name asks of the bird in a given place; null leaves the bird to its own varied dancing
 function cueMove(act, me, sings, target) {
@@ -1215,15 +1216,21 @@ function playTrack(tr, from) {
   if (tr.moves) {
     // a song led by named moves: the bird is not dancing, it sings and does its own moves when the sheet calls them, then rests
     const state = FL.map(() => ({cue: -1, last: 0, n: 0, done: {}})), sings = FL.map(() => 0);
-    const doMv = (b, mv, inten) => { if (!mv) return; if (mv === 'notice') (b === Bird ? noticeOne : b.notice)(); else if (mv === 'fly') b.flyOff({away: 1}); else b.actNow(mv, 0.3 + inten * 0.8); };
+    const doMv = (b, mv, inten) => { if (!mv) return; if (mv === 'notice') (b === Bird ? noticeOne : b.notice)(); else if (mv === 'fly') b.flyOff({away: 1.6}); else b.actNow(mv, 0.3 + inten * 0.8); };
     FL.forEach((b, k) => b.setSing(() => song === s ? sings[k] : 0));
-    mvT = setInterval(() => { if (song !== s) return; const t = now(); let j = -1; for (let q = 0; q < tr.cues.length; q++) { const c = tr.cues[q]; if (t >= c[0] - (c[6] ? c[6].pre : 0) && t < c[1]) j = q; }
-      FL.forEach((b, k) => { const c = j < 0 ? null : tr.cues[j], x = c && c[6], me = places[k], stt = state[k]; b.quiet(2.5);
-        sings[k] = c && t >= c[0] && [...me].some(q => c[2].includes(q)) ? Math.pow(Math.min(1, envAt(t) * 1.9), 0.75) * (0.6 + 0.5 * (x ? x.inten : 0.6)) : 0;
-        if (!x || !(x.target || c[2] || 'LCR').split('').some(q => me.includes(q))) return;
-        if (stt.cue !== j) { stt.cue = j; stt.n = 1; stt.last = t; stt.done = {[x.move]: 1}; doMv(b, x.move, x.inten); return; }
-        if (b.test.act || t > c[1] - 1.5 || t - stt.last < 1.2 + (1 - x.inten) * 4) { if (x.cam && !b.test.act) b.glance(0); return; }
-        const seq = [x.move, x.second].filter(Boolean), nx = seq[stt.n % seq.length]; stt.n++; if (!MOVE_REPEAT.has(nx) && stt.done[nx]) return; stt.done[nx] = 1; stt.last = t; doMv(b, nx, x.inten); }); }, 120);
+    // each bird follows its own part: the latest cue aimed at its place (or at everyone), so three parts can run at once
+    const mine = (c, me) => (c[6] && c[6].target || c[2] || 'LCR').split('').some(q => me.includes(q));
+    const lookAt = (b, k, x) => { if (!x.look) return false; if (x.look === 'cam') b.glance(0); else { const to = idx[x.look]; if (to === k) return false; b.glance((to > k ? 1 : -1) * (50 + Math.random() * 12)); } return true; };
+    mvT = setInterval(() => { if (song !== s) return; const t = now();
+      FL.forEach((b, k) => { const me = places[k], stt = state[k]; let j = -1, sg = 0; b.quiet(2.5);
+        for (let q = 0; q < tr.cues.length; q++) { const c = tr.cues[q]; if (t >= c[1]) continue; if (t >= c[0] && [...me].some(l => c[2].includes(l))) sg = 1; if (c[6] && t >= c[0] - c[6].pre && mine(c, me)) j = q; }
+        const c = j < 0 ? null : tr.cues[j], x = c && c[6];
+        sings[k] = sg ? Math.pow(Math.min(1, envAt(t) * 1.9), 0.75) * (0.6 + 0.5 * (x ? x.inten : 0.6)) : 0;
+        if (!x) return;
+        const go = mv => { if (mv === 'notice' && lookAt(b, k, x)) return; doMv(b, mv, x.inten); };
+        if (stt.cue !== j) { stt.cue = j; stt.n = 1; stt.last = t; stt.done = {[x.move]: 1}; go(x.move); return; }
+        if (b.test.act || t > c[1] - 1.5 || t - stt.last < 1.2 + (1 - x.inten) * 4) { if (!b.test.act) { if (x.look && Math.random() < (x.look === 'cam' ? 0.015 : 0.04)) lookAt(b, k, x); } return; }
+        const seq = [x.move, x.second].filter(Boolean), nx = seq[stt.n % seq.length]; stt.n++; if (!MOVE_REPEAT.has(nx) && stt.done[nx]) return; stt.done[nx] = 1; stt.last = t; go(nx); }); }, 120);
   } else
   FL.forEach((b, i) => b.dance({beat, cue: cueFor(i), pf: profOf(b.getSpec().prof), secs: tr.secs + 3, seed: 5 + i * 23 + Math.floor(Math.random() * 1000), amp: [1, 0.92, 1.08][i], lag: 0.12, intro: 0, last: 1e9}));
   const quiet = () => { markOutput(8000); nextCallOut = Math.max(nextCallOut, Date.now() + 20000); nextFlock = Math.max(nextFlock, Date.now() + 30000); };
