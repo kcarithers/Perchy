@@ -528,6 +528,7 @@ const makeBird = () => {
       tpitch: o.tpitch - 0.5 * c.bpitch.x, tyaw: o.tyaw - 0.09 * c.byaw.v - 0.25 * c.perch.v, tfan: o.tfan, wingR: o.wingR, wingL: o.wingL, spR: o.spR, spL: o.spL, dim: asleep ? 1 : 0, angle: branchAngle, zoom: zoomT};
     const slow = asleep ? 0.33 : 1, n = Math.max(1, Math.ceil(dt / 0.012)), h = dt / n;
     for (const k in c) { const s = c[k], w = s.w * (k === 'dim' || k === 'angle' || k === 'lid' ? 1 : slow); s.t = set[k]; for (let i = 0; i < n; i++) { s.v += (w * w * (s.t - s.x) - 2 * s.z * w * s.v) * h; s.x += s.v * h; } }
+    if (!overlay) SCENE.a += clamp(SCENE.t - SCENE.a, -dt / 2.2, dt / 1.6);
     if (!overlay) { const w = 10.5, z = 0.2, n2 = Math.max(1, Math.ceil(dt / 0.012)), h2 = dt / n2; for (let i = 0; i < n2; i++) { SHARED.dipV += (-w * w * SHARED.dip - 2 * z * w * SHARED.dipV) * h2; SHARED.dip += SHARED.dipV * h2; } }   // the branch gives under a push-off or a landing and springs back
     { // things worn have weight of their own: a pendant swings on after the body moves, and a hat lags a tilt of the head
       const hv = c.bx.v + c.perch.v + 0.2 * c.byaw.v, vv = c.by.v, hr = c.hroll.v + 0.35 * c.hyaw.v, hy = c.hy.v + c.by.v, J = JIG;
@@ -877,6 +878,7 @@ const makeBird = () => {
     branchC = {c: c0, L, H: Hh}; SHARED.branch = branchC;
   }
   let bgCol = '';
+  const SCENE = {img: null, a: 0, t: 0};                         // a picture that fades in over the usual background, as a stage for a song
   function paintBg() {
     if (bgCol) {                                                // a chosen colour: the same soft out-of-focus look, in that colour
       const b = hex(bgCol), c0 = document.createElement('canvas'); c0.width = 120; c0.height = 120; const c = c0.getContext('2d'), r = rng(5), k = v => v.map(Math.round).join(',');
@@ -955,7 +957,10 @@ const makeBird = () => {
   function draw() {
     const an = ch.angle.x * RAD, dpx = SHARED.dip * sc, cyB = cy + dpx; cy += dpx * (1 - clamp(FLY.y / 10, 0, 1));   // a perched bird rides the branch as it gives
     g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-    if (overlay) g.clearRect(0, 0, cw, ch_); else { const bs = Math.max(cw, ch_) * (1.15 + 0.3 * zoomK); g.drawImage(bgC, (cw - bs) / 2, (ch_ - bs) / 2 + 0.06 * zoomK * ch_, bs, bs); }
+    if (overlay) g.clearRect(0, 0, cw, ch_); else { const bs = Math.max(cw, ch_) * (1.15 + 0.3 * zoomK); g.drawImage(bgC, (cw - bs) / 2, (ch_ - bs) / 2 + 0.06 * zoomK * ch_, bs, bs);
+      const im = SCENE.img; if (SCENE.a > 0.004 && im && im.complete && im.naturalWidth) {   // cover the stage, keeping the skyline and lights in view when the stage is wider than the picture
+        const k = Math.max(cw / im.naturalWidth, ch_ / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k, e = SCENE.a * SCENE.a * (3 - 2 * SCENE.a);
+        g.globalAlpha = e; g.drawImage(im, (cw - w) / 2, clamp(ch_ * 0.5 - h * 0.46, ch_ - h, 0), w, h); g.globalAlpha = 1; } }
     pose(); const n = project();
     let split = 0; while (split < n && depth[order[split]] < -1.5) split++;
     drawItems(0, split);
@@ -1001,6 +1006,7 @@ const makeBird = () => {
     init(canvas, opts) { cv = canvas; g = cv.getContext('2d'); getEnv = opts.getEnv; overlay = !!opts.overlay; if (!overlay) { paintBg(); paintBranch(); } setSpec(opts.spec || spec); branchAngle = opts.angle || 0; ch.angle.x = ch.angle.t = branchAngle; lively = opts.lively || 1; near = zoomT = ch.zoom.x = clamp(+opts.near || 0, 0, 1); drift = !!opts.drift; ch.hyaw.x = 124; ch.hpitch.x = 16; ch.hy.x = -5; },
     setSpec, getSpec: () => Object.assign({}, spec),
     setPlace(i, n) { slotI = i; slotN = Math.max(1, n); },
+    setScene(src, on) { if (src && (!SCENE.img || SCENE.src !== src)) { SCENE.src = src; SCENE.img = new Image(); SCENE.img.src = src; } SCENE.t = on ? 1 : 0; },
     setBg(c) { bgCol = /^#[0-9a-f]{6}$/i.test(c || '') ? c : ''; paintBg(); }, setAngle(a) { branchAngle = clamp(+a || 0, -30, 30); }, setLively(l) { lively = clamp(+l || 1, 0.4, 2); }, setNear(n) { near = clamp(+n || 0, 0, 1); zoomT = near; nextDrift = T + 10; }, setDrift(d) { drift = !!d; nextDrift = T + rr(6, 12); },
     setVisible(on) { visible = on; if (on && !raf && !manual) { last = 0; raf = requestAnimationFrame(frame); } },
     setAsleep(a) { if (a === asleep) return; asleep = a; act = null; queue = []; gq.length = 0; micro = null; freezeUntil = 0; if (a) { sleepSide = rnd() < 0.5 ? -1 : 1; sleptAt = T; tuckSide = rnd() < 0.5 ? 0 : 1; } else { setMood('relaxed', rr(8, 14)); look(true); gaze.yaw = rr(-10, 10); nextIdle = T + 1.2; queue.push(['shake']); nextBlink = T + 0.6; } },

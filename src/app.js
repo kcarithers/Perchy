@@ -1015,8 +1015,9 @@ setInterval(() => { const n = FL.length; if (n < 2 || !awake || song || Math.ran
 const SONG = {bpm: 88, intro: 4, beats: 40};
 let song = null;
 function songBtns() { for (const b of [$('#songBtn'), $('#songSideBtn')]) if (b) { b.textContent = song ? 'Stop song' : 'Play song'; b.classList.toggle('on', !!song); } }
+const STAGE_PIC = 'songs/rooftop-stage.jpg';
 function stopSong(fly) {
-  if (!song) return; const s = song; song = null; clearTimeout(s.timer); clearInterval(s.capT); if (s.el) { try { s.el.pause(); } catch (e) {} } if (s.title) { setCap(awake ? (quietNow() ? 'Quiet hours' : 'Listening') : 'Dozing'); setStatus(); }
+  if (!song) return; Bird.setScene(STAGE_PIC, false); const s = song; song = null; clearTimeout(s.timer); clearInterval(s.capT); if (s.el) { try { s.el.pause(); } catch (e) {} } if (s.title) { setCap(awake ? (quietNow() ? 'Quiet hours' : 'Listening') : 'Dozing'); setStatus(); }
   try { s.bus.gain.cancelScheduledValues(ctx.currentTime); s.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.05); setTimeout(() => { try { s.bus.disconnect(); } catch (e) {} }, 600); } catch (e) {}
   if (!fly) for (const b of FL) b.stopDance();
   songBtns();
@@ -1024,6 +1025,7 @@ function stopSong(fly) {
 function playSong(from) {
   if (song) { stopSong(); return; }
   ensureAudio(); if (!awake) { Promise.resolve(wake()).then(() => { if (awake && !song) playSong(from); else if (!awake) toast('Wake Perchy first'); }).catch(() => toast('Wake Perchy first')); return; }
+  Bird.setScene(STAGE_PIC, true);                             // the rooftop stage fades in for the song and out again after it
   if ((st.song || 'perch') === 'perch') { playTrack(TRACKS.perch, from); return; }
   const spb = 60 / SONG.bpm, t0 = ctx.currentTime + 0.3, bus = ctx.createGain(), T = b => t0 + b * spb, N = m => 440 * Math.pow(2, (m - 69) / 12);
   bus.gain.value = 0.55; bus.connect(master);
