@@ -298,6 +298,7 @@ const makeBird = () => {
   sp('hyaw', 21, 0.88); sp('hpitch', 20, 0.88); sp('hroll', 17, 0.85); sp('hx', 15, 0.75); sp('hy', 15, 0.7); sp('hz', 14, 0.8);
   sp('jaw', 42, 1); sp('lid', 55, 1, 1); sp('fluff', 3.2, 1, 1); sp('ruffle', 9, 1); sp('throat', 30, 0.9);
   sp('tpitch', 10, 0.42); sp('tyaw', 10, 0.4); sp('tfan', 8, 0.8); sp('wingR', 6.5, 0.85); sp('wingL', 6.5, 0.85); sp('spR', 5.2, 0.88); sp('spL', 5.2, 0.88); sp('dim', 1.4, 1, 1); sp('angle', 5, 1); sp('bx', 8, 0.85); sp('crest', 4.5, 1); sp('fore', 7, 0.8); sp('zoom', 1.5, 1);
+  let singFn = null, singNow = 0;                                // a song's own singing level for this bird (0 to 1), when it performs with its everyday moves
   let held = false, T = 0, asleep = true, getEnv = () => 0, lively = 1, branchAngle = 0;
   const TOUCH_YAW = 85, TOUCH_PITCH = 40;
   const gaze = {yaw: 0, pitch: 0, roll: 0, ext: 0};
@@ -490,7 +491,7 @@ const makeBird = () => {
   function start(name, arg) { const A = ACTS[name]; if (!A) return; if (act && ACTS[act.name].end) ACTS[act.name].end(); act = Object.assign({name, t0: T}, A.make(arg)); lastAct = name; }
   function update(dt) {
     T += dt;
-    const env = Math.min(1, getEnv() * 1.3), speaking = env > 0.06, L = lively, c = ch;
+    singNow = singFn ? clamp(singFn() || 0, 0, 1) : 0; const env = Math.min(1, Math.max(getEnv(), singNow * 0.5) * 1.3), speaking = env > 0.06, L = lively, c = ch;
     if (!asleep && !held && !act && T > moodUntil) setMood(pickW(MOODS[mood].next, null, k => LIVELY_MOODS[k] ? lively : k === 'sleepy' ? 1 / (lively * lively) : 1));
     const MD = MOODS[mood], idle = !asleep && !held && T > stillUntil;
     // now and then the bird comes up close to the camera for a look, stays a while, and backs away again, as one does in a real video
@@ -521,6 +522,7 @@ const makeBird = () => {
     let fluff = spec.fluff + o.fluffAdd + (T < fluffHoldUntil ? fluffHold : 0) - (T < sleekUntil ? 0.3 : 0) - o.sleek, lid = Math.max(o.lid, T < blinkUntil ? 1 : 0, o.lidAdd);
     { const zv = clamp(Math.abs(c.zoom.v) * 4, 0, 1); o.by += 1.1 * zv * Math.sin(T * 9); o.bpitch += 2.5 * zv; }      // a little bustle in the body while it comes or goes
     if (speaking) { o.jaw = Math.max(o.jaw, env * 0.75); hpitch -= 7 * env; o.hy += 1.6 * env; o.by -= 0.8 * env; o.tpitch += 6 * env; o.throat = env; }
+    if (singNow > 0.03) { const s = singNow; o.jaw = Math.max(o.jaw, 0.25 + 1.6 * s); hpitch -= 6 * s + 12 * s * s; o.hy += 1.2 * s; o.throat = Math.max(o.throat || 0, s); o.lidAdd = Math.max(o.lidAdd, 0.3 * s); }   // singing: the beak well open, the head lifting on the big notes
     // the head stays put in space while the body sways and bumps under it
     o.hx += clamp(95 * Math.sin((c.broll.x - branchAngle * 0.12) * RAD) * 0.6, -8, 8); o.hy -= clamp(0.045 * c.by.v, -2.5, 2.5);
     o.tyaw -= 1.1 * (c.broll.x - branchAngle * 0.12);             // and the tail swings out against a lean
@@ -1077,7 +1079,8 @@ const makeBird = () => {
     dance(d) { if (asleep || !d) return false; queue = []; micro = null; freezeUntil = 0; start('dance', d); return true; }, stopDance() { if (act && act.name === 'dance') { act = null; nextIdle = T + 1.5; } },
     flyOff(A) { if (asleep) return false; queue = []; start('fly', A); if (A && A.enter) { act.t0 = T - 1.25; act.pushed = 1; FLY.x = (A.dir || 1) * 400; FLY.y = 400; } nextIdle = T + 6; return true; },   // enter: start out of sight and fly in
     glance(yaw) { if (asleep || act || held || T < stillUntil) return; gq.length = 0; gaze.yaw = clamp(yaw, -80, 80); gaze.roll = rr(-9, 9); gaze.pitch = rr(-4, 6); gaze.ext = 1.4; nextLook = T + rr(1.3, 2.8); },
-    actNow(type) { if (asleep || !ACTS[type]) return false; queue = []; start(type, type === 'bob' ? 1 : undefined); nextIdle = T + 6; return true; },
+    actNow(type, e) { if (asleep || !ACTS[type]) return false; queue = []; start(type, type === 'bob' ? (e || 1) : undefined); nextIdle = T + 6; return true; },
+    setSing(fn) { singFn = fn || null; }, quiet(secs) { nextIdle = Math.max(nextIdle, T + secs); queue = []; },
     startAct(type, now, energy) { if (!asleep && ACTS[type]) { if (act) queue = [[type, energy]]; else start(type, energy); } },
     test: {
       manual(seed) { manual = true; drift = false; rnd = rng(seed || 1); resize(); },

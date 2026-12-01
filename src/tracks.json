@@ -767,6 +767,374 @@
      "lyric_ref": ""
     }
    ]
+  },
+  {
+   "track_id": "nella_jay_morning_in_your_eyes",
+   "act_id": "nella_jay",
+   "title": "Morning in Your Eyes",
+   "audio": "songs/morning-in-your-eyes.mp3",
+   "backdrop": "songs/lounge-stage.jpg",
+   "bpm": 81.3,
+   "time_signature": "4/4",
+   "duration_sec": 178.5,
+   "first_beat_sec": 0.13,
+   "timing_note": "The recording is 180 s as the sheet says. Its tempo measures about 81 BPM (the sheet says 80); the sound fades out by about 177 s.",
+   "move_set_version": "14_core_moves_v1",
+   "performer_slots": {
+    "middle": "nella_center"
+   },
+   "events": [
+    {
+     "section": "intro",
+     "start": 0.0,
+     "end": 6.0,
+     "target": "middle",
+     "singers": [],
+     "move": "stretch",
+     "intensity": 0.35,
+     "pre_trigger_sec": 0.4,
+     "lyric_ref": "[Warm piano & upright bass intro]"
+    },
+    {
+     "section": "intro",
+     "start": 6.0,
+     "end": 12.0,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "grind",
+     "secondary_move": "look",
+     "intensity": 0.25,
+     "pre_trigger_sec": 0,
+     "lyric_ref": "Mmm... midnight melody"
+    },
+    {
+     "section": "verse_1",
+     "start": 12.0,
+     "end": 21.0,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "head_bob",
+     "secondary_move": "tail_wag",
+     "intensity": 0.3,
+     "pre_trigger_sec": 0,
+     "lyric_ref": "City lights fading into blue..."
+    },
+    {
+     "section": "verse_1",
+     "start": 21.0,
+     "end": 27.0,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "peer",
+     "intensity": 0.35,
+     "pre_trigger_sec": 0,
+     "lyric_ref": "Quiet notes for you"
+    },
+    {
+     "section": "verse_1",
+     "start": 27.0,
+     "end": 33.0,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "shuffle",
+     "secondary_move": "tail_wag",
+     "intensity": 0.3,
+     "pre_trigger_sec": 0,
+     "lyric_ref": "Feather drifting on the breeze"
+    },
+    {
+     "section": "verse_1",
+     "start": 33.0,
+     "end": 36.0,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "turn",
+     "intensity": 0.35,
+     "pre_trigger_sec": 0.35,
+     "lyric_ref": "Rustling of the trees [pre-chorus turn]"
+    },
+    {
+     "section": "chorus_1",
+     "start": 36.0,
+     "end": 48.0,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "head_bob",
+     "secondary_move": "forehead",
+     "intensity": 0.5,
+     "pre_trigger_sec": 0,
+     "lyric_ref": "Midnight melody, soft and low..."
+    },
+    {
+     "section": "chorus_1",
+     "start": 48.0,
+     "end": 54.0,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "wing",
+     "intensity": 0.4,
+     "pre_trigger_sec": 0.2,
+     "lyric_ref": "Keep the shadows at bay [soft wing lift]"
+    },
+    {
+     "section": "chorus_1",
+     "start": 54.0,
+     "end": 60.0,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "intensity": 0.35,
+     "pre_trigger_sec": 0,
+     "lyric_ref": "Worries of the day away"
+    },
+    {
+     "section": "verse_2",
+     "start": 60.0,
+     "end": 66.0,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "grind",
+     "intensity": 0.25,
+     "pre_trigger_sec": 0,
+     "lyric_ref": "Hands upon the clock moving slow"
+    },
+    {
+     "section": "verse_2",
+     "start": 66.0,
+     "end": 72.0,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "look",
+     "secondary_move": "head_bob",
+     "intensity": 0.3,
+     "pre_trigger_sec": 0,
+     "lyric_ref": "So much I do not know"
+    },
+    {
+     "section": "verse_2",
+     "start": 72.0,
+     "end": 78.0,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "peer",
+     "secondary_move": "forehead",
+     "intensity": 0.4,
+     "pre_trigger_sec": 0,
+     "lyric_ref": "Feel the music in my chest"
+    },
+    {
+     "section": "verse_2",
+     "start": 78.0,
+     "end": 84.0,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "preen",
+     "intensity": 0.3,
+     "pre_trigger_sec": 0.4,
+     "lyric_ref": "Heart can find its rest [relaxed breath beat]"
+    },
+    {
+     "section": "chorus_2",
+     "start": 84.0,
+     "end": 96.0,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "head_bob",
+     "secondary_move": "forehead",
+     "intensity": 0.55,
+     "pre_trigger_sec": 0,
+     "lyric_ref": "Midnight melody, soft and low..."
+    },
+    {
+     "section": "chorus_2",
+     "start": 96.0,
+     "end": 102.0,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "shuffle",
+     "secondary_move": "tail_wag",
+     "intensity": 0.45,
+     "pre_trigger_sec": 0,
+     "lyric_ref": "Keep the shadows at bay"
+    },
+    {
+     "section": "chorus_2",
+     "start": 102.0,
+     "end": 108.0,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "turn",
+     "intensity": 0.45,
+     "pre_trigger_sec": 0.35,
+     "lyric_ref": "Worries of the day away [turn into bridge]"
+    },
+    {
+     "section": "bridge",
+     "start": 108.0,
+     "end": 117.0,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "forehead",
+     "secondary_move": "head_bob",
+     "intensity": 0.65,
+     "pre_trigger_sec": 0,
+     "lyric_ref": "Time stands still, the stars align..."
+    },
+    {
+     "section": "bridge",
+     "start": 117.0,
+     "end": 123.0,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "wing",
+     "intensity": 0.6,
+     "pre_trigger_sec": 0.25,
+     "lyric_ref": "Do not need the sun to rise [emotional peak]"
+    },
+    {
+     "section": "bridge",
+     "start": 123.0,
+     "end": 129.0,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "peer",
+     "secondary_move": "look",
+     "intensity": 0.55,
+     "pre_trigger_sec": 0,
+     "lyric_ref": "Morning in your eyes [direct camera focus]"
+    },
+    {
+     "section": "bridge",
+     "start": 129.0,
+     "end": 132.0,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "shake",
+     "intensity": 0.4,
+     "pre_trigger_sec": 0.35,
+     "lyric_ref": "[Gentle feather-reset into final chorus]"
+    },
+    {
+     "section": "final_chorus",
+     "start": 132.0,
+     "end": 144.0,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "head_bob",
+     "secondary_move": "forehead",
+     "intensity": 0.6,
+     "pre_trigger_sec": 0,
+     "lyric_ref": "Midnight melody, soft and low..."
+    },
+    {
+     "section": "final_chorus",
+     "start": 144.0,
+     "end": 150.0,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "wing",
+     "intensity": 0.5,
+     "pre_trigger_sec": 0.2,
+     "lyric_ref": "Keep the shadows at bay"
+    },
+    {
+     "section": "final_chorus",
+     "start": 150.0,
+     "end": 156.0,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "shuffle",
+     "secondary_move": "tail_wag",
+     "intensity": 0.4,
+     "pre_trigger_sec": 0,
+     "lyric_ref": "Worries of the day away"
+    },
+    {
+     "section": "outro",
+     "start": 156.0,
+     "end": 165.0,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "intensity": 0.25,
+     "pre_trigger_sec": 0,
+     "lyric_ref": "Midnight melody, soft and low..."
+    },
+    {
+     "section": "outro",
+     "start": 165.0,
+     "end": 174.0,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "grind",
+     "intensity": 0.2,
+     "pre_trigger_sec": 0,
+     "lyric_ref": "Drifting away... Mmm..."
+    },
+    {
+     "section": "outro",
+     "start": 174.0,
+     "end": 180.0,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "yawn",
+     "intensity": 0.3,
+     "pre_trigger_sec": 0.45,
+     "lyric_ref": "Goodnight... [sleepy lounge close]"
+    }
+   ]
   }
  ]
 }
