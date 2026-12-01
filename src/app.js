@@ -871,7 +871,7 @@ if (!Array.isArray(st.birds)) st.birds = [];
 if ({blue: 1, green: 1, yellow: 1}[st.bird]) st.bird = st.bird === 'blue' ? 'sky' : st.bird;   // names used by the earlier version
 const allBirds = () => [...Bird.PRESETS, ...st.birds];
 const SPEC_KEYS = ['body', 'face', 'marks', 'cheek', 'cere', 'markAmt', 'size', 'build', 'fluff', 'tailLen', 'barStart', 'cap', 'wear'];
-function fillControls(sp) { document.querySelectorAll('#custom [data-k]').forEach(el => { el.value = sp[el.dataset.k]; }); $('#wearPick').value = sp.wear || ''; }
+function fillControls(sp) { document.querySelectorAll('#custom [data-k]').forEach(el => { el.value = sp[el.dataset.k]; }); const wp = $('#wearPick'); if (sp.wear && ![...wp.options].some(o => o.value === sp.wear)) { const o = document.createElement('option'); o.value = sp.wear; o.textContent = sp.wear.split('+').map(id => (Bird.WEARS.find(x => x[0] === id) || [0, id])[1]).join(' and '); wp.append(o); } wp.value = sp.wear || ''; }
 const CERE0 = '#5b86d8';                                        // the cere is its own choice (blue unless you change it); a variety never changes it
 if (!/^#[0-9a-f]{6}$/i.test(st.cere || '')) { const mine = st.birds.find(b => b.id === st.bird); st.cere = mine && mine.cere ? mine.cere : CERE0; }
 let EB = Bird, es = st;                                         // the bird the designer is changing, and where its settings are kept (the first bird's are in st itself)
@@ -1003,6 +1003,81 @@ $('#saveFlock').onclick = () => {
 $('#delFlock').onclick = () => { st.flocks = st.flocks.filter(f => f.id !== st.flock); st.flock = ''; $('#flockName').value = ''; renderFlocks(); save(); };
 renderFlocks();
 // Flying off together: one after another, each at its own angle and back within a moment, so the branch is never left bare for long.
+// ----- musical acts: casts of one to three performers, read from data (src/acts.json, or a file the person imports) -----
+// Every performer is a budgie. A performer's "bird_mesh" only picks its colouring, its wearables are looked up by id, its "anim_profile" is a way of moving
+// and its "voice_role" says which part of a song's cue sheet it sings.
+const ACT_SLOTS = ['left', 'left_mid', 'center', 'right_mid', 'right'];
+const MESH = {
+  budgie_grey: {body: '#97a1ab', face: '#f7f7f3', cheek: '#69788a', tail: '#30343c'}, budgie_blue: {body: '#45bfe6', face: '#f7f7f3', cheek: '#5a4fd0'}, budgie_green: {body: '#6cc83f', face: '#f6e254', cheek: '#5b52cc', cere: '#5b86d8'},
+  budgie_yellow: {body: '#f5dc48', face: '#f8e65c', cheek: '#f3f1ea', markAmt: 0.06, tail: '#f4eccb'}, budgie_white: {body: '#f3f3ee', face: '#fbfbf8', cheek: '#f0f0f4', markAmt: 0, tail: '#f4f2ea'},
+  cockatiel_yellow: {body: '#f2e08a', face: '#f8e65c', cheek: '#f08a3c', markAmt: 0.1}, cockatiel_grey: {body: '#8d949c', face: '#f3e36a', cheek: '#f08a3c'}, cockatiel_white: {body: '#f3f3ee', face: '#fbf6d8', cheek: '#f2a25a', markAmt: 0, tail: '#f4f2ea'},
+  finch_house: {body: '#a08a78', face: '#c8463c', cheek: '#b23a34', markAmt: 0.7},
+  macaw_scarlet: {body: '#d8372c', face: '#f6efe6', cheek: '#f2c230', tail: '#2f5fc8'}, macaw_blue_gold: {body: '#2f86d8', face: '#f4c22e', cheek: '#1d2a3a'}, macaw_military: {body: '#5f9e3a', face: '#d8402e', cheek: '#2f86d8'},
+  pigeon_city: {body: '#8f9aa6', face: '#7d8894', cheek: '#7a5ac0'}, pigeon_crested: {body: '#e9e4ee', face: '#f7f4fa', cheek: '#b79ad8', markAmt: 0.3}, pigeon_dark: {body: '#454c58', face: '#5a6270', cheek: '#3a8a70'},
+  duck_mallard: {body: '#9a8468', face: '#1f7a4a', cheek: '#f2f2ee'}, duckling_yellow: {body: '#f7df5a', face: '#fbe97a', cheek: '#f6c84a', markAmt: 0, tail: '#f4eccb'}, duck_pekin: {body: '#f6f5ef', face: '#fbfbf6', cheek: '#f2f0e8', cere: '#f09a3a', markAmt: 0, tail: '#f4f2ea'},
+  sparrow_house: {body: '#a57a52', face: '#b9b2a6', cheek: '#3a2f2a'}, sparrow_song: {body: '#b08c62', face: '#efe6d2', cheek: '#6a4a34'}, sparrow_english: {body: '#96704c', face: '#c9c0b2', cheek: '#2e2622'},
+  lovebird_silver: {body: '#b9c0c8', face: '#dfe4ea', cheek: '#8e97a6', markAmt: 0.3}, lovebird_gold: {body: '#e0b23a', face: '#f2cf5c', cheek: '#c98a1e', markAmt: 0.3},
+  goldfinch_yellow: {body: '#f2cf2e', face: '#f7dc48', cheek: '#2a2622'}, songbird_white: {body: '#f7f7f4', face: '#fdfdfb', cheek: '#e9e9f0', markAmt: 0, tail: '#f4f2ea'}};
+const MESH_WORDS = [['grey', 'budgie_grey'], ['gray', 'budgie_grey'], ['silver', 'lovebird_silver'], ['gold', 'lovebird_gold'], ['yellow', 'budgie_yellow'], ['white', 'budgie_white'], ['green', 'budgie_green'], ['red', 'macaw_scarlet'], ['scarlet', 'macaw_scarlet'], ['dark', 'pigeon_dark'], ['black', 'pigeon_dark'], ['brown', 'sparrow_house'], ['blue', 'budgie_blue']];
+const PREFAB = {hat_fedora_grey: 'fedora_grey', hat_fedora_black: 'fedora_black', hat_fedora: 'fedora', neck_gold_chain: 'chain', eyes_sunglasses_gold: 'shades', eyes_sunglasses: 'shades', hat_crown: 'crown', hat_party: 'party', hat_witch: 'witch',
+  hat_visor_blue: 'visor_blue', hat_beanie_grunge: 'beanie', hat_beanie: 'beanie', neck_choker: 'choker', hat_cap_red: 'cap_red', neck_silver_chain: 'chain_silver', hat_flower_crown: 'flowers', neck_scarf: 'scarf', hat_bandana: 'bandana', hat_top_velvet: 'tophat',
+  neck_lace_scarf: 'scarf_lace', hat_mini_top_crooked: 'minitop', neck_plaid_collar: 'collar_plaid', neck_collar_plaid: 'collar_plaid', neck_scarf_floral: 'scarf_floral', neck_pearls: 'pearls', neck_disco_purple: 'collar_purple', neck_disco_green: 'collar_green',
+  hat_afro_small_dark: 'afro', hat_afro_large: 'afro_big', hat_afro_small_green: 'afro_green', neck_bow_tie: 'bowtie', hat_helmet_silver: 'helmet_silver', hat_helmet_gold: 'helmet_gold', neck_tie_silver: 'tie_silver', neck_tie_gold: 'bowtie_gold', hat_fuzz_fro: 'fro_wild', hat_glitter_bow: 'bow'};
+const PROFILES = {
+  steady_rhythm_keeper: {amp: 0.8, sway: 0.6}, hype_frontman: {amp: 1.25, bob: 1.4, lean: 5, puff: 0.2, jaw: 1.15}, animated_wingman: {amp: 1.15, bob: 1.2, hop: 0.6},
+  heartthrob_smooth: {amp: 0.9, sway: 1.5, bob: 0.6, wing: 0.18}, soulful_bad_boy: {amp: 0.9, rate: 0.5, lag: 0.3, sway: 1.3, lids: 0.65}, energetic_pop: {amp: 1.3, sway: 1.4, wing: 0.3, jaw: 1.2},
+  soulful_swayer: {amp: 0.7, rate: 0.5, loose: 1, bob: 0.3, sway: 1.4, lids: 0.7}, frantic_strummer: {amp: 1.3, bob: 1.5, lean: 7, wing: 0.22}, mystic_swirler: {amp: 0.95, rate: 0.5, sway: 1.7, bob: 0.4, wing: 0.5, loose: 0.5},
+  chaotic_drummer: {amp: 1.4, bob: 1.6, puff: 0.25, hop: 0.5}, bouncy_boy_next_door: {amp: 1.1, bob: 1.3}, charismatic_star: {amp: 1.3, sway: 1.3, wing: 0.4, hop: 0.7}, cool_mysterious: {amp: 0.7, rate: 0.5, bob: 0.5, up: 4},
+  smooth_groover: {amp: 0.95, sway: 1.5, bob: 0.6, wing: 0.14}, electric_rapid: {amp: 1.4, bob: 1.3, hop: 1.2, wing: 0.35, jaw: 1.3}, backbeat_rocker: {amp: 1, rate: 0.5, wing: 0.45},
+  intense_player: {amp: 0.8, bob: 1.4, lean: 12}, deadpan_singer: {amp: 0.45, rate: 0.5, bob: 0.6, lean: -4}, robotic_dapper: {amp: 1, snap: 1, sway: 0.5}, groovy_synth: {amp: 1.05, bob: 1.4},
+  grounded_bower: {amp: 0.85, rate: 0.5, bob: 1.5, lean: 4}, high_harmony_leanback: {amp: 0.8, rate: 0.5, lean: -7, up: 8, lids: 0.6, sway: 1.2}, theatrical_soloist: {amp: 1.3, sway: 1.3, wing: 0.5, lean: 3, hop: 0.5}};
+const PROFILE_ALIAS = {steady_rhythm_kepper: 'steady_rhythm_keeper', soulful_nella: 'soulful_swayer'};
+const ROLE = {lead: 'C', harmony_1: 'L', harmony_2: 'R'};
+const profOf = id => { const k = String(id || '').toLowerCase(); return PROFILES[PROFILE_ALIAS[k] || k] || {}; };
+function meshLook(m) { const k = String(m || '').toLowerCase(); if (MESH[k]) return MESH[k]; for (const [w, id] of MESH_WORDS) if (k.includes(w)) return MESH[id]; return MESH.budgie_blue; }
+// take acts as written by someone else and keep only what the app understands, in safe shapes
+function cleanActs(data) {
+  const str = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').slice(0, n || 40), id = v => str(v, 40).toLowerCase().replace(/[^a-z0-9_]+/g, '_'), hexc = v => /^#[0-9a-f]{6}$/i.test(v || '') ? v : '', out = [];
+  for (const a of (data && Array.isArray(data.acts) ? data.acts : Array.isArray(data) ? data : []).slice(0, 60)) {
+    if (!a || !Array.isArray(a.performers)) continue; const ps = [];
+    for (const q of a.performers.slice(0, 3)) { if (!q) continue; const c = q.colors || {}, col = {}; for (const k of ['body', 'face', 'cheek', 'cere', 'tail']) if (hexc(c[k])) col[k] = c[k];
+      ps.push(Object.assign({slot: ACT_SLOTS.includes(q.slot) ? q.slot : 'center', performer_id: id(q.performer_id), name: str(q.name || q.display_name || q.performer_id, 24), bird_mesh: id(q.bird_mesh), wearables: (Array.isArray(q.wearables) ? q.wearables : []).slice(0, 4).map(w => ({attach_bone: id(w && w.attach_bone), prefab_id: id(w && w.prefab_id)})), anim_profile: id(q.anim_profile), voice_role: id(q.voice_role)}, Object.keys(col).length ? {colors: col} : {})); }
+    if (ps.length && id(a.act_id)) out.push(Object.assign({act_id: id(a.act_id), display_name: str(a.display_name || a.act_id, 32), performer_count: ps.length, performers: ps}, a.song ? {song: id(a.song)} : {}));
+  }
+  return out;
+}
+let ACTS_BUILTIN = []; try { ACTS_BUILTIN = cleanActs(JSON.parse($('#actsData').textContent)); } catch (e) {}
+if (!Array.isArray(st.acts)) st.acts = [];
+const allActs = () => { const m = new Map(); for (const a of ACTS_BUILTIN) m.set(a.act_id, a); for (const a of st.acts) m.set(a.act_id, Object.assign({}, a, a.song || !m.get(a.act_id) ? {} : {song: m.get(a.act_id).song})); return [...m.values()]; };
+const wearFor = q => q.wearables.map(w => PREFAB[w.prefab_id] || (Bird.WEARS.some(x => x[0] === w.prefab_id) ? w.prefab_id : '')).filter(Boolean);
+const missingWear = acts => [...new Set([].concat(...acts.map(a => [].concat(...a.performers.map(q => q.wearables.map(w => w.prefab_id).filter(p => !PREFAB[p] && !Bird.WEARS.some(x => x[0] === p)))))))];
+// the settings for each bird of an act, left to right
+function actSpecs(act) { return act.performers.slice().sort((a, b) => ACT_SLOTS.indexOf(a.slot) - ACT_SLOTS.indexOf(b.slot)).map(q => Object.assign({}, Bird.DEFAULT, meshLook(q.bird_mesh), q.colors || {}, {name: q.name, wear: wearFor(q).join('+'), prof: q.anim_profile, role: q.voice_role, pid: q.performer_id})); }
+const sameCast = specs => FL.length === specs.length && FL.every((b, i) => { const s = b.getSpec(); return ['body', 'face', 'cheek', 'wear', 'prof'].every(k => (s[k] || '') === (specs[i][k] || '')); });
+let staging = false, castBack = null;
+// put these birds on the branch without touching the person's own saved birds; any extra ones fly in
+function applyCast(specs) {
+  const keep = st.count, was = FL.length, n = specs.length; setFlock(n, true); st.count = keep;
+  FL.forEach((b, i) => { b.setSpec(specs[i]); if (i >= was) { const dir = i < (n - 1) / 2 ? -1 : 1; b.flyOff({enter: true, dir, back: dir, away: 2 + (i - was) * 0.3}); } });
+}
+// everyone on the branch flies off, the stage picture comes or goes over the empty branch, and the other birds fly in
+function swapBirds(specs, sceneOn, done) {
+  const n = FL.length, mid = (n - 1) / 2; staging = true; songBtns();
+  FL.forEach((b, i) => { const dir = n < 2 || i === mid ? (Math.random() < 0.5 ? -1 : 1) : i < mid ? -1 : 1; setTimeout(() => b.flyOff({dir, back: dir, away: 3.3 + Math.random() * 0.4, rise: 0.75 + Math.random() * 0.55, xk: 0.65 + Math.random() * 0.6}), i * 380 + Math.random() * 140); });
+  setTimeout(() => { Bird.setScene(STAGE_PIC, sceneOn); applyCast(specs); }, 2400);
+  setTimeout(() => { staging = false; songBtns(); if (done) done(); }, 7500);
+}
+// the end of a song: a visiting cast leaves and the person's own birds come home; otherwise the birds on the branch just fly a lap
+function finale() { if (castBack) { const u = castBack; castBack = null; swapBirds(u, false); } else flyAll(true); }
+// make an act the person's own birds on the branch
+function loadAct(id) {
+  const act = allActs().find(a => a.act_id === id); if (!act || staging || song) return; const specs = actSpecs(act);
+  specs.forEach((sp, i) => { const t = i ? (st.slots[i - 1] = {}) : st; t.bird = 'sky'; t.spec = sp; t.cere = sp.cere; t.edited = true; if (FL[i]) FL[i].setSpec(sp); });
+  st.flock = ''; EB = Bird; es = st; setFlock(specs.length, true); FL.forEach((b, i) => { if (i) b.setSpec(st.slots[i - 1].spec); }); renderFlocks(); renderBirds(); save();
+  const miss = missingWear([act]); toast(act.display_name + ' is on the branch' + (miss.length ? '. ' + miss.length + ' of its wearables are not made yet' : ''));
+}
+function renderActs() { const box = $('#actPick'); box.innerHTML = ''; const o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Choose an act'; box.append(o0);
+  for (const a of allActs()) { const o = document.createElement('option'); o.value = a.act_id; o.textContent = a.display_name + ' (' + a.performers.length + ')' + (a.song ? ' ♪' : ''); box.append(o); } box.value = ''; }
 function flyAll(finale) {                                     // finale: the end of a song. The birds stay away long enough for the stage picture to fade before they come back
   const n = FL.length, mid = (n - 1) / 2; if (finale) setTimeout(() => Bird.setScene(STAGE_PIC, false), 1500);
   FL.forEach((b, i) => { const dir = n < 2 || i === mid ? (Math.random() < 0.5 ? -1 : 1) : i < mid ? -1 : 1; setTimeout(() => b.flyOff({dir, back: dir, away: finale ? 3 + Math.random() * 0.5 : n < 2 ? 1.6 : 0.35 + Math.random() * 0.6, rise: 0.75 + Math.random() * 0.55, xk: 0.65 + Math.random() * 0.6}), i * 380 + Math.random() * 140); });
@@ -1014,17 +1089,20 @@ setInterval(() => { const n = FL.length; if (n < 2 || !awake || song || Math.ran
 // The birds read the beat from the same clock the music is scheduled on, so the dancing stays in time. At the last chord they all fly off.
 const SONG = {bpm: 88, intro: 4, beats: 40};
 let song = null;
-function songBtns() { for (const b of [$('#songBtn'), $('#songSideBtn')]) if (b) { b.textContent = song ? 'Stop song' : 'Play song'; b.classList.toggle('on', !!song); } }
+function songBtns() { for (const b of [$('#songBtn'), $('#songSideBtn')]) if (b) { b.textContent = staging ? (song || castBack ? 'Getting ready' : 'Play song') : song ? 'Stop song' : 'Play song'; b.classList.toggle('on', !!song || staging); } }
 const STAGE_PIC = 'songs/rooftop-stage.jpg';
 function stopSong(fly) {
-  if (!song) return; Bird.setScene(STAGE_PIC, false); const s = song; song = null; clearTimeout(s.timer); clearInterval(s.capT); if (s.el) { try { s.el.pause(); } catch (e) {} } if (s.title) { setCap(awake ? (quietNow() ? 'Quiet hours' : 'Listening') : 'Dozing'); setStatus(); }
+  if (!song) return; if (!castBack || fly) Bird.setScene(STAGE_PIC, false); const s = song; song = null; clearTimeout(s.timer); clearInterval(s.capT); if (s.el) { try { s.el.pause(); } catch (e) {} } if (s.title) { setCap(awake ? (quietNow() ? 'Quiet hours' : 'Listening') : 'Dozing'); setStatus(); }
   try { s.bus.gain.cancelScheduledValues(ctx.currentTime); s.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.05); setTimeout(() => { try { s.bus.disconnect(); } catch (e) {} }, 600); } catch (e) {}
-  if (!fly) for (const b of FL) b.stopDance();
+  if (!fly) { for (const b of FL) b.stopDance(); if (castBack) finale(); }
   songBtns();
 }
-function playSong(from) {
+function playSong(from, staged) {
+  if (staging) return;
   if (song) { stopSong(); return; }
-  ensureAudio(); if (!awake) { Promise.resolve(wake()).then(() => { if (awake && !song) playSong(from); else if (!awake) toast('Wake Perchy first'); }).catch(() => toast('Wake Perchy first')); return; }
+  ensureAudio(); if (!awake) { Promise.resolve(wake()).then(() => { if (awake && !song) playSong(from, staged); else if (!awake) toast('Wake Perchy first'); }).catch(() => toast('Wake Perchy first')); return; }
+  // a song that belongs to an act is performed by that act: if other birds are on the branch they fly off, the stage fades in and the act flies in
+  if (!staged) { const act = allActs().find(a => a.song === (st.song || 'perch')), specs = act && actSpecs(act); if (specs && !sameCast(specs)) { castBack = FL.map(b => b.getSpec()); swapBirds(specs, true, () => { if (awake) playSong(from, true); else finale(); }); return; } }
   Bird.setScene(STAGE_PIC, true);                             // the rooftop stage fades in for the song and out again after it
   if ((st.song || 'perch') === 'perch') { playTrack(TRACKS.perch, from); return; }
   const spb = 60 / SONG.bpm, t0 = ctx.currentTime + 0.3, bus = ctx.createGain(), T = b => t0 + b * spb, N = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -1057,9 +1135,9 @@ function playSong(from) {
     kick(T(40)); hat(T(40), 1, true); bass(T(40), 38, 4); for (const v of [50, 57, 60, 64, 69, 76]) key(T(40), v, 5, 1.1); }
   const secs = SONG.beats * spb + 0.3, lat = (ctx.outputLatency || ctx.baseLatency || 0);
   const beat = () => (ctx.currentTime - lat - t0) / spb;
-  FL.forEach((b, i) => b.dance({beat, secs: secs + 1, seed: 11 + i * 17 + Math.floor(Math.random() * 1000), amp: [1, 0.9, 1.1][i], lag: 0.1 - i * 0.015, intro: SONG.intro, last: 9}));
+  FL.forEach((b, i) => b.dance({beat, secs: secs + 1, seed: 11 + i * 17 + Math.floor(Math.random() * 1000), pf: profOf(b.getSpec().prof), amp: [1, 0.9, 1.1][i], lag: 0.1 - i * 0.015, intro: SONG.intro, last: 9}));
   markOutput((secs + 6) * 1000); nextCallOut = Math.max(nextCallOut, Date.now() + (secs + 14) * 1000); nextFlock = Math.max(nextFlock, Date.now() + (secs + 20) * 1000);
-  song = {bus, timer: setTimeout(() => { flyAll(true); const s = song; setTimeout(() => { if (song === s) stopSong(true); }, 8500); }, (secs - 0.12) * 1000)};
+  song = {bus, timer: setTimeout(() => { finale(); const s = song; setTimeout(() => { if (song === s) stopSong(true); }, 8500); }, (secs - 0.12) * 1000)};
   songBtns();
 }
 // ---------- a recorded song with a cue sheet ----------
@@ -1090,7 +1168,9 @@ function playTrack(tr, from) {
   const el = new Audio(tr.src), n = FL.length, bus = ctx.createGain(); el.preload = 'auto'; if (from > 0) { try { el.currentTime = from; } catch (e) {} el.addEventListener('loadedmetadata', () => { if (el.currentTime < from - 1) el.currentTime = from; }, {once: true}); } bus.gain.value = 0.9; bus.connect(master);
   try { ctx.createMediaElementSource(el).connect(bus); } catch (e) {}
   if (!tr.envA) { const s = atob(tr.env); tr.envA = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) tr.envA[i] = s.charCodeAt(i); }
-  const places = n === 1 ? ['LCR'] : n === 2 ? ['LC', 'R'] : ['L', 'C', 'R'], idx = {L: 0, C: n === 3 ? 1 : 0, R: n - 1};
+  let places = n === 1 ? ['LCR'] : n === 2 ? ['LC', 'R'] : ['L', 'C', 'R']; const idx = {};
+  // performers of an act sing the part their voice role names; parts nobody holds go to the lead
+  { const roles = FL.map(b => ROLE[b.getSpec().role] || ''); if (roles.some(Boolean)) { places = roles.slice(); const lead = Math.max(0, roles.indexOf('C')); for (const L of 'LCR') if (!places.some(q => q.includes(L))) places[lead] += L; } for (const L of 'LCR') idx[L] = Math.max(0, places.findIndex(q => q.includes(L))); }
   const now = () => el.currentTime, beat = () => (now() - tr.off) * tr.bpm / 60, envAt = t => { const x = t * 40, i = Math.floor(x), a = tr.envA[i] || 0, b = tr.envA[i + 1] || 0; return (a + (b - a) * (x - i)) / 255; };
   let ci = 0; const holds = FL.map(() => 0);
   // with nobody to look at a bird looks off to one side or the other, changing every few seconds, and only rarely straight out at the viewer
@@ -1107,9 +1187,9 @@ function playTrack(tr, from) {
     const to = backing ? lead : tgt;
     return {sing, hold: holds[k], look: to < 0 || to === k ? away(k, t) : (to > k ? 1 : -1) * 56, mv, uni: /sync|unison|trio_chorus/.test(c[4]), amp, en, solo: solo && lead === k ? 1 : 0, sd: k < (n - 1) / 2 ? -1 : 1, slot: k, prog: (t - c[0]) / (c[1] - c[0])};
   };
-  FL.forEach((b, i) => b.dance({beat, cue: cueFor(i), secs: tr.secs + 3, seed: 5 + i * 23 + Math.floor(Math.random() * 1000), amp: [1, 0.92, 1.08][i], lag: 0.12, intro: 0, last: 1e9}));
+  FL.forEach((b, i) => b.dance({beat, cue: cueFor(i), pf: profOf(b.getSpec().prof), secs: tr.secs + 3, seed: 5 + i * 23 + Math.floor(Math.random() * 1000), amp: [1, 0.92, 1.08][i], lag: 0.12, intro: 0, last: 1e9}));
   const quiet = () => { markOutput(8000); nextCallOut = Math.max(nextCallOut, Date.now() + 20000); nextFlock = Math.max(nextFlock, Date.now() + 30000); };
-  const s = song = {bus, el, title: tr.title, timer: 0, capT: setInterval(() => { if (song !== s) return; quiet(); setCap('♪ ' + tr.title); if (el.ended || el.currentTime >= tr.secs) { clearInterval(s.capT); flyAll(true); setTimeout(() => { if (song === s) stopSong(true); }, 8500); } }, 400)};
+  const s = song = {bus, el, title: tr.title, timer: 0, capT: setInterval(() => { if (song !== s) return; quiet(); setCap('♪ ' + tr.title); if (el.ended || el.currentTime >= tr.secs) { clearInterval(s.capT); finale(); setTimeout(() => { if (song === s) stopSong(true); }, 8500); } }, 400)};
   quiet(); setCap('♪ ' + tr.title); songBtns();
   el.addEventListener('error', () => { if (song === s) { stopSong(); toast('The song could not be loaded'); } });
   el.play().catch(() => { if (song === s) { stopSong(); toast('The song could not start. Tap Play song again'); } });
@@ -1134,4 +1214,12 @@ $('#flockCur').onchange = e => editBird(+e.target.value);
 setFlock(st.count || 1, true);
 showBird(st.show); renderTiles(); setStatus();
 setInterval(tick, 1000);
-window.__perchy = {S, Mic, LIB, Bird, playSong, stopSong, songEl: () => song && song.el, FL, setFlock, editBird, warble, sing, hush, songs: () => SONGS, addSong, chirpRun, reply, callOut, loadSounds, budgify, sayPhrase, phrases: () => PHRASES, out: () => voice, ctx: () => ctx, state: () => ({awake, streak, heard: S.n, answered: S.answered, lastCall: $('#lastCall').textContent, lastReply: $('#lastReply').textContent})};
+renderActs(); $('#actPick').onchange = e => { if (e.target.value) loadAct(e.target.value); e.target.value = ''; };
+$('#actImport').onclick = () => $('#actFile').click();
+$('#actFile').onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; if (f.size > 400000) { toast('That file is too big to be an acts file'); return; }
+  f.text().then(t => { const acts = cleanActs(JSON.parse(t)); if (!acts.length) { toast('No acts found in that file'); return; }
+    const m = new Map(st.acts.map(a => [a.act_id, a])); for (const a of acts) m.set(a.act_id, a); st.acts = [...m.values()].slice(-60); save(); renderActs(); const miss = missingWear(acts);
+    toast(acts.length + (acts.length > 1 ? ' acts' : ' act') + ' imported' + (miss.length ? '. Wearables not made yet: ' + miss.length : '')); }).catch(() => toast('That file could not be read as acts')); };
+// the Wearing list comes from the bird model, so new items show up by themselves
+{ const box = $('#wearPick'), have = new Set([...box.options].map(o => o.value)); for (const [id, name] of Bird.WEARS) if (!have.has(id)) { const o = document.createElement('option'); o.value = id; o.textContent = name; box.append(o); } }
+window.__perchy = {allActs, loadAct, actSpecs, cleanActs, missingWear, S, Mic, LIB, Bird, playSong, stopSong, songEl: () => song && song.el, FL, setFlock, editBird, warble, sing, hush, songs: () => SONGS, addSong, chirpRun, reply, callOut, loadSounds, budgify, sayPhrase, phrases: () => PHRASES, out: () => voice, ctx: () => ctx, state: () => ({awake, streak, heard: S.n, answered: S.answered, lastCall: $('#lastCall').textContent, lastReply: $('#lastReply').textContent})};

@@ -194,7 +194,7 @@ label.field{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
         <button class="btn" id="callOutBtn">Call to your bird</button>
         <button class="btn" id="singBtn">Sing</button>
         <button class="btn" id="songBtn">Play song</button>
-        <label class="field songpick" for="songPick">Song<select id="songPick"><option value="perch">Rule the Perch</option><option value="jam">Slow jam (no singing)</option></select></label>
+        <label class="field songpick" for="songPick">Song<select id="songPick"><option value="perch">Rule the Perch (The Funky Flock)</option><option value="jam">Slow jam (no singing)</option></select></label>
         <button class="btn" id="fullBtn">Full screen</button>
       </div>
       <div class="card design">
@@ -211,6 +211,8 @@ label.field{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
           <label class="field" for="flockPick">Saved groups of birds<select id="flockPick"></select></label>
         </div>
         <div data-topic="bird" class="row"><input type="text" id="flockName" maxlength="18" placeholder="Name this group" aria-label="Name this group of birds"><button class="btn" id="saveFlock">Save this group</button><button class="btn ghost" id="delFlock" hidden>Delete</button></div>
+        <label class="field" data-topic="bird" for="actPick">Musical acts (puts the act on the branch)<select id="actPick"></select></label>
+        <div data-topic="bird" class="row"><button class="btn ghost" id="actImport">Import acts file</button><input type="file" id="actFile" accept=".json,application/json" hidden></div>
         <h3 data-topic="bird" class="picklabel">Cere colour (the band above the beak)</h3>
         <div data-topic="bird" class="bgchips" id="cereChips">
           <button type="button" data-c="#5b86d8" style="background:#5b86d8" aria-label="Blue" title="Blue"></button>
@@ -326,6 +328,7 @@ label.field{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script type="application/json" id="actsData">/*ACTS*/</script>
 <script>
 // Real wild budgie calls and flock chatter, cut and cleaned from xeno-canto recordings (credits on the page).
 window.PERCHY_SOUNDS = /*LIB*/;
