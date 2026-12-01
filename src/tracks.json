@@ -1,0 +1,426 @@
+{
+ "tracks": [
+  {
+   "track_id": "everybirdy_beak_street",
+   "title": "Everybirdy (Beak Street's Back)",
+   "act_id": "beak_street_boys",
+   "audio": null,
+   "bpm": 115.0,
+   "time_signature": "4/4",
+   "duration_sec": 72.0,
+   "first_beat_sec": 0.0,
+   "roles": {
+    "left": "fast_harmonic_nick",
+    "center": "soulful_lead_aj",
+    "right": "melodic_sweet_brian"
+   },
+   "events": [
+    {
+     "section": "intro",
+     "start": 0,
+     "end": 4,
+     "singers": [
+      "left",
+      "center",
+      "right"
+     ],
+     "energy": "medium",
+     "action": "synchronized_swoop",
+     "listeners_look_at": "camera",
+     "lyric_ref": "Oh-oh-oh! (Oh-oh-oh!)"
+    },
+    {
+     "section": "intro",
+     "start": 4,
+     "end": 8,
+     "singers": [
+      "left",
+      "center",
+      "right"
+     ],
+     "energy": "high",
+     "action": "unison_pointing_bops",
+     "listeners_look_at": "camera",
+     "lyric_ref": "Everybirdy! (Yeah!)"
+    },
+    {
+     "section": "verse_1",
+     "start": 8,
+     "end": 12,
+     "singers": [
+      "center"
+     ],
+     "energy": "medium",
+     "action": "soulful_lean_forward",
+     "listeners_look_at": "center",
+     "lyric_ref": "Feathers ruffled, got the look in the eye"
+    },
+    {
+     "section": "verse_1",
+     "start": 12,
+     "end": 14,
+     "singers": [
+      "right"
+     ],
+     "energy": "medium",
+     "action": "dramatic_head_tilt_blinks",
+     "listeners_look_at": "right",
+     "lyric_ref": "(Look in the eye...)"
+    },
+    {
+     "section": "verse_1",
+     "start": 14,
+     "end": 18,
+     "singers": [
+      "center"
+     ],
+     "energy": "medium",
+     "action": "step_and_sway",
+     "listeners_look_at": "center",
+     "lyric_ref": "Three boys on the perch, preparing to fly"
+    },
+    {
+     "section": "verse_1",
+     "start": 18,
+     "end": 20,
+     "singers": [
+      "left"
+     ],
+     "energy": "high",
+     "action": "eager_wing_flare",
+     "listeners_look_at": "left",
+     "lyric_ref": "Are we original? (All: Yeah!)"
+    },
+    {
+     "section": "verse_1",
+     "start": 20,
+     "end": 22,
+     "singers": [
+      "left"
+     ],
+     "energy": "high",
+     "action": "eager_wing_flare",
+     "listeners_look_at": "left",
+     "lyric_ref": "Am I the only one? (All: Yeah!)"
+    },
+    {
+     "section": "verse_1",
+     "start": 22,
+     "end": 24,
+     "singers": [
+      "left",
+      "center",
+      "right"
+     ],
+     "energy": "high",
+     "action": "synchronized_lean_forward",
+     "listeners_look_at": "camera",
+     "lyric_ref": "Are we your favorite... through the night!"
+    },
+    {
+     "section": "chorus",
+     "start": 24,
+     "end": 26,
+     "singers": [
+      "left",
+      "center",
+      "right"
+     ],
+     "energy": "max",
+     "action": "staggered_trio_hop",
+     "listeners_look_at": "camera",
+     "lyric_ref": "Everybirdy!"
+    },
+    {
+     "section": "chorus",
+     "start": 26,
+     "end": 28,
+     "singers": [
+      "left"
+     ],
+     "energy": "max",
+     "action": "wing_heart_pose",
+     "listeners_look_at": "left",
+     "lyric_ref": "(Nick: Yeah, yeah!)"
+    },
+    {
+     "section": "chorus",
+     "start": 28,
+     "end": 30,
+     "singers": [
+      "left",
+      "center",
+      "right"
+     ],
+     "energy": "max",
+     "action": "synchronized_head_and_crest_shivers",
+     "listeners_look_at": "camera",
+     "lyric_ref": "Rock your feathers!"
+    },
+    {
+     "section": "chorus",
+     "start": 30,
+     "end": 32,
+     "singers": [
+      "center"
+     ],
+     "energy": "max",
+     "action": "chest_puffs",
+     "listeners_look_at": "center",
+     "lyric_ref": "(AJ: Rock 'em right!)"
+    },
+    {
+     "section": "chorus",
+     "start": 32,
+     "end": 34,
+     "singers": [
+      "left",
+      "center",
+      "right"
+     ],
+     "energy": "max",
+     "action": "staggered_trio_hop",
+     "listeners_look_at": "camera",
+     "lyric_ref": "Everybirdy!"
+    },
+    {
+     "section": "chorus",
+     "start": 34,
+     "end": 38,
+     "singers": [
+      "left",
+      "center",
+      "right"
+     ],
+     "energy": "max",
+     "action": "climax_head_nod_and_wing_shakes",
+     "listeners_look_at": "camera",
+     "lyric_ref": "Beak Street's back, alright!"
+    },
+    {
+     "section": "chorus",
+     "start": 38,
+     "end": 40,
+     "singers": [
+      "right"
+     ],
+     "energy": "max",
+     "action": "rapid_side_to_side_bobs",
+     "listeners_look_at": "right",
+     "lyric_ref": "(Brian: Oh, alright!)"
+    },
+    {
+     "section": "chorus",
+     "start": 40,
+     "end": 44,
+     "singers": [
+      "left",
+      "center",
+      "right"
+     ],
+     "energy": "max",
+     "action": "synchronized_wing_up_and_drops",
+     "listeners_look_at": "camera",
+     "lyric_ref": "Throw your wings up, let 'em drop"
+    },
+    {
+     "section": "chorus",
+     "start": 44,
+     "end": 48,
+     "singers": [
+      "left",
+      "center",
+      "right"
+     ],
+     "energy": "max",
+     "action": "continuous_groove",
+     "listeners_look_at": "camera",
+     "lyric_ref": "On the perch, we never stop!"
+    },
+    {
+     "section": "verse_2",
+     "start": 48,
+     "end": 52,
+     "singers": [
+      "right"
+     ],
+     "energy": "medium",
+     "action": "step_and_sway",
+     "listeners_look_at": "right",
+     "lyric_ref": "Try to cage us, but you know we won't stay.",
+     "added_from_lyrics": true
+    },
+    {
+     "section": "verse_2",
+     "start": 52,
+     "end": 54,
+     "singers": [
+      "center"
+     ],
+     "energy": "medium",
+     "action": "chest_puffs",
+     "listeners_look_at": "center",
+     "lyric_ref": "(No, we won't stay!)",
+     "added_from_lyrics": true
+    },
+    {
+     "section": "verse_2",
+     "start": 54,
+     "end": 58,
+     "singers": [
+      "left"
+     ],
+     "energy": "medium",
+     "action": "eager_wing_flare",
+     "listeners_look_at": "left",
+     "lyric_ref": "Singin' in harmony, we findin' our way.",
+     "added_from_lyrics": true
+    },
+    {
+     "section": "verse_2",
+     "start": 58,
+     "end": 59,
+     "singers": [
+      "center"
+     ],
+     "energy": "medium",
+     "action": "soulful_lean_forward",
+     "listeners_look_at": "center",
+     "lyric_ref": "Tell me why...",
+     "added_from_lyrics": true
+    },
+    {
+     "section": "verse_2",
+     "start": 59,
+     "end": 60.5,
+     "singers": [
+      "left",
+      "right"
+     ],
+     "energy": "high",
+     "action": "call_response_hop",
+     "listeners_look_at": "camera",
+     "lyric_ref": "(Ain't nothin' but a flight risk!)",
+     "added_from_lyrics": true
+    },
+    {
+     "section": "verse_2",
+     "start": 60.5,
+     "end": 61.5,
+     "singers": [
+      "center"
+     ],
+     "energy": "medium",
+     "action": "soulful_lean_forward",
+     "listeners_look_at": "center",
+     "lyric_ref": "Tell me why...",
+     "added_from_lyrics": true
+    },
+    {
+     "section": "verse_2",
+     "start": 61.5,
+     "end": 62.5,
+     "singers": [
+      "left",
+      "right"
+     ],
+     "energy": "high",
+     "action": "call_response_hop",
+     "listeners_look_at": "camera",
+     "lyric_ref": "(We got a song to catch!)",
+     "added_from_lyrics": true
+    },
+    {
+     "section": "verse_2",
+     "start": 62.5,
+     "end": 64,
+     "singers": [
+      "left",
+      "center",
+      "right"
+     ],
+     "energy": "high",
+     "action": "synchronized_lean_forward",
+     "listeners_look_at": "camera",
+     "lyric_ref": "We got the rhythm that you can't deny!",
+     "added_from_lyrics": true
+    },
+    {
+     "section": "chorus_final",
+     "start": 64,
+     "end": 66,
+     "singers": [
+      "left",
+      "center",
+      "right"
+     ],
+     "energy": "max",
+     "action": "staggered_trio_hop",
+     "listeners_look_at": "camera",
+     "lyric_ref": "Everybirdy!",
+     "added_from_lyrics": true
+    },
+    {
+     "section": "chorus_final",
+     "start": 66,
+     "end": 68,
+     "singers": [
+      "left",
+      "center",
+      "right"
+     ],
+     "energy": "max",
+     "action": "synchronized_head_and_crest_shivers",
+     "listeners_look_at": "camera",
+     "lyric_ref": "Rock your feathers!",
+     "added_from_lyrics": true
+    },
+    {
+     "section": "chorus_final",
+     "start": 68,
+     "end": 70,
+     "singers": [
+      "left",
+      "center",
+      "right"
+     ],
+     "energy": "max",
+     "action": "staggered_trio_hop",
+     "listeners_look_at": "camera",
+     "lyric_ref": "Everybirdy!",
+     "added_from_lyrics": true
+    },
+    {
+     "section": "chorus_final",
+     "start": 70,
+     "end": 71.5,
+     "singers": [
+      "left",
+      "center",
+      "right"
+     ],
+     "energy": "max",
+     "action": "climax_head_nod_and_wing_shakes",
+     "listeners_look_at": "camera",
+     "lyric_ref": "Beak Street's back, alright!",
+     "added_from_lyrics": true
+    },
+    {
+     "section": "chorus_final",
+     "start": 71.5,
+     "end": 72,
+     "singers": [
+      "left",
+      "center",
+      "right"
+     ],
+     "energy": "max",
+     "action": "final_freeze_pose",
+     "listeners_look_at": "camera",
+     "lyric_ref": "",
+     "added_from_lyrics": true
+    }
+   ]
+  }
+ ]
+}

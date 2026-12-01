@@ -1054,7 +1054,7 @@ const missingWear = acts => [...new Set([].concat(...acts.map(a => [].concat(...
 // the settings for each bird of an act, left to right
 function actSpecs(act) { return act.performers.slice().sort((a, b) => ACT_SLOTS.indexOf(a.slot) - ACT_SLOTS.indexOf(b.slot)).map(q => Object.assign({}, Bird.DEFAULT, meshLook(q.bird_mesh), q.colors || {}, {name: q.name, wear: wearFor(q).join('+'), prof: q.anim_profile, role: q.voice_role, pid: q.performer_id})); }
 const sameCast = specs => FL.length === specs.length && FL.every((b, i) => { const s = b.getSpec(); return ['body', 'face', 'cheek', 'wear', 'prof'].every(k => (s[k] || '') === (specs[i][k] || '')); });
-let staging = false, castBack = null;
+let staging = false, castBack = null, pendingPlay = false;
 // put these birds on the branch without touching the person's own saved birds; any extra ones fly in
 function applyCast(specs) {
   const keep = st.count, was = FL.length, n = specs.length; setFlock(n, true); st.count = keep;
@@ -1065,7 +1065,7 @@ function swapBirds(specs, sceneOn, done) {
   const n = FL.length, mid = (n - 1) / 2; staging = true; songBtns();
   FL.forEach((b, i) => { const dir = n < 2 || i === mid ? (Math.random() < 0.5 ? -1 : 1) : i < mid ? -1 : 1; setTimeout(() => b.flyOff({dir, back: dir, away: 3.3 + Math.random() * 0.4, rise: 0.75 + Math.random() * 0.55, xk: 0.65 + Math.random() * 0.6}), i * 380 + Math.random() * 140); });
   setTimeout(() => { Bird.setScene(STAGE_PIC, sceneOn); applyCast(specs); }, 2400);
-  setTimeout(() => { staging = false; songBtns(); if (done) done(); }, 7500);
+  setTimeout(() => { staging = false; songBtns(); if (done) done(); if (pendingPlay) { pendingPlay = false; if (!song && !staging) playSong(); } }, 7500);
 }
 // the end of a song: a visiting cast leaves and the person's own birds come home; otherwise the birds on the branch just fly a lap
 function finale() { if (castBack) { const u = castBack; castBack = null; swapBirds(u, false); } else flyAll(true); }
@@ -1102,9 +1102,9 @@ function playSong(from, staged) {
   if (song) { stopSong(); return; }
   ensureAudio(); if (!awake) { Promise.resolve(wake()).then(() => { if (awake && !song) playSong(from, staged); else if (!awake) toast('Wake Perchy first'); }).catch(() => toast('Wake Perchy first')); return; }
   // a song that belongs to an act is performed by that act: if other birds are on the branch they fly off, the stage fades in and the act flies in
-  if (!staged) { const act = allActs().find(a => a.song === (st.song || 'perch')), specs = act && actSpecs(act); if (specs && !sameCast(specs)) { castBack = FL.map(b => b.getSpec()); swapBirds(specs, true, () => { if (awake) playSong(from, true); else finale(); }); return; } }
+  if (!staged) { const sid = st.song || 'perch', act = allActs().find(a => a.song === sid || (TRACKS[sid] && TRACKS[sid].act === a.act_id)), specs = act && actSpecs(act); if (specs && !sameCast(specs)) { castBack = FL.map(b => b.getSpec()); swapBirds(specs, true, () => { if (awake) playSong(from, true); else finale(); }); return; } }
   Bird.setScene(STAGE_PIC, true);                             // the rooftop stage fades in for the song and out again after it
-  if ((st.song || 'perch') === 'perch') { playTrack(TRACKS.perch, from); return; }
+  if (TRACKS[st.song || 'perch']) { playTrack(TRACKS[st.song || 'perch'], from); return; }
   const spb = 60 / SONG.bpm, t0 = ctx.currentTime + 0.3, bus = ctx.createGain(), T = b => t0 + b * spb, N = m => 440 * Math.pow(2, (m - 69) / 12);
   bus.gain.value = 0.55; bus.connect(master);
   const nb = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
@@ -1151,11 +1151,22 @@ const TRACKS = {perch: {title: 'Rule the Perch', src: 'songs/rule-the-perch.mp3'
     [88, 90, 'R', 'R', 'high_chirp_solo'], [90, 92, 'C', 'C', 'smooth_lead_answer'], [92, 94, 'R', 'R', 'right_bird_quick_perch_hop'], [94, 96, 'CR', '', 'duet_lean_in'], [96, 100, 'LCR', '', 'crescendo_head_bob'], [100, 104, 'LCR', '', 'pre_drop_crouch_build'],
     [104, 106, 'C', '', 'max_chorus_belt'], [106, 108, 'LR', '', 'hype_and_harmony_hit'], [108, 110, 'C', '', 'max_chorus_belt'], [110, 112, 'LR', '', 'hype_and_harmony_hit'], [112, 114, 'C', 'C', 'chest_puff_chain_bounce'], [114, 116, 'LR', '', 'hype_and_harmony_hit'], [116, 118, 'C', '', 'max_chorus_belt'], [118, 120, 'LR', '', 'hype_and_harmony_hit'], [120, 128, 'LCR', '', 'trio_full_party_bounce'], [128, 134, 'LCR', '', 'trio_climax_wing_wave'], [134, 136, 'LCR', '', 'trio_freeze_accent'],
     [136, 140, 'L', 'L', 'hype_adlib_nod'], [140, 144, 'C', 'C', 'relaxed_outro_groove'], [144, 148, 'R', 'R', 'chirpy_tag_bob'], [148, 152, 'C', 'C', 'relaxed_outro_groove'], [152, 156, 'L', 'L', 'left_final_hat_tip'], [156, 160, 'R', 'R', 'right_wing_salute'], [160, 164, 'C', 'C', 'center_chain_tap'], [164, 167, 'LCR', '', 'trio_final_bow'], [167, 168, 'LCR', '', 'final_snare_freeze_pose']]}};
+// More songs come as cue sheets (src/tracks.json): who sings when by slot, how big the moment is, the move, and where the others look.
+// A sheet becomes playable once it names its sound file; it is performed by the act it names.
+function sheetTrack(sh) {
+  const L = {left: 'L', center: 'C', right: 'R', left_mid: 'L', right_mid: 'R'}, EN = {low: 0, medium: 1, high: 2, max: 2}, str = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').slice(0, n);
+  const cues = (Array.isArray(sh.events) ? sh.events : []).slice(0, 400).map(e => [+e.start || 0, +e.end || 0, (Array.isArray(e.singers) ? e.singers : []).map(x => L[x] || '').join(''), L[e.listeners_look_at] || '', str(e.action, 60).toLowerCase(), EN[e.energy] ?? 1]).filter(c => c[1] > c[0]).sort((a, b) => a[0] - b[0]);
+  return {title: str(sh.title, 60), src: /^songs\/[\w.-]+\.(mp3|m4a|ogg|wav)$/i.test(sh.audio || '') ? sh.audio : '', bpm: clampN(+sh.bpm || 120, 40, 240), off: +sh.first_beat_sec || 0, secs: +sh.duration_sec || (cues.length ? cues[cues.length - 1][1] : 60), cues, act: str(sh.act_id, 40)};
+}
+function clampN(v, a, b) { return Math.max(a, Math.min(b, v)); }
+try { for (const sh of JSON.parse($('#tracksData').textContent).tracks || []) { const t = sheetTrack(sh), id = String(sh.track_id || '').toLowerCase().replace(/[^a-z0-9_]+/g, '_'); if (id && t.src && t.cues.length) TRACKS[id] = t; } } catch (e) {}
+const songList = () => Object.keys(TRACKS).map(id => { const a = allActs().find(x => x.song === id || x.act_id === TRACKS[id].act); return [id, TRACKS[id].title + (a ? ' (' + a.display_name + ')' : '')]; }).concat([['jam', 'Slow jam (no singing)']]);
 // which move an action name asks of the bird in a given place; null leaves the bird to its own varied dancing
 function cueMove(act, me, sings, target) {
   const own = /^(left|right|center)_/.exec(act), mine = !own || own[1][0].toUpperCase() === me, outer = /^outer_/.test(act);
   if (/freeze/.test(act)) return 'freeze'; if (/bow/.test(act)) return 'bow'; if (/crouch/.test(act)) return 'crouch';
-  if (/hop/.test(act)) return mine && (own || sings) ? 'hop' : 'nod';
+  if (/hop/.test(act)) return mine && (own || sings) ? 'hop' : 'nod'; if (/swoop/.test(act)) return 'wave'; if (/flare|heart|point/.test(act)) return sings ? 'pose' : 'nod'; if (/wing_up|wing_shake/.test(act)) return 'wings';
+  if (/shiver/.test(act)) return 'tail'; if (/tilt/.test(act)) return sings ? 'tilt' : 'nod'; if (/step_and_sway/.test(act)) return sings ? 'step' : null;
   if (/wing_wave|staggered|wing_jam/.test(act)) return 'wave'; if (/salute/.test(act)) return mine ? 'salute' : 'nod';
   if (/wing_clap|harmony_hit/.test(act)) return sings ? 'wings' : 'nod';
   if (/belt/.test(act)) return sings ? 'belt' : 'nod'; if (/chest_puff|chain_tap/.test(act)) return sings ? 'puff' : null;
@@ -1164,14 +1175,23 @@ function cueMove(act, me, sings, target) {
   if (/party_bounce/.test(act)) return 'dip'; if (/nod|bob/.test(act)) return sings ? 'nod' : null;
   return null;
 }
+// step to the next or the previous song; if one is playing, the new one takes over
+function stepSong(d) {
+  const list = songList(), i = Math.max(0, list.findIndex(x => x[0] === (st.song || 'perch'))), nx = list[(i + d + list.length) % list.length], was = !!song || pendingPlay;
+  st.song = nx[0]; $('#songPick').value = nx[0]; save(); toast('♪ ' + nx[1]);
+  if (staging) { pendingPlay = was || pendingPlay; return; }
+  if (song) { stopSong(); if (staging) pendingPlay = true; else playSong(); }
+}
 function playTrack(tr, from) {
   const el = new Audio(tr.src), n = FL.length, bus = ctx.createGain(); el.preload = 'auto'; if (from > 0) { try { el.currentTime = from; } catch (e) {} el.addEventListener('loadedmetadata', () => { if (el.currentTime < from - 1) el.currentTime = from; }, {once: true}); } bus.gain.value = 0.9; bus.connect(master);
-  try { ctx.createMediaElementSource(el).connect(bus); } catch (e) {}
-  if (!tr.envA) { const s = atob(tr.env); tr.envA = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) tr.envA[i] = s.charCodeAt(i); }
+  let an = null, anB = null, anPk = 0.05; try { const srcN = ctx.createMediaElementSource(el); srcN.connect(bus); if (!tr.env) { an = ctx.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = 0.5; srcN.connect(an); anB = new Uint8Array(an.frequencyBinCount); } } catch (e) {}
+  if (tr.env && !tr.envA) { const s = atob(tr.env); tr.envA = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) tr.envA[i] = s.charCodeAt(i); }
+  // a song with no measured loudness curve is listened to as it plays: the level of the voice band, against its own recent peak
+  const live = () => { if (!an) return 0; an.getByteFrequencyData(anB); const hz = ctx.sampleRate / an.fftSize, a = Math.round(300 / hz), b = Math.round(3000 / hz); let s2 = 0; for (let i = a; i < b; i++) s2 += anB[i]; const v = s2 / ((b - a) * 255); anPk = Math.max(anPk * 0.9992, v, 0.02); return Math.max(0, (v / anPk - 0.45) / 0.55); };
   let places = n === 1 ? ['LCR'] : n === 2 ? ['LC', 'R'] : ['L', 'C', 'R']; const idx = {};
   // performers of an act sing the part their voice role names; parts nobody holds go to the lead
   { const roles = FL.map(b => ROLE[b.getSpec().role] || ''); if (roles.some(Boolean)) { places = roles.slice(); const lead = Math.max(0, roles.indexOf('C')); for (const L of 'LCR') if (!places.some(q => q.includes(L))) places[lead] += L; } for (const L of 'LCR') idx[L] = Math.max(0, places.findIndex(q => q.includes(L))); }
-  const now = () => el.currentTime, beat = () => (now() - tr.off) * tr.bpm / 60, envAt = t => { const x = t * 40, i = Math.floor(x), a = tr.envA[i] || 0, b = tr.envA[i + 1] || 0; return (a + (b - a) * (x - i)) / 255; };
+  const now = () => el.currentTime, beat = () => (now() - tr.off) * tr.bpm / 60, envAt = t => { if (!tr.envA) return live(); const x = t * 40, i = Math.floor(x), a = tr.envA[i] || 0, b = tr.envA[i + 1] || 0; return (a + (b - a) * (x - i)) / 255; };
   let ci = 0; const holds = FL.map(() => 0);
   // with nobody to look at a bird looks off to one side or the other, changing every few seconds, and only rarely straight out at the viewer
   const away = (k, t) => { const i = Math.floor((t + k * 0.9) / 2.7), h = Math.abs(Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1; return h < 0.07 ? 0 : [-44, -30, -20, 20, 30, 44][Math.floor(h * 6) % 6]; };
@@ -1180,7 +1200,7 @@ function playTrack(tr, from) {
     const c = tr.cues[ci], me = places[k], sings = [...me].some(p => c[2].includes(p)), tgt = c[3] ? idx[c[3]] : -1, chorus = c[2].length === 3 || /chorus|belt|hit|party|climax/.test(c[4]);
     const sing = sings ? Math.pow(Math.min(1, envAt(t + 0.05) * 1.9), 0.75) : 0; holds[k] += (sing - holds[k]) * 0.06;
     // how big the section is: quiet intro and outro, medium verses, full choruses
-    const en = t < 8 || (t >= 136 && t < 164) ? 0 : (t >= 24 && t < 56) || (t >= 104 && t < 136) ? 2 : 1;
+    const en = c[5] != null ? c[5] : t < 8 || (t >= 136 && t < 164) ? 0 : (t >= 24 && t < 56) || (t >= 104 && t < 136) ? 2 : 1;
     const solo = n > 1 && c[2].length === 1, lead = solo ? idx[c[2]] : -1, backing = solo && lead !== k;
     let mv = cueMove(c[4], me.length > 1 ? (c[2] && me.includes(c[2][0]) ? c[2][0] : me[0]) : me, sings, tgt), amp = [0.45, 0.9, 1.45][en] * (sings ? 1 : 0.85);
     if (backing && mv !== 'hop' && mv !== 'pose' && mv !== 'tilt' && mv !== 'salute') { mv = 'nod'; amp *= 0.6; }      // behind a soloist the other two pull in to a small nod, turned toward the singer
@@ -1194,11 +1214,14 @@ function playTrack(tr, from) {
   el.addEventListener('error', () => { if (song === s) { stopSong(); toast('The song could not be loaded'); } });
   el.play().catch(() => { if (song === s) { stopSong(); toast('The song could not start. Tap Play song again'); } });
 }
+{ const box = $('#songPick'); box.innerHTML = ''; for (const [id, name] of songList()) { const o = document.createElement('option'); o.value = id; o.textContent = name; box.append(o); } if (st.song && st.song !== 'jam' && !TRACKS[st.song]) st.song = 'perch'; }
+$('#songPrev').onclick = () => stepSong(-1); $('#songNext').onclick = () => stepSong(1);
 $('#songPick').value = st.song || 'perch'; $('#songPick').onchange = e => { st.song = e.target.value; save(); if (song) stopSong(); };
 $('#songBtn').onclick = playSong;
 // full screen: one song button at the top of the stage. A tap plays or stops; holding it opens the list of songs, and a tap on one plays it
-{ const wrap = document.createElement('div'), b = document.createElement('button'), menu = document.createElement('div'); wrap.id = 'songFab'; b.type = 'button'; b.id = 'songSideBtn'; menu.id = 'songMenu'; menu.hidden = true; wrap.append(b, menu); $('.stage').append(wrap);
-  const PARTS = [['Rule the Perch', 'perch', 0], ['Slow jam (no singing)', 'jam', 0]];
+{ const wrap = document.createElement('div'), b = document.createElement('button'), menu = document.createElement('div'); wrap.id = 'songFab'; b.type = 'button'; b.id = 'songSideBtn'; menu.id = 'songMenu'; menu.hidden = true; const row = document.createElement('div'), pv = document.createElement('button'), nx = document.createElement('button'); row.className = 'row'; for (const [x, d, t, lab] of [[pv, -1, '‹', 'Previous song'], [nx, 1, '›', 'Next song']]) { x.type = 'button'; x.className = 'step'; x.textContent = t; x.setAttribute('aria-label', lab); x.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); stepSong(d); }); for (const ev of ['pointerdown', 'touchstart', 'mousedown']) x.addEventListener(ev, e => e.stopPropagation()); }
+  row.append(pv, b, nx); wrap.append(row, menu); $('.stage').append(wrap);
+  const PARTS = songList().map(x => [x[1], x[0], 0]);
   for (const [name, id, at] of PARTS) { const m = document.createElement('button'); m.type = 'button'; m.textContent = name; if (at) m.className = 'sub';
     m.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); menu.hidden = true; if (song) stopSong(); st.song = id; $('#songPick').value = id; save(); playSong(at); }); menu.append(m); }
   let hold = 0, held = false; const stop = e => { e.stopPropagation(); };
