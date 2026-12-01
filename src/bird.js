@@ -385,15 +385,17 @@ const makeBird = () => {
         const q = a.cue ? a.cue() : null;
         if (q) {
           if (q.look != null) { gaze.yaw = q.look; gaze.pitch = 0; nextLook = T + 1; }
-          if (q.sing > 0.03) { const s = q.sing; o.jaw = Math.max(o.jaw, 0.08 + 0.8 * s); o.throat = s; o.hpitch -= 7 * s; o.hy += 1.8 * s; o.tpitch += 4 * s; o.lidAdd = Math.max(o.lidAdd, 0.32 * s); o.fluffAdd += 0.22 * (q.hold || 0); }   // singing with the whole body: beak, throat, lifted head, chest filling on held notes
+          if (q.sing > 0.03) { const s = q.sing; o.jaw = Math.max(o.jaw, 0.28 + 1.75 * s); o.throat = s; o.hpitch -= 8 * s; o.hy += 2 * s; o.tpitch += 4 * s; o.lidAdd = Math.max(o.lidAdd, 0.32 * s); o.fluffAdd += 0.22 * (q.hold || 0); }   // singing with the whole body: beak, throat, lifted head, chest filling on held notes
+          if (q.solo) { o.bpitch += 8; o.hz += 2.5; o.by += 1.2; o.fluffAdd += 0.12; }                        // the soloist steps up: leans out toward the room
           if (q.mv === 'freeze') { o.hy += 2.4; o.spR = o.spL = 0.45; o.tfan = 0.8; o.crest = 1; o.lid = 0; return; }
         }
         const fb = b - Math.floor(b), bar = Math.floor(b / 4), intro = b < a.intro, A = a.amp * (intro ? 0.45 : 1) * (q ? q.amp : 1), kb = Math.pow(1 - fb, 2.2), sn = Math.floor(b) % 2 ? kb : 0, s2 = Math.sin(PI * b), s4 = Math.sin(PI * b / 2);
         o.by -= 3.4 * kb * A; o.hpitch += 9 * kb * A; o.hy += 1 - 1.2 * kb; o.broll += 6.5 * s2 * A; o.bx += 3 * s2 * A; o.tpitch += 5 * kb * A; o.tyaw -= 5 * s2 * A; o.crest = 0.7; o.lid = 0;
+        if (q && q.en >= 2) { o.fluffAdd += 0.2; o.spR = o.spL = 0.2 * sn; o.tfan = 0.35 * sn; const ib = Math.floor(b); if (a.kickB !== ib) { a.kickB = ib; SHARED.dipV += 4.5; } }   // the loud parts: chests out, a wing tap on the off beats, and the branch bounces with them
         if (intro) return;
         let uni = bar % 4 === 0 || bar >= a.last, mv = bar >= a.last ? 'wings' : uni ? ['turn', 'wings', 'tail', 'dip'][(bar >> 2) % 4] : DMOVES[Math.floor(dhash(a.seed, bar) * DMOVES.length)], sd = uni ? 1 : dhash(a.seed + 7, bar) < 0.5 ? -1 : 1;
         if (q) { if (q.mv) { mv = q.mv; uni = true; sd = q.sd || 1; } else if (q.uni) { uni = true; sd = 1; mv = ['turn', 'step', 'tail', 'dip'][bar % 4]; } }
-        if (mv === 'hop') { const h = Math.floor(b) % 2 ? Math.sin(PI * fb) : 0; FLY.y = 15 * h; o.spR = o.spL = 0.3 * h; o.tfan = 0.6 * h; if (h < 0.05 && fb < 0.1 && !a.hopL) { a.hopL = 1; SHARED.dipV += 14; } if (fb > 0.5) a.hopL = 0; }   // a little jump off the branch and back
+        if (mv === 'hop') { const h = Math.floor(b) % 2 ? Math.sin(PI * fb) : 0; FLY.y = 15 * h; o.spR = o.spL = 0.3 * h; o.tfan = 0.6 * h; if (h < 0.05 && fb < 0.1 && !a.hopL) { a.hopL = 1; SHARED.dipV += 26; } if (fb > 0.5) a.hopL = 0; }   // a little jump off the branch and back
         else if (mv === 'lean') { o.bpitch += 9 + 3 * kb; o.hz += 2; o.hy -= 1; o.hpitch += 5; }
         else if (mv === 'bow') { const e = q.prog < 0.5 ? sstep(0, 0.3, q.prog) : 1 - sstep(0.75, 1, q.prog); o.bpitch += 26 * e; o.hpitch += 26 * e; o.by -= 2 * e; o.spR = o.spL = 0.25 * e; }
         else if (mv === 'crouch') { const e = q.prog; o.by -= 5.5 * e; o.bpitch += 8 * e; o.sleek += 0.2; o.hy -= 2 * e; o.tfan = 0.5 * e; }
@@ -457,7 +459,7 @@ const makeBird = () => {
     fly: {make(A) { A = A || {}; const dir = A.dir || (rnd() < 0.5 ? -1 : 1), away = A.away != null ? A.away : rr(2.2, 5.5); gq.length = 0; gaze.yaw = dir * rr(30, 55); gaze.pitch = rr(6, 14); gaze.roll = 0; gaze.ext = 2.4; return {dur: 1.25 + away + 1.75, away, dir, back: A.back || (rnd() < 0.65 ? -dir : dir), hz: rr(8.5, 10), rise: A.rise || rr(0.85, 1.15), xk: A.xk || rr(0.75, 1.15)}; },
       run(a, p, o) {
         const t = p * a.dur, tIn = t - 1.25 - a.away, cr = sstep(0, 0.2, t) * (1 - sstep(0.27, 0.42, t));      // a crouch, wings out, then the legs push off on the first downstroke
-        o.by -= 5.4 * cr; o.bpitch += 13 * cr; if (!a.pushed && t > 0.3) { a.pushed = 1; SHARED.dipV += 30 * spec.size; } o.sleek = 0.25; o.crest = 0; o.lid = 0;
+        o.by -= 5.4 * cr; o.bpitch += 13 * cr; if (!a.pushed && t > 0.3) { a.pushed = 1; SHARED.dipV += 52 * spec.size; } o.sleek = 0.25; o.crest = 0; o.lid = 0;
         if (t < 1.25) {                                            // up and away
           const u = clamp((t - 0.33) / 0.92, 0, 1), k = sstep(0.04, 0.18, t);
           FLY.x = a.dir * 170 * a.xk * Math.pow(u, 1.7); FLY.y = 215 * a.rise * Math.pow(u, 1.35); o.spR = o.spL = k; FLY.flap = k * (18 + 52 * Math.cos((t - 0.26) * 2 * PI * a.hz));
@@ -467,7 +469,7 @@ const makeBird = () => {
           const v = clamp(tIn / 1.15, 0, 1), e = 1 - Math.pow(1 - v, 2.2), k = 1 - sstep(1.12, 1.5, tIn), land = sstep(1.1, 1.2, tIn) * (1 - sstep(1.2, 1.6, tIn));
           FLY.x = a.back * 170 * (1 - e); FLY.y = 190 * Math.pow(1 - e, 1.25); o.spR = o.spL = k; FLY.flap = k * (16 + (40 + 22 * v) * Math.sin(tIn * 2 * PI * a.hz * (1 - 0.15 * v)));
           o.byaw = lerp(a.back * -62, o.byaw, sstep(0.55, 1.15, tIn)); o.bpitch += 12 * (1 - v) - 20 * sstep(0.45, 1, v) * k; o.tfan = k; o.tpitch += 18 * sstep(0.4, 1, v) * k; o.hpitch += 8 * sstep(0.4, 1, v) * k;
-          o.by -= 5.6 * land; o.bpitch += 11 * land; if (!a.landed && tIn > 1.12) { a.landed = 1; SHARED.dipV += 38 * spec.size; } o.wingR = o.wingL = 0.25 * (1 - k) * (1 - sstep(1.5, 1.75, tIn)); if (tIn > 1.2) o.ruffle = 0.35 * (1 - sstep(1.3, 1.75, tIn));
+          o.by -= 5.6 * land; o.bpitch += 11 * land; if (!a.landed && tIn > 1.12) { a.landed = 1; SHARED.dipV += 70 * spec.size; } o.wingR = o.wingL = 0.25 * (1 - k) * (1 - sstep(1.5, 1.75, tIn)); if (tIn > 1.2) o.ruffle = 0.35 * (1 - sstep(1.3, 1.75, tIn));
         }
       },
       end() { queue.unshift([rnd() < 0.5 ? 'tailwag' : 'shake']); nextLook = T + 0.2; } },
@@ -526,12 +528,12 @@ const makeBird = () => {
       tpitch: o.tpitch - 0.5 * c.bpitch.x, tyaw: o.tyaw - 0.09 * c.byaw.v - 0.25 * c.perch.v, tfan: o.tfan, wingR: o.wingR, wingL: o.wingL, spR: o.spR, spL: o.spL, dim: asleep ? 1 : 0, angle: branchAngle, zoom: zoomT};
     const slow = asleep ? 0.33 : 1, n = Math.max(1, Math.ceil(dt / 0.012)), h = dt / n;
     for (const k in c) { const s = c[k], w = s.w * (k === 'dim' || k === 'angle' || k === 'lid' ? 1 : slow); s.t = set[k]; for (let i = 0; i < n; i++) { s.v += (w * w * (s.t - s.x) - 2 * s.z * w * s.v) * h; s.x += s.v * h; } }
-    if (!overlay) { const w = 13, z = 0.28, n2 = Math.max(1, Math.ceil(dt / 0.012)), h2 = dt / n2; for (let i = 0; i < n2; i++) { SHARED.dipV += (-w * w * SHARED.dip - 2 * z * w * SHARED.dipV) * h2; SHARED.dip += SHARED.dipV * h2; } }   // the branch gives under a push-off or a landing and springs back
+    if (!overlay) { const w = 10.5, z = 0.2, n2 = Math.max(1, Math.ceil(dt / 0.012)), h2 = dt / n2; for (let i = 0; i < n2; i++) { SHARED.dipV += (-w * w * SHARED.dip - 2 * z * w * SHARED.dipV) * h2; SHARED.dip += SHARED.dipV * h2; } }   // the branch gives under a push-off or a landing and springs back
     { // things worn have weight of their own: a pendant swings on after the body moves, and a hat lags a tilt of the head
       const hv = c.bx.v + c.perch.v + 0.2 * c.byaw.v, vv = c.by.v, hr = c.hroll.v + 0.35 * c.hyaw.v, hy = c.hy.v + c.by.v, J = JIG;
-      J.vx -= hv - J.lh; J.vy -= vv - J.lv; J.va -= (hr - J.lr) * 0.3; J.vh -= (hy - J.ly) * 0.2; J.lh = hv; J.lv = vv; J.lr = hr; J.ly = hy;
+      J.vx -= 1.9 * (hv - J.lh); J.vy -= 1.7 * (vv - J.lv); J.z += (clamp(c.bpitch.x * 0.16, -1, 4.5) + Math.abs(J.x) * 0.15 - J.z) * Math.min(1, dt * 7); J.va -= (hr - J.lr) * 0.3; J.vh -= (hy - J.ly) * 0.2; J.lh = hv; J.lv = vv; J.lr = hr; J.ly = hy;
       const n2 = Math.max(1, Math.ceil(dt / 0.012)), h2 = dt / n2;
-      for (let i = 0; i < n2; i++) { J.vx += (-90 * J.x - 3.4 * J.vx) * h2; J.x += J.vx * h2; J.vy += (-150 * J.y - 5 * J.vy) * h2; J.y += J.vy * h2; J.va += (-260 * J.a - 13 * J.va) * h2; J.a += J.va * h2; J.vh += (-330 * J.h - 18 * J.vh) * h2; J.h += J.vh * h2; }
+      for (let i = 0; i < n2; i++) { J.vx += (-70 * J.x - 2.2 * J.vx) * h2; J.x += J.vx * h2; J.vy += (-150 * J.y - 5 * J.vy) * h2; J.y += J.vy * h2; J.va += (-260 * J.a - 13 * J.va) * h2; J.a += J.va * h2; J.vh += (-330 * J.h - 18 * J.vh) * h2; J.h += J.vh * h2; }
       J.x = clamp(J.x, -7, 7); J.y = clamp(J.y, -4, 4); J.a = clamp(J.a, -8, 8); J.h = clamp(J.h, -1.3, 1.3);
     }
     { const ty = c.tyaw.x + FAST.tyaw; tlag += (ty - tlag) * Math.min(1, dt * 14); tailBend = clamp((tlag - ty) * RAD * 1.1, -0.45, 0.45); }   // the long tail feathers trail behind the rump
@@ -565,7 +567,7 @@ const makeBird = () => {
   const mul = (a, b, o) => { for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) o[i * 3 + j] = a[i * 3] * b[j] + a[i * 3 + 1] * b[3 + j] + a[i * 3 + 2] * b[6 + j]; return o; };
   const app = (m, v) => [m[0] * v[0] + m[1] * v[1] + m[2] * v[2], m[3] * v[0] + m[4] * v[1] + m[5] * v[2], m[6] * v[0] + m[7] * v[1] + m[8] * v[2]];
   const tmpA = new Float64Array(9), tmpB = new Float64Array(9);
-  const JIG = {x: 0, vx: 0, y: 0, vy: 0, a: 0, va: 0, h: 0, vh: 0, lh: 0, lv: 0, lr: 0, ly: 0};
+  const JIG = {z: 0, x: 0, vx: 0, y: 0, vy: 0, a: 0, va: 0, h: 0, vh: 0, lh: 0, lv: 0, lr: 0, ly: 0};
   const O = [0, 0, 0];                                          // where the body's perch point is, in stage units
   const NL = 12, SK = [], BL = {m: new Float64Array(9), t: new Float64Array(3)}; for (let i = 0; i <= NL; i++) SK.push({m: new Float64Array(9), t: new Float64Array(3)});
   function child(bone, local, piv, off, q0) {                       // a part that turns about a point on its parent (the body)
@@ -765,7 +767,7 @@ const makeBird = () => {
     const N = v => [m[0] * v[3] + m[1] * v[4] + m[2] * v[5], m[3] * v[3] + m[4] * v[4] + m[5] * v[5], m[6] * v[3] + m[7] * v[4] + m[8] * v[5]];
     // a bigger forehead lifts and widens whatever sits on it, so a hat always rests on the head and never sinks in or floats
     let fy = 0, fz = 0, fk = 1; const fit = ms => { ja = jh = 0; if (bone !== 1) { fy = fz = 0; fk = 1; } else if (ms.face) { fy = 0.6 * CAP; fz = 1.1 * CAP; fk = 1; ja = JIG.a * 0.25 * RAD; } else { fy = 3.0 * CAP + 0.9 * ch.fore.x; fz = 1.3 * CAP; fk = 1 + 0.12 * CAP; ja = JIG.a * RAD; jh = JIG.h; } };
-    let ja = 0, jh = 0; const PF = v => { const x = v[0] * fk, y = (v[1] - 12) * fk, c = Math.cos(ja), s2 = Math.sin(ja), sw = v.sw || 0; return P([x * c - y * s2 + JIG.x * sw, x * s2 + y * c + 12 + fy + jh + JIG.y * sw * 0.7, (v[2] + 1.6) * fk - 1.6 + fz]); };
+    let ja = 0, jh = 0; const PF = v => { const x = v[0] * fk, y = (v[1] - 12) * fk, c = Math.cos(ja), s2 = Math.sin(ja), sw = v.sw || 0; return P([x * c - y * s2 + JIG.x * sw, x * s2 + y * c + 12 + fy + jh + JIG.y * sw * 0.7, (v[2] + 1.6) * fk - 1.6 + fz + JIG.z * sw]); };
     wq.length = 0; const zc = bone === 1 ? P([0, 13.6 + 3 * CAP, -1.6])[2] : 0;
     for (const ms of [].concat(parts)) {
       if ((ms.bone ?? 1) !== bone) continue; const w = ms.w; fit(ms);

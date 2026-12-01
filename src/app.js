@@ -664,7 +664,7 @@ function tick() {
   if (!awake || quietNow() || !bufs.size) return;
   const now = Date.now(), busy = performance.now() < outputUntil + 1500 || Mic.cur || now - lastHeardAt < 5000;
   if (busy) return;
-  if (S.set.flock && now > nextFlock) { playFlock(); nextFlock = now + rand(150, 300) * 1000; nextCallOut = Math.max(nextCallOut, now + 25000); return; }
+  if (S.set.flock && now > nextFlock && !song) { playFlock(); nextFlock = now + rand(150, 300) * 1000; nextCallOut = Math.max(nextCallOut, now + 25000); return; }
   if (S.set.callOut && now > nextCallOut) { callOut(false); scheduleCallOut(); }
 }
 async function pretendCall() {
@@ -1016,7 +1016,7 @@ const SONG = {bpm: 88, intro: 4, beats: 40};
 let song = null;
 function songBtns() { for (const b of [$('#songBtn'), $('#songSideBtn')]) if (b) { b.textContent = song ? 'Stop song' : 'Play song'; b.classList.toggle('on', !!song); } }
 function stopSong(fly) {
-  if (!song) return; const s = song; song = null; clearTimeout(s.timer); clearInterval(s.capT); if (s.el) { try { s.el.pause(); } catch (e) {} } if (s.title) setStatus();
+  if (!song) return; const s = song; song = null; clearTimeout(s.timer); clearInterval(s.capT); if (s.el) { try { s.el.pause(); } catch (e) {} } if (s.title) { setCap(awake ? (quietNow() ? 'Quiet hours' : 'Listening') : 'Dozing'); setStatus(); }
   try { s.bus.gain.cancelScheduledValues(ctx.currentTime); s.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.05); setTimeout(() => { try { s.bus.disconnect(); } catch (e) {} }, 600); } catch (e) {}
   if (!fly) for (const b of FL) b.stopDance();
   songBtns();
@@ -1094,8 +1094,14 @@ function playTrack(tr, from) {
   const cueFor = k => () => {
     const t = now(); while (ci < tr.cues.length - 1 && t >= tr.cues[ci][1]) ci++; while (ci > 0 && t < tr.cues[ci][0]) ci--;
     const c = tr.cues[ci], me = places[k], sings = [...me].some(p => c[2].includes(p)), tgt = c[3] ? idx[c[3]] : -1, chorus = c[2].length === 3 || /chorus|belt|hit|party|climax/.test(c[4]);
-    const sing = sings ? Math.min(1, envAt(t + 0.05) * 1.25) : 0; holds[k] += (sing - holds[k]) * 0.06;
-    return {sing, hold: holds[k], look: tgt < 0 || tgt === k ? 0 : (tgt > k ? 1 : -1) * 56, mv: cueMove(c[4], me.length > 1 ? (c[2] && me.includes(c[2][0]) ? c[2][0] : me[0]) : me, sings, tgt), uni: /sync|unison|trio_chorus/.test(c[4]), amp: (chorus ? 1.15 : 0.85) * (sings ? 1 : 0.85), sd: k < (n - 1) / 2 ? -1 : 1, slot: k, prog: (t - c[0]) / (c[1] - c[0])};
+    const sing = sings ? Math.pow(Math.min(1, envAt(t + 0.05) * 1.9), 0.75) : 0; holds[k] += (sing - holds[k]) * 0.06;
+    // how big the section is: quiet intro and outro, medium verses, full choruses
+    const en = t < 8 || (t >= 136 && t < 164) ? 0 : (t >= 24 && t < 56) || (t >= 104 && t < 136) ? 2 : 1;
+    const solo = n > 1 && c[2].length === 1, lead = solo ? idx[c[2]] : -1, backing = solo && lead !== k;
+    let mv = cueMove(c[4], me.length > 1 ? (c[2] && me.includes(c[2][0]) ? c[2][0] : me[0]) : me, sings, tgt), amp = [0.45, 0.9, 1.45][en] * (sings ? 1 : 0.85);
+    if (backing && mv !== 'hop' && mv !== 'pose' && mv !== 'tilt' && mv !== 'salute') { mv = 'nod'; amp *= 0.6; }      // behind a soloist the other two pull in to a small nod, turned toward the singer
+    const to = backing ? lead : tgt;
+    return {sing, hold: holds[k], look: to < 0 || to === k ? 0 : (to > k ? 1 : -1) * 56, mv, uni: /sync|unison|trio_chorus/.test(c[4]), amp, en, solo: solo && lead === k ? 1 : 0, sd: k < (n - 1) / 2 ? -1 : 1, slot: k, prog: (t - c[0]) / (c[1] - c[0])};
   };
   FL.forEach((b, i) => b.dance({beat, cue: cueFor(i), secs: tr.secs + 3, seed: 5 + i * 23 + Math.floor(Math.random() * 1000), amp: [1, 0.92, 1.08][i], lag: 0.12, intro: 0, last: 1e9}));
   const quiet = () => { markOutput(8000); nextCallOut = Math.max(nextCallOut, Date.now() + 20000); nextFlock = Math.max(nextFlock, Date.now() + 30000); };
