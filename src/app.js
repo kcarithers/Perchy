@@ -1229,7 +1229,7 @@ function playTrack(tr, from) {
         if (!x) return;
         const go = mv => { if (mv === 'notice' && lookAt(b, k, x)) return; doMv(b, mv, x.inten); };
         if (stt.cue !== j) { stt.cue = j; stt.n = 1; stt.last = t; stt.done = {[x.move]: 1}; go(x.move); return; }
-        if (b.test.act || t > c[1] - 1.5 || t - stt.last < 1.2 + (1 - x.inten) * 4) { if (!b.test.act) { if (x.cam) b.glance(0); else if (x.look && Math.random() < 0.04) lookAt(b, k, x); } return; }
+        if (b.test.act || t > c[1] - 1.5 || t - stt.last < 1.2 + (1 - x.inten) * 4) { if (!b.test.act) { if (x.look && Math.random() < (x.look === 'cam' ? 0.015 : 0.04)) lookAt(b, k, x); } return; }
         const seq = [x.move, x.second].filter(Boolean), nx = seq[stt.n % seq.length]; stt.n++; if (!MOVE_REPEAT.has(nx) && stt.done[nx]) return; stt.done[nx] = 1; stt.last = t; go(nx); }); }, 120);
   } else
   FL.forEach((b, i) => b.dance({beat, cue: cueFor(i), pf: profOf(b.getSpec().prof), secs: tr.secs + 3, seed: 5 + i * 23 + Math.floor(Math.random() * 1000), amp: [1, 0.92, 1.08][i], lag: 0.12, intro: 0, last: 1e9}));

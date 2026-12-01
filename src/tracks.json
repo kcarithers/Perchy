@@ -902,38 +902,42 @@
      ],
      "move": "forehead",
      "secondary_move": "peer",
-     "intensity": 0.6,
-     "pre_trigger_sec": 0,
-     "cue_note": "Filled in from the notes and the recording: the paste was cut off at 125.3"
+     "intensity": 0.7,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Emotional vocal swell (AJ) looking straight at camera"
     },
     {
      "section": "bridge",
      "start": 125.05,
      "end": 129.58,
      "target": "left",
-     "singers": [],
-     "move": "look",
-     "secondary_move": "tail_wag",
-     "look_at": "middle",
-     "intensity": 0.35,
-     "pre_trigger_sec": 0,
-     "cue_note": "Filled in from the notes and the recording: the paste was cut off at 125.3"
+     "singers": [
+      "left"
+     ],
+     "move": "head_bob",
+     "secondary_move": "look",
+     "look_at": "camera",
+     "intensity": 0.6,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Harmony stack locking onto camera"
     },
     {
      "section": "bridge",
      "start": 125.05,
      "end": 129.58,
      "target": "right",
-     "singers": [],
-     "move": "look",
-     "secondary_move": "tail_wag",
-     "look_at": "middle",
-     "intensity": 0.35,
-     "pre_trigger_sec": 0,
-     "cue_note": "Filled in from the notes and the recording: the paste was cut off at 125.3"
+     "singers": [
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "look",
+     "look_at": "camera",
+     "intensity": 0.6,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Harmony stack locking onto camera"
     },
     {
-     "section": "bridge",
+     "section": "bridge_peak",
      "start": 129.58,
      "end": 131.84,
      "target": "all",
@@ -942,14 +946,13 @@
       "middle",
       "right"
      ],
-     "move": "head_bob",
-     "secondary_move": "shuffle",
-     "intensity": 0.75,
-     "pre_trigger_sec": 0,
-     "cue_note": "Filled in from the notes and the recording: the paste was cut off at 125.3"
+     "move": "wing",
+     "intensity": 0.85,
+     "pre_trigger_sec": 0.15,
+     "cue_note": "Heartfelt climax hold before final drop"
     },
     {
-     "section": "bridge_fill",
+     "section": "bridge_drop_fill",
      "start": 131.84,
      "end": 134.0,
      "target": "all",
@@ -961,12 +964,12 @@
      "move": "shake",
      "intensity": 0.95,
      "pre_trigger_sec": 0.35,
-     "cue_note": "Filled in from the notes and the recording: the paste was cut off at 125.3"
+     "cue_note": "Explosive pre-chorus reset into final chorus"
     },
     {
      "section": "final_chorus",
      "start": 134.0,
-     "end": 138.02,
+     "end": 139.94,
      "target": "all",
      "singers": [
       "left",
@@ -976,23 +979,8 @@
      "move": "head_bob",
      "secondary_move": "wing",
      "intensity": 1.0,
-     "pre_trigger_sec": 0,
-     "cue_note": "Filled in from the notes and the recording: the paste was cut off at 125.3"
-    },
-    {
-     "section": "final_chorus",
-     "start": 138.02,
-     "end": 139.94,
-     "target": "all",
-     "singers": [
-      "left",
-      "middle",
-      "right"
-     ],
-     "move": "turn",
-     "intensity": 0.95,
-     "pre_trigger_sec": 0.3,
-     "cue_note": "Filled in from the notes and the recording: the paste was cut off at 125.3"
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Final chorus maximum-energy arena hit"
     },
     {
      "section": "final_chorus_fly",
@@ -1003,9 +991,9 @@
       "middle"
      ],
      "move": "fly",
-     "intensity": 0.95,
+     "intensity": 1.0,
      "pre_trigger_sec": 0.45,
-     "cue_note": "Filled in from the notes and the recording: the paste was cut off at 125.3"
+     "cue_note": "Big-budget finale: center bird takes solo aerial loop on key hook"
     },
     {
      "section": "final_chorus_fly",
@@ -1018,9 +1006,9 @@
      "move": "wing",
      "secondary_move": "look",
      "look_at": "middle",
-     "intensity": 0.9,
-     "pre_trigger_sec": 0,
-     "cue_note": "Filled in from the notes and the recording: the paste was cut off at 125.3"
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Stays perched anchoring stage while singing harmonies"
     },
     {
      "section": "final_chorus_fly",
@@ -1033,9 +1021,9 @@
      "move": "wing",
      "secondary_move": "look",
      "look_at": "middle",
-     "intensity": 0.9,
-     "pre_trigger_sec": 0,
-     "cue_note": "Filled in from the notes and the recording: the paste was cut off at 125.3"
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Stays perched anchoring stage while singing harmonies"
     },
     {
      "section": "final_chorus",
@@ -1051,10 +1039,10 @@
      "secondary_move": "head_bob",
      "intensity": 1.0,
      "pre_trigger_sec": 0.1,
-     "cue_note": "Filled in from the notes and the recording: the paste was cut off at 125.3"
+     "cue_note": "All three reunited for final high-tenor climax"
     },
     {
-     "section": "final_chorus",
+     "section": "final_chorus_exit",
      "start": 147.99,
      "end": 150.0,
      "target": "all",
@@ -1064,108 +1052,72 @@
       "right"
      ],
      "move": "turn",
-     "intensity": 0.9,
+     "intensity": 0.95,
      "pre_trigger_sec": 0.3,
-     "cue_note": "Filled in from the notes and the recording: the paste was cut off at 125.3"
+     "cue_note": "Crisp synced turn into outro"
     },
     {
      "section": "outro",
      "start": 150.0,
-     "end": 154.17,
-     "target": "middle",
-     "singers": [
-      "middle"
-     ],
-     "move": "head_bob",
-     "secondary_move": "peer",
-     "intensity": 0.6,
-     "pre_trigger_sec": 0,
-     "cue_note": "Filled in from the notes and the recording: the paste was cut off at 125.3"
-    },
-    {
-     "section": "outro",
-     "start": 150.0,
-     "end": 154.17,
-     "target": "left",
-     "singers": [],
-     "move": "shuffle",
-     "secondary_move": "look",
-     "look_at": "middle",
-     "intensity": 0.5,
-     "pre_trigger_sec": 0,
-     "cue_note": "Filled in from the notes and the recording: the paste was cut off at 125.3"
-    },
-    {
-     "section": "outro",
-     "start": 150.0,
-     "end": 154.17,
-     "target": "right",
-     "singers": [],
-     "move": "tail_wag",
-     "secondary_move": "look",
-     "look_at": "middle",
-     "intensity": 0.5,
-     "pre_trigger_sec": 0,
-     "cue_note": "Filled in from the notes and the recording: the paste was cut off at 125.3"
-    },
-    {
-     "section": "outro",
-     "start": 154.17,
-     "end": 158.35,
+     "end": 155.67,
      "target": "all",
      "singers": [
       "left",
       "middle",
       "right"
      ],
-     "move": "head_bob",
-     "secondary_move": "shuffle",
-     "intensity": 0.7,
-     "pre_trigger_sec": 0,
-     "cue_note": "Filled in from the notes and the recording: the paste was cut off at 125.3"
+     "move": "shuffle",
+     "secondary_move": "head_bob",
+     "intensity": 0.75,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Celebratory outro groove and harmonies"
     },
     {
      "section": "outro",
-     "start": 158.35,
+     "start": 155.67,
+     "end": 160.14,
+     "target": "left",
+     "singers": [
+      "left"
+     ],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.5,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Playful winding-down vocal runs"
+    },
+    {
+     "section": "outro",
+     "start": 155.67,
+     "end": 160.14,
+     "target": "right",
+     "singers": [
+      "right"
+     ],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.5,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Playful winding-down vocal runs"
+    },
+    {
+     "section": "outro_signoff",
+     "start": 160.14,
      "end": 164.11,
      "target": "middle",
      "singers": [
       "middle"
      ],
-     "move": "forehead",
-     "secondary_move": "head_bob",
-     "intensity": 0.55,
-     "pre_trigger_sec": 0,
-     "cue_note": "Filled in from the notes and the recording: the paste was cut off at 125.3"
+     "move": "peer",
+     "secondary_move": "forehead",
+     "intensity": 0.65,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Smooth spoken sign-off to camera"
     },
     {
-     "section": "outro",
-     "start": 158.35,
-     "end": 164.11,
-     "target": "left",
-     "singers": [],
-     "move": "tail_wag",
-     "secondary_move": "look",
-     "look_at": "middle",
-     "intensity": 0.45,
-     "pre_trigger_sec": 0,
-     "cue_note": "Filled in from the notes and the recording: the paste was cut off at 125.3"
-    },
-    {
-     "section": "outro",
-     "start": 158.35,
-     "end": 164.11,
-     "target": "right",
-     "singers": [],
-     "move": "tail_wag",
-     "secondary_move": "look",
-     "look_at": "middle",
-     "intensity": 0.45,
-     "pre_trigger_sec": 0,
-     "cue_note": "Filled in from the notes and the recording: the paste was cut off at 125.3"
-    },
-    {
-     "section": "outro",
+     "section": "outro_hit",
      "start": 164.11,
      "end": 166.6,
      "target": "all",
@@ -1175,9 +1127,9 @@
       "right"
      ],
      "move": "wing",
-     "intensity": 0.9,
-     "pre_trigger_sec": 0.1,
-     "cue_note": "Filled in from the notes and the recording: the paste was cut off at 125.3"
+     "intensity": 1.0,
+     "pre_trigger_sec": 0.15,
+     "cue_note": "Sharp synchronized downbeat freeze pose"
     }
    ],
    "audio": "songs/everybirdy.mp3",
@@ -2446,177 +2398,74 @@
     },
     {
      "section": "outro",
-     "start": 136,
-     "end": 140,
+     "start": 136.0,
+     "end": 140.0,
      "target": "left",
      "singers": [
       "left"
      ],
      "move": "head_bob",
-     "secondary_move": "forehead",
+     "secondary_move": "peer",
      "intensity": 0.7,
-     "pre_trigger_sec": 0,
-     "lyric_ref": "[Filled in from the earlier sheet: outro was cut off in the paste]"
+     "pre_trigger_sec": 0.0,
+     "lyric_ref": "(Yeah, we own this space)"
     },
     {
      "section": "outro",
-     "start": 136,
-     "end": 140,
-     "target": "middle",
-     "singers": [],
-     "move": "head_bob",
-     "secondary_move": "look",
-     "look_at": "left",
-     "intensity": 0.5,
-     "pre_trigger_sec": 0,
-     "lyric_ref": "[Filled in from the earlier sheet: outro was cut off in the paste]"
-    },
-    {
-     "section": "outro",
-     "start": 136,
-     "end": 140,
-     "target": "right",
-     "singers": [],
-     "move": "tail_wag",
-     "secondary_move": "look",
-     "look_at": "left",
-     "intensity": 0.5,
-     "pre_trigger_sec": 0,
-     "lyric_ref": "[Filled in from the earlier sheet: outro was cut off in the paste]"
-    },
-    {
-     "section": "outro",
-     "start": 140,
-     "end": 144,
-     "target": "left",
-     "singers": [],
-     "move": "tail_wag",
-     "secondary_move": "look",
-     "look_at": "middle",
-     "intensity": 0.5,
-     "pre_trigger_sec": 0,
-     "lyric_ref": "[Filled in from the earlier sheet: outro was cut off in the paste]"
-    },
-    {
-     "section": "outro",
-     "start": 140,
-     "end": 144,
+     "start": 140.0,
+     "end": 144.0,
      "target": "middle",
      "singers": [
       "middle"
      ],
-     "move": "head_bob",
-     "secondary_move": "peer",
-     "intensity": 0.6,
-     "pre_trigger_sec": 0,
-     "lyric_ref": "[Filled in from the earlier sheet: outro was cut off in the paste]"
+     "move": "shuffle",
+     "secondary_move": "forehead",
+     "intensity": 0.7,
+     "pre_trigger_sec": 0.0,
+     "lyric_ref": "Three bird crew, leaving not a trace"
     },
     {
      "section": "outro",
-     "start": 140,
-     "end": 144,
-     "target": "right",
-     "singers": [],
-     "move": "tail_wag",
-     "secondary_move": "look",
-     "look_at": "middle",
-     "intensity": 0.5,
-     "pre_trigger_sec": 0,
-     "lyric_ref": "[Filled in from the earlier sheet: outro was cut off in the paste]"
-    },
-    {
-     "section": "outro",
-     "start": 144,
-     "end": 148,
-     "target": "left",
-     "singers": [],
-     "move": "tail_wag",
-     "secondary_move": "look",
-     "look_at": "right",
-     "intensity": 0.5,
-     "pre_trigger_sec": 0,
-     "lyric_ref": "[Filled in from the earlier sheet: outro was cut off in the paste]"
-    },
-    {
-     "section": "outro",
-     "start": 144,
-     "end": 148,
-     "target": "middle",
-     "singers": [],
-     "move": "head_bob",
-     "secondary_move": "look",
-     "look_at": "right",
-     "intensity": 0.5,
-     "pre_trigger_sec": 0,
-     "lyric_ref": "[Filled in from the earlier sheet: outro was cut off in the paste]"
-    },
-    {
-     "section": "outro",
-     "start": 144,
-     "end": 148,
+     "start": 144.0,
+     "end": 148.0,
      "target": "right",
      "singers": [
       "right"
      ],
-     "move": "peer",
-     "secondary_move": "head_bob",
-     "intensity": 0.7,
-     "pre_trigger_sec": 0,
-     "lyric_ref": "[Filled in from the earlier sheet: outro was cut off in the paste]"
-    },
-    {
-     "section": "outro",
-     "start": 148,
-     "end": 152,
-     "target": "left",
-     "singers": [],
      "move": "tail_wag",
-     "secondary_move": "look",
-     "look_at": "middle",
-     "intensity": 0.5,
-     "pre_trigger_sec": 0,
-     "lyric_ref": "[Filled in from the earlier sheet: outro was cut off in the paste]"
+     "secondary_move": "peer",
+     "intensity": 0.7,
+     "pre_trigger_sec": 0.0,
+     "lyric_ref": "(Chirp chirp, yeah that's right)"
     },
     {
      "section": "outro",
-     "start": 148,
-     "end": 152,
+     "start": 148.0,
+     "end": 152.0,
      "target": "middle",
      "singers": [
       "middle"
      ],
      "move": "head_bob",
-     "secondary_move": "forehead",
-     "intensity": 0.6,
-     "pre_trigger_sec": 0,
-     "lyric_ref": "[Filled in from the earlier sheet: outro was cut off in the paste]"
-    },
-    {
-     "section": "outro",
-     "start": 148,
-     "end": 152,
-     "target": "right",
-     "singers": [],
-     "move": "tail_wag",
      "secondary_move": "look",
-     "look_at": "middle",
-     "intensity": 0.5,
-     "pre_trigger_sec": 0,
-     "lyric_ref": "[Filled in from the earlier sheet: outro was cut off in the paste]"
+     "look_at": "camera",
+     "intensity": 0.7,
+     "pre_trigger_sec": 0.0,
+     "lyric_ref": "We out here shining, oh so bright!"
     },
     {
-     "section": "outro",
-     "start": 152,
-     "end": 156,
+     "section": "outro_roll_call",
+     "start": 152.0,
+     "end": 156.0,
      "target": "left",
      "singers": [
       "left"
      ],
-     "move": "peer",
-     "secondary_move": "wing",
-     "intensity": 0.75,
-     "pre_trigger_sec": 0,
-     "lyric_ref": "[Filled in from the earlier sheet: outro was cut off in the paste]"
+     "move": "forehead",
+     "secondary_move": "peer",
+     "intensity": 0.8,
+     "pre_trigger_sec": 0.0,
+     "lyric_ref": "Grey in the hat, looking so fly"
     },
     {
      "section": "outro_roll_call",
