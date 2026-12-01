@@ -1002,6 +1002,13 @@ $('#saveFlock').onclick = () => {
 };
 $('#delFlock').onclick = () => { st.flocks = st.flocks.filter(f => f.id !== st.flock); st.flock = ''; $('#flockName').value = ''; renderFlocks(); save(); };
 renderFlocks();
+// Flying off together: one after another, each at its own angle and back within a moment, so the branch is never left bare for long.
+function flyAll() {
+  const n = FL.length, mid = (n - 1) / 2;
+  FL.forEach((b, i) => { const dir = n < 2 || i === mid ? (Math.random() < 0.5 ? -1 : 1) : i < mid ? -1 : 1; setTimeout(() => b.flyOff({dir, back: dir, away: n < 2 ? 1.6 : 0.35 + Math.random() * 0.6, rise: 0.75 + Math.random() * 0.55, xk: 0.65 + Math.random() * 0.6}), i * 380 + Math.random() * 140); });
+}
+// Company: now and then one bird turns to look at a neighbour.
+setInterval(() => { const n = FL.length; if (n < 2 || !awake || song || Math.random() < 0.45) return; const i = Math.floor(Math.random() * n), j = i === 0 ? 1 : i === n - 1 ? n - 2 : i + (Math.random() < 0.5 ? -1 : 1); FL[i].glance((j > i ? 1 : -1) * (48 + Math.random() * 24)); if (Math.random() < 0.4) setTimeout(() => FL[j].glance((i > j ? 1 : -1) * (40 + Math.random() * 24)), 500 + Math.random() * 700); }, 4200);
 // ---------- the song: a short groove the birds dance to ----------
 // An original slow-jam instrumental made here from plain tones (drums, bass, electric piano, a small lead line); no bird voice is involved.
 // The birds read the beat from the same clock the music is scheduled on, so the dancing stays in time. At the last chord they all fly off.
@@ -1049,7 +1056,7 @@ function playSong() {
   const beat = () => (ctx.currentTime - lat - t0) / spb;
   FL.forEach((b, i) => b.dance({beat, secs: secs + 1, seed: 11 + i * 17 + Math.floor(Math.random() * 1000), amp: [1, 0.9, 1.1][i], lag: 0.1 - i * 0.015, intro: SONG.intro, last: 9}));
   markOutput((secs + 6) * 1000); nextCallOut = Math.max(nextCallOut, Date.now() + (secs + 14) * 1000); nextFlock = Math.max(nextFlock, Date.now() + (secs + 20) * 1000);
-  song = {bus, timer: setTimeout(() => { FL.forEach((b, i) => setTimeout(() => b.actNow('fly'), i * 140 + Math.random() * 120)); const s = song; setTimeout(() => { if (song === s) stopSong(true); }, 6500); }, (secs - 0.12) * 1000)};
+  song = {bus, timer: setTimeout(() => { flyAll(); const s = song; setTimeout(() => { if (song === s) stopSong(true); }, 6500); }, (secs - 0.12) * 1000)};
   songBtns();
 }
 $('#songBtn').onclick = playSong;
