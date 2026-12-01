@@ -1092,7 +1092,7 @@ let song = null;
 function songBtns() { for (const b of [$('#songBtn'), $('#songSideBtn')]) if (b) { b.textContent = staging ? (song || castBack ? 'Getting ready' : 'Play song') : song ? 'Stop song' : 'Play song'; b.classList.toggle('on', !!song || staging); } }
 const ROOFTOP = 'songs/rooftop-stage.jpg'; let STAGE_PIC = ROOFTOP;       // the backdrop of the song now playing
 function stopSong(fly) {
-  if (!song) return; if (!castBack || fly) Bird.setScene(STAGE_PIC, false); const s = song; song = null; clearTimeout(s.timer); clearInterval(s.capT); if (s.el) { try { s.el.pause(); } catch (e) {} } if (s.title) { setCap(awake ? (quietNow() ? 'Quiet hours' : 'Listening') : 'Dozing'); setStatus(); }
+  if (!song) return; if (!castBack || fly) Bird.setScene(STAGE_PIC, false); const s = song; song = null; clearTimeout(s.timer); clearInterval(s.capT); if (s.mvT) { clearInterval(s.mvT); for (const b of FL) b.setSing(null); } if (s.el) { try { s.el.pause(); } catch (e) {} } if (s.title) { setCap(awake ? (quietNow() ? 'Quiet hours' : 'Listening') : 'Dozing'); setStatus(); }
   try { s.bus.gain.cancelScheduledValues(ctx.currentTime); s.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.05); setTimeout(() => { try { s.bus.disconnect(); } catch (e) {} }, 600); } catch (e) {}
   if (!fly) { for (const b of FL) b.stopDance(); if (castBack) finale(); }
   songBtns();
@@ -1154,10 +1154,13 @@ const TRACKS = {perch: {title: 'Rule the Perch', src: 'songs/rule-the-perch.mp3'
     [136, 140, 'L', 'L', 'hype_adlib_nod'], [140, 144, 'C', 'C', 'relaxed_outro_groove'], [144, 148, 'R', 'R', 'chirpy_tag_bob'], [148, 152, 'C', 'C', 'relaxed_outro_groove'], [152, 156, 'L', 'L', 'left_final_hat_tip'], [156, 160, 'R', 'R', 'right_wing_salute'], [160, 164, 'C', 'C', 'center_chain_tap'], [164, 167, 'LCR', '', 'trio_final_bow'], [167, 168, 'LCR', '', 'final_snare_freeze_pose']]}};
 // More songs come as cue sheets (src/tracks.json): who sings when by slot, how big the moment is, the move, and where the others look.
 // A sheet becomes playable once it names its sound file; it is performed by the act it names.
+// a newer kind of sheet names the bird's own everyday moves (the ones on the Moves buttons) instead of dance steps
+const MOVE_KEYS = {head_bob: 'bob', tail_wag: 'tailwag', wing: 'spread', forehead: 'puff', look: 'notice', stretch: 'stretch', grind: 'grind', peer: 'peer', shuffle: 'shuffle', turn: 'turn', preen: 'preen', shake: 'shake', yawn: 'yawn', fly: 'fly'}, MOVE_REPEAT = new Set(['bob', 'tailwag', 'shuffle', 'notice', 'puff']);
 function sheetTrack(sh) {
-  const L = {left: 'L', center: 'C', right: 'R', left_mid: 'L', right_mid: 'R'}, EN = {low: 0, medium: 1, high: 2, max: 2}, str = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').slice(0, n);
-  const cues = (Array.isArray(sh.events) ? sh.events : []).slice(0, 400).map(e => [+e.start || 0, +e.end || 0, (Array.isArray(e.singers) ? e.singers : []).map(x => L[x] || '').join(''), L[e.listeners_look_at] || '', str(e.action, 60).toLowerCase(), EN[e.energy] ?? 1]).filter(c => c[1] > c[0]).sort((a, b) => a[0] - b[0]);
-  return {title: str(sh.title, 60), src: /^songs\/[\w.-]+\.(mp3|m4a|ogg|wav)$/i.test(sh.audio || '') ? sh.audio : '', bpm: clampN(+sh.bpm || 120, 40, 240), off: +sh.first_beat_sec || 0, secs: +sh.duration_sec || (cues.length ? cues[cues.length - 1][1] : 60), cues, act: str(sh.act_id, 40), pic: /^songs\/[\w.-]+\.(jpg|jpeg|png|webp)$/i.test(sh.backdrop || '') ? sh.backdrop : ''};
+  const L = {left: 'L', center: 'C', middle: 'C', right: 'R', left_mid: 'L', right_mid: 'R', all: 'LCR'}, EN = {low: 0, medium: 1, high: 2, max: 2}, str = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').slice(0, n);
+  const cues = (Array.isArray(sh.events) ? sh.events : []).slice(0, 400).map(e => [+e.start || 0, +e.end || 0, (Array.isArray(e.singers) ? e.singers : []).map(x => L[x] || '').join(''), L[e.listeners_look_at] || '', str(e.action, 60).toLowerCase(), e.intensity != null ? (+e.intensity < 0.34 ? 0 : +e.intensity < 0.6 ? 1 : 2) : EN[e.energy] ?? 1,
+    e.move ? {move: MOVE_KEYS[String(e.move).toLowerCase()] || '', second: MOVE_KEYS[String(e.secondary_move || '').toLowerCase()] || '', inten: clampN(+e.intensity || 0.5, 0, 1), pre: clampN(+e.pre_trigger_sec || 0, 0, 2), target: L[e.target] || '', cam: /camera/i.test(e.lyric_ref || '')} : null]).filter(c => c[1] > c[0]).sort((a, b) => a[0] - b[0]);
+  return {title: str(sh.title, 60), src: /^songs\/[\w.-]+\.(mp3|m4a|ogg|wav)$/i.test(sh.audio || '') ? sh.audio : '', bpm: clampN(+sh.bpm || 120, 40, 240), off: +sh.first_beat_sec || 0, secs: +sh.duration_sec || (cues.length ? cues[cues.length - 1][1] : 60), cues, moves: cues.some(c => c[6]), act: str(sh.act_id, 40), pic: /^songs\/[\w.-]+\.(jpg|jpeg|png|webp)$/i.test(sh.backdrop || '') ? sh.backdrop : ''};
 }
 function clampN(v, a, b) { return Math.max(a, Math.min(b, v)); }
 try { for (const sh of JSON.parse($('#tracksData').textContent).tracks || []) { const t = sheetTrack(sh), id = String(sh.track_id || '').toLowerCase().replace(/[^a-z0-9_]+/g, '_'); if (id && t.src && t.cues.length) TRACKS[id] = t; } } catch (e) {}
@@ -1208,9 +1211,23 @@ function playTrack(tr, from) {
     const to = backing ? lead : tgt;
     return {sing, hold: holds[k], look: to < 0 || to === k ? away(k, t) : (to > k ? 1 : -1) * 56, mv, uni: /sync|unison|trio_chorus/.test(c[4]), amp, en, solo: solo && lead === k ? 1 : 0, sd: k < (n - 1) / 2 ? -1 : 1, slot: k, prog: (t - c[0]) / (c[1] - c[0])};
   };
+  let mvT = 0;
+  if (tr.moves) {
+    // a song led by named moves: the bird is not dancing, it sings and does its own moves when the sheet calls them, then rests
+    const state = FL.map(() => ({cue: -1, last: 0, n: 0, done: {}})), sings = FL.map(() => 0);
+    const doMv = (b, mv, inten) => { if (!mv) return; if (mv === 'notice') (b === Bird ? noticeOne : b.notice)(); else if (mv === 'fly') b.flyOff({away: 1}); else b.actNow(mv, 0.3 + inten * 0.8); };
+    FL.forEach((b, k) => b.setSing(() => song === s ? sings[k] : 0));
+    mvT = setInterval(() => { if (song !== s) return; const t = now(); let j = -1; for (let q = 0; q < tr.cues.length; q++) { const c = tr.cues[q]; if (t >= c[0] - (c[6] ? c[6].pre : 0) && t < c[1]) j = q; }
+      FL.forEach((b, k) => { const c = j < 0 ? null : tr.cues[j], x = c && c[6], me = places[k], stt = state[k]; b.quiet(2.5);
+        sings[k] = c && t >= c[0] && [...me].some(q => c[2].includes(q)) ? Math.pow(Math.min(1, envAt(t) * 1.9), 0.75) * (0.6 + 0.5 * (x ? x.inten : 0.6)) : 0;
+        if (!x || !(x.target || c[2] || 'LCR').split('').some(q => me.includes(q))) return;
+        if (stt.cue !== j) { stt.cue = j; stt.n = 1; stt.last = t; stt.done = {[x.move]: 1}; doMv(b, x.move, x.inten); return; }
+        if (b.test.act || t > c[1] - 1.5 || t - stt.last < 1.2 + (1 - x.inten) * 4) { if (x.cam && !b.test.act) b.glance(0); return; }
+        const seq = [x.move, x.second].filter(Boolean), nx = seq[stt.n % seq.length]; stt.n++; if (!MOVE_REPEAT.has(nx) && stt.done[nx]) return; stt.done[nx] = 1; stt.last = t; doMv(b, nx, x.inten); }); }, 120);
+  } else
   FL.forEach((b, i) => b.dance({beat, cue: cueFor(i), pf: profOf(b.getSpec().prof), secs: tr.secs + 3, seed: 5 + i * 23 + Math.floor(Math.random() * 1000), amp: [1, 0.92, 1.08][i], lag: 0.12, intro: 0, last: 1e9}));
   const quiet = () => { markOutput(8000); nextCallOut = Math.max(nextCallOut, Date.now() + 20000); nextFlock = Math.max(nextFlock, Date.now() + 30000); };
-  const s = song = {bus, el, title: tr.title, timer: 0, capT: setInterval(() => { if (song !== s) return; quiet(); setCap('♪ ' + tr.title); if (el.ended || el.currentTime >= tr.secs) { clearInterval(s.capT); finale(); setTimeout(() => { if (song === s) stopSong(true); }, 8500); } }, 400)};
+  const s = song = {bus, el, title: tr.title, timer: 0, mvT, capT: setInterval(() => { if (song !== s) return; quiet(); setCap('♪ ' + tr.title); if (el.ended || el.currentTime >= tr.secs) { clearInterval(s.capT); finale(); setTimeout(() => { if (song === s) stopSong(true); }, 8500); } }, 400)};
   quiet(); setCap('♪ ' + tr.title); songBtns();
   el.addEventListener('error', () => { if (song === s) { stopSong(); toast('The song could not be loaded'); } });
   el.play().catch(() => { if (song === s) { stopSong(); toast('The song could not start. Tap Play song again'); } });
