@@ -664,7 +664,7 @@ function tick() {
   if (!awake || quietNow() || !bufs.size) return;
   const now = Date.now(), busy = performance.now() < outputUntil + 1500 || Mic.cur || now - lastHeardAt < 5000;
   if (busy) return;
-  if (S.set.flock && now > nextFlock) { playFlock(); nextFlock = now + rand(150, 300) * 1000; nextCallOut = Math.max(nextCallOut, now + 25000); return; }
+  if (S.set.flock && now > nextFlock && !song) { playFlock(); nextFlock = now + rand(150, 300) * 1000; nextCallOut = Math.max(nextCallOut, now + 25000); return; }
   if (S.set.callOut && now > nextCallOut) { callOut(false); scheduleCallOut(); }
 }
 async function pretendCall() {
@@ -1014,17 +1014,19 @@ setInterval(() => { const n = FL.length; if (n < 2 || !awake || song || Math.ran
 // The birds read the beat from the same clock the music is scheduled on, so the dancing stays in time. At the last chord they all fly off.
 const SONG = {bpm: 88, intro: 4, beats: 40};
 let song = null;
-function songBtns() { for (const b of [$('#songBtn'), $('#songSideBtn')]) if (b) { b.textContent = song ? 'Stop song' : b.id === 'songBtn' ? 'Play song' : 'Song'; b.classList.toggle('on', !!song); } }
+function songBtns() { for (const b of [$('#songBtn'), $('#songSideBtn')]) if (b) { b.textContent = song ? 'Stop song' : 'Play song'; b.classList.toggle('on', !!song); } }
+const STAGE_PIC = 'songs/rooftop-stage.jpg';
 function stopSong(fly) {
-  if (!song) return; const s = song; song = null; clearTimeout(s.timer); clearInterval(s.capT); if (s.el) { try { s.el.pause(); } catch (e) {} } if (s.title) setStatus();
+  if (!song) return; Bird.setScene(STAGE_PIC, false); const s = song; song = null; clearTimeout(s.timer); clearInterval(s.capT); if (s.el) { try { s.el.pause(); } catch (e) {} } if (s.title) { setCap(awake ? (quietNow() ? 'Quiet hours' : 'Listening') : 'Dozing'); setStatus(); }
   try { s.bus.gain.cancelScheduledValues(ctx.currentTime); s.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.05); setTimeout(() => { try { s.bus.disconnect(); } catch (e) {} }, 600); } catch (e) {}
   if (!fly) for (const b of FL) b.stopDance();
   songBtns();
 }
-function playSong() {
+function playSong(from) {
   if (song) { stopSong(); return; }
-  ensureAudio(); if (!awake) { toast('Wake Perchy first'); return; }
-  if ((st.song || 'perch') === 'perch') { playTrack(TRACKS.perch); return; }
+  ensureAudio(); if (!awake) { Promise.resolve(wake()).then(() => { if (awake && !song) playSong(from); else if (!awake) toast('Wake Perchy first'); }).catch(() => toast('Wake Perchy first')); return; }
+  Bird.setScene(STAGE_PIC, true);                             // the rooftop stage fades in for the song and out again after it
+  if ((st.song || 'perch') === 'perch') { playTrack(TRACKS.perch, from); return; }
   const spb = 60 / SONG.bpm, t0 = ctx.currentTime + 0.3, bus = ctx.createGain(), T = b => t0 + b * spb, N = m => 440 * Math.pow(2, (m - 69) / 12);
   bus.gain.value = 0.55; bus.connect(master);
   const nb = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
@@ -1084,18 +1086,26 @@ function cueMove(act, me, sings, target) {
   if (/party_bounce/.test(act)) return 'dip'; if (/nod|bob/.test(act)) return sings ? 'nod' : null;
   return null;
 }
-function playTrack(tr) {
-  const el = new Audio(tr.src), n = FL.length, bus = ctx.createGain(); el.preload = 'auto'; bus.gain.value = 0.9; bus.connect(master);
+function playTrack(tr, from) {
+  const el = new Audio(tr.src), n = FL.length, bus = ctx.createGain(); el.preload = 'auto'; if (from > 0) { try { el.currentTime = from; } catch (e) {} el.addEventListener('loadedmetadata', () => { if (el.currentTime < from - 1) el.currentTime = from; }, {once: true}); } bus.gain.value = 0.9; bus.connect(master);
   try { ctx.createMediaElementSource(el).connect(bus); } catch (e) {}
   if (!tr.envA) { const s = atob(tr.env); tr.envA = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) tr.envA[i] = s.charCodeAt(i); }
   const places = n === 1 ? ['LCR'] : n === 2 ? ['LC', 'R'] : ['L', 'C', 'R'], idx = {L: 0, C: n === 3 ? 1 : 0, R: n - 1};
   const now = () => el.currentTime, beat = () => (now() - tr.off) * tr.bpm / 60, envAt = t => { const x = t * 40, i = Math.floor(x), a = tr.envA[i] || 0, b = tr.envA[i + 1] || 0; return (a + (b - a) * (x - i)) / 255; };
   let ci = 0; const holds = FL.map(() => 0);
+  // with nobody to look at a bird looks off to one side or the other, changing every few seconds, and only rarely straight out at the viewer
+  const away = (k, t) => { const i = Math.floor((t + k * 0.9) / 2.7), h = Math.abs(Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1; return h < 0.07 ? 0 : [-44, -30, -20, 20, 30, 44][Math.floor(h * 6) % 6]; };
   const cueFor = k => () => {
     const t = now(); while (ci < tr.cues.length - 1 && t >= tr.cues[ci][1]) ci++; while (ci > 0 && t < tr.cues[ci][0]) ci--;
     const c = tr.cues[ci], me = places[k], sings = [...me].some(p => c[2].includes(p)), tgt = c[3] ? idx[c[3]] : -1, chorus = c[2].length === 3 || /chorus|belt|hit|party|climax/.test(c[4]);
-    const sing = sings ? Math.min(1, envAt(t + 0.05) * 1.25) : 0; holds[k] += (sing - holds[k]) * 0.06;
-    return {sing, hold: holds[k], look: tgt < 0 || tgt === k ? 0 : (tgt > k ? 1 : -1) * 56, mv: cueMove(c[4], me.length > 1 ? (c[2] && me.includes(c[2][0]) ? c[2][0] : me[0]) : me, sings, tgt), uni: /sync|unison|trio_chorus/.test(c[4]), amp: (chorus ? 1.15 : 0.85) * (sings ? 1 : 0.85), sd: k < (n - 1) / 2 ? -1 : 1, slot: k, prog: (t - c[0]) / (c[1] - c[0])};
+    const sing = sings ? Math.pow(Math.min(1, envAt(t + 0.05) * 1.9), 0.75) : 0; holds[k] += (sing - holds[k]) * 0.06;
+    // how big the section is: quiet intro and outro, medium verses, full choruses
+    const en = t < 8 || (t >= 136 && t < 164) ? 0 : (t >= 24 && t < 56) || (t >= 104 && t < 136) ? 2 : 1;
+    const solo = n > 1 && c[2].length === 1, lead = solo ? idx[c[2]] : -1, backing = solo && lead !== k;
+    let mv = cueMove(c[4], me.length > 1 ? (c[2] && me.includes(c[2][0]) ? c[2][0] : me[0]) : me, sings, tgt), amp = [0.45, 0.9, 1.45][en] * (sings ? 1 : 0.85);
+    if (backing && mv !== 'hop' && mv !== 'pose' && mv !== 'tilt' && mv !== 'salute') { mv = 'nod'; amp *= 0.6; }      // behind a soloist the other two pull in to a small nod, turned toward the singer
+    const to = backing ? lead : tgt;
+    return {sing, hold: holds[k], look: to < 0 || to === k ? away(k, t) : (to > k ? 1 : -1) * 56, mv, uni: /sync|unison|trio_chorus/.test(c[4]), amp, en, solo: solo && lead === k ? 1 : 0, sd: k < (n - 1) / 2 ? -1 : 1, slot: k, prog: (t - c[0]) / (c[1] - c[0])};
   };
   FL.forEach((b, i) => b.dance({beat, cue: cueFor(i), secs: tr.secs + 3, seed: 5 + i * 23 + Math.floor(Math.random() * 1000), amp: [1, 0.92, 1.08][i], lag: 0.12, intro: 0, last: 1e9}));
   const quiet = () => { markOutput(8000); nextCallOut = Math.max(nextCallOut, Date.now() + 20000); nextFlock = Math.max(nextFlock, Date.now() + 30000); };
@@ -1106,7 +1116,19 @@ function playTrack(tr) {
 }
 $('#songPick').value = st.song || 'perch'; $('#songPick').onchange = e => { st.song = e.target.value; save(); if (song) stopSong(); };
 $('#songBtn').onclick = playSong;
-{ const b = document.createElement('button'); b.type = 'button'; b.id = 'songSideBtn'; b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); playSong(); }); $('#sideL').append(b); songBtns(); }
+// full screen: one song button at the top of the stage. A tap plays or stops; holding it opens the list of songs, and a tap on one plays it
+{ const wrap = document.createElement('div'), b = document.createElement('button'), menu = document.createElement('div'); wrap.id = 'songFab'; b.type = 'button'; b.id = 'songSideBtn'; menu.id = 'songMenu'; menu.hidden = true; wrap.append(b, menu); $('.stage').append(wrap);
+  const PARTS = [['Rule the Perch', 'perch', 0], ['Slow jam (no singing)', 'jam', 0]];
+  for (const [name, id, at] of PARTS) { const m = document.createElement('button'); m.type = 'button'; m.textContent = name; if (at) m.className = 'sub';
+    m.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); menu.hidden = true; if (song) stopSong(); st.song = id; $('#songPick').value = id; save(); playSong(at); }); menu.append(m); }
+  let hold = 0, held = false; const stop = e => { e.stopPropagation(); };
+  b.addEventListener('pointerdown', e => { stop(e); held = false; clearTimeout(hold); hold = setTimeout(() => { held = true; menu.hidden = false; if (navigator.vibrate) { try { navigator.vibrate(12); } catch (x) {} } }, 450); });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, e => { stop(e); clearTimeout(hold); });
+  b.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); });
+  b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (held) { held = false; return; } if (!menu.hidden) { menu.hidden = true; return; } playSong(); });
+  for (const ev of ['pointerdown', 'touchstart', 'mousedown']) menu.addEventListener(ev, stop);
+  document.addEventListener('pointerdown', e => { if (!menu.hidden && !wrap.contains(e.target)) menu.hidden = true; }, true);
+  songBtns(); }
 $('#flockN').onchange = e => setFlock(+e.target.value);
 $('#flockCur').onchange = e => editBird(+e.target.value);
 setFlock(st.count || 1, true);
