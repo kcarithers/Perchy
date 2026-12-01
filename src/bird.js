@@ -165,7 +165,7 @@ const makeBird = () => {
   const BONE = {body: 0, head: 1, jaw: 2, neck: 3, tail: 4, wingR: 5, wingL: 6};
   function build() {
     const r = rng(20261126), B = clamp(spec.build, 0, 1), list = [], TL = clamp(spec.tailLen, 0.6, 1.4); CAP = clamp(spec.cap, 0, 1);
-    const hatCut = [].concat(WEAR[spec.wear] || []).some(q => q.under), add = (bone, f, w, l, mat, o) => { const it = Object.assign({bone, x: f.p[0], y: f.p[1], z: f.p[2], nx: f.n[0], ny: f.n[1], nz: f.n[2], tx: f.t[0], ty: f.t[1], tz: f.t[2], w, l, m: MATS[mat], v: Math.floor(r() * V), kind: 0, anchor: 0.22, lift: 0.14, fl: 1, br: 0, ph: r() * 6.283, ao: 1, bias: 0, fan: 0, two: 0, a: 1}, o || {}); if (hatCut && bone === 1 && it.kind < 2) { const dy = it.y - 12.4 - 3 * CAP, dz = it.z + 1.6 - 1.3 * CAP, ly = dy * 0.9877 - dz * 0.1564, lz = dy * 0.1564 + dz * 0.9877; if (ly > 0.3 && Math.hypot(it.x / 0.93, lz / 1.04) < 9.6 * (1 + 0.12 * CAP)) return; } list.push(it); };   // under a hat the top of the skull is left bare, so no feather can show through the hat
+    const hatCut = (wearOf(spec.wear) || []).some(q => q.under), add = (bone, f, w, l, mat, o) => { const it = Object.assign({bone, x: f.p[0], y: f.p[1], z: f.p[2], nx: f.n[0], ny: f.n[1], nz: f.n[2], tx: f.t[0], ty: f.t[1], tz: f.t[2], w, l, m: MATS[mat], v: Math.floor(r() * V), kind: 0, anchor: 0.22, lift: 0.14, fl: 1, br: 0, ph: r() * 6.283, ao: 1, bias: 0, fan: 0, two: 0, a: 1}, o || {}); if (hatCut && bone === 1 && it.kind < 2) { const dy = it.y - 12.4 - 3 * CAP, dz = it.z + 1.6 - 1.3 * CAP, ly = dy * 0.9877 - dz * 0.1564, lz = dy * 0.1564 + dz * 0.9877; if (ly > 0.3 && Math.hypot(it.x / 0.93, lz / 1.04) < 9.6 * (1 + 0.12 * CAP)) return; } list.push(it); };   // under a hat the top of the skull is left bare, so no feather can show through the hat
     // body: rows of feathers from the neck down to the rump
     const shoulderF = [];
     for (let t = 1.03; t > -0.035;) {
@@ -279,7 +279,7 @@ const makeBird = () => {
     }
     for (const sgn of [1, -1]) { const e = headFrame(57 * RAD, sgn * 72 * RAD, 1.5); add(1, e, 1, 1, 'spot', {kind: 2, bias: 2.5, lift: 0, fl: 0.4, side: sgn}); }
     add(1, {p: [0, -5, 16.5], n: [0, 0, 1], t: [0, -1, 0]}, 1, 1, 'spot', {kind: 3, bias: 7, lift: 0, fl: 0, two: 1});
-    if (WEAR[spec.wear]) { const bs = new Set([].concat(WEAR[spec.wear]).map(q => q.bone ?? 1)); for (const wb of bs) for (const fr of [0, 1]) add(wb, wb === 1 ? {p: [0, 14, -1], n: [0, 1, 0], t: [0, 0, 1]} : bodyFrame(0.86, 0, 2, 0.5), 1, 1, 'spot', {kind: 4, bias: fr ? (wb === 1 ? 30 : 60) : -22, lift: 0, fl: 0, two: 1, wf: fr, wb}); }   // something worn on the head: its far side is drawn before the head's feathers and its near side after them     // the beak, drawn as one smooth piece
+    if (wearOf(spec.wear)) { const bs = new Set(wearOf(spec.wear).map(q => q.bone ?? 1)); for (const wb of bs) for (const fr of [0, 1]) add(wb, wb === 1 ? {p: [0, 14, -1], n: [0, 1, 0], t: [0, 0, 1]} : bodyFrame(0.86, 0, 2, 0.5), 1, 1, 'spot', {kind: 4, bias: fr ? (wb === 1 ? 30 : 60) : -22, lift: 0, fl: 0, two: 1, wf: fr, wb}); }   // something worn on the head: its far side is drawn before the head's feathers and its near side after them     // the beak, drawn as one smooth piece
     // the back of the head is skin, not a shell: feathers low on the nape follow the head only part-way, so the neck bends and stretches
     for (const f of list) if (f.bone === 1 && (f.kind === 0 || f.m === MATS.faceU)) {
       const pale = f.m === MATS.face || f.m === MATS.faceU || f.m === MATS.cheek, w = lerp(1, sstep(74, 102, f.y * HS + HC[1]), pale ? sstep(-3, -10, f.z) : sstep(3, -7, f.z));   // the face itself stays in one piece
@@ -378,19 +378,26 @@ const makeBird = () => {
   const ACTS = {
     // Dancing to music. The beat comes from the music's own clock, so every move lands on it. All the birds share one groove (a bounce on each beat,
     // a sway over two); on top of it each bird picks its own move bar by bar, and on set bars they all do the same one together.
-    dance: {make(d) { gq.length = 0; gaze.yaw = 0; gaze.pitch = 0; gaze.roll = 0; gaze.ext = 1.2; return {dur: d.secs, beat: d.beat, cue: d.cue || null, seed: d.seed | 0, amp: d.amp || 1, lag: d.lag || 0, intro: d.intro || 0, home: ch.perch.t, last: d.last || 1e9}; },
+    dance: {make(d) { gq.length = 0; gaze.yaw = 0; gaze.pitch = 0; gaze.roll = 0; gaze.ext = 1.2; return {dur: d.secs, beat: d.beat, cue: d.cue || null, pf: Object.assign({amp: 1, rate: 1, bob: 1, sway: 1, jaw: 1, lean: 0, up: 0, lids: 0, wing: 0, puff: 0, hop: 0, snap: 0, loose: 0, lag: 0}, d.pf), seed: d.seed | 0, amp: d.amp || 1, lag: d.lag || 0, intro: d.intro || 0, home: ch.perch.t, last: d.last || 1e9}; },
       run(a, p, o) {
-        const b = a.beat() + a.lag; if (b < 0) { o.hy += 1.5; o.crest = 1; return; }
+        const pf = a.pf, b = a.beat() + a.lag - pf.lag; if (b < 0) { o.hy += 1.5; o.crest = 1; return; }
         // a song with a cue sheet tells each bird, moment by moment, whether it is singing, where to look and which move to do
         const q = a.cue ? a.cue() : null;
         if (q) {
           if (q.look != null) { gaze.yaw = q.look; gaze.pitch = 0; nextLook = T + 1; }
-          if (q.sing > 0.03) { const s = q.sing; o.jaw = Math.max(o.jaw, 0.28 + 1.75 * s); o.throat = s; o.hpitch -= 9 * s + 15 * s * s + 12 * (q.hold || 0); o.hy += 2 * s + 1.5 * (q.hold || 0); o.tpitch += 4 * s; o.lidAdd = Math.max(o.lidAdd, 0.32 * s); o.fluffAdd += 0.22 * (q.hold || 0); }   // singing with the whole body: beak, throat, lifted head, chest filling on held notes
+          if (q.sing > 0.03) { const s = q.sing; o.jaw = Math.max(o.jaw, (0.28 + 1.75 * s) * pf.jaw); o.throat = s; o.hpitch -= 9 * s + 15 * s * s + 12 * (q.hold || 0); o.hy += 2 * s + 1.5 * (q.hold || 0); o.tpitch += 4 * s; o.lidAdd = Math.max(o.lidAdd, 0.32 * s); o.fluffAdd += 0.22 * (q.hold || 0); }   // singing with the whole body: beak, throat, lifted head, chest filling on held notes
           if (q.solo) { o.bpitch += 8; o.hz += 2.5; o.by += 1.2; o.fluffAdd += 0.12; }                        // the soloist steps up: leans out toward the room
           if (q.mv === 'freeze') { o.hy += 2.4; o.spR = o.spL = 0.45; o.tfan = 0.8; o.crest = 1; o.lid = 0; return; }
         }
-        const fb = b - Math.floor(b), bar = Math.floor(b / 4), intro = b < a.intro, A = a.amp * (intro ? 0.45 : 1) * (q ? q.amp : 1), kb = Math.pow(1 - fb, 2.2), sn = Math.floor(b) % 2 ? kb : 0, s2 = Math.sin(PI * b), s4 = Math.sin(PI * b / 2);
-        o.by -= 3.4 * kb * A; o.hpitch += 9 * kb * A; o.hy += 1 - 1.2 * kb; o.broll += 6.5 * s2 * A; o.bx += 3 * s2 * A; o.tpitch += 5 * kb * A; o.tyaw -= 5 * s2 * A; o.crest = 0.7; o.lid = 0;
+        // each performer has its own way of moving (pf): how big, how fast against the beat, how much nod and sway, snappy or loose, and a habit or two
+        const bg = b * pf.rate + (pf.loose ? 0.3 * pf.loose * Math.sin(b * 0.37 + a.seed) : 0), fb = bg - Math.floor(bg), bar = Math.floor(b / 4), intro = b < a.intro, A = a.amp * pf.amp * (intro ? 0.45 : 1) * (q ? q.amp : 1);
+        let kb = Math.pow(1 - fb, 2.2), s2 = Math.sin(PI * bg), s4 = Math.sin(PI * bg / 2); if (pf.snap) { kb = fb < 0.3 ? 1 : 0; s2 = Math.tanh(6 * s2); s4 = Math.tanh(6 * s4); }
+        const sn = Math.floor(bg) % 2 ? kb : 0;
+        o.by -= 3.4 * kb * A; o.hpitch += 9 * kb * A * pf.bob; o.hy += 1 - 1.2 * kb; o.broll += 6.5 * s2 * A * pf.sway; o.bx += 3 * s2 * A * pf.sway; o.tpitch += 5 * kb * A; o.tyaw -= 5 * s2 * A; o.crest = 0.7; o.lid = 0;
+        o.bpitch += pf.lean; o.hpitch -= pf.up; if (pf.lean < 0) o.by += 1; if (pf.puff) o.fluffAdd += pf.puff;
+        if (pf.lids) o.lidAdd = Math.max(o.lidAdd, pf.lids * sstep(-0.2, 0.3, Math.sin(b * 0.31 + a.seed)));
+        if (pf.wing) { const w = pf.wing * sn; o.spR = Math.max(o.spR || 0, w); o.spL = Math.max(o.spL || 0, w); }
+        if (pf.hop && !intro && bar % 2 === 1 && Math.floor(b) % 4 === 3) { const h = Math.sin(PI * (b - Math.floor(b))); FLY.y = 12 * pf.hop * h; o.tfan = 0.5 * h; }
         if (q && q.en >= 2) { o.fluffAdd += 0.2; o.spR = o.spL = 0.2 * sn; o.tfan = 0.35 * sn; const ib = Math.floor(b); if (a.kickB !== ib) { a.kickB = ib; SHARED.dipV += 4.5; } }   // the loud parts: chests out, a wing tap on the off beats, and the branch bounces with them
         if (intro) return;
         let uni = bar % 4 === 0 || bar >= a.last, mv = bar >= a.last ? 'wings' : uni ? ['turn', 'wings', 'tail', 'dip'][(bar >> 2) % 4] : DMOVES[Math.floor(dhash(a.seed, bar) * DMOVES.length)], sd = uni ? 1 : dhash(a.seed + 7, bar) < 0.5 ? -1 : 1;
@@ -528,7 +535,7 @@ const makeBird = () => {
       tpitch: o.tpitch - 0.5 * c.bpitch.x, tyaw: o.tyaw - 0.09 * c.byaw.v - 0.25 * c.perch.v, tfan: o.tfan, wingR: o.wingR, wingL: o.wingL, spR: o.spR, spL: o.spL, dim: asleep ? 1 : 0, angle: branchAngle, zoom: zoomT};
     const slow = asleep ? 0.33 : 1, n = Math.max(1, Math.ceil(dt / 0.012)), h = dt / n;
     for (const k in c) { const s = c[k], w = s.w * (k === 'dim' || k === 'angle' || k === 'lid' ? 1 : slow); s.t = set[k]; for (let i = 0; i < n; i++) { s.v += (w * w * (s.t - s.x) - 2 * s.z * w * s.v) * h; s.x += s.v * h; } }
-    if (!overlay) SCENE.a += clamp(SCENE.t - SCENE.a, -dt / 2.2, dt / 1.6);
+    if (!overlay) SCENE.a += clamp(SCENE.t - SCENE.a, -dt / 1.5, dt / 1.6);
     if (!overlay) { const w = 10.5, z = 0.2, n2 = Math.max(1, Math.ceil(dt / 0.012)), h2 = dt / n2; for (let i = 0; i < n2; i++) { SHARED.dipV += (-w * w * SHARED.dip - 2 * z * w * SHARED.dipV) * h2; SHARED.dip += SHARED.dipV * h2; } }   // the branch gives under a push-off or a landing and springs back
     { // things worn have weight of their own: a pendant swings on after the body moves, and a hat lags a tilt of the head
       const hv = c.bx.v + c.perch.v + 0.2 * c.byaw.v, vv = c.by.v, hr = c.hroll.v + 0.35 * c.hyaw.v, hy = c.hy.v + c.by.v, J = JIG;
@@ -739,7 +746,8 @@ const makeBird = () => {
     const FP = [[0, 0.01, 1.4], [0.04, 9.0, 0.5], [0.12, 16.2, 0.2], [0.14, 16.4, 0.7], [0.3, 9.8, 1.1], [0.42, 9.6, 3.6], [0.72, 8.6, 9.6], [0.8, 7.6, 10.5], [1, 0.01, 10.7]];
     const fed = (u, v) => { const a = u * 2 * PI, q = seg(v, FP), r = q[0], out = clamp((r - 9.6) / 6.6, 0, 1), top = sstep(0.7, 1, v), x = Math.sin(a) * r * 0.93, z = Math.cos(a) * r * 1.04;
       return [x, q[1] + out * out * (1.1 - 2.2 * Math.max(0, Math.cos(a))) - top * 2.1 * Math.exp(-x * x / 9) * sstep(-9, 2, z) - top * 1.1 * sstep(1, 8, z), z]; };
-    const fedora = lathe(64, 30, fed, (u, v) => v < 0.04 ? [12, 12, 15] : v < 0.135 ? [34, 34, 40] : v >= 0.305 && v < 0.42 ? [16, 16, 20] : (v >= 0.42 && v < 0.74 && Math.floor(u * 64) % 4 === 0 ? [104, 104, 114] : [66, 66, 76]), {gems: [], spec: 0.1, under: 0.3});
+    const mkFed = (felt, band, stripe) => lathe(64, 30, fed, (u, v) => v < 0.04 ? [12, 12, 15] : v < 0.135 ? mixc(felt, [0, 0, 0], 0.5) : v >= 0.305 && v < 0.42 ? band : (v >= 0.42 && v < 0.74 && Math.floor(u * 64) % 4 === 0 ? stripe : felt), {gems: [], spec: 0.1, under: 0.3});
+    const fedora = mkFed([66, 66, 76], [16, 16, 20], [104, 104, 114]);
     // a witch's hat: wide brim, tall crooked point, orange band and a gold buckle
     const WH = 25, WP = [[0, 0.01, 1.4], [0.04, 9.0, 0.5], [0.12, 18, 0.1], [0.14, 18.2, 0.6], [0.3, 9.6, 1.2], [0.4, 8.6, 4.2], [1, 0.05, WH]];
     const wit = (u, v) => { const a = u * 2 * PI, q = seg(v, WP), k = clamp((q[1] - 4) / (WH - 4), 0, 1), out = clamp((q[0] - 9.6) / 8.4, 0, 1); return [Math.sin(a) * q[0] * 0.93 + 5.5 * k * k, q[1] - 2.5 * k * k * k + out * out * (0.6 + 1.2 * Math.sin(a * 3 + 1)), Math.cos(a) * q[0] * 1.04 - 7 * k * k * k]; };
@@ -758,11 +766,50 @@ const makeBird = () => {
     const beads = [], NB = 54; for (let k = 0; k < NB; k++) { const ph = (k + 0.5) / NB * 2 * PI - PI, c = 0.5 + 0.5 * Math.cos(ph), f = bodyFrame(lerp(1.0, 0.74, c * c), ph, 2.4 + 2.8 * c, 0.5); if (Math.abs(ph) < 1.45) { const q = [...f.p, ...f.n]; q.sw = c * c * c; beads.push({p: q, r: 1.9, c: k % 2 ? [246, 196, 52] : [222, 160, 30], ol: 1}); } }
     { const f = bodyFrame(0.69, 0, 6.5, 0.5); const q1 = [...f.p, ...f.n], q2 = [f.p[0], f.p[1], f.p[2] + 0.6, ...f.n]; q1.sw = q2.sw = 1.3; beads.push({p: q1, r: 5.6, c: [246, 198, 56], ol: 1, top: 1}, {p: q2, r: 4.3, c: [226, 166, 34], top: 1, txt: '$'}); }
     const chain = {nu: 0, nv: 0, v: [], w: new Float32Array(0), gems: beads, bone: 0, spec: 0};
-    return {crown, party, fedora, witch, shades, gangster: shades.concat([chain])};
+    // ----- the wardrobe for musical acts: more hats off the same lathe, and more things strung round the neck -----
+    // a hat from a few numbers: brim width, height, the crown's outline as [v, radius, height] points, and a colour for the outside
+    const mkHat = o => { const B = o.brim || 0, pts = [[0, 0.01, 1.4], [0.04, 9.0, 0.5], [0.12, 9.7 + B, 0.2], [0.14, 9.9 + B, 0.7], [0.3, 9.8, 1.1], [0.42, o.r || 9.6, 3.6]].concat(o.crown, [[1, 0.01, o.h]]), k = o.s || 1, ct2 = Math.cos(o.tilt || 0), st2 = Math.sin(o.tilt || 0);
+      const pf = (u, v) => { const a = u * 2 * PI, q = seg(v, pts); let r = q[0];
+        if (o.bill != null && v > 0.04 && v < 0.3) r = 9.7 + (r - 9.7) * Math.pow(Math.max(0, Math.cos(a - o.bill)), 0.7);          // a peak on one side only
+        if (o.fuzz && v > 0.3) r *= 1 + o.fuzz * Math.sin(a * 11 + v * 23) * Math.sin(a * 7 - v * 31) * sstep(0.3, 0.45, v);
+        const x = Math.sin(a) * r * 0.93 * k, y = q[1] * k + (o.up || 0), z = Math.cos(a) * r * 1.04 * k; return [x * ct2 - y * st2 + (o.dx || 0), x * st2 + y * ct2, z]; };
+      return lathe(56, 30, pf, (u, v) => v < 0.04 ? [12, 12, 15] : v < 0.135 ? mixc(o.col(u, 0.5), [0, 0, 0], 0.55) : o.col(u, v), {gems: o.gems || [], spec: o.spec ?? 0.1, under: k < 0.8 ? 0 : 0.3}); };
+    const DOME = [[0.7, 9.3, 9], [0.88, 6, 11.6]], band = (v, a, b) => v >= 0.305 && v < 0.42 ? a : b, hsh = (u, v) => Math.abs(Math.sin(u * 311.7 + v * 173.3) * 43758.5453) % 1;
+    const beanie = mkHat({h: 12, brim: 0.5, crown: DOME, col: (u, v) => band(v, [44, 46, 54], Math.floor(u * 56) % 2 ? [58, 60, 70] : [70, 72, 84])});
+    const cap = c => mkHat({h: 10, brim: 7.5, bill: 0, crown: [[0.7, 9.2, 8], [0.88, 6, 9.8]], col: (u, v) => v < 0.3 ? mixc(c, [0, 0, 0], 0.12) : Math.floor(u * 6 + 0.5) !== Math.floor(u * 6 + 0.46) ? mixc(c, [0, 0, 0], 0.3) : c, gems: [{p: placeH(0, 10.2, 0, 0, 1, 0), r: 1.1, c: mixc(c, [255, 255, 255], 0.25)}]});
+    const visor = mkHat({h: 4.6, brim: 8, bill: PI, crown: [[0.6, 9.5, 4.2], [0.8, 7, 4.5]], col: (u, v) => v > 0.45 ? [40, 74, 150] : [58, 110, 214]});
+    const tophat = mkHat({h: 17.2, brim: 5, crown: [[0.46, 9.3, 4], [0.8, 9.8, 17], [0.86, 8.6, 17.2]], col: (u, v) => band(v, [150, 110, 190], hsh(u, v) < 0.5 ? [64, 28, 84] : [74, 34, 96]), spec: 0.2,
+      gems: [0, 1, 2, 3].map(i => ({p: placeH(9.2 + i * 0.9, 6 + i * 3.2, 2 - i * 0.4, 1, 0.3, 0.2), r: 2.4 - i * 0.35, c: i % 2 ? [88, 196, 150] : [60, 150, 190], soft: 1}))});
+    const minitop = mkHat({h: 17.2, brim: 5, s: 0.5, up: 4.2, tilt: -0.3, dx: 3.2, crown: [[0.46, 9.3, 4], [0.8, 9.8, 17], [0.86, 8.6, 17.2]], col: (u, v) => band(v, [190, 40, 46], [30, 30, 36]), spec: 0.2});
+    const helmet = (c, hi) => mkHat({h: 15, r: 11.8, brim: 0.6, crown: [[0.6, 12, 8], [0.85, 8.4, 13.4]], spec: 0.85, col: (u, v) => { const fr = Math.cos(u * 2 * PI); return v >= 0.3 && v < 0.5 && fr > 0.25 ? [16, 18, 26] : v > 0.62 && v < 0.66 ? hi : mixc(c, hi, 0.5 + 0.5 * Math.sin(u * 2 * PI * 2 + v * 5)); }});
+    const afro = (c, big, fz) => { const m = big ? 1.6 : 1.25; return mkHat({h: 15 * m, r: 11.5 * m, fuzz: fz || 0.07, crown: [[0.5, 13 * m, 5 * m], [0.72, 13.6 * m, 10.4 * m], [0.9, 8.6 * m, 14.2 * m]], spec: 0.02, col: (u, v) => mixc(c, hsh(u * 3, v * 3) < 0.5 ? [0, 0, 0] : [255, 255, 255], 0.1 + 0.16 * hsh(u, v))}); };
+    const bandana = mkHat({h: 6.6, brim: 0.3, crown: [[0.7, 9.3, 5.6], [0.88, 6, 6.4]], col: (u, v) => hsh(Math.floor(u * 18), Math.floor(v * 14)) < 0.16 ? [244, 240, 232] : [196, 44, 50], gems: [{p: placeH(-6, 2.6, -8.4, -0.5, 0, -1), r: 2.2, c: [196, 44, 50]}, {p: placeH(-8.2, 0.6, -9.6, -0.5, 0, -1), r: 1.7, c: [176, 36, 44]}]});
+    const none = extra => Object.assign({nu: 0, nv: 0, v: [], w: new Float32Array(0), spec: 0}, extra);
+    const FLW = [[240, 110, 150], [250, 214, 92], [246, 244, 236], [150, 120, 220], [240, 140, 70]];
+    const flowers = none({gems: [].concat(...Array.from({length: 11}, (_, k) => { const q = ring(k / 11, 2.2 + 0.5 * (k % 2)), c = FLW[k % FLW.length]; return [{p: place(q[0] * 1.03, q[1], q[2] * 1.03, Math.sin(q[3]), 0.3, Math.cos(q[3])), r: 2.5, c, soft: 1}, {p: place(q[0] * 1.09, q[1], q[2] * 1.09, Math.sin(q[3]), 0.3, Math.cos(q[3])), r: 0.9, c: [250, 200, 60]}]; }))});
+    const bow = none({gems: [{p: place(-3.6, 6.4, 3, -0.3, 0.8, 0.5), r: 3.4, c: [206, 30, 48], ol: 1}, {p: place(3.6, 6.4, 3, 0.3, 0.8, 0.5), r: 3.4, c: [206, 30, 48], ol: 1}, {p: place(0, 6.2, 3.6, 0, 0.8, 0.6), r: 1.7, c: [226, 226, 234], top: 1}]});
+    // beads round the neck: where they sit (hi at the nape, lo at the front), how big, what colours, and anything hanging at the front
+    const necklace = o => { const out = [], N = o.n || 54; for (let k = 0; k < N; k++) { const ph = (k + 0.5) / N * 2 * PI - PI, c = 0.5 + 0.5 * Math.cos(ph), f = bodyFrame(lerp(o.hi ?? 1.0, o.lo, c * c), ph, 2.4 + 2.8 * c + (o.out || 0), 0.5);
+        if (Math.abs(ph) < (o.lim || 1.45)) { const q = [...f.p, ...f.n]; q.sw = c * c * c * (o.sw ?? 1); out.push({p: q, r: o.r, c: o.cols[k % o.cols.length], ol: o.ol ?? 1, soft: o.soft}); } }
+      for (const d of o.drop || []) { const f = bodyFrame(d[0], d[1], d[2], 0.5), q = [...f.p, ...f.n]; q.sw = d[5] ?? 1.2; out.push({p: q, r: d[3], c: d[4], ol: 1, top: 1}); }
+      return none({gems: out, bone: 0}); };
+    const SILV = [[226, 230, 238], [176, 182, 196]], collar = (a, b) => necklace({lo: 0.9, hi: 1.0, r: 3.1, n: 30, cols: [a, b], sw: 0.2});
+    const scarf = (a, b) => necklace({lo: 0.88, hi: 1.0, r: 3.5, n: 26, cols: [a, b, a], sw: 0.25, ol: 0, drop: [[0.8, 0.2, 5.2, 3.4, a, 0.9], [0.72, 0.24, 5.6, 3.1, b, 1.2], [0.64, 0.26, 5.8, 2.7, a, 1.5]]});
+    const tie = (c, c2, bowt) => none({bone: 0, gems: (bowt ? [[0.9, -0.2, 5.4, 3.3, c], [0.9, 0.2, 5.4, 3.3, c], [0.9, 0, 5.9, 1.8, c2]] : [[0.9, 0, 5.4, 2.2, c2], [0.83, 0, 5.8, 2.4, c], [0.76, 0, 6.1, 2.7, c], [0.69, 0, 6.3, 3, c], [0.62, 0, 6.3, 2.6, c2]]).map(d => { const f = bodyFrame(d[0], d[1], d[2], 0.5), q = [...f.p, ...f.n]; q.sw = bowt ? 0.15 : (1 - d[0]) * 3; return {p: q, r: d[3], c: d[4], ol: 1, top: 1}; })});
+    const MORE = {fedora_grey: mkFed([150, 152, 162], [16, 16, 20], [176, 178, 188]), fedora_black: mkFed([30, 30, 36], [84, 84, 96], [46, 46, 54]), chain: [chain], beanie, cap_red: cap([206, 40, 44]), visor_blue: visor, tophat, minitop, helmet_silver: helmet([150, 156, 168], [236, 240, 248]), helmet_gold: helmet([190, 140, 40], [252, 226, 130]),
+      afro: afro([52, 36, 28]), afro_big: afro([40, 28, 22], 1), afro_green: afro([60, 150, 70]), fro_wild: afro([214, 170, 80], 0, 0.15), bandana, flowers, bow,
+      chain_silver: necklace({lo: 0.74, r: 1.7, cols: SILV}), pearls: necklace({lo: 0.8, r: 1.9, n: 40, cols: [[250, 246, 238], [236, 228, 216]]}), choker: necklace({lo: 0.95, hi: 1.02, r: 1.5, n: 44, cols: [[26, 24, 30], [120, 60, 60], [26, 24, 30]], sw: 0.1}),
+      collar_purple: collar([150, 70, 200], [226, 190, 250]), collar_green: collar([60, 170, 90], [200, 240, 190]), collar_plaid: collar([176, 50, 44], [40, 60, 50]),
+      scarf: scarf([210, 120, 80], [240, 214, 170]), scarf_floral: scarf([226, 110, 150], [120, 190, 150]), scarf_lace: scarf([36, 30, 44], [86, 70, 100]),
+      tie_silver: tie([196, 200, 212], [236, 240, 248]), bowtie: tie([30, 30, 38], [70, 70, 84], 1), bowtie_gold: tie([226, 178, 62], [252, 226, 130], 1)};
+    return Object.assign({crown, party, fedora, witch, shades, gangster: shades.concat([chain])}, MORE);
   })();
+  // what a bird is wearing may be several things at once, joined with '+'
+  const wearOf = k => { const out = []; for (const id of String(k || '').split('+')) if (WEAR[id]) out.push(...[].concat(WEAR[id])); return out.length ? out : null; };
+  const WEARS = [['crown', 'Crown'], ['party', 'Party hat'], ['fedora', 'Mafia fedora'], ['fedora_grey', 'Grey fedora'], ['fedora_black', 'Black fedora'], ['gangster', 'Gangster shades and gold chain'], ['shades', 'Dark shades'], ['chain', 'Gold chain'], ['witch', 'Halloween witch hat'], ['beanie', 'Beanie'], ['cap_red', 'Red cap'], ['visor_blue', 'Backwards blue visor'], ['tophat', 'Velvet top hat'], ['minitop', 'Crooked mini top hat'], ['helmet_silver', 'Silver robot helmet'], ['helmet_gold', 'Gold robot helmet'], ['afro', 'Afro'], ['afro_big', 'Big afro'], ['afro_green', 'Green afro'], ['fro_wild', 'Wild fuzzy hair'], ['bandana', 'Bandana'], ['flowers', 'Flower crown'], ['bow', 'Glitter bow'], ['chain_silver', 'Silver chain'], ['pearls', 'Pearls'], ['choker', 'Beaded choker'], ['collar_purple', 'Purple disco collar'], ['collar_green', 'Green disco collar'], ['collar_plaid', 'Plaid collar'], ['scarf', 'Silk scarf'], ['scarf_floral', 'Floral scarf'], ['scarf_lace', 'Dark lace scarf'], ['tie_silver', 'Silver tie'], ['bowtie', 'Bow tie'], ['bowtie_gold', 'Gold bow tie']];
   const wq = [];
   function drawWear(front, bone) {
-    const parts = WEAR[spec.wear]; if (!parts) return;
+    const parts = wearOf(spec.wear); if (!parts) return;
     const s = spec.size, ss = s * sc, b = M[bone], m = b.m, HX = LX, HY = LY, HZ = LZ + 1, hl = Math.hypot(HX, HY, HZ);
     const P = v => { const x = v[0] * HS, y = v[1] * HS, z = v[2] * HS; return [cx + (b.t[0] + s * (m[0] * x + m[1] * y + m[2] * z)) * sc, cy - (b.t[1] + s * (m[3] * x + m[4] * y + m[5] * z)) * sc, m[6] * x + m[7] * y + m[8] * z]; };
     const N = v => [m[0] * v[3] + m[1] * v[4] + m[2] * v[5], m[3] * v[3] + m[4] * v[4] + m[5] * v[5], m[6] * v[3] + m[7] * v[4] + m[8] * v[5]];
@@ -984,7 +1031,7 @@ const makeBird = () => {
       cx += home * Math.cos(an) * sc; cy -= home * Math.sin(an) * sc;
     }
     const k = slotN > 1 ? 0 : ease(clamp(ch.zoom.x, 0, 1));                      // close up, the view grows about the head and chest, and follows the bird along the branch
-    if (k > 0.001) { const z = 1 + 1.7 * k; sc *= z; cx = cw / 2 - k * ch.perch.x * sc * spec.size; cy = lerp(0.775, 0.5, k) * ch_ + (84 + ({party: 15, witch: 22, shades: 0, gangster: 0}[spec.wear] ?? (WEAR[spec.wear] ? 9 : 0))) * k * spec.size * sc; }   // close up, leave room for whatever is worn on the head
+    if (k > 0.001) { const z = 1 + 1.7 * k; sc *= z; cx = cw / 2 - k * ch.perch.x * sc * spec.size; cy = lerp(0.775, 0.5, k) * ch_ + (84 + ({party: 15, witch: 22, shades: 0, gangster: 0}[spec.wear] ?? (wearOf(spec.wear) ? 9 : 0))) * k * spec.size * sc; }   // close up, leave room for whatever is worn on the head
     zoomK = k;
   }
   function frame(now) {
@@ -1001,7 +1048,7 @@ const makeBird = () => {
     buildAtlas(); if (!NS || old.build !== spec.build || old.tailLen !== spec.tailLen || old.markAmt !== spec.markAmt || old.barStart !== spec.barStart || old.cap !== spec.cap || old.wear !== spec.wear) build();
   }
   return {
-    PRESETS, DEFAULT,
+    PRESETS, DEFAULT, WEARS,
     get mood() { return mood; },
     init(canvas, opts) { cv = canvas; g = cv.getContext('2d'); getEnv = opts.getEnv; overlay = !!opts.overlay; if (!overlay) { paintBg(); paintBranch(); } setSpec(opts.spec || spec); branchAngle = opts.angle || 0; ch.angle.x = ch.angle.t = branchAngle; lively = opts.lively || 1; near = zoomT = ch.zoom.x = clamp(+opts.near || 0, 0, 1); drift = !!opts.drift; ch.hyaw.x = 124; ch.hpitch.x = 16; ch.hy.x = -5; },
     setSpec, getSpec: () => Object.assign({}, spec),
@@ -1028,7 +1075,7 @@ const makeBird = () => {
     touch(x, y) { if (asleep || (act && act.name === 'fly')) return; if (act && act.name !== 'bob') act = null; queue = []; gq.length = 0; freezeUntil = 0; gaze.ext = 2; if (mood !== 'social') setMood('curious', rr(8, 14)); gaze.yaw = clamp(x * TOUCH_YAW, -78, 78); gaze.pitch = clamp(y * TOUCH_PITCH, -24, 30); gaze.roll = (x < 0 ? -1 : 1) * rr(6, 16); stillUntil = T + 1.3; sleekUntil = T + 1.6; nextLook = T + 1.5; nextIdle = Math.max(nextIdle, T + 2); ch.by.v += 18; },
     listenUp(sec) { if (asleep) return; gq.length = 0; gaze.ext = 2.5; gaze.yaw = (rnd() < 0.5 ? -1 : 1) * rr(30, 70); gaze.pitch = rr(-12, -2); gaze.roll = rr(-18, 18); stillUntil = Math.max(stillUntil, T + Math.min(sec, 2.5)); sleekUntil = T + sec; },
     dance(d) { if (asleep || !d) return false; queue = []; micro = null; freezeUntil = 0; start('dance', d); return true; }, stopDance() { if (act && act.name === 'dance') { act = null; nextIdle = T + 1.5; } },
-    flyOff(A) { if (asleep) return false; queue = []; start('fly', A); nextIdle = T + 6; return true; },
+    flyOff(A) { if (asleep) return false; queue = []; start('fly', A); if (A && A.enter) { act.t0 = T - 1.25; act.pushed = 1; FLY.x = (A.dir || 1) * 400; FLY.y = 400; } nextIdle = T + 6; return true; },   // enter: start out of sight and fly in
     glance(yaw) { if (asleep || act || held || T < stillUntil) return; gq.length = 0; gaze.yaw = clamp(yaw, -80, 80); gaze.roll = rr(-9, 9); gaze.pitch = rr(-4, 6); gaze.ext = 1.4; nextLook = T + rr(1.3, 2.8); },
     actNow(type) { if (asleep || !ACTS[type]) return false; queue = []; start(type, type === 'bob' ? 1 : undefined); nextIdle = T + 6; return true; },
     startAct(type, now, energy) { if (!asleep && ACTS[type]) { if (act) queue = [[type, energy]]; else start(type, energy); } },

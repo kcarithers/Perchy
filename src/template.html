@@ -82,7 +82,11 @@ body.solo.sheet-open .side,body.solo.no-side .side{display:none}
 body.solo #songFab{display:flex;flex-direction:column;align-items:flex-end;gap:6px;position:absolute;z-index:7;right:calc(max(10px,env(safe-area-inset-right,0px)) + 152px);top:max(12px,env(safe-area-inset-top,0px))}
 body.solo.sheet-open #songFab{display:none}
 #songFab button{border:0;border-radius:999px;padding:8px 16px;min-height:38px;font:700 .84rem var(--body);color:#fff;background:rgba(16,28,18,.6);cursor:pointer;white-space:nowrap;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
-#songFab>button.on{background:var(--green);color:var(--green-ink)}
+#songFab .row{display:flex;gap:5px;align-items:center}#songFab .row>button.on{background:var(--green);color:var(--green-ink)}
+#songFab button.step{padding:6px 0;width:34px;font-size:1.15rem;line-height:1}
+#songPrev,#songNext{flex:0 0 auto;min-width:44px;font-size:1.2rem;line-height:1}
+body.solo .stage .cap{max-width:calc(100vw - 372px);min-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:520px){body.solo #songFab{right:auto;left:50%;transform:translateX(-50%);align-items:center;top:calc(max(12px,env(safe-area-inset-top,0px)) + 46px)}body.solo .side{top:calc(max(12px,env(safe-area-inset-top,0px)) + 98px)}body.solo .stage .cap{max-width:calc(100vw - 190px)}}
 #songMenu{display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:16px;background:rgba(16,28,18,.82);max-height:60vh;overflow-y:auto}
 #songMenu[hidden]{display:none}
 #songMenu button{background:rgba(255,255,255,.1);text-align:left;border-radius:10px;min-height:34px;padding:6px 12px}
@@ -193,8 +197,8 @@ label.field{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
         <button class="btn primary big" id="wakeBtn">Wake Perchy</button>
         <button class="btn" id="callOutBtn">Call to your bird</button>
         <button class="btn" id="singBtn">Sing</button>
-        <button class="btn" id="songBtn">Play song</button>
-        <label class="field songpick" for="songPick">Song<select id="songPick"><option value="perch">Rule the Perch</option><option value="jam">Slow jam (no singing)</option></select></label>
+        <button class="btn ghost" id="songPrev" aria-label="Previous song">‹</button><button class="btn" id="songBtn">Play song</button><button class="btn ghost" id="songNext" aria-label="Next song">›</button>
+        <label class="field songpick" for="songPick">Song<select id="songPick"><option value="perch">Rule the Perch (The Funky Flock)</option><option value="jam">Slow jam (no singing)</option></select></label>
         <button class="btn" id="fullBtn">Full screen</button>
       </div>
       <div class="card design">
@@ -211,6 +215,8 @@ label.field{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
           <label class="field" for="flockPick">Saved groups of birds<select id="flockPick"></select></label>
         </div>
         <div data-topic="bird" class="row"><input type="text" id="flockName" maxlength="18" placeholder="Name this group" aria-label="Name this group of birds"><button class="btn" id="saveFlock">Save this group</button><button class="btn ghost" id="delFlock" hidden>Delete</button></div>
+        <label class="field" data-topic="bird" for="actPick">Musical acts (puts the act on the branch)<select id="actPick"></select></label>
+        <div data-topic="bird" class="row"><button class="btn ghost" id="actImport">Import acts file</button><input type="file" id="actFile" accept=".json,application/json" hidden></div>
         <h3 data-topic="bird" class="picklabel">Cere colour (the band above the beak)</h3>
         <div data-topic="bird" class="bgchips" id="cereChips">
           <button type="button" data-c="#5b86d8" style="background:#5b86d8" aria-label="Blue" title="Blue"></button>
@@ -326,6 +332,8 @@ label.field{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script type="application/json" id="actsData">/*ACTS*/</script>
+<script type="application/json" id="tracksData">/*TRACKS*/</script>
 <script>
 // Real wild budgie calls and flock chatter, cut and cleaned from xeno-canto recordings (credits on the page).
 window.PERCHY_SOUNDS = /*LIB*/;
