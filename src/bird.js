@@ -378,13 +378,31 @@ const makeBird = () => {
   const ACTS = {
     // Dancing to music. The beat comes from the music's own clock, so every move lands on it. All the birds share one groove (a bounce on each beat,
     // a sway over two); on top of it each bird picks its own move bar by bar, and on set bars they all do the same one together.
-    dance: {make(d) { gq.length = 0; gaze.yaw = 0; gaze.pitch = 0; gaze.roll = 0; gaze.ext = 1.2; return {dur: d.secs, beat: d.beat, seed: d.seed | 0, amp: d.amp || 1, lag: d.lag || 0, intro: d.intro || 0, home: ch.perch.t, last: d.last || 1e9}; },
+    dance: {make(d) { gq.length = 0; gaze.yaw = 0; gaze.pitch = 0; gaze.roll = 0; gaze.ext = 1.2; return {dur: d.secs, beat: d.beat, cue: d.cue || null, seed: d.seed | 0, amp: d.amp || 1, lag: d.lag || 0, intro: d.intro || 0, home: ch.perch.t, last: d.last || 1e9}; },
       run(a, p, o) {
         const b = a.beat() + a.lag; if (b < 0) { o.hy += 1.5; o.crest = 1; return; }
-        const fb = b - Math.floor(b), bar = Math.floor(b / 4), intro = b < a.intro, A = a.amp * (intro ? 0.45 : 1), kb = Math.pow(1 - fb, 2.2), sn = Math.floor(b) % 2 ? kb : 0, s2 = Math.sin(PI * b), s4 = Math.sin(PI * b / 2);
+        // a song with a cue sheet tells each bird, moment by moment, whether it is singing, where to look and which move to do
+        const q = a.cue ? a.cue() : null;
+        if (q) {
+          if (q.look != null) { gaze.yaw = q.look; gaze.pitch = 0; nextLook = T + 1; }
+          if (q.sing > 0.03) { const s = q.sing; o.jaw = Math.max(o.jaw, 0.08 + 0.8 * s); o.throat = s; o.hpitch -= 7 * s; o.hy += 1.8 * s; o.tpitch += 4 * s; o.lidAdd = Math.max(o.lidAdd, 0.32 * s); o.fluffAdd += 0.22 * (q.hold || 0); }   // singing with the whole body: beak, throat, lifted head, chest filling on held notes
+          if (q.mv === 'freeze') { o.hy += 2.4; o.spR = o.spL = 0.45; o.tfan = 0.8; o.crest = 1; o.lid = 0; return; }
+        }
+        const fb = b - Math.floor(b), bar = Math.floor(b / 4), intro = b < a.intro, A = a.amp * (intro ? 0.45 : 1) * (q ? q.amp : 1), kb = Math.pow(1 - fb, 2.2), sn = Math.floor(b) % 2 ? kb : 0, s2 = Math.sin(PI * b), s4 = Math.sin(PI * b / 2);
         o.by -= 3.4 * kb * A; o.hpitch += 9 * kb * A; o.hy += 1 - 1.2 * kb; o.broll += 6.5 * s2 * A; o.bx += 3 * s2 * A; o.tpitch += 5 * kb * A; o.tyaw -= 5 * s2 * A; o.crest = 0.7; o.lid = 0;
         if (intro) return;
-        const uni = bar % 4 === 0 || bar >= a.last, mv = bar >= a.last ? 'wings' : uni ? ['turn', 'wings', 'tail', 'dip'][(bar >> 2) % 4] : DMOVES[Math.floor(dhash(a.seed, bar) * DMOVES.length)], sd = uni ? 1 : dhash(a.seed + 7, bar) < 0.5 ? -1 : 1;
+        let uni = bar % 4 === 0 || bar >= a.last, mv = bar >= a.last ? 'wings' : uni ? ['turn', 'wings', 'tail', 'dip'][(bar >> 2) % 4] : DMOVES[Math.floor(dhash(a.seed, bar) * DMOVES.length)], sd = uni ? 1 : dhash(a.seed + 7, bar) < 0.5 ? -1 : 1;
+        if (q) { if (q.mv) { mv = q.mv; uni = true; sd = q.sd || 1; } else if (q.uni) { uni = true; sd = 1; mv = ['turn', 'step', 'tail', 'dip'][bar % 4]; } }
+        if (mv === 'hop') { const h = Math.floor(b) % 2 ? Math.sin(PI * fb) : 0; FLY.y = 15 * h; o.spR = o.spL = 0.3 * h; o.tfan = 0.6 * h; if (h < 0.05 && fb < 0.1 && !a.hopL) { a.hopL = 1; SHARED.dipV += 14; } if (fb > 0.5) a.hopL = 0; }   // a little jump off the branch and back
+        else if (mv === 'lean') { o.bpitch += 9 + 3 * kb; o.hz += 2; o.hy -= 1; o.hpitch += 5; }
+        else if (mv === 'bow') { const e = q.prog < 0.5 ? sstep(0, 0.3, q.prog) : 1 - sstep(0.75, 1, q.prog); o.bpitch += 26 * e; o.hpitch += 26 * e; o.by -= 2 * e; o.spR = o.spL = 0.25 * e; }
+        else if (mv === 'crouch') { const e = q.prog; o.by -= 5.5 * e; o.bpitch += 8 * e; o.sleek += 0.2; o.hy -= 2 * e; o.tfan = 0.5 * e; }
+        else if (mv === 'belt') { o.hpitch -= 10; o.hy += 2.2; o.spR = o.spL = 0.16 + 0.2 * sn; o.tfan = 0.4; }
+        else if (mv === 'puff') { o.fluffAdd += 0.45; o.by += 1 + 1.6 * kb; o.hy += 1; o.bpitch -= 5; }
+        else if (mv === 'pose') { o.spR = o.spL = 0.42 + 0.14 * kb; o.tfan = 0.9; o.hy += 2; o.fluffAdd += 0.15; o.hroll += 9 * s2; }
+        else if (mv === 'wave') { const w = Math.max(0, Math.sin(PI * (b / 2 - (q.slot || 0) / 3))); o.spR = o.spL = 0.62 * w * w; o.hy += 1.6 * w; }
+        else if (mv === 'salute') { if (sd > 0) o.spR = 0.66; else o.spL = 0.66; o.hy += 1.5; o.hroll += sd * 6; }
+        else
         if (mv === 'nod') { o.hpitch += 11 * kb * A; o.hy -= 1.6 * kb; }
         else if (mv === 'look') { o.hyaw += sd * 44 * Math.tanh(3 * s4); o.hroll += 8 * s2; }
         else if (mv === 'wings') { const w = (uni ? 0.62 : 0.5) * sn * A; if (uni) o.spR = o.spL = w; else if (Math.floor(b / 2) % 2 ? sd > 0 : sd < 0) o.spR = w; else o.spL = w; o.hy += 1.2 * sn; }
