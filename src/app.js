@@ -1090,7 +1090,7 @@ setInterval(() => { const n = FL.length; if (n < 2 || !awake || song || Math.ran
 const SONG = {bpm: 88, intro: 4, beats: 40};
 let song = null;
 function songBtns() { for (const b of [$('#songBtn'), $('#songSideBtn')]) if (b) { b.textContent = staging ? (song || castBack ? 'Getting ready' : 'Play song') : song ? 'Stop song' : 'Play song'; b.classList.toggle('on', !!song || staging); } }
-const STAGE_PIC = 'songs/rooftop-stage.jpg';
+const ROOFTOP = 'songs/rooftop-stage.jpg'; let STAGE_PIC = ROOFTOP;       // the backdrop of the song now playing
 function stopSong(fly) {
   if (!song) return; if (!castBack || fly) Bird.setScene(STAGE_PIC, false); const s = song; song = null; clearTimeout(s.timer); clearInterval(s.capT); if (s.el) { try { s.el.pause(); } catch (e) {} } if (s.title) { setCap(awake ? (quietNow() ? 'Quiet hours' : 'Listening') : 'Dozing'); setStatus(); }
   try { s.bus.gain.cancelScheduledValues(ctx.currentTime); s.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.05); setTimeout(() => { try { s.bus.disconnect(); } catch (e) {} }, 600); } catch (e) {}
@@ -1102,6 +1102,7 @@ function playSong(from, staged) {
   if (song) { stopSong(); return; }
   ensureAudio(); if (!awake) { Promise.resolve(wake()).then(() => { if (awake && !song) playSong(from, staged); else if (!awake) toast('Wake Perchy first'); }).catch(() => toast('Wake Perchy first')); return; }
   // a song that belongs to an act is performed by that act: if other birds are on the branch they fly off, the stage fades in and the act flies in
+  if (!staged) STAGE_PIC = (TRACKS[st.song || 'perch'] && TRACKS[st.song || 'perch'].pic) || ROOFTOP;
   if (!staged) { const sid = st.song || 'perch', act = allActs().find(a => a.song === sid || (TRACKS[sid] && TRACKS[sid].act === a.act_id)), specs = act && actSpecs(act); if (specs && !sameCast(specs)) { castBack = FL.map(b => b.getSpec()); swapBirds(specs, true, () => { if (awake) playSong(from, true); else finale(); }); return; } }
   Bird.setScene(STAGE_PIC, true);                             // the rooftop stage fades in for the song and out again after it
   if (TRACKS[st.song || 'perch']) { playTrack(TRACKS[st.song || 'perch'], from); return; }
@@ -1156,7 +1157,7 @@ const TRACKS = {perch: {title: 'Rule the Perch', src: 'songs/rule-the-perch.mp3'
 function sheetTrack(sh) {
   const L = {left: 'L', center: 'C', right: 'R', left_mid: 'L', right_mid: 'R'}, EN = {low: 0, medium: 1, high: 2, max: 2}, str = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').slice(0, n);
   const cues = (Array.isArray(sh.events) ? sh.events : []).slice(0, 400).map(e => [+e.start || 0, +e.end || 0, (Array.isArray(e.singers) ? e.singers : []).map(x => L[x] || '').join(''), L[e.listeners_look_at] || '', str(e.action, 60).toLowerCase(), EN[e.energy] ?? 1]).filter(c => c[1] > c[0]).sort((a, b) => a[0] - b[0]);
-  return {title: str(sh.title, 60), src: /^songs\/[\w.-]+\.(mp3|m4a|ogg|wav)$/i.test(sh.audio || '') ? sh.audio : '', bpm: clampN(+sh.bpm || 120, 40, 240), off: +sh.first_beat_sec || 0, secs: +sh.duration_sec || (cues.length ? cues[cues.length - 1][1] : 60), cues, act: str(sh.act_id, 40)};
+  return {title: str(sh.title, 60), src: /^songs\/[\w.-]+\.(mp3|m4a|ogg|wav)$/i.test(sh.audio || '') ? sh.audio : '', bpm: clampN(+sh.bpm || 120, 40, 240), off: +sh.first_beat_sec || 0, secs: +sh.duration_sec || (cues.length ? cues[cues.length - 1][1] : 60), cues, act: str(sh.act_id, 40), pic: /^songs\/[\w.-]+\.(jpg|jpeg|png|webp)$/i.test(sh.backdrop || '') ? sh.backdrop : ''};
 }
 function clampN(v, a, b) { return Math.max(a, Math.min(b, v)); }
 try { for (const sh of JSON.parse($('#tracksData').textContent).tracks || []) { const t = sheetTrack(sh), id = String(sh.track_id || '').toLowerCase().replace(/[^a-z0-9_]+/g, '_'); if (id && t.src && t.cues.length) TRACKS[id] = t; } } catch (e) {}
