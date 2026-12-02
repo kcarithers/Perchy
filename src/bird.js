@@ -1171,14 +1171,14 @@ const makeBird = () => {
   // ---- a window behind the bird: rain falls outside, beads on the glass and runs down it. All of it is drawn live, so it never loops ----
   const RAIN = {on: false, amt: 0.5, a: 0, key: '', t0: 0, beads: [], run: [], str: [], acc: 0, racc: 0, G: null};
   function rainBuild() {
-    const W = cw, H = ch_, ww = Math.round(Math.min(W * 0.86, H * 0.86)), wh = Math.round(Math.min(H * 0.66, ww * 1.5)), x0 = Math.round((W - ww) / 2), y0 = Math.round(H * 0.07), u = ww / 400, ft = 17 * u, bar = 10 * u;
+    const W = cw, H = ch_, ww = Math.round(Math.min(W * 0.8, H * 0.8)), wh = Math.round(Math.min(H * 0.64, ww * 1.55)), x0 = Math.round((W - ww) / 2), y0 = Math.round(H * 0.1), u = ww / 400, ft = 17 * u, bar = 10 * u;
     const mk = (w, h) => { const c0 = document.createElement('canvas'); c0.width = Math.max(2, Math.round(w)); c0.height = Math.max(2, Math.round(h)); return c0; };
     const soft = (c, col, blur, fn) => { c.save(); c.shadowColor = col; c.shadowBlur = blur; c.shadowOffsetX = 20000; c.fillStyle = '#000'; c.translate(-20000, 0); c.beginPath(); fn(c); c.fill(); c.restore(); };   // a shape with soft edges, as if out of focus
     const blob = (c, x, y, a, col) => { const gr = c.createRadialGradient(x, y, 0, x, y, a); gr.addColorStop(0, 'rgba(' + col + ')'); gr.addColorStop(1, 'rgba(' + col.replace(/[\d.]+$/, '0') + ')'); c.fillStyle = gr; c.fillRect(x - a, y - a, 2 * a, 2 * a); };
     RAIN.G = {x: x0, y: y0, w: ww, h: wh, u};
     // the view outside, soft and far away: a grey sky, trees, a house with a lit window, a street lamp, wet ground
     const ow = Math.round(ww / 2), oh = Math.round(wh / 2), o0 = mk(ow, oh), q = ow / 200, r = rng(11); let c = o0.getContext('2d');
-    let gr = c.createLinearGradient(0, 0, 0, oh); gr.addColorStop(0, '#cbd3d6'); gr.addColorStop(0.45, '#a9b5b7'); gr.addColorStop(0.72, '#84928d'); gr.addColorStop(1, '#56655d'); c.fillStyle = gr; c.fillRect(0, 0, ow, oh);
+    let gr = c.createLinearGradient(0, 0, 0, oh); gr.addColorStop(0, '#dde4e6'); gr.addColorStop(0.45, '#bcc7c9'); gr.addColorStop(0.72, '#93a19b'); gr.addColorStop(1, '#62726a'); c.fillStyle = gr; c.fillRect(0, 0, ow, oh);
     for (let i = 0; i < 22; i++) blob(c, r() * ow, r() * oh * 0.5, (30 + r() * 60) * q, r() < 0.5 ? '226,232,234,.16' : '120,132,138,.14');
     for (let i = 0; i < 17; i++) { const x = (i / 16 + (r() - 0.5) * 0.05) * ow, y = (0.55 + (r() - 0.5) * 0.07) * oh, a = (15 + r() * 14) * q, b = (16 + r() * 22) * q; soft(c, 'rgba(112,132,124,.8)', 9 * q, k => k.ellipse(x, y, a, b, 0, 0, 7)); }
     soft(c, 'rgba(92,96,104,.95)', 5 * q, k => k.rect(0.57 * ow, 0.5 * oh, 0.33 * ow, 0.3 * oh));
@@ -1191,17 +1191,18 @@ const makeBird = () => {
     RAIN.out = o0;
     // a bough close to the window, which sways in the wind
     const b0 = mk(ow, oh); c = b0.getContext('2d');
-    for (let i = 0; i < 18; i++) { const t = r(), x = (-0.04 + t * 0.5) * ow, y = (0.02 + t * 0.14 + (r() - 0.5) * 0.12) * oh, a = (10 + r() * 16) * q; soft(c, r() < 0.4 ? 'rgba(58,84,62,.85)' : 'rgba(38,58,46,.9)', 6 * q, k => k.ellipse(x, y, a * 1.3, a, 0.3, 0, 7)); }
+    for (let i = 0; i < 18; i++) { const t = r(), x = (-0.04 + t * 0.5) * ow, y = (0.02 + t * 0.14 + (r() - 0.5) * 0.12) * oh, a = (10 + r() * 16) * q; soft(c, r() < 0.4 ? 'rgba(104,132,104,.7)' : 'rgba(78,104,84,.75)', 7 * q, k => k.ellipse(x, y, a * 1.1, a * 0.8, 0.3, 0, 7)); }
     RAIN.bough = b0;
     // the room: a wall, and the window frame and sill, with the panes cut clear
     const rm = mk(W / 2, H / 2); c = rm.getContext('2d'); c.scale(rm.width / W, rm.height / H);
-    const wb = bgCol ? mixc(hex(bgCol), [70, 62, 60], 0.3) : [174, 158, 140], rr = rng(5);
+    const wb = bgCol ? mixc(hex(bgCol), [58, 46, 44], 0.42) : [142, 120, 104], rr = rng(5);   // indoors on a wet day the wall is dimmer than the daylight in the window
     gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, css(mixc(wb, [255, 250, 240], 0.1))); gr.addColorStop(0.55, css(wb)); gr.addColorStop(1, css(mixc(wb, [30, 24, 30], 0.32))); c.fillStyle = gr; c.fillRect(0, 0, W, H);
     for (let i = 0; i < 30; i++) { const col = mixc(wb, rr() < 0.5 ? [255, 246, 228] : [40, 32, 36], 0.4).map(Math.round).join(','); blob(c, rr() * W, rr() * H, (0.1 + rr() * 0.24) * Math.max(W, H), col + ',.1'); }
     gr = c.createRadialGradient(W / 2, y0 + wh * 0.5, ww * 0.45, W / 2, y0 + wh * 0.5, Math.max(W, H) * 0.95); gr.addColorStop(0, 'rgba(24,18,24,0)'); gr.addColorStop(1, 'rgba(24,18,24,.5)'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
+    const lamp = () => { const L = Math.max(W, H), gl = c.createRadialGradient(W * 1.02, H * 0.6, 0, W * 1.02, H * 0.6, L * 0.62); gl.addColorStop(0, 'rgba(255,186,104,.46)'); gl.addColorStop(0.5, 'rgba(255,186,104,.16)'); gl.addColorStop(1, 'rgba(255,186,104,0)'); c.fillStyle = gl; c.fillRect(0, 0, W, H); }; lamp();   // a lamp somewhere to the right warms the room
     const X = x0 - ft, Y = y0 - ft, FW = ww + 2 * ft, FH = wh + 2 * ft, pw = (ww - bar) / 2, ph = (wh - bar) / 2, panes = [[x0, y0], [x0 + pw + bar, y0], [x0, y0 + ph + bar], [x0 + pw + bar, y0 + ph + bar]];
-    c.save(); c.shadowColor = 'rgba(20,14,18,.5)'; c.shadowBlur = 16 * u * rm.width / W; c.shadowOffsetY = 5 * u * rm.width / W; gr = c.createLinearGradient(X, Y, X + FW, Y + FH); gr.addColorStop(0, '#e2e0d8'); gr.addColorStop(1, '#c2c0ba'); c.fillStyle = gr; c.fillRect(X, Y, FW, FH); c.restore();
-    c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1.6 * u; c.strokeRect(X + u, Y + u, FW - 2 * u, FH - 2 * u); c.strokeStyle = 'rgba(70,66,70,.3)'; c.lineWidth = 1.2 * u; c.strokeRect(X + 5 * u, Y + 5 * u, FW - 10 * u, FH - 10 * u);
+    c.save(); c.shadowColor = 'rgba(20,14,18,.5)'; c.shadowBlur = 16 * u * rm.width / W; c.shadowOffsetY = 5 * u * rm.width / W; gr = c.createLinearGradient(X, Y, X + FW, Y + FH); gr.addColorStop(0, '#bdb7ad'); gr.addColorStop(1, '#a39c93'); c.fillStyle = gr; c.fillRect(X, Y, FW, FH); c.restore();   // seen from inside, the frame is in shade against the daylight
+    c.strokeStyle = 'rgba(255,250,240,.22)'; c.lineWidth = 1.6 * u; c.strokeRect(X + u, Y + u, FW - 2 * u, FH - 2 * u); c.strokeStyle = 'rgba(60,54,58,.32)'; c.lineWidth = 1.2 * u; c.strokeRect(X + 5 * u, Y + 5 * u, FW - 10 * u, FH - 10 * u);
     c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000'; for (const [px, py] of panes) c.fillRect(px, py, pw, ph); c.globalCompositeOperation = 'source-over';
     for (const [px, py] of panes) {                           // the depth of the frame round each pane: shaded at the top and the left, lit along the bottom
       gr = c.createLinearGradient(0, py, 0, py + 7 * u); gr.addColorStop(0, 'rgba(40,40,48,.42)'); gr.addColorStop(1, 'rgba(40,40,48,0)'); c.fillStyle = gr; c.fillRect(px, py, pw, 7 * u);
@@ -1210,7 +1211,19 @@ const makeBird = () => {
     }
     const sx = X - 12 * u, sy = Y + FH, sw = FW + 24 * u, sh = 13 * u;
     gr = c.createLinearGradient(0, sy + sh, 0, sy + sh + 22 * u); gr.addColorStop(0, 'rgba(20,14,18,.42)'); gr.addColorStop(1, 'rgba(20,14,18,0)'); c.fillStyle = gr; c.fillRect(sx + 6 * u, sy + sh, sw - 12 * u, 22 * u);
-    gr = c.createLinearGradient(0, sy, 0, sy + sh); gr.addColorStop(0, '#f0eee6'); gr.addColorStop(0.3, '#dcdad2'); gr.addColorStop(1, '#aeaba6'); c.fillStyle = gr; c.fillRect(sx, sy, sw, sh);
+    gr = c.createLinearGradient(0, sy, 0, sy + sh); gr.addColorStop(0, '#e6e8e6'); gr.addColorStop(0.3, '#c6c2ba'); gr.addColorStop(1, '#8f8880'); c.fillStyle = gr; c.fillRect(sx, sy, sw, sh);
+    // curtains on a rod, drawn back to either side: the plainest sign that this is a room
+    const ry = Y - 30 * u, cwd = ft + 0.15 * ww + 34 * u, cc = [156, 80, 62];
+    for (const sd of [-1, 1]) {
+      const xo = sd < 0 ? X - 34 * u : X + FW + 34 * u, dir = -sd, nf = 6, fw = cwd / nf;                      // from the outer edge in towards the glass
+      c.save(); c.shadowColor = 'rgba(20,12,14,.45)'; c.shadowBlur = 14 * u * rm.width / W; c.fillStyle = css(cc); c.fillRect(Math.min(xo, xo + dir * cwd), ry, cwd, H - ry + 20); c.restore();
+      for (let i = 0; i < nf; i++) { const xa = xo + dir * i * fw, xb = xa + dir * fw * (1.04), lit = i / (nf - 1), hi = mixc(cc, [255, 196, 150], 0.16 + 0.3 * lit), lo = mixc(cc, [40, 14, 16], 0.5 - 0.14 * lit);
+        gr = c.createLinearGradient(xa, 0, xb, 0); gr.addColorStop(0, css(lo)); gr.addColorStop(0.3, css(mixc(cc, hi, 0.6))); gr.addColorStop(0.55, css(hi)); gr.addColorStop(0.8, css(cc)); gr.addColorStop(1, css(lo)); c.fillStyle = gr; c.fillRect(Math.min(xa, xb), ry, Math.abs(xb - xa), H - ry + 20); }
+      gr = c.createLinearGradient(0, ry, 0, ry + 30 * u); gr.addColorStop(0, 'rgba(30,12,14,.5)'); gr.addColorStop(1, 'rgba(30,12,14,0)'); c.fillStyle = gr; c.fillRect(Math.min(xo, xo + dir * cwd), ry, cwd, 30 * u);   // gathered and darker under the rod
+    }
+    lamp();
+    gr = c.createLinearGradient(0, ry - 4 * u, 0, ry + 4 * u); gr.addColorStop(0, '#8a6a48'); gr.addColorStop(0.35, '#c9a26e'); gr.addColorStop(1, '#4e3826'); c.fillStyle = gr; c.fillRect(X - 46 * u, ry - 4 * u, FW + 92 * u, 8 * u);
+    for (const fx of [X - 48 * u, X + FW + 48 * u]) { gr = c.createRadialGradient(fx - 2 * u, ry - 2 * u, 0, fx, ry, 8 * u); gr.addColorStop(0, '#d8b480'); gr.addColorStop(1, '#4e3826'); c.fillStyle = gr; c.beginPath(); c.arc(fx, ry, 7.5 * u, 0, 7); c.fill(); }
     RAIN.room = rm;
     // one bead of water: it turns the view upside down, so it is dark at the top and bright below, with a glint
     const d0 = mk(64, 72); c = d0.getContext('2d'); gr = c.createLinearGradient(0, 4, 0, 68); gr.addColorStop(0, 'rgba(26,36,40,.66)'); gr.addColorStop(0.5, 'rgba(120,136,140,.3)'); gr.addColorStop(1, 'rgba(242,247,249,.9)');
@@ -1258,7 +1271,7 @@ const makeBird = () => {
         for (const b of beads) { const dx = b.x - p.x, dy2 = b.y - p.y, d = b.r + p.r; if (b.life > 0 && dy2 > -p.r && dx * dx + dy2 * dy2 < d * d) { p.r = Math.min(6.5 * u, Math.sqrt(p.r * p.r + 0.6 * b.r * b.r)); b.life = 0; } }
         if (p.y > G.h + 8 * u) p.gone = 1; else if (p.r < 1.7 * u) { p.gone = 1; beads.push({x: p.x, y: p.y, r: p.r, life: 10 + R() * 20}); }
       }
-      while (p.tr.length && now - p.tr[0][2] > 2.6) p.tr.shift();
+      while (p.tr.length > (p.gone ? 0 : 1) && now - p.tr[0][2] > 2.6) p.tr.shift();
       if (p.gone && p.tr.length < 2) { run.splice(i, 1); continue; }
       const t0 = p.tr[0]; if (t0 && (p.gone ? p.tr[p.tr.length - 1][1] : p.y) - t0[1] > 2 * u) {
         const hy = p.gone ? p.tr[p.tr.length - 1][1] : p.y, gr = g.createLinearGradient(0, G.y + t0[1], 0, G.y + hy), age = clamp((now - p.tr[p.tr.length - 1][2]) / 2.6, 0, 1);

@@ -83,7 +83,7 @@ body.solo #songFab{display:flex;flex-direction:column;align-items:flex-end;gap:6
 body.solo.sheet-open #songFab{display:none}
 #songFab button{border:0;border-radius:999px;padding:8px 16px;min-height:38px;font:700 .84rem var(--body);color:#fff;background:rgba(16,28,18,.6);cursor:pointer;white-space:nowrap;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 #songFab .row{display:flex;gap:5px;align-items:center}#songFab .row>button.on{background:var(--green);color:var(--green-ink)}
-#roomRow .btn.on{background:var(--green);border-color:var(--green);color:var(--green-ink)}#rainAmtBox[hidden]{display:none}#rainFs{width:118px;height:30px;accent-color:var(--green);touch-action:none}#rainFs[hidden]{display:none}#songFab .row.rainrow{background:rgba(16,28,18,.6);border-radius:999px;padding-right:0}#songFab .row.rainrow.on{padding-right:12px}#songFab .row.rainrow button{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}#songFab .row.rainrow.on button{background:var(--green);color:var(--green-ink)}
+#roomRow .btn.on{background:var(--green);border-color:var(--green);color:var(--green-ink)}#rainAmtBox[hidden]{display:none}#rainSndBox[hidden]{display:none}#songFab .row.rainrow #rainSndFs{padding:8px 10px;font-size:.78rem}#songFab .row.rainrow.on #rainSndFs{background:transparent;color:#fff}#rainSndFs[hidden]{display:none}#songFab .row.rainrow.on{padding-right:2px}#rainFs{width:92px;height:30px;accent-color:var(--green);touch-action:none}#rainFs[hidden]{display:none}#songFab .row.rainrow{background:rgba(16,28,18,.6);border-radius:999px;padding-right:0}#songFab .row.rainrow.on{padding-right:12px}#songFab .row.rainrow button{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}#songFab .row.rainrow.on button{background:var(--green);color:var(--green-ink)}
 #songFab button.step{padding:6px 0;width:34px;font-size:1.15rem;line-height:1}
 #songPrev,#songNext{flex:0 0 auto;min-width:44px;font-size:1.2rem;line-height:1}
 body.solo .stage .cap{max-width:calc(100vw - 372px);min-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -264,6 +264,7 @@ label.field{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
           <div class="row" id="roomRow"><button type="button" class="btn" data-room="">Plain</button><button type="button" class="btn" data-room="rain">Rainy window</button></div>
         </div>
         <label data-topic="bg" class="field" for="rainAmt" id="rainAmtBox">Rain: drizzle to downpour<input type="range" id="rainAmt" min="0" max="1" step="0.05"></label>
+        <label data-topic="bg" class="switch" for="rainSnd" id="rainSndBox"><input type="checkbox" id="rainSnd"><span><b>Rain sound</b><span>Soft rain in the background while the rainy window is showing.</span></span></label>
         <div data-topic="bg" class="field bgrow"><span id="bgLbl">Background colour</span>
           <div class="bgchips" id="bgChips">
             <button type="button" data-c="" style="background:#93bd95" aria-label="Leafy green" title="Leafy green"></button>
