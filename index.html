@@ -3066,12 +3066,23 @@ const RADIO_TRACKS = {
   lowfly_quiet_trills_at_dusk: {title: 'Quiet Trills at Dusk', src: 'songs/lowfly-quiet-trills-at-dusk.mp3'},
   lowfly_spinning_in_the_light: {title: 'Spinning in the Light', src: 'songs/lowfly-spinning-in-the-light.mp3'},
   lowfly_sunday_at_the_window: {title: 'Sunday at the Window', src: 'songs/lowfly-sunday-at-the-window.mp3'},
-  lowfly_velvet_perch: {title: 'Velvet Perch', src: 'songs/lowfly-velvet-perch.mp3'}
+  lowfly_velvet_perch: {title: 'Velvet Perch', src: 'songs/lowfly-velvet-perch.mp3'},
+  jazz_across_the_morning_terrace: {title: 'Across the Morning Terrace', src: 'songs/jazz-across-the-morning-terrace.mp3'},
+  jazz_coffee_at_the_window_sill: {title: 'Coffee at the Window Sill', src: 'songs/jazz-coffee-at-the-window-sill.mp3'},
+  jazz_gliding_at_daybreak: {title: 'Gliding at Daybreak', src: 'songs/jazz-gliding-at-daybreak.mp3'},
+  jazz_morning_on_the_terrace: {title: 'Morning on the Terrace', src: 'songs/jazz-morning-on-the-terrace.mp3'},
+  jazz_over_the_morning_rim: {title: 'Over the Morning Rim', src: 'songs/jazz-over-the-morning-rim.mp3'},
+  jazz_paper_and_pour_over: {title: 'Paper and Pour-Over', src: 'songs/jazz-paper-and-pour-over.mp3'},
+  jazz_sunday_on_the_veranda: {title: 'Sunday on the Veranda', src: 'songs/jazz-sunday-on-the-veranda.mp3'},
+  jazz_terrace_at_seven: {title: 'Terrace at Seven', src: 'songs/jazz-terrace-at-seven.mp3'},
+  jazz_twelve_stories_up: {title: 'Twelve Stories Up', src: 'songs/jazz-twelve-stories-up.mp3'},
+  jazz_window_seat: {title: 'Window Seat', src: 'songs/jazz-window-seat.mp3'}
 };
 const radioTrack = id => RADIO_TRACKS[id] || TRACKS[id];
 const STATIONS = [
   {id: 'lowfly', name: 'Low-Fly Hip Hop', songs: ['lowfly_after_the_downpour', 'lowfly_afternoon_aviary', 'lowfly_glass_against_the_rain', 'lowfly_morning_on_the_sill', 'lowfly_morning_on_the_windowsill', 'lowfly_porch_swing_pocket', 'lowfly_quiet_trills_at_dusk', 'lowfly_spinning_in_the_light', 'lowfly_sunday_at_the_window', 'lowfly_velvet_perch']},
-  {id: 'easy', name: 'Easy Nesting', songs: ['easy_amber_afternoon', 'easy_coffee_on_the_veranda', 'easy_first_light_on_the_branch', 'easy_light_through_the_blinds', 'easy_morning_on_the_wooden_fence', 'easy_sunday_morning_on_the_terrace', 'easy_sunlight_on_the_bookshelf', 'easy_sunlight_on_the_floor', 'easy_sunlight_on_the_manuscript', 'easy_terracotta_morning']}
+  {id: 'easy', name: 'Easy Nesting', songs: ['easy_amber_afternoon', 'easy_coffee_on_the_veranda', 'easy_first_light_on_the_branch', 'easy_light_through_the_blinds', 'easy_morning_on_the_wooden_fence', 'easy_sunday_morning_on_the_terrace', 'easy_sunlight_on_the_bookshelf', 'easy_sunlight_on_the_floor', 'easy_sunlight_on_the_manuscript', 'easy_terracotta_morning']},
+  {id: 'jazz', name: 'Flight Jazz', songs: ['jazz_across_the_morning_terrace', 'jazz_coffee_at_the_window_sill', 'jazz_gliding_at_daybreak', 'jazz_morning_on_the_terrace', 'jazz_over_the_morning_rim', 'jazz_paper_and_pour_over', 'jazz_sunday_on_the_veranda', 'jazz_terrace_at_seven', 'jazz_twelve_stories_up', 'jazz_window_seat']}
 ];
 let radio = null;
 const stationOf = id => STATIONS.find(x => x.id === id) || STATIONS[0];
