@@ -1209,7 +1209,9 @@ function playTrack(tr, from) {
   const live = () => { if (!an) return 0; an.getByteFrequencyData(anB); const hz = ctx.sampleRate / an.fftSize, a = Math.round(300 / hz), b = Math.round(3000 / hz); let s2 = 0; for (let i = a; i < b; i++) s2 += anB[i]; const v = s2 / ((b - a) * 255); anPk = Math.max(anPk * 0.9992, v, 0.02); return Math.max(0, (v / anPk - 0.45) / 0.55); };
   let places = n === 1 ? ['LCR'] : n === 2 ? ['LC', 'R'] : ['L', 'C', 'R']; const idx = {};
   // performers of an act sing the part their voice role names; parts nobody holds go to the lead
-  { const roles = FL.map(b => ROLE[b.getSpec().role] || ''); if (roles.some(Boolean)) { places = roles.slice(); const lead = Math.max(0, roles.indexOf('C')); for (const L of 'LCR') if (!places.some(q => q.includes(L))) places[lead] += L; } for (const L of 'LCR') idx[L] = Math.max(0, places.findIndex(q => q.includes(L))); }
+  { const roles = FL.map(b => ROLE[b.getSpec().role] || ''); if (roles.some(Boolean)) { places = roles.slice(); const lead = Math.max(0, roles.indexOf('C')); for (const L of 'LCR') if (!places.some(q => q.includes(L))) places[lead] += L; }
+    // a sheet of named moves speaks of the birds by where they stand, so there each bird answers to its own place on the branch
+    if (tr.moves && n > 1) { places = n === 2 ? ['L', 'R'] : ['L', 'C', 'R']; if (n === 2) places[Math.max(0, roles.indexOf('C'))] += 'C'; } for (const L of 'LCR') idx[L] = Math.max(0, places.findIndex(q => q.includes(L))); }
   const now = () => el.currentTime, beat = () => (now() - tr.off) * tr.bpm / 60, envAt = t => { if (!tr.envA) return live(); const x = t * 40, i = Math.floor(x), a = tr.envA[i] || 0, b = tr.envA[i + 1] || 0; return (a + (b - a) * (x - i)) / 255; };
   let ci = 0; const holds = FL.map(() => 0);
   // with nobody to look at a bird looks off to one side or the other, changing every few seconds, and only rarely straight out at the viewer

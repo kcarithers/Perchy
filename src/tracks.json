@@ -4712,6 +4712,582 @@
    "backdrop": "songs/barn-stage.jpg",
    "first_beat_sec": 0.52,
    "timing_note": "Times used as written; the recording measures 137.7 s and 104 BPM (sheet says 100) and its sections match (chorus at 48 s, interlude at 66 s, final chorus at about 114 s). Title taken from the file name, confirmed by Kyle's go-ahead."
+  },
+  {
+   "track_id": "dapper_plunk_electro_funk",
+   "act_id": "dapper_plunk",
+   "bpm": 126.1,
+   "time_signature": "4/4",
+   "duration_sec": 176.5,
+   "move_set_version": "14_core_moves_v1",
+   "performer_slots": {
+    "left": "dapper_left",
+    "right": "dapper_right"
+   },
+   "events": [
+    {
+     "section": "intro",
+     "start": 0.0,
+     "end": 6.0,
+     "target": "all",
+     "singers": [],
+     "move": "stretch",
+     "intensity": 0.4,
+     "pre_trigger_sec": 0.4,
+     "cue_note": "System boot-up: synchronized robotic warm-up on four-on-the-floor kick"
+    },
+    {
+     "section": "intro",
+     "start": 6.0,
+     "end": 12.0,
+     "target": "left",
+     "singers": [],
+     "move": "head_bob",
+     "secondary_move": "look",
+     "look_at": "right",
+     "intensity": 0.65,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Left robot locks into side-chained bass pulse, scanning partner"
+    },
+    {
+     "section": "intro",
+     "start": 6.0,
+     "end": 12.0,
+     "target": "right",
+     "singers": [],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "look_at": "left",
+     "intensity": 0.65,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Right robot syncs to synth arpeggio, returning scan"
+    },
+    {
+     "section": "intro",
+     "start": 12.0,
+     "end": 16.0,
+     "target": "all",
+     "singers": [],
+     "move": "turn",
+     "secondary_move": "peer",
+     "intensity": 0.75,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Crisp mechanical unison snap-turn toward camera"
+    },
+    {
+     "section": "intro",
+     "start": 16.0,
+     "end": 22.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "shuffle",
+     "intensity": 0.8,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Vocoder hum enters; tight synchronized robotic groove"
+    },
+    {
+     "section": "intro_transition",
+     "start": 22.0,
+     "end": 24.0,
+     "target": "all",
+     "singers": [],
+     "move": "shake",
+     "intensity": 0.85,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Filter-sweep build reset into Verse 1"
+    },
+    {
+     "section": "verse_1",
+     "start": 24.0,
+     "end": 30.0,
+     "target": "left",
+     "singers": [
+      "left"
+     ],
+     "move": "head_bob",
+     "secondary_move": "forehead",
+     "intensity": 0.8,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Verse 1 opening robotic mantra on left"
+    },
+    {
+     "section": "verse_1",
+     "start": 24.0,
+     "end": 30.0,
+     "target": "right",
+     "singers": [],
+     "move": "shuffle",
+     "secondary_move": "look",
+     "look_at": "left",
+     "intensity": 0.65,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Mechanical footwork pocket framing left"
+    },
+    {
+     "section": "verse_1",
+     "start": 30.0,
+     "end": 36.0,
+     "target": "right",
+     "singers": [
+      "right"
+     ],
+     "move": "peer",
+     "secondary_move": "head_bob",
+     "intensity": 0.8,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Robotic vocal handoff to right bird"
+    },
+    {
+     "section": "verse_1",
+     "start": 30.0,
+     "end": 36.0,
+     "target": "left",
+     "singers": [],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "look_at": "right",
+     "intensity": 0.65,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Clockwork hi-hat timekeeping watching right"
+    },
+    {
+     "section": "verse_1",
+     "start": 36.0,
+     "end": 42.0,
+     "target": "left",
+     "singers": [
+      "left"
+     ],
+     "move": "peer",
+     "secondary_move": "forehead",
+     "intensity": 0.85,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Intensifying synth arpeggio phrase on left"
+    },
+    {
+     "section": "verse_1",
+     "start": 36.0,
+     "end": 42.0,
+     "target": "right",
+     "singers": [],
+     "move": "head_bob",
+     "secondary_move": "shuffle",
+     "intensity": 0.75,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Building pocket energy toward Chorus 1"
+    },
+    {
+     "section": "verse_1",
+     "start": 42.0,
+     "end": 46.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "shuffle",
+     "intensity": 0.9,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Both robots lock in unison for pre-chorus surge"
+    },
+    {
+     "section": "verse_1_transition",
+     "start": 46.0,
+     "end": 54.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "shake",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Explosive pre-chorus riser into Chorus 1 drop"
+    },
+    {
+     "section": "chorus_1",
+     "start": 54.0,
+     "end": 60.29,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "wing",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Chorus 1 drop: full robot choir unison hit"
+    },
+    {
+     "section": "chorus_1",
+     "start": 60.29,
+     "end": 61.86,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "turn",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.3,
+     "cue_note": "Hyper-precise synchronized bar-change turn"
+    },
+    {
+     "section": "chorus_1",
+     "start": 61.86,
+     "end": 68.14,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "shuffle",
+     "secondary_move": "head_bob",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Mirror-image robotic footwork on soaring synth chords"
+    },
+    {
+     "section": "chorus_1",
+     "start": 68.14,
+     "end": 76.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "wing",
+     "secondary_move": "head_bob",
+     "intensity": 0.98,
+     "pre_trigger_sec": 0.1,
+     "cue_note": "Euphoric chorus peak wing punctuation"
+    },
+    {
+     "section": "chorus_1_transition",
+     "start": 76.0,
+     "end": 79.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "turn",
+     "secondary_move": "tail_wag",
+     "intensity": 0.85,
+     "pre_trigger_sec": 0.3,
+     "cue_note": "Crisp mechanical reset into Verse 2"
+    },
+    {
+     "section": "verse_2",
+     "start": 79.0,
+     "end": 84.1,
+     "target": "right",
+     "singers": [
+      "right"
+     ],
+     "move": "forehead",
+     "secondary_move": "head_bob",
+     "intensity": 0.85,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Verse 2 opens with right robot taking lead mantra"
+    },
+    {
+     "section": "verse_2",
+     "start": 79.0,
+     "end": 84.1,
+     "target": "left",
+     "singers": [],
+     "move": "shuffle",
+     "secondary_move": "look",
+     "look_at": "right",
+     "intensity": 0.7,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Syncopated funk percussion groove framing right"
+    },
+    {
+     "section": "verse_2",
+     "start": 84.1,
+     "end": 89.2,
+     "target": "left",
+     "singers": [
+      "left"
+     ],
+     "move": "peer",
+     "secondary_move": "head_bob",
+     "intensity": 0.85,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Staccato synth stab handoff to left robot"
+    },
+    {
+     "section": "verse_2",
+     "start": 84.1,
+     "end": 89.2,
+     "target": "right",
+     "singers": [],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "look_at": "left",
+     "intensity": 0.7,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Tight side-chained pulse watching left"
+    },
+    {
+     "section": "verse_2",
+     "start": 89.2,
+     "end": 96.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "shuffle",
+     "secondary_move": "forehead",
+     "intensity": 0.9,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Duo locks into synchronized build toward Chorus 2"
+    },
+    {
+     "section": "verse_2_transition",
+     "start": 96.0,
+     "end": 108.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "shake",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "High-voltage riser into Chorus 2"
+    },
+    {
+     "section": "chorus_2",
+     "start": 108.0,
+     "end": 115.67,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "wing",
+     "intensity": 1.0,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Chorus 2 stadium-sized robot choir explosion"
+    },
+    {
+     "section": "chorus_2",
+     "start": 115.67,
+     "end": 117.2,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "turn",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.3,
+     "cue_note": "Precision mirror turn mid-chorus"
+    },
+    {
+     "section": "chorus_2",
+     "start": 117.2,
+     "end": 124.87,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "shuffle",
+     "secondary_move": "wing",
+     "intensity": 1.0,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Relentless disco-funk unison choreography"
+    },
+    {
+     "section": "chorus_2",
+     "start": 124.87,
+     "end": 131.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "wing",
+     "secondary_move": "head_bob",
+     "intensity": 1.0,
+     "pre_trigger_sec": 0.1,
+     "cue_note": "Peak synth chord hits before solo"
+    },
+    {
+     "section": "bridge_transition",
+     "start": 131.0,
+     "end": 135.0,
+     "target": "all",
+     "singers": [],
+     "move": "shake",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Groove shift reset into screaming analog synth solo"
+    },
+    {
+     "section": "synth_solo",
+     "start": 135.0,
+     "end": 147.5,
+     "target": "left",
+     "singers": [],
+     "move": "wing",
+     "secondary_move": "head_bob",
+     "intensity": 0.98,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Left robot shreds rapid analog synth arpeggios"
+    },
+    {
+     "section": "synth_solo",
+     "start": 135.0,
+     "end": 140.21,
+     "target": "right",
+     "singers": [],
+     "move": "shuffle",
+     "secondary_move": "look",
+     "look_at": "left",
+     "intensity": 0.85,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Right robot holds syncopated bass groove watching left"
+    },
+    {
+     "section": "synth_solo_gag",
+     "start": 140.21,
+     "end": 146.46,
+     "target": "right",
+     "singers": [],
+     "move": "preen",
+     "intensity": 0.4,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Deadpan robot gag: casually polishing chrome feathers mid-synth solo"
+    },
+    {
+     "section": "synth_solo",
+     "start": 147.5,
+     "end": 157.4,
+     "target": "right",
+     "singers": [],
+     "move": "wing",
+     "secondary_move": "shuffle",
+     "intensity": 0.98,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Right robot snaps back to take second half of soaring pitch-bend solo"
+    },
+    {
+     "section": "synth_solo",
+     "start": 147.5,
+     "end": 157.4,
+     "target": "left",
+     "singers": [],
+     "move": "head_bob",
+     "secondary_move": "look",
+     "look_at": "right",
+     "intensity": 0.85,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Left robot locks into phaser groove framing right"
+    },
+    {
+     "section": "synth_solo_exit",
+     "start": 157.4,
+     "end": 160.0,
+     "target": "all",
+     "singers": [],
+     "move": "shake",
+     "intensity": 1.0,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Peak data-stream climax launching into triumphant outro"
+    },
+    {
+     "section": "outro",
+     "start": 160.0,
+     "end": 164.8,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "wing",
+     "intensity": 1.0,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Final robotic mantra firing at full capacity"
+    },
+    {
+     "section": "outro_finale_fly",
+     "start": 164.8,
+     "end": 169.2,
+     "target": "left",
+     "singers": [
+      "left"
+     ],
+     "move": "fly",
+     "intensity": 1.0,
+     "pre_trigger_sec": 0.45,
+     "cue_note": "Big-budget finale: left robot takes solo aerial loop"
+    },
+    {
+     "section": "outro_finale_fly",
+     "start": 164.8,
+     "end": 169.2,
+     "target": "right",
+     "singers": [
+      "right"
+     ],
+     "move": "wing",
+     "secondary_move": "look",
+     "look_at": "left",
+     "intensity": 0.9,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Right robot stays perched anchoring stage while watching left fly"
+    },
+    {
+     "section": "outro_stripdown",
+     "start": 169.2,
+     "end": 174.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "shuffle",
+     "secondary_move": "tail_wag",
+     "intensity": 0.65,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Elements peel away to driving kick, bass, and synth stabs"
+    },
+    {
+     "section": "outro_shutdown",
+     "start": 174.0,
+     "end": 176.5,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "turn",
+     "secondary_move": "look",
+     "look_at": "camera",
+     "intensity": 0.9,
+     "pre_trigger_sec": 0.3,
+     "cue_note": "Final mechanical freeze pose holding camera gaze on decaying synth tail"
+    }
+   ],
+   "title": "Calculated Destiny",
+   "audio": "songs/calculated-destiny.mp3",
+   "backdrop": "songs/neon-stage.jpg",
+   "first_beat_sec": 0.13,
+   "timing_note": "The recording measures 179.2 s and 126 BPM (sheet says 122). Section starts were moved to the measured ones: the first chorus lands at 54 s (sheet 48), the second at 108 s (sheet 104), the break at 131 s, and the sound ends at about 176 s. Title taken from the file name."
   }
  ]
 }
