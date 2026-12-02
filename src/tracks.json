@@ -3086,6 +3086,1355 @@
      "cue_note": "Resonant fade-out with final camera hold"
     }
    ]
+  },
+  {
+   "track_id": "one_migration_passenger_seat",
+   "act_id": "one_migration",
+   "title": "Passenger Seat",
+   "audio": "songs/passenger-seat.mp3",
+   "backdrop": "songs/stadium-stage.jpg",
+   "bpm": 122.0,
+   "time_signature": "4/4",
+   "first_beat_sec": 0.43,
+   "duration_sec": 168.0,
+   "move_set_version": "14_core_moves_v1",
+   "timing_note": "Built by Claude from the recording (171 s, 122 BPM; chorus at 32, 82 and 114 s, quiet bridge at 98 s) and Kyle's pasted highlights, whose times were for a shorter layout. No cue sheet file arrived; who sings each verse line is a guess.",
+   "events": [
+    {
+     "section": "intro",
+     "start": 0,
+     "end": 3.5,
+     "target": "all",
+     "singers": [],
+     "move": "stretch",
+     "intensity": 0.4,
+     "pre_trigger_sec": 0.4,
+     "cue_note": "Opening riff warm-up"
+    },
+    {
+     "section": "intro",
+     "start": 3.5,
+     "end": 8,
+     "target": "all",
+     "singers": [],
+     "move": "head_bob",
+     "secondary_move": "shuffle",
+     "intensity": 0.5,
+     "pre_trigger_sec": 0,
+     "cue_note": "Riff groove before verse 1"
+    },
+    {
+     "section": "verse_1",
+     "start": 8,
+     "end": 16,
+     "target": "left",
+     "singers": [
+      "left"
+     ],
+     "move": "shuffle",
+     "secondary_move": "peer",
+     "intensity": 0.7,
+     "pre_trigger_sec": 0,
+     "cue_note": "left has the mic"
+    },
+    {
+     "section": "verse_1",
+     "start": 8,
+     "end": 16,
+     "target": "middle",
+     "singers": [],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "look_at": "left",
+     "intensity": 0.55,
+     "pre_trigger_sec": 0,
+     "cue_note": "Pocket groove framing left"
+    },
+    {
+     "section": "verse_1",
+     "start": 8,
+     "end": 16,
+     "target": "right",
+     "singers": [],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "look_at": "left",
+     "intensity": 0.55,
+     "pre_trigger_sec": 0,
+     "cue_note": "Pocket groove framing left"
+    },
+    {
+     "section": "verse_1",
+     "start": 16,
+     "end": 24,
+     "target": "left",
+     "singers": [],
+     "move": "shuffle",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.6,
+     "pre_trigger_sec": 0,
+     "cue_note": "Pocket groove framing middle"
+    },
+    {
+     "section": "verse_1",
+     "start": 16,
+     "end": 24,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "peer",
+     "secondary_move": "forehead",
+     "intensity": 0.75,
+     "pre_trigger_sec": 0,
+     "cue_note": "middle has the mic"
+    },
+    {
+     "section": "verse_1",
+     "start": 16,
+     "end": 24,
+     "target": "right",
+     "singers": [],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.6,
+     "pre_trigger_sec": 0,
+     "cue_note": "Pocket groove framing middle"
+    },
+    {
+     "section": "verse_1",
+     "start": 24,
+     "end": 30,
+     "target": "left",
+     "singers": [],
+     "move": "shuffle",
+     "secondary_move": "look",
+     "look_at": "right",
+     "intensity": 0.6,
+     "pre_trigger_sec": 0,
+     "cue_note": "Pocket groove framing right"
+    },
+    {
+     "section": "verse_1",
+     "start": 24,
+     "end": 30,
+     "target": "middle",
+     "singers": [],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "look_at": "right",
+     "intensity": 0.6,
+     "pre_trigger_sec": 0,
+     "cue_note": "Pocket groove framing right"
+    },
+    {
+     "section": "verse_1",
+     "start": 24,
+     "end": 30,
+     "target": "right",
+     "singers": [
+      "right"
+     ],
+     "move": "forehead",
+     "secondary_move": "peer",
+     "intensity": 0.75,
+     "pre_trigger_sec": 0,
+     "cue_note": "right has the mic"
+    },
+    {
+     "section": "pre_chorus_fill",
+     "start": 30,
+     "end": 32,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "shake",
+     "intensity": 0.9,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Fill into chorus 1"
+    },
+    {
+     "section": "chorus_1",
+     "start": 32,
+     "end": 38.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "wing",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0,
+     "cue_note": "Stadium chorus unison"
+    },
+    {
+     "section": "chorus_1",
+     "start": 38.0,
+     "end": 40.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "turn",
+     "intensity": 0.9,
+     "pre_trigger_sec": 0.3,
+     "cue_note": "Synced bar-change turn"
+    },
+    {
+     "section": "chorus_1",
+     "start": 40.0,
+     "end": 46.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "shuffle",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0,
+     "cue_note": "Main hook unison groove"
+    },
+    {
+     "section": "chorus_1",
+     "start": 46.0,
+     "end": 48,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "wing",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.1,
+     "cue_note": "Chorus wing punctuation"
+    },
+    {
+     "section": "verse_2",
+     "start": 48,
+     "end": 56,
+     "target": "left",
+     "singers": [],
+     "move": "shuffle",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.6,
+     "pre_trigger_sec": 0,
+     "cue_note": "Pocket groove framing middle"
+    },
+    {
+     "section": "verse_2",
+     "start": 48,
+     "end": 56,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "peer",
+     "secondary_move": "forehead",
+     "intensity": 0.75,
+     "pre_trigger_sec": 0,
+     "cue_note": "middle has the mic"
+    },
+    {
+     "section": "verse_2",
+     "start": 48,
+     "end": 56,
+     "target": "right",
+     "singers": [],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.6,
+     "pre_trigger_sec": 0,
+     "cue_note": "Pocket groove framing middle"
+    },
+    {
+     "section": "verse_2",
+     "start": 56,
+     "end": 64,
+     "target": "left",
+     "singers": [],
+     "move": "shuffle",
+     "secondary_move": "look",
+     "look_at": "right",
+     "intensity": 0.6,
+     "pre_trigger_sec": 0,
+     "cue_note": "Pocket groove framing right"
+    },
+    {
+     "section": "verse_2",
+     "start": 56,
+     "end": 64,
+     "target": "middle",
+     "singers": [],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "look_at": "right",
+     "intensity": 0.6,
+     "pre_trigger_sec": 0,
+     "cue_note": "Pocket groove framing right"
+    },
+    {
+     "section": "verse_2",
+     "start": 56,
+     "end": 64,
+     "target": "right",
+     "singers": [
+      "right"
+     ],
+     "move": "forehead",
+     "secondary_move": "peer",
+     "intensity": 0.75,
+     "pre_trigger_sec": 0,
+     "cue_note": "right has the mic"
+    },
+    {
+     "section": "verse_2",
+     "start": 64,
+     "end": 72,
+     "target": "left",
+     "singers": [
+      "left"
+     ],
+     "move": "shuffle",
+     "secondary_move": "peer",
+     "intensity": 0.75,
+     "pre_trigger_sec": 0,
+     "cue_note": "left has the mic"
+    },
+    {
+     "section": "verse_2",
+     "start": 64,
+     "end": 72,
+     "target": "middle",
+     "singers": [],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "look_at": "left",
+     "intensity": 0.6,
+     "pre_trigger_sec": 0,
+     "cue_note": "Pocket groove framing left"
+    },
+    {
+     "section": "verse_2",
+     "start": 64,
+     "end": 72,
+     "target": "right",
+     "singers": [],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "look_at": "left",
+     "intensity": 0.6,
+     "pre_trigger_sec": 0,
+     "cue_note": "Pocket groove framing left"
+    },
+    {
+     "section": "verse_2",
+     "start": 72,
+     "end": 80,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "peer",
+     "secondary_move": "forehead",
+     "intensity": 0.8,
+     "pre_trigger_sec": 0,
+     "cue_note": "Frontman builds into chorus 2"
+    },
+    {
+     "section": "verse_2",
+     "start": 72,
+     "end": 80,
+     "target": "left",
+     "singers": [],
+     "move": "head_bob",
+     "secondary_move": "shuffle",
+     "intensity": 0.7,
+     "pre_trigger_sec": 0,
+     "cue_note": "Building groove"
+    },
+    {
+     "section": "verse_2",
+     "start": 72,
+     "end": 80,
+     "target": "right",
+     "singers": [],
+     "move": "head_bob",
+     "secondary_move": "tail_wag",
+     "intensity": 0.7,
+     "pre_trigger_sec": 0,
+     "cue_note": "Building groove"
+    },
+    {
+     "section": "pre_chorus_fill",
+     "start": 80,
+     "end": 82,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "shake",
+     "intensity": 0.9,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Fill into chorus 2"
+    },
+    {
+     "section": "chorus_2",
+     "start": 82,
+     "end": 87.8125,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "wing",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0,
+     "cue_note": "Stadium chorus unison"
+    },
+    {
+     "section": "chorus_2",
+     "start": 87.8125,
+     "end": 89.75,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "turn",
+     "intensity": 0.9,
+     "pre_trigger_sec": 0.3,
+     "cue_note": "Synced bar-change turn"
+    },
+    {
+     "section": "chorus_2",
+     "start": 89.75,
+     "end": 95.5625,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "shuffle",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0,
+     "cue_note": "Main hook unison groove"
+    },
+    {
+     "section": "chorus_2",
+     "start": 95.5625,
+     "end": 97.5,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "wing",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.1,
+     "cue_note": "Chorus wing punctuation"
+    },
+    {
+     "section": "bridge_transition",
+     "start": 97.5,
+     "end": 98.5,
+     "target": "all",
+     "singers": [],
+     "move": "turn",
+     "intensity": 0.35,
+     "pre_trigger_sec": 0.3,
+     "cue_note": "Drop-out turn into quiet bridge"
+    },
+    {
+     "section": "bridge",
+     "start": 98.5,
+     "end": 104,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "forehead",
+     "secondary_move": "peer",
+     "intensity": 0.35,
+     "pre_trigger_sec": 0,
+     "cue_note": "Quiet bridge lead"
+    },
+    {
+     "section": "bridge",
+     "start": 98.5,
+     "end": 104,
+     "target": "left",
+     "singers": [],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.25,
+     "pre_trigger_sec": 0,
+     "cue_note": "Soft sway watching lead"
+    },
+    {
+     "section": "bridge_gag",
+     "start": 99,
+     "end": 103.5,
+     "target": "right",
+     "singers": [],
+     "move": "preen",
+     "intensity": 0.45,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Deadpan preen gag before taking the swell"
+    },
+    {
+     "section": "bridge_swell",
+     "start": 104,
+     "end": 112,
+     "target": "right",
+     "singers": [
+      "right"
+     ],
+     "move": "peer",
+     "secondary_move": "wing",
+     "intensity": 0.85,
+     "pre_trigger_sec": 0,
+     "cue_note": "Right takes the soaring vocal swell"
+    },
+    {
+     "section": "bridge_swell",
+     "start": 104,
+     "end": 112,
+     "target": "left",
+     "singers": [],
+     "move": "head_bob",
+     "secondary_move": "look",
+     "look_at": "right",
+     "intensity": 0.6,
+     "pre_trigger_sec": 0,
+     "cue_note": "Framing right"
+    },
+    {
+     "section": "bridge_swell",
+     "start": 104,
+     "end": 112,
+     "target": "middle",
+     "singers": [],
+     "move": "head_bob",
+     "secondary_move": "look",
+     "look_at": "right",
+     "intensity": 0.6,
+     "pre_trigger_sec": 0,
+     "cue_note": "Framing right"
+    },
+    {
+     "section": "pre_chorus_fill",
+     "start": 112,
+     "end": 114,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "shake",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Fill into final chorus"
+    },
+    {
+     "section": "final_chorus",
+     "start": 114,
+     "end": 120.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "wing",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0,
+     "cue_note": "Stadium chorus unison"
+    },
+    {
+     "section": "final_chorus",
+     "start": 120.0,
+     "end": 122.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "turn",
+     "intensity": 0.9,
+     "pre_trigger_sec": 0.3,
+     "cue_note": "Synced bar-change turn"
+    },
+    {
+     "section": "final_chorus",
+     "start": 122.0,
+     "end": 128.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "shuffle",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0,
+     "cue_note": "Main hook unison groove"
+    },
+    {
+     "section": "final_chorus",
+     "start": 128.0,
+     "end": 130,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "wing",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.1,
+     "cue_note": "Chorus wing punctuation"
+    },
+    {
+     "section": "final_chorus_fly",
+     "start": 130,
+     "end": 135.5,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "fly",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.45,
+     "cue_note": "Single flight loop for the frontman"
+    },
+    {
+     "section": "final_chorus_fly",
+     "start": 130,
+     "end": 135.5,
+     "target": "left",
+     "singers": [
+      "left"
+     ],
+     "move": "wing",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.85,
+     "pre_trigger_sec": 0,
+     "cue_note": "Stays perched watching lead fly"
+    },
+    {
+     "section": "final_chorus_fly",
+     "start": 130,
+     "end": 135.5,
+     "target": "right",
+     "singers": [
+      "right"
+     ],
+     "move": "wing",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.85,
+     "pre_trigger_sec": 0,
+     "cue_note": "Stays perched watching lead fly"
+    },
+    {
+     "section": "final_chorus",
+     "start": 135.5,
+     "end": 140.9375,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "wing",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0,
+     "cue_note": "Stadium chorus unison"
+    },
+    {
+     "section": "final_chorus",
+     "start": 140.9375,
+     "end": 142.75,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "turn",
+     "intensity": 0.9,
+     "pre_trigger_sec": 0.3,
+     "cue_note": "Synced bar-change turn"
+    },
+    {
+     "section": "final_chorus",
+     "start": 142.75,
+     "end": 148.1875,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "shuffle",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0,
+     "cue_note": "Main hook unison groove"
+    },
+    {
+     "section": "final_chorus",
+     "start": 148.1875,
+     "end": 150,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "wing",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.1,
+     "cue_note": "Chorus wing punctuation"
+    },
+    {
+     "section": "final_chorus",
+     "start": 150,
+     "end": 164,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "shuffle",
+     "intensity": 0.9,
+     "pre_trigger_sec": 0,
+     "cue_note": "Last hook repeats"
+    },
+    {
+     "section": "outro",
+     "start": 164,
+     "end": 168,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "tail_wag",
+     "intensity": 0.3,
+     "pre_trigger_sec": 0,
+     "cue_note": "Fade out"
+    }
+   ]
+  },
+  {
+   "track_id": "the_quackson_fly_retro_soul_groove",
+   "act_id": "the_quackson_fly",
+   "title": "Quackson Fly",
+   "bpm": 120.1,
+   "time_signature": "4/4",
+   "duration_sec": 177.0,
+   "move_set_version": "14_core_moves_v1",
+   "performer_slots": {
+    "left": "quack_left",
+    "middle": "quack_center",
+    "right": "quack_right"
+   },
+   "events": [
+    {
+     "section": "intro_a0",
+     "start": 0.0,
+     "end": 6.0,
+     "target": "all",
+     "singers": [],
+     "move": "stretch",
+     "intensity": 0.45,
+     "pre_trigger_sec": 0.4,
+     "cue_note": "Slap bass and four-on-the-floor warm-up on the perch"
+    },
+    {
+     "section": "intro_a0",
+     "start": 6.0,
+     "end": 12.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "turn",
+     "secondary_move": "head_bob",
+     "intensity": 0.75,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Brass and wah-guitar snap-turn toward camera"
+    },
+    {
+     "section": "intro_a0",
+     "start": 12.0,
+     "end": 16.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "wing",
+     "secondary_move": "head_bob",
+     "intensity": 0.85,
+     "pre_trigger_sec": 0.15,
+     "cue_note": "Hype ad-lib punctuation launching into Verse 1"
+    },
+    {
+     "section": "verse_1_b1",
+     "start": 16.0,
+     "end": 26.0,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "head_bob",
+     "secondary_move": "peer",
+     "intensity": 0.85,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Charismatic lead spotlight (Michael)"
+    },
+    {
+     "section": "verse_1_b1",
+     "start": 16.0,
+     "end": 26.0,
+     "target": "left",
+     "singers": [],
+     "move": "shuffle",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.65,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Smooth bassline pocket framing middle (Jermaine)"
+    },
+    {
+     "section": "verse_1_b1",
+     "start": 16.0,
+     "end": 26.0,
+     "target": "right",
+     "singers": [],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.65,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Backbeat pocket framing middle (Tito)"
+    },
+    {
+     "section": "verse_1_b1",
+     "start": 26.0,
+     "end": 30.0,
+     "target": "left",
+     "singers": [
+      "left"
+     ],
+     "move": "shuffle",
+     "secondary_move": "head_bob",
+     "intensity": 0.75,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Call-and-response backing accent (Jermaine)"
+    },
+    {
+     "section": "verse_1_b1",
+     "start": 26.0,
+     "end": 30.0,
+     "target": "right",
+     "singers": [
+      "right"
+     ],
+     "move": "tail_wag",
+     "secondary_move": "head_bob",
+     "intensity": 0.75,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Call-and-response backing accent (Tito)"
+    },
+    {
+     "section": "verse_1_b1",
+     "start": 30.0,
+     "end": 45.0,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "forehead",
+     "secondary_move": "head_bob",
+     "intensity": 0.85,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Soulful verse run and rhythmic bounce"
+    },
+    {
+     "section": "verse_1_b1",
+     "start": 30.0,
+     "end": 45.0,
+     "target": "left",
+     "singers": [],
+     "move": "head_bob",
+     "secondary_move": "shuffle",
+     "intensity": 0.65,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Steady groove with electric piano"
+    },
+    {
+     "section": "verse_1_b1",
+     "start": 30.0,
+     "end": 45.0,
+     "target": "right",
+     "singers": [],
+     "move": "shuffle",
+     "secondary_move": "tail_wag",
+     "intensity": 0.65,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Steady groove with brass stabs"
+    },
+    {
+     "section": "verse_1_transition",
+     "start": 45.0,
+     "end": 48.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "shake",
+     "intensity": 0.9,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Drum fill build into Chorus 1"
+    },
+    {
+     "section": "chorus_1_c2",
+     "start": 48.0,
+     "end": 56.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "wing",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Chorus 1 wall-of-sound unison drop"
+    },
+    {
+     "section": "chorus_1_c2",
+     "start": 56.0,
+     "end": 58.5,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "turn",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.3,
+     "cue_note": "Classic group bar-change turn"
+    },
+    {
+     "section": "chorus_1_c2",
+     "start": 58.5,
+     "end": 70.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "shuffle",
+     "secondary_move": "head_bob",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "High-energy chorus footwork on hook"
+    },
+    {
+     "section": "chorus_1_c2",
+     "start": 70.0,
+     "end": 78.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "wing",
+     "secondary_move": "head_bob",
+     "intensity": 0.98,
+     "pre_trigger_sec": 0.1,
+     "cue_note": "Triumphant horns and strings chorus punctuation"
+    },
+    {
+     "section": "chorus_1_transition",
+     "start": 78.0,
+     "end": 80.0,
+     "target": "all",
+     "singers": [],
+     "move": "turn",
+     "intensity": 0.85,
+     "pre_trigger_sec": 0.3,
+     "cue_note": "Snap turn into Verse 2"
+    },
+    {
+     "section": "verse_2_b3",
+     "start": 80.0,
+     "end": 92.0,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "peer",
+     "secondary_move": "head_bob",
+     "intensity": 0.88,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Verse 2 confident lead and ad-libs"
+    },
+    {
+     "section": "verse_2_b3",
+     "start": 80.0,
+     "end": 92.0,
+     "target": "left",
+     "singers": [],
+     "move": "shuffle",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.7,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Locked-in bass pocket watching middle"
+    },
+    {
+     "section": "verse_2_b3",
+     "start": 80.0,
+     "end": 92.0,
+     "target": "right",
+     "singers": [],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.7,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Rhythmic accent watching middle"
+    },
+    {
+     "section": "verse_2_b3",
+     "start": 92.0,
+     "end": 96.0,
+     "target": "left",
+     "singers": [
+      "left"
+     ],
+     "move": "head_bob",
+     "secondary_move": "shuffle",
+     "intensity": 0.8,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Call-and-response harmony echo (left)"
+    },
+    {
+     "section": "verse_2_b3",
+     "start": 92.0,
+     "end": 96.0,
+     "target": "right",
+     "singers": [
+      "right"
+     ],
+     "move": "shuffle",
+     "secondary_move": "head_bob",
+     "intensity": 0.8,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Call-and-response harmony echo (right)"
+    },
+    {
+     "section": "verse_2_b3",
+     "start": 96.0,
+     "end": 109.5,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "forehead",
+     "secondary_move": "peer",
+     "intensity": 0.9,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Second half of Verse 2 driving toward chorus"
+    },
+    {
+     "section": "verse_2_b3",
+     "start": 96.0,
+     "end": 109.5,
+     "target": "left",
+     "singers": [],
+     "move": "shuffle",
+     "secondary_move": "head_bob",
+     "intensity": 0.72,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Interlocking guitar rhythm groove"
+    },
+    {
+     "section": "verse_2_b3",
+     "start": 96.0,
+     "end": 109.5,
+     "target": "right",
+     "singers": [],
+     "move": "head_bob",
+     "secondary_move": "tail_wag",
+     "intensity": 0.72,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Interlocking guitar rhythm groove"
+    },
+    {
+     "section": "verse_2_transition",
+     "start": 109.5,
+     "end": 112.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "shake",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Percussion build into Chorus 2"
+    },
+    {
+     "section": "chorus_2_c4",
+     "start": 112.0,
+     "end": 122.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "wing",
+     "intensity": 1.0,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Chorus 2 full-trio euphoric hook"
+    },
+    {
+     "section": "chorus_2_c4",
+     "start": 122.0,
+     "end": 124.5,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "turn",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.3,
+     "cue_note": "Synced bar-change turn"
+    },
+    {
+     "section": "chorus_2_c4",
+     "start": 124.5,
+     "end": 141.5,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "wing",
+     "secondary_move": "shuffle",
+     "intensity": 1.0,
+     "pre_trigger_sec": 0.1,
+     "cue_note": "Soaring chorus harmonies and horn hits"
+    },
+    {
+     "section": "bridge_d5_transition",
+     "start": 141.5,
+     "end": 144.0,
+     "target": "all",
+     "singers": [],
+     "move": "shake",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Urgent groove shift into funk-rock bridge"
+    },
+    {
+     "section": "bridge_d5_solo",
+     "start": 144.0,
+     "end": 157.5,
+     "target": "left",
+     "singers": [],
+     "move": "shuffle",
+     "secondary_move": "head_bob",
+     "intensity": 0.9,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Blistering electric guitar solo jam"
+    },
+    {
+     "section": "bridge_d5_solo",
+     "start": 144.0,
+     "end": 157.5,
+     "target": "right",
+     "singers": [],
+     "move": "head_bob",
+     "secondary_move": "wing",
+     "intensity": 0.9,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Rising staccato horns and syncopated groove"
+    },
+    {
+     "section": "bridge_d5_gag",
+     "start": 146.0,
+     "end": 152.0,
+     "target": "middle",
+     "singers": [],
+     "move": "preen",
+     "intensity": 0.45,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Character gag: frontman casually preens mid-solo"
+    },
+    {
+     "section": "bridge_d5_exit",
+     "start": 157.5,
+     "end": 160.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "shake",
+     "intensity": 1.0,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Bridge climax reset into victory-lap outro"
+    },
+    {
+     "section": "outro_e6",
+     "start": 160.0,
+     "end": 166.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "shuffle",
+     "intensity": 1.0,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "High-energy outro groove and impassioned ad-libs"
+    },
+    {
+     "section": "outro_e6_fly",
+     "start": 166.0,
+     "end": 172.0,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "fly",
+     "intensity": 1.0,
+     "pre_trigger_sec": 0.45,
+     "cue_note": "Big-budget finale: center bird takes solo flight loop"
+    },
+    {
+     "section": "outro_e6_fly",
+     "start": 166.0,
+     "end": 172.0,
+     "target": "left",
+     "singers": [
+      "left"
+     ],
+     "move": "wing",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Anchored on perch singing harmonies while watching center fly"
+    },
+    {
+     "section": "outro_e6_fly",
+     "start": 166.0,
+     "end": 172.0,
+     "target": "right",
+     "singers": [
+      "right"
+     ],
+     "move": "wing",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Anchored on perch singing harmonies while watching center fly"
+    },
+    {
+     "section": "outro_e6_close",
+     "start": 172.0,
+     "end": 178.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "shuffle",
+     "secondary_move": "head_bob",
+     "intensity": 0.9,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Dense celebratory outro jam and chants"
+    },
+    {
+     "section": "outro_e6_hit",
+     "start": 178.0,
+     "end": 180.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "wing",
+     "intensity": 1.0,
+     "pre_trigger_sec": 0.15,
+     "cue_note": "Triumphant final chord freeze pose"
+    }
+   ],
+   "audio": "songs/quackson-fly.mp3",
+   "first_beat_sec": 0.09,
+   "timing_note": "Times used as written; the recording measures 179.3 s and 120.1 BPM and its sections match. The sound ends at about 176 s, so the song is closed at 177.",
+   "backdrop": "songs/disco-stage.jpg"
   }
  ]
 }
