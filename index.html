@@ -3043,11 +3043,21 @@ const RADIO_TRACKS = {
   easy_sunlight_on_the_bookshelf: {title: 'Sunlight on the Bookshelf', src: 'songs/easy-sunlight-on-the-bookshelf.mp3'},
   easy_sunlight_on_the_floor: {title: 'Sunlight on the Floor', src: 'songs/easy-sunlight-on-the-floor.mp3'},
   easy_sunlight_on_the_manuscript: {title: 'Sunlight on the Manuscript', src: 'songs/easy-sunlight-on-the-manuscript.mp3'},
-  easy_terracotta_morning: {title: 'Terracotta Morning', src: 'songs/easy-terracotta-morning.mp3'}
+  easy_terracotta_morning: {title: 'Terracotta Morning', src: 'songs/easy-terracotta-morning.mp3'},
+  lowfly_after_the_downpour: {title: 'After the Downpour', src: 'songs/lowfly-after-the-downpour.mp3'},
+  lowfly_afternoon_aviary: {title: 'Afternoon Aviary', src: 'songs/lowfly-afternoon-aviary.mp3'},
+  lowfly_glass_against_the_rain: {title: 'Glass Against the Rain', src: 'songs/lowfly-glass-against-the-rain.mp3'},
+  lowfly_morning_on_the_sill: {title: 'Morning on the Sill', src: 'songs/lowfly-morning-on-the-sill.mp3'},
+  lowfly_morning_on_the_windowsill: {title: 'Morning on the Windowsill', src: 'songs/lowfly-morning-on-the-windowsill.mp3'},
+  lowfly_porch_swing_pocket: {title: 'Porch Swing Pocket', src: 'songs/lowfly-porch-swing-pocket.mp3'},
+  lowfly_quiet_trills_at_dusk: {title: 'Quiet Trills at Dusk', src: 'songs/lowfly-quiet-trills-at-dusk.mp3'},
+  lowfly_spinning_in_the_light: {title: 'Spinning in the Light', src: 'songs/lowfly-spinning-in-the-light.mp3'},
+  lowfly_sunday_at_the_window: {title: 'Sunday at the Window', src: 'songs/lowfly-sunday-at-the-window.mp3'},
+  lowfly_velvet_perch: {title: 'Velvet Perch', src: 'songs/lowfly-velvet-perch.mp3'}
 };
 const radioTrack = id => RADIO_TRACKS[id] || TRACKS[id];
 const STATIONS = [
-  {id: 'lowfly', name: 'Low-Fly Hip Hop', songs: ['perch', 'the_funky_flock_sidewalk_swagger', 'the_funky_flock_strutting_on_the_perch', 'the_funky_flock_kings_of_the_asphalt', 'the_quackson_fly_retro_soul_groove', 'dapper_plunk_electro_funk']},
+  {id: 'lowfly', name: 'Low-Fly Hip Hop', songs: ['lowfly_after_the_downpour', 'lowfly_afternoon_aviary', 'lowfly_glass_against_the_rain', 'lowfly_morning_on_the_sill', 'lowfly_morning_on_the_windowsill', 'lowfly_porch_swing_pocket', 'lowfly_quiet_trills_at_dusk', 'lowfly_spinning_in_the_light', 'lowfly_sunday_at_the_window', 'lowfly_velvet_perch']},
   {id: 'easy', name: 'Easy Nesting', songs: ['easy_amber_afternoon', 'easy_coffee_on_the_veranda', 'easy_first_light_on_the_branch', 'easy_light_through_the_blinds', 'easy_morning_on_the_wooden_fence', 'easy_sunday_morning_on_the_terrace', 'easy_sunlight_on_the_bookshelf', 'easy_sunlight_on_the_floor', 'easy_sunlight_on_the_manuscript', 'easy_terracotta_morning']}
 ];
 let radio = null;
