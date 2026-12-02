@@ -934,22 +934,34 @@ if (st.spec) st.spec.cere = st.cere;
 Bird.init($('#stage'), {getEnv: voiceEnv, spec: st.spec || Object.assign({}, allBirds().find(b => b.id === st.bird) || Bird.PRESETS[0], {cere: st.cere}), angle: st.angle, lively: st.lively, near: st.near, drift: st.drift !== false});
 setBg(st.bg || '');
 // a window behind the bird with rain outside: on or off, and how hard it rains
-// soft rain heard from inside the room: steady hiss shaped by filters, with a slow swell, kept low so it never covers the bird
-let rainSnd = null;
+// rain heard from inside the room, made of three real recordings that loop without a seam: light, medium and heavy rain. All three run
+// together on their own rain bus, apart from the music; the slider crossfades between them with equal-power gains and opens a low-pass
+// filter, so low settings are soft and distant and high settings are full. The recordings are decoded once, the first time rain is heard
+const RAIN_SND = (() => { try { return JSON.parse($('#rainData').textContent); } catch (e) { return null; } })();
+let rainSnd = null, rainBufs = null;
+const clamp01 = v => Math.max(0, Math.min(1, v)), smoothstep = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); }, equalPowerGain = w => Math.sin(clamp01(w) * Math.PI / 2);
+function computeRainMix(intensity) {
+  const x = clamp01(intensity), k = 0.8;
+  return {intensity: x, gains: {light: equalPowerGain(smoothstep(0, 0.1, x) * (1 - smoothstep(0.45, 0.7, x))) * k, medium: equalPowerGain(smoothstep(0.15, 0.45, x) * (1 - smoothstep(0.65, 0.85, x))) * k, heavy: equalPowerGain(smoothstep(0.5, 0.85, x)) * k},
+    filterCutoffHz: 1800 + Math.pow(x, 1.2) * 14200, trim: 0.5 + 0.08 * smoothstep(0.85, 1, x)};
+}
 function rainSound() {
-  const want = st.room === 'rain' && st.rainSnd !== false && ctx && ctx.state === 'running', amt = st.rainAmt == null ? 0.5 : st.rainAmt;
-  if (!want) { if (rainSnd) { const r = rainSnd; rainSnd = null; r.out.gain.setTargetAtTime(0, ctx.currentTime, 0.25); setTimeout(() => { try { r.src.stop(); r.out.disconnect(); } catch (e) {} }, 1500); } return; }
-  if (!rainSnd) {
-    const sr = ctx.sampleRate, n = Math.floor(sr * 7), buf = ctx.createBuffer(1, n, sr), d = buf.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-    for (let k = 0; k < 220; k++) { const at = Math.floor(sr * 0.05 + Math.random() * (n - sr * 0.1)), len = Math.floor(sr * (0.004 + Math.random() * 0.012)), g = 0.6 + Math.random() * 1.6; for (let i = 0; i < len; i++) d[at + i] += (Math.random() * 2 - 1) * g * Math.pow(1 - i / len, 2); }   // single drops on the glass and the sill
-    const src = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), lp = ctx.createBiquadFilter(), body = ctx.createBiquadFilter(), bg = ctx.createGain(), out = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain(), sw = ctx.createGain();
-    src.buffer = buf; src.loop = true; hp.type = 'highpass'; hp.frequency.value = 500; lp.type = 'lowpass'; lp.Q.value = 0.4; body.type = 'bandpass'; body.frequency.value = 420; body.Q.value = 0.7; bg.gain.value = 0.5;
-    lfo.frequency.value = 0.07; lg.gain.value = 0.18; sw.gain.value = 1; lfo.connect(lg); lg.connect(sw.gain);
-    src.connect(hp); hp.connect(lp); lp.connect(sw); src.connect(body); body.connect(bg); bg.connect(sw); sw.connect(out); out.gain.value = 0; out.connect(master); src.start(); lfo.start();
-    rainSnd = {src, out, lp};
+  const want = st.room === 'rain' && st.rainSnd !== false && ctx && ctx.state === 'running' && RAIN_SND, amt = st.rainAmt == null ? 0.5 : st.rainAmt;
+  if (!want) { if (rainSnd) { const r = rainSnd; rainSnd = null; r.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.2); setTimeout(() => { try { for (const l of Object.values(r.layers)) l.src.stop(); r.bus.disconnect(); } catch (e) {} }, 1500); } return; }
+  if (!rainBufs) {                                             // decode the three loops once; the next tick starts them
+    rainBufs = {}; const b64 = t => { const bin = atob(t), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
+    Promise.all(Object.entries(RAIN_SND.layers).map(([k, t]) => ctx.decodeAudioData(b64(t)).then(b => { rainBufs[k] = b; }))).then(() => { rainBufs.ready = true; rainSound(); }).catch(() => { rainBufs.failed = true; });
+    return;
   }
-  rainSnd.lp.frequency.setTargetAtTime(2600 + 3200 * amt, ctx.currentTime, 0.3); rainSnd.out.gain.setTargetAtTime(0.02 + 0.06 * amt, ctx.currentTime, 0.6);
+  if (!rainBufs.ready) return;
+  if (!rainSnd) {
+    const lp = ctx.createBiquadFilter(), bus = ctx.createGain(), layers = {}, at = ctx.currentTime + 0.05; lp.type = 'lowpass'; lp.Q.value = 0.5; lp.frequency.value = computeRainMix(amt).filterCutoffHz; bus.gain.value = 0; lp.connect(bus); bus.connect(master);
+    for (const k of ['light', 'medium', 'heavy']) { const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = rainBufs[k]; src.loop = true; src.loopStart = RAIN_SND.lead; src.loopEnd = RAIN_SND.lead + RAIN_SND.len; g.gain.value = 0; src.connect(g); g.connect(lp); src.start(at, RAIN_SND.lead + Math.random() * RAIN_SND.len * 0.9); layers[k] = {src, g}; }
+    rainSnd = {layers, lp, bus, amt: -1};
+  }
+  if (rainSnd.amt === amt) return; const first = rainSnd.amt < 0, m = computeRainMix(amt), t = ctx.currentTime, tc = first ? 0.4 : 0.05; rainSnd.amt = amt;   // a short ramp, so dragging the slider never zips
+  for (const k in m.gains) rainSnd.layers[k].g.gain.setTargetAtTime(m.gains[k], t, first ? 0.01 : tc);
+  rainSnd.lp.frequency.setTargetAtTime(m.filterCutoffHz, t, 0.05); rainSnd.bus.gain.setTargetAtTime(m.trim, t, tc);
 }
 setInterval(rainSound, 1200);
 function setRainSnd(on) { st.rainSnd = !!on; save(); if (on && st.room === 'rain') ensureAudio(); setRoom(st.room); }
