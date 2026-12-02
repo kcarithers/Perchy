@@ -9,5 +9,6 @@ html = html.replace('/*LIB*/', json.dumps(lib, separators=(',', ':')))
 html = html.replace('/*BIRD*/', (src / 'bird.js').read_text()).replace('/*APP*/', (src / 'app.js').read_text())
 html = html.replace('/*ACTS*/', json.dumps(json.loads((src / 'acts.json').read_text()), separators=(',', ':')).replace('</', '<\\/'))
 html = html.replace('/*TRACKS*/', json.dumps(json.loads((src / 'tracks.json').read_text()), separators=(',', ':')).replace('</', '<\\/'))
+html = html.replace('/*RAIN*/', (src / 'rain.json').read_text())   # three looping rain recordings, as base64 mp3
 (src.parent / 'index.html').write_text(html)
 print('index.html', len(html) // 1024, 'KB')
