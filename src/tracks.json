@@ -3727,6 +3727,721 @@
    ]
   },
   {
+   "track_id": "the_funky_flock_kings_of_the_asphalt",
+   "act_id": "the_funky_flock",
+   "title": "Kings of the Asphalt",
+   "audio": "songs/kings-of-the-asphalt.mp3",
+   "backdrop": "songs/rooftop-stage.jpg",
+   "bpm": 122.0,
+   "time_signature": "4/4",
+   "first_beat_sec": 0.04,
+   "duration_sec": 167.2,
+   "move_set_version": "14_core_moves_v1",
+   "performer_slots": {
+    "left": "funky_left",
+    "middle": "funky_center",
+    "right": "funky_right"
+   },
+   "timing_note": "The recording is 170.2 s at 122 BPM (sheet: 120, 168 s) and is laid out differently from the sheet. Measured from loudness and stereo width: verse 1 at 7.9 s, chorus 1 at 23.6 s and about 17 bars long (sheet: 8), verse 2 at 57.1 s (sheet: 40), chorus 2 at 70.9 s (sheet: 56), a short stripped-down passage at 96 to 104 s where the sheet has a 30 s horn and bass breakdown, quiet bridge at 104.3 s, final chorus at 122.0 s, final hit at 165.3 s. Each sheet section was stretched or squeezed onto its measured place; the breakdown cues are squeezed into 88.6 to 104 s.",
+   "events": [
+    {
+     "section": "intro_a0",
+     "start": 0.0,
+     "end": 2.97,
+     "target": "all",
+     "singers": [],
+     "move": "stretch",
+     "intensity": 0.45,
+     "pre_trigger_sec": 0.4,
+     "cue_note": "Clean electric guitar riff and hand-clapping four-on-the-floor warm-up"
+    },
+    {
+     "section": "intro_a0",
+     "start": 2.97,
+     "end": 5.93,
+     "target": "left",
+     "singers": [
+      "left"
+     ],
+     "move": "shuffle",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.65,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Pulsating bassline pocket with distant group chant framing center"
+    },
+    {
+     "section": "intro_a0",
+     "start": 2.97,
+     "end": 5.93,
+     "target": "right",
+     "singers": [
+      "right"
+     ],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.65,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Glistening synth bells and chant accents framing center"
+    },
+    {
+     "section": "intro_a0",
+     "start": 5.93,
+     "end": 7.91,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "turn",
+     "secondary_move": "head_bob",
+     "intensity": 0.8,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Crisp snap-turn toward camera launching into Verse 1"
+    },
+    {
+     "section": "verse_1_b1",
+     "start": 7.91,
+     "end": 14.8,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "head_bob",
+     "secondary_move": "forehead",
+     "intensity": 0.78,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Confident soulful lead vocal over tight slap bass and wah-guitar"
+    },
+    {
+     "section": "verse_1_b1",
+     "start": 7.91,
+     "end": 14.8,
+     "target": "left",
+     "singers": [],
+     "move": "shuffle",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.6,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Syncopated bass pocket footwork watching frontman"
+    },
+    {
+     "section": "verse_1_b1",
+     "start": 7.91,
+     "end": 14.8,
+     "target": "right",
+     "singers": [],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.6,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Backbeat snare pocket watching frontman"
+    },
+    {
+     "section": "verse_1_b1",
+     "start": 14.8,
+     "end": 21.68,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "peer",
+     "secondary_move": "head_bob",
+     "intensity": 0.85,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Playful falsetto leaps and swagger build toward Chorus 1"
+    },
+    {
+     "section": "verse_1_b1",
+     "start": 14.8,
+     "end": 21.68,
+     "target": "left",
+     "singers": [
+      "left"
+     ],
+     "move": "head_bob",
+     "secondary_move": "shuffle",
+     "intensity": 0.72,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Backing harmony pads lifting energy"
+    },
+    {
+     "section": "verse_1_b1",
+     "start": 14.8,
+     "end": 21.68,
+     "target": "right",
+     "singers": [
+      "right"
+     ],
+     "move": "shuffle",
+     "secondary_move": "tail_wag",
+     "intensity": 0.72,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Backing harmony pads lifting energy"
+    },
+    {
+     "section": "verse_1_transition",
+     "start": 21.68,
+     "end": 23.65,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "shake",
+     "intensity": 0.92,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Pre-chorus drum & brass pickup launching into Chorus 1"
+    },
+    {
+     "section": "chorus_1_c2",
+     "start": 23.65,
+     "end": 39.39,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "shuffle",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Widescreen disco chorus drop with brass hits and shimmering strings"
+    },
+    {
+     "section": "chorus_1_c2",
+     "start": 39.39,
+     "end": 43.88,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "turn",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.3,
+     "cue_note": "Synced mid-chorus trio turn"
+    },
+    {
+     "section": "chorus_1_c2",
+     "start": 43.88,
+     "end": 55.12,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "wing",
+     "secondary_move": "head_bob",
+     "intensity": 0.96,
+     "pre_trigger_sec": 0.1,
+     "cue_note": "Towering gospel-tinged chorus hook and staccato brass punctuation"
+    },
+    {
+     "section": "chorus_1_exit",
+     "start": 55.12,
+     "end": 57.09,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "turn",
+     "intensity": 0.85,
+     "pre_trigger_sec": 0.3,
+     "cue_note": "Clean snap-turn settling into tight Verse 2 pocket"
+    },
+    {
+     "section": "verse_2_b3",
+     "start": 57.09,
+     "end": 62.99,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "forehead",
+     "secondary_move": "peer",
+     "intensity": 0.8,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Slick street-smart swagger over pulled-back slap bass and muted guitar"
+    },
+    {
+     "section": "verse_2_b3",
+     "start": 57.09,
+     "end": 62.99,
+     "target": "left",
+     "singers": [],
+     "move": "shuffle",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.65,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Tight rhythmic pocket framing center"
+    },
+    {
+     "section": "verse_2_b3",
+     "start": 57.09,
+     "end": 62.99,
+     "target": "right",
+     "singers": [],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.65,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Muted guitar groove accent framing center"
+    },
+    {
+     "section": "verse_2_b3",
+     "start": 62.99,
+     "end": 68.89,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "peer",
+     "secondary_move": "head_bob",
+     "intensity": 0.85,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Statement verse lines trading sharp ad-libs with crew"
+    },
+    {
+     "section": "verse_2_b3",
+     "start": 62.99,
+     "end": 68.89,
+     "target": "left",
+     "singers": [
+      "left"
+     ],
+     "move": "wing",
+     "secondary_move": "shuffle",
+     "intensity": 0.75,
+     "pre_trigger_sec": 0.1,
+     "cue_note": "Punchy rhythmic backing echoes"
+    },
+    {
+     "section": "verse_2_b3",
+     "start": 62.99,
+     "end": 68.89,
+     "target": "right",
+     "singers": [
+      "right"
+     ],
+     "move": "wing",
+     "secondary_move": "head_bob",
+     "intensity": 0.75,
+     "pre_trigger_sec": 0.1,
+     "cue_note": "Punchy rhythmic backing echoes"
+    },
+    {
+     "section": "verse_2_transition",
+     "start": 68.89,
+     "end": 70.86,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "shake",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Drum & brass fill launching into Chorus 2"
+    },
+    {
+     "section": "chorus_2_c4",
+     "start": 70.86,
+     "end": 78.73,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "shuffle",
+     "intensity": 0.98,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Full-force peak-hour disco chorus with strings and arpeggiated synths"
+    },
+    {
+     "section": "chorus_2_c4",
+     "start": 78.73,
+     "end": 80.98,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "turn",
+     "intensity": 0.98,
+     "pre_trigger_sec": 0.3,
+     "cue_note": "Precision unison turn mid-chorus"
+    },
+    {
+     "section": "chorus_2_c4",
+     "start": 80.98,
+     "end": 86.6,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "wing",
+     "secondary_move": "head_bob",
+     "intensity": 1.0,
+     "pre_trigger_sec": 0.1,
+     "cue_note": "Explosive chorus brass stabs and vocal wall of sound"
+    },
+    {
+     "section": "breakdown_transition",
+     "start": 86.6,
+     "end": 88.57,
+     "target": "all",
+     "singers": [],
+     "move": "shake",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Vocals drop out into blazing horn & synth breakdown"
+    },
+    {
+     "section": "breakdown_d5_horns",
+     "start": 88.57,
+     "end": 96.44,
+     "target": "all",
+     "singers": [],
+     "move": "shuffle",
+     "secondary_move": "wing",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.1,
+     "cue_note": "Blistering syncopated horn section melodies with synchronized trio footwork"
+    },
+    {
+     "section": "breakdown_d5_solo",
+     "start": 96.44,
+     "end": 103.32,
+     "target": "left",
+     "singers": [],
+     "move": "shuffle",
+     "secondary_move": "head_bob",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Hyper-kinetic slap bass and percussive guitar spotlight"
+    },
+    {
+     "section": "breakdown_d5_solo",
+     "start": 96.44,
+     "end": 103.32,
+     "target": "right",
+     "singers": [],
+     "move": "wing",
+     "secondary_move": "head_bob",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.1,
+     "cue_note": "Whirling analog synth filter sweeps and horn stabs"
+    },
+    {
+     "section": "breakdown_d5_gag",
+     "start": 97.2,
+     "end": 100.26,
+     "target": "middle",
+     "singers": [],
+     "move": "preen",
+     "intensity": 0.45,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Character gag: frontman casually preens unbothered during blazing horn solo"
+    },
+    {
+     "section": "breakdown_d5_rejoin",
+     "start": 100.26,
+     "end": 103.32,
+     "target": "middle",
+     "singers": [],
+     "move": "peer",
+     "secondary_move": "head_bob",
+     "intensity": 0.88,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Frontman snaps back in riding the final synth sweep"
+    },
+    {
+     "section": "bridge_transition",
+     "start": 103.32,
+     "end": 104.3,
+     "target": "all",
+     "singers": [],
+     "move": "turn",
+     "intensity": 0.55,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Sudden dynamic strip-down turn into dark focused bridge"
+    },
+    {
+     "section": "bridge_e6",
+     "start": 104.3,
+     "end": 114.14,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "forehead",
+     "secondary_move": "peer",
+     "intensity": 0.72,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Intense commanding vocal huddle over dark kick and grimy synth bass"
+    },
+    {
+     "section": "bridge_e6",
+     "start": 104.3,
+     "end": 114.14,
+     "target": "left",
+     "singers": [],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.45,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Focused low-profile pulse watching frontman"
+    },
+    {
+     "section": "bridge_e6",
+     "start": 104.3,
+     "end": 114.14,
+     "target": "right",
+     "singers": [],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.45,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Focused low-profile pulse watching frontman"
+    },
+    {
+     "section": "bridge_e6_build",
+     "start": 114.14,
+     "end": 120.04,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "shuffle",
+     "intensity": 0.88,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Hand claps, synth blips, and rising dramatic harmonies building tension"
+    },
+    {
+     "section": "bridge_e6_drop",
+     "start": 120.04,
+     "end": 122.01,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "shake",
+     "intensity": 1.0,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Explosive pre-drop fill launching into Final Chorus"
+    },
+    {
+     "section": "final_chorus_c7",
+     "start": 122.01,
+     "end": 133.81,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "wing",
+     "intensity": 1.0,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Grandest explosive chorus dialed to eleven with soaring strings and brass"
+    },
+    {
+     "section": "final_chorus_c7",
+     "start": 133.81,
+     "end": 136.27,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "turn",
+     "intensity": 1.0,
+     "pre_trigger_sec": 0.3,
+     "cue_note": "High-octane synced trio turn"
+    },
+    {
+     "section": "final_chorus_c7",
+     "start": 136.27,
+     "end": 143.65,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "shuffle",
+     "secondary_move": "wing",
+     "intensity": 1.0,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Stadium-sized euphoria and soaring vocal ad-libs"
+    },
+    {
+     "section": "final_chorus_fly",
+     "start": 143.65,
+     "end": 149.55,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "fly",
+     "intensity": 1.0,
+     "pre_trigger_sec": 0.45,
+     "cue_note": "Single finale aerial loop while left and right anchor the perch"
+    },
+    {
+     "section": "final_chorus_fly",
+     "start": 143.65,
+     "end": 149.55,
+     "target": "left",
+     "singers": [
+      "left"
+     ],
+     "move": "wing",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Anchored on perch singing harmonies while watching center fly"
+    },
+    {
+     "section": "final_chorus_fly",
+     "start": 143.65,
+     "end": 149.55,
+     "target": "right",
+     "singers": [
+      "right"
+     ],
+     "move": "wing",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Anchored on perch singing harmonies while watching center fly"
+    },
+    {
+     "section": "final_chorus_exit",
+     "start": 149.55,
+     "end": 153.48,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "turn",
+     "secondary_move": "head_bob",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.3,
+     "cue_note": "Reunited trio snap-turn into celebratory outro"
+    },
+    {
+     "section": "outro_f8",
+     "start": 153.48,
+     "end": 160.37,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "shuffle",
+     "secondary_move": "head_bob",
+     "intensity": 0.9,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Strings and brass trading celebratory licks over driving groove"
+    },
+    {
+     "section": "outro_f8_adlibs",
+     "start": 160.37,
+     "end": 165.29,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "peer",
+     "secondary_move": "forehead",
+     "intensity": 0.85,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Spirited lead vocal sign-off ad-libs to camera"
+    },
+    {
+     "section": "outro_f8_adlibs",
+     "start": 160.37,
+     "end": 165.29,
+     "target": "left",
+     "singers": [
+      "left"
+     ],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.75,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Backing harmony sign-off framing center"
+    },
+    {
+     "section": "outro_f8_adlibs",
+     "start": 160.37,
+     "end": 165.29,
+     "target": "right",
+     "singers": [
+      "right"
+     ],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.75,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Backing harmony sign-off framing center"
+    },
+    {
+     "section": "outro_f8_hit",
+     "start": 165.29,
+     "end": 167.26,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "wing",
+     "secondary_move": "look",
+     "look_at": "camera",
+     "intensity": 1.0,
+     "pre_trigger_sec": 0.15,
+     "cue_note": "Sharp triumphant staccato band hit freeze pose"
+    }
+   ]
+  },
+  {
    "track_id": "peepwood_macaw_classic_rock",
    "title": "Trail of Feathers",
    "act_id": "peepwood_macaw",
