@@ -1103,6 +1103,7 @@ function stopSong(fly) {
 }
 function playSong(from, staged) {
   if (staging) return;
+  if (radio) stopRadio();                                       // a performance takes over from the radio
   if (song) { stopSong(); return; }
   ensureAudio(); if (!awake) { Promise.resolve(wake()).then(() => { if (awake && !song) playSong(from, staged); else if (!awake) toast('Wake Perchy first'); }).catch(() => toast('Wake Perchy first')); return; }
   // a song that belongs to an act is performed by that act: if other birds are on the branch they fly off, the stage fades in and the act flies in
@@ -1188,6 +1189,33 @@ function cueMove(act, me, sings, target) {
 // the performer picked in full screen ('' is everyone) narrows the songs on offer; shuffle plays songs one after another in a random order,
 // from the picked performer or from everyone, each act flying in for its own song, until the person stops it
 let shuf = null;
+// ----- radio: stations by genre, made of the app's own songs. Nothing is staged for it: the birds on the branch stay as they are (an act that was
+// performing leaves and they come back) and carry on chirping and behaving as usual while the music plays, one song after another in a random order -----
+const STATIONS = [
+  {id: 'lowfly', name: 'Low-Fly Hip Hop', songs: ['perch', 'the_funky_flock_sidewalk_swagger', 'the_funky_flock_strutting_on_the_perch', 'the_funky_flock_kings_of_the_asphalt', 'the_quackson_fly_retro_soul_groove', 'dapper_plunk_electro_funk']},
+  {id: 'easy', name: 'Easy Nesting', songs: ['nella_jay_morning_in_your_eyes', 'the_egg_carton_kids_acoustic_duo', 'sparrow_and_goldfinch_1960s_folk_rock', 'one_migration_passenger_seat', 'peepwood_macaw_classic_rock']}
+];
+let radio = null;
+const stationOf = id => STATIONS.find(x => x.id === id) || STATIONS[0];
+function radioBtns() { const b = $('#radioBtn'), n = $('#radioStn'), k = $('#radioSkip'); if (!b) return; b.classList.toggle('on', !!radio); b.textContent = radio ? '📻 Radio on' : '📻 Radio'; n.textContent = stationOf(st.station).name + ' ▾'; k.hidden = !radio; }
+function stopRadio() { if (!radio) return; const r = radio; radio = null; try { r.el.pause(); } catch (e) {} try { r.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.05); setTimeout(() => { try { r.bus.disconnect(); } catch (e) {} }, 600); } catch (e) {} radioBtns(); }
+function radioNext() {
+  if (!radio) return; const r = radio, stn = stationOf(st.station);
+  if (!r.queue.length) { const l = stn.songs.filter(id => TRACKS[id] && TRACKS[id].src); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (l.length > 1 && l[0] === r.last) l.push(l.shift()); r.queue = l; }
+  const id = r.queue.shift(); if (!id) { stopRadio(); toast('This station has no songs yet'); return; }
+  r.last = id; r.el.src = TRACKS[id].src; r.el.play().catch(() => { if (radio === r) { stopRadio(); toast('The radio could not start. Tap Radio again'); } }); toast('📻 ' + stn.name + ' · ' + TRACKS[id].title);
+}
+function playRadio() {
+  if (radio) { stopRadio(); return; }
+  if (staging) { toast('One moment, the birds are changing over'); return; }
+  ensureAudio(); if (!awake) { Promise.resolve(wake()).then(() => { if (awake && !radio) playRadio(); else if (!awake) toast('Wake Perchy first'); }).catch(() => toast('Wake Perchy first')); return; }
+  if (song) { shuf = null; stopSong(); }                        // a performance ends: the act flies off and your own birds come back
+  const el = new Audio(), bus = ctx.createGain(); el.preload = 'auto'; bus.gain.value = 0.55; bus.connect(master); try { ctx.createMediaElementSource(el).connect(bus); } catch (e) {}
+  const r = radio = {el, bus, queue: [], last: '', errs: 0};
+  el.addEventListener('ended', () => { if (radio === r) { r.errs = 0; radioNext(); } }); el.addEventListener('error', () => { if (radio !== r) return; if (++r.errs > 3) { stopRadio(); toast('The radio could not load its songs'); } else radioNext(); });
+  radioBtns(); radioNext();
+}
+function setStation(id) { st.station = stationOf(id).id; save(); radioBtns(); if (radio) { radio.queue = []; radioNext(); } }
 const songAct = id => allActs().find(a => a.song === id || (TRACKS[id] && TRACKS[id].act === a.act_id)) || null;
 const songActs = () => { const out = []; for (const id of Object.keys(TRACKS)) { const a = songAct(id); if (a && !out.includes(a)) out.push(a); } return out; };
 const songsOf = actId => songList().filter(x => x[0] !== 'jam' && (!actId || (songAct(x[0]) || {}).act_id === actId));
@@ -1297,6 +1325,13 @@ $('#songBtn').onclick = playSong;
   const shA = mk('🔀 Shuffle', 'shuf', () => { if (shuf && shuf.act === (st.act || '-')) { stopSong(); return; } if (st.act) startShuffle(st.act); }), shAll = mk('🔀 Shuffle all', 'shuf', () => { if (shuf && !shuf.act) { stopSong(); return; } startShuffle(''); });
   shA.id = 'shufAct'; shAll.id = 'shufAll'; shA.setAttribute('aria-label', 'Shuffle this performer');
   row2.append(sel, shA, shAll); wrap.insertBefore(row2, menu); wrap.insertBefore(actMenu, menu);
+  // the radio, always on the screen under them: on and off, which station, and skip to another song
+  const row3 = document.createElement('div'), radioMenu = document.createElement('div'); row3.className = 'row pick'; radioMenu.id = 'radioMenu'; radioMenu.className = 'drop'; radioMenu.hidden = true;
+  const rb = mk('📻 Radio', 'shuf', () => { radioMenu.hidden = true; playRadio(); }), rs = mk('', 'act', () => { if (!radioMenu.hidden) { radioMenu.hidden = true; return; } menu.hidden = true; actMenu.hidden = true; radioMenu.innerHTML = ''; for (const x of STATIONS) radioMenu.append(mk(x.name, x.id === stationOf(st.station).id ? 'cur' : '', () => { radioMenu.hidden = true; setStation(x.id); if (!radio) playRadio(); })); radioMenu.hidden = false; }), rk = mk('›', 'step', () => { if (radio) radioNext(); });
+  rb.id = 'radioBtn'; rs.id = 'radioStn'; rk.id = 'radioSkip'; rs.setAttribute('aria-label', 'Radio station'); rk.setAttribute('aria-label', 'Next song on the radio'); rk.hidden = true;
+  for (const ev of ['pointerdown', 'touchstart', 'mousedown']) radioMenu.addEventListener(ev, e => e.stopPropagation());
+  row3.append(rb, rs, rk); wrap.insertBefore(row3, menu); wrap.insertBefore(radioMenu, menu); radioBtns();
+  document.addEventListener('pointerdown', e => { if (!wrap.contains(e.target)) radioMenu.hidden = true; }, true);
   function fillMenu() { menu.innerHTML = ''; for (const [id, name] of shownSongs()) menu.append(mk(name, id === st.song ? 'cur' : '', () => { menu.hidden = true; shuf = null; if (song) stopSong(); st.song = id; $('#songPick').value = id; save(); playSong(0); })); }
   fillMenu();
   let hold = 0, held = false; const stop = e => { e.stopPropagation(); };
@@ -1329,4 +1364,4 @@ $('#actFile').onchange = e => { const f = e.target.files && e.target.files[0]; e
     toast(acts.length + (acts.length > 1 ? ' acts' : ' act') + ' imported' + (miss.length ? '. Wearables not made yet: ' + miss.length : '')); }).catch(() => toast('That file could not be read as acts')); };
 // the Wearing list comes from the bird model, so new items show up by themselves
 { const box = $('#wearPick'), have = new Set([...box.options].map(o => o.value)); for (const [id, name] of Bird.WEARS) if (!have.has(id)) { const o = document.createElement('option'); o.value = id; o.textContent = name; box.append(o); } }
-window.__perchy = {startShuffle, shuf: () => shuf, st, allActs, loadAct, actSpecs, cleanActs, missingWear, S, Mic, LIB, Bird, playSong, stopSong, songEl: () => song && song.el, FL, setFlock, editBird, warble, sing, hush, songs: () => SONGS, addSong, chirpRun, reply, callOut, loadSounds, budgify, sayPhrase, phrases: () => PHRASES, out: () => voice, ctx: () => ctx, state: () => ({awake, streak, heard: S.n, answered: S.answered, lastCall: $('#lastCall').textContent, lastReply: $('#lastReply').textContent})};
+window.__perchy = {playRadio, stopRadio, radio: () => radio, STATIONS, startShuffle, shuf: () => shuf, st, allActs, loadAct, actSpecs, cleanActs, missingWear, S, Mic, LIB, Bird, playSong, stopSong, songEl: () => song && song.el, FL, setFlock, editBird, warble, sing, hush, songs: () => SONGS, addSong, chirpRun, reply, callOut, loadSounds, budgify, sayPhrase, phrases: () => PHRASES, out: () => voice, ctx: () => ctx, state: () => ({awake, streak, heard: S.n, answered: S.answered, lastCall: $('#lastCall').textContent, lastReply: $('#lastReply').textContent})};
