@@ -464,7 +464,7 @@ const makeBird = () => {
   sp('hyaw', 21, 0.88); sp('hpitch', 20, 0.88); sp('hroll', 17, 0.85); sp('hx', 15, 0.75); sp('hy', 15, 0.7); sp('hz', 14, 0.8);
   sp('jaw', 42, 1); sp('lid', 55, 1, 1); sp('fluff', 3.2, 1, 1); sp('ruffle', 9, 1); sp('throat', 30, 0.9);
   sp('tpitch', 10, 0.42); sp('tyaw', 10, 0.4); sp('tfan', 8, 0.8); sp('wingR', 6.5, 0.85); sp('wingL', 6.5, 0.85); sp('spR', 5.2, 0.88); sp('spL', 5.2, 0.88); sp('dim', 1.4, 1, 1); sp('angle', 5, 1); sp('bx', 8, 0.85); sp('crest', 4.5, 1); sp('fore', 7, 0.8); sp('zoom', 1.5, 1);
-  let singFn = null, singNow = 0;                                // a song's own singing level for this bird (0 to 1), when it performs with its everyday moves
+  let singFn = null, singNow = 0, singX = null, singTilt = 0;                                // a song's own singing level for this bird (0 to 1), when it performs with its everyday moves
   let held = false, T = 0, asleep = true, getEnv = () => 0, lively = 1, branchAngle = 0;
   const TOUCH_YAW = 85, TOUCH_PITCH = 40;
   const gaze = {yaw: 0, pitch: 0, roll: 0, ext: 0};
@@ -552,7 +552,7 @@ const makeBird = () => {
         const q = a.cue ? a.cue() : null;
         if (q) {
           if (q.look != null) { gaze.yaw = q.look; gaze.pitch = 0; nextLook = T + 1; }
-          if (q.sing > 0.03) { const s = q.sing; o.jaw = Math.max(o.jaw, (0.28 + 1.75 * s) * pf.jaw); o.throat = s; o.hpitch -= 9 * s + 15 * s * s + 12 * (q.hold || 0); o.hy += 2 * s + 1.5 * (q.hold || 0); o.tpitch += 4 * s; o.lidAdd = Math.max(o.lidAdd, 0.32 * s); o.fluffAdd += 0.22 * (q.hold || 0); }   // singing with the whole body: beak, throat, lifted head, chest filling on held notes
+          if (q.on || q.sing > 0.01) { const s = q.sing, h = q.hold || 0; o.jaw = Math.max(o.jaw, 2.3 * s); o.throat = q.thr || 0; o.hpitch -= 2 + 3 * h; o.hroll += (q.sd || 1) * 2.5 * h; o.hy += 0.5 * s + 0.6 * h; o.lidAdd = Math.max(o.lidAdd, 0.2 * h); o.fluffAdd += 0.1 * h; }   // singing with the whole body: beak, throat, lifted head, chest filling on held notes
           if (q.solo) { o.bpitch += 8; o.hz += 2.5; o.by += 1.2; o.fluffAdd += 0.12; }                        // the soloist steps up: leans out toward the room
           if (q.mv === 'freeze') { o.hy += 2.4; o.spR = o.spL = 0.45; o.tfan = 0.8; o.crest = 1; o.lid = 0; return; }
         }
@@ -657,7 +657,7 @@ const makeBird = () => {
   function start(name, arg) { const A = ACTS[name]; if (!A) return; if (act && ACTS[act.name].end) ACTS[act.name].end(); act = Object.assign({name, t0: T}, A.make(arg)); lastAct = name; }
   function update(dt) {
     T += dt;
-    singNow = singFn ? clamp(singFn() || 0, 0, 1) : 0; const env = Math.min(1, Math.max(getEnv(), singNow * 0.5) * 1.3), speaking = env > 0.06, L = lively, c = ch;
+    { const sv = singFn ? singFn() : 0; singX = sv && typeof sv === 'object' ? sv : null; singNow = clamp((singX ? singX.open : sv) || 0, 0, 1); } const env = Math.min(1, getEnv() * 1.3), speaking = env > 0.06, L = lively, c = ch;
     if (!asleep && !held && !act && T > moodUntil) setMood(pickW(MOODS[mood].next, null, k => LIVELY_MOODS[k] ? lively : k === 'sleepy' ? 1 / (lively * lively) : 1));
     const MD = MOODS[mood], idle = !asleep && !held && T > stillUntil;
     // now and then the bird comes up close to the camera for a look, stays a while, and backs away again, as one does in a real video
@@ -687,7 +687,8 @@ const makeBird = () => {
     if (o.hold) { hyaw = lerp(hyaw, o.hyawL + o.hyaw, o.hold); hpitch = lerp(hpitch, o.hpitchL, o.hold); hroll = lerp(hroll, o.hrollL, o.hold); }
     let fluff = spec.fluff + o.fluffAdd + (T < fluffHoldUntil ? fluffHold : 0) - (T < sleekUntil ? 0.3 : 0) - o.sleek, lid = Math.max(o.lid, T < blinkUntil ? 1 : 0, o.lidAdd);
     if (speaking) { o.jaw = Math.max(o.jaw, env * 0.75); hpitch -= 7 * env; o.hy += 1.6 * env; o.by -= 0.8 * env; o.tpitch += 6 * env; o.throat = env; }
-    if (singNow > 0.03) { const s = singNow; o.jaw = Math.max(o.jaw, 0.25 + 1.6 * s); hpitch -= 6 * s + 12 * s * s; o.hy += 1.2 * s; o.throat = Math.max(o.throat || 0, s); o.lidAdd = Math.max(o.lidAdd, 0.3 * s); }   // singing: the beak well open, the head lifting on the big notes
+    if (singX) { const s = singNow, tl = clamp(singX.tilt || 0, 0, 1); singTilt += (tl - singTilt) * 0.08; o.jaw = Math.max(o.jaw, 2.3 * s); hpitch -= 2 + 3 * singTilt; hroll += (singX.side || 1) * 2.5 * singTilt; o.hy += 0.5 * s + 0.6 * singTilt; o.throat = Math.max(o.throat || 0, clamp(singX.throat || 0, 0, 0.25)); o.lidAdd = Math.max(o.lidAdd, 0.2 * singTilt); }   // singing a song: quick, small beak movements that follow the syllables, the throat feathers stirring, and the head tipping up and a little aside on the high and the long notes, all laid over whatever move the bird is doing
+    else { singTilt *= 0.9; if (singNow > 0.03) { const s = singNow; o.jaw = Math.max(o.jaw, 0.25 + 1.6 * s); hpitch -= 6 * s + 12 * s * s; o.hy += 1.2 * s; o.throat = Math.max(o.throat || 0, s); o.lidAdd = Math.max(o.lidAdd, 0.3 * s); } }
     // the head stays put in space while the body sways and bumps under it
     o.hx += clamp(95 * Math.sin((c.broll.x - branchAngle * 0.12) * RAD) * 0.6, -8, 8); o.hy -= clamp(0.045 * c.by.v, -2.5, 2.5);
     o.tyaw -= 1.1 * (c.broll.x - branchAngle * 0.12);             // and the tail swings out against a lean
