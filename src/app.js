@@ -933,6 +933,36 @@ for (const [label, act] of [['Spread wing', 'spread'], ['Stretch', 'stretch'], [
 if (st.spec) st.spec.cere = st.cere;
 Bird.init($('#stage'), {getEnv: voiceEnv, spec: st.spec || Object.assign({}, allBirds().find(b => b.id === st.bird) || Bird.PRESETS[0], {cere: st.cere}), angle: st.angle, lively: st.lively, near: st.near, drift: st.drift !== false});
 setBg(st.bg || '');
+// a window behind the bird with rain outside: on or off, and how hard it rains
+// soft rain heard from inside the room: steady hiss shaped by filters, with a slow swell, kept low so it never covers the bird
+let rainSnd = null;
+function rainSound() {
+  const want = st.room === 'rain' && st.rainSnd !== false && ctx && ctx.state === 'running', amt = st.rainAmt == null ? 0.5 : st.rainAmt;
+  if (!want) { if (rainSnd) { const r = rainSnd; rainSnd = null; r.out.gain.setTargetAtTime(0, ctx.currentTime, 0.25); setTimeout(() => { try { r.src.stop(); r.out.disconnect(); } catch (e) {} }, 1500); } return; }
+  if (!rainSnd) {
+    const sr = ctx.sampleRate, n = Math.floor(sr * 7), buf = ctx.createBuffer(1, n, sr), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    for (let k = 0; k < 220; k++) { const at = Math.floor(sr * 0.05 + Math.random() * (n - sr * 0.1)), len = Math.floor(sr * (0.004 + Math.random() * 0.012)), g = 0.6 + Math.random() * 1.6; for (let i = 0; i < len; i++) d[at + i] += (Math.random() * 2 - 1) * g * Math.pow(1 - i / len, 2); }   // single drops on the glass and the sill
+    const src = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), lp = ctx.createBiquadFilter(), body = ctx.createBiquadFilter(), bg = ctx.createGain(), out = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain(), sw = ctx.createGain();
+    src.buffer = buf; src.loop = true; hp.type = 'highpass'; hp.frequency.value = 500; lp.type = 'lowpass'; lp.Q.value = 0.4; body.type = 'bandpass'; body.frequency.value = 420; body.Q.value = 0.7; bg.gain.value = 0.5;
+    lfo.frequency.value = 0.07; lg.gain.value = 0.18; sw.gain.value = 1; lfo.connect(lg); lg.connect(sw.gain);
+    src.connect(hp); hp.connect(lp); lp.connect(sw); src.connect(body); body.connect(bg); bg.connect(sw); sw.connect(out); out.gain.value = 0; out.connect(master); src.start(); lfo.start();
+    rainSnd = {src, out, lp};
+  }
+  rainSnd.lp.frequency.setTargetAtTime(2600 + 3200 * amt, ctx.currentTime, 0.3); rainSnd.out.gain.setTargetAtTime(0.02 + 0.06 * amt, ctx.currentTime, 0.6);
+}
+setInterval(rainSound, 1200);
+function setRainSnd(on) { st.rainSnd = !!on; save(); if (on && st.room === 'rain') ensureAudio(); setRoom(st.room); }
+function setRoom(room, amt) {
+  st.room = room === 'rain' ? 'rain' : ''; if (amt != null) st.rainAmt = Math.max(0, Math.min(1, +amt || 0)); if (st.rainAmt == null) st.rainAmt = 0.5; save(); const on = !!st.room; Bird.setRain(on, st.rainAmt);
+  document.querySelectorAll('#roomRow button').forEach(b => b.classList.toggle('on', (b.dataset.room || '') === st.room)); $('#rainAmtBox').hidden = !on; $('#rainAmt').value = st.rainAmt; $('#bgLbl').textContent = on ? 'Wall colour' : 'Background colour';
+  const fb = $('#rainBtn'), fs = $('#rainFs'); if (fb) { fb.textContent = on ? '🌧 Rain on' : '🌧 Rainy window'; fb.setAttribute('aria-pressed', on); fb.parentNode.classList.toggle('on', on); fs.hidden = !on; fs.value = st.rainAmt; const sb = $('#rainSndFs'); sb.hidden = !on; sb.textContent = st.rainSnd !== false ? '🔊 Sound on' : '🔇 Sound off'; sb.setAttribute('aria-pressed', st.rainSnd !== false); }
+  $('#rainSndBox').hidden = !on; $('#rainSnd').checked = st.rainSnd !== false; rainSound();
+}
+$('#rainSnd').onchange = e => setRainSnd(e.target.checked);
+document.querySelectorAll('#roomRow button').forEach(b => { b.onclick = () => setRoom(b.dataset.room || ''); });
+$('#rainAmt').oninput = e => setRoom('rain', e.target.value);
+setRoom(st.room || '');
 fillControls(Bird.getSpec()); renderBirds();
 
 // ---------- up to three birds ----------
@@ -1103,6 +1133,7 @@ function stopSong(fly) {
 }
 function playSong(from, staged) {
   if (staging) return;
+  if (radio) stopRadio();                                       // a performance takes over from the radio
   if (song) { stopSong(); return; }
   ensureAudio(); if (!awake) { Promise.resolve(wake()).then(() => { if (awake && !song) playSong(from, staged); else if (!awake) toast('Wake Perchy first'); }).catch(() => toast('Wake Perchy first')); return; }
   // a song that belongs to an act is performed by that act: if other birds are on the branch they fly off, the stage fades in and the act flies in
@@ -1188,6 +1219,57 @@ function cueMove(act, me, sings, target) {
 // the performer picked in full screen ('' is everyone) narrows the songs on offer; shuffle plays songs one after another in a random order,
 // from the picked performer or from everyone, each act flying in for its own song, until the person stops it
 let shuf = null;
+// ----- radio: stations by genre, made of the app's own songs. Nothing is staged for it: the birds on the branch stay as they are (an act that was
+// performing leaves and they come back) and carry on chirping and behaving as usual while the music plays, one song after another in a random order -----
+// songs that only the radio plays: no act, no cue sheet, just a title and a recording
+const RADIO_TRACKS = {
+  easy_amber_afternoon: {title: 'Amber Afternoon', src: 'songs/easy-amber-afternoon.mp3'},
+  easy_coffee_on_the_veranda: {title: 'Coffee on the Veranda', src: 'songs/easy-coffee-on-the-veranda.mp3'},
+  easy_first_light_on_the_branch: {title: 'First Light on the Branch', src: 'songs/easy-first-light-on-the-branch.mp3'},
+  easy_light_through_the_blinds: {title: 'Light Through the Blinds', src: 'songs/easy-light-through-the-blinds.mp3'},
+  easy_morning_on_the_wooden_fence: {title: 'Morning on the Wooden Fence', src: 'songs/easy-morning-on-the-wooden-fence.mp3'},
+  easy_sunday_morning_on_the_terrace: {title: 'Sunday Morning on the Terrace', src: 'songs/easy-sunday-morning-on-the-terrace.mp3'},
+  easy_sunlight_on_the_bookshelf: {title: 'Sunlight on the Bookshelf', src: 'songs/easy-sunlight-on-the-bookshelf.mp3'},
+  easy_sunlight_on_the_floor: {title: 'Sunlight on the Floor', src: 'songs/easy-sunlight-on-the-floor.mp3'},
+  easy_sunlight_on_the_manuscript: {title: 'Sunlight on the Manuscript', src: 'songs/easy-sunlight-on-the-manuscript.mp3'},
+  easy_terracotta_morning: {title: 'Terracotta Morning', src: 'songs/easy-terracotta-morning.mp3'},
+  lowfly_after_the_downpour: {title: 'After the Downpour', src: 'songs/lowfly-after-the-downpour.mp3'},
+  lowfly_afternoon_aviary: {title: 'Afternoon Aviary', src: 'songs/lowfly-afternoon-aviary.mp3'},
+  lowfly_glass_against_the_rain: {title: 'Glass Against the Rain', src: 'songs/lowfly-glass-against-the-rain.mp3'},
+  lowfly_morning_on_the_sill: {title: 'Morning on the Sill', src: 'songs/lowfly-morning-on-the-sill.mp3'},
+  lowfly_morning_on_the_windowsill: {title: 'Morning on the Windowsill', src: 'songs/lowfly-morning-on-the-windowsill.mp3'},
+  lowfly_porch_swing_pocket: {title: 'Porch Swing Pocket', src: 'songs/lowfly-porch-swing-pocket.mp3'},
+  lowfly_quiet_trills_at_dusk: {title: 'Quiet Trills at Dusk', src: 'songs/lowfly-quiet-trills-at-dusk.mp3'},
+  lowfly_spinning_in_the_light: {title: 'Spinning in the Light', src: 'songs/lowfly-spinning-in-the-light.mp3'},
+  lowfly_sunday_at_the_window: {title: 'Sunday at the Window', src: 'songs/lowfly-sunday-at-the-window.mp3'},
+  lowfly_velvet_perch: {title: 'Velvet Perch', src: 'songs/lowfly-velvet-perch.mp3'}
+};
+const radioTrack = id => RADIO_TRACKS[id] || TRACKS[id];
+const STATIONS = [
+  {id: 'lowfly', name: 'Low-Fly Hip Hop', songs: ['lowfly_after_the_downpour', 'lowfly_afternoon_aviary', 'lowfly_glass_against_the_rain', 'lowfly_morning_on_the_sill', 'lowfly_morning_on_the_windowsill', 'lowfly_porch_swing_pocket', 'lowfly_quiet_trills_at_dusk', 'lowfly_spinning_in_the_light', 'lowfly_sunday_at_the_window', 'lowfly_velvet_perch']},
+  {id: 'easy', name: 'Easy Nesting', songs: ['easy_amber_afternoon', 'easy_coffee_on_the_veranda', 'easy_first_light_on_the_branch', 'easy_light_through_the_blinds', 'easy_morning_on_the_wooden_fence', 'easy_sunday_morning_on_the_terrace', 'easy_sunlight_on_the_bookshelf', 'easy_sunlight_on_the_floor', 'easy_sunlight_on_the_manuscript', 'easy_terracotta_morning']}
+];
+let radio = null;
+const stationOf = id => STATIONS.find(x => x.id === id) || STATIONS[0];
+function radioBtns() { const b = $('#radioBtn'), n = $('#radioStn'), k = $('#radioSkip'); if (!b) return; b.classList.toggle('on', !!radio); b.textContent = radio ? '📻 Radio on' : '📻 Radio'; n.textContent = stationOf(st.station).name + ' ▾'; k.hidden = !radio; }
+function stopRadio() { if (!radio) return; const r = radio; radio = null; try { r.el.pause(); } catch (e) {} try { r.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.05); setTimeout(() => { try { r.bus.disconnect(); } catch (e) {} }, 600); } catch (e) {} radioBtns(); }
+function radioNext() {
+  if (!radio) return; const r = radio, stn = stationOf(st.station);
+  if (!r.queue.length) { const l = stn.songs.filter(id => radioTrack(id) && radioTrack(id).src); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (l.length > 1 && l[0] === r.last) l.push(l.shift()); r.queue = l; }
+  const id = r.queue.shift(); if (!id) { stopRadio(); toast('This station has no songs yet'); return; }
+  r.last = id; r.el.src = radioTrack(id).src; r.el.play().catch(() => { if (radio === r) { stopRadio(); toast('The radio could not start. Tap Radio again'); } }); toast('📻 ' + stn.name + ' · ' + radioTrack(id).title);
+}
+function playRadio() {
+  if (radio) { stopRadio(); return; }
+  if (staging) { toast('One moment, the birds are changing over'); return; }
+  ensureAudio(); if (!awake) { Promise.resolve(wake()).then(() => { if (awake && !radio) playRadio(); else if (!awake) toast('Wake Perchy first'); }).catch(() => toast('Wake Perchy first')); return; }
+  if (song) { shuf = null; stopSong(); }                        // a performance ends: the act flies off and your own birds come back
+  const el = new Audio(), bus = ctx.createGain(); el.preload = 'auto'; bus.gain.value = 0.55; bus.connect(master); try { ctx.createMediaElementSource(el).connect(bus); } catch (e) {}
+  const r = radio = {el, bus, queue: [], last: '', errs: 0};
+  el.addEventListener('ended', () => { if (radio === r) { r.errs = 0; radioNext(); } }); el.addEventListener('error', () => { if (radio !== r) return; if (++r.errs > 3) { stopRadio(); toast('The radio could not load its songs'); } else radioNext(); });
+  radioBtns(); radioNext();
+}
+function setStation(id) { st.station = stationOf(id).id; save(); radioBtns(); if (radio) { radio.queue = []; radioNext(); } }
 const songAct = id => allActs().find(a => a.song === id || (TRACKS[id] && TRACKS[id].act === a.act_id)) || null;
 const songActs = () => { const out = []; for (const id of Object.keys(TRACKS)) { const a = songAct(id); if (a && !out.includes(a)) out.push(a); } return out; };
 const songsOf = actId => songList().filter(x => x[0] !== 'jam' && (!actId || (songAct(x[0]) || {}).act_id === actId));
@@ -1297,6 +1379,19 @@ $('#songBtn').onclick = playSong;
   const shA = mk('🔀 Shuffle', 'shuf', () => { if (shuf && shuf.act === (st.act || '-')) { stopSong(); return; } if (st.act) startShuffle(st.act); }), shAll = mk('🔀 Shuffle all', 'shuf', () => { if (shuf && !shuf.act) { stopSong(); return; } startShuffle(''); });
   shA.id = 'shufAct'; shAll.id = 'shufAll'; shA.setAttribute('aria-label', 'Shuffle this performer');
   row2.append(sel, shA, shAll); wrap.insertBefore(row2, menu); wrap.insertBefore(actMenu, menu);
+  // the radio, always on the screen under them: on and off, which station, and skip to another song
+  const row3 = document.createElement('div'), radioMenu = document.createElement('div'); row3.className = 'row pick'; radioMenu.id = 'radioMenu'; radioMenu.className = 'drop'; radioMenu.hidden = true;
+  const rb = mk('📻 Radio', 'shuf', () => { radioMenu.hidden = true; playRadio(); }), rs = mk('', 'act', () => { if (!radioMenu.hidden) { radioMenu.hidden = true; return; } menu.hidden = true; actMenu.hidden = true; radioMenu.innerHTML = ''; for (const x of STATIONS) radioMenu.append(mk(x.name, x.id === stationOf(st.station).id ? 'cur' : '', () => { radioMenu.hidden = true; setStation(x.id); if (!radio) playRadio(); })); radioMenu.hidden = false; }), rk = mk('›', 'step', () => { if (radio) radioNext(); });
+  rb.id = 'radioBtn'; rs.id = 'radioStn'; rk.id = 'radioSkip'; rs.setAttribute('aria-label', 'Radio station'); rk.setAttribute('aria-label', 'Next song on the radio'); rk.hidden = true;
+  for (const ev of ['pointerdown', 'touchstart', 'mousedown']) radioMenu.addEventListener(ev, e => e.stopPropagation());
+  row3.append(rb, rs, rk); wrap.insertBefore(row3, menu); wrap.insertBefore(radioMenu, menu); radioBtns();
+  document.addEventListener('pointerdown', e => { if (!wrap.contains(e.target)) radioMenu.hidden = true; }, true);
+  // the rainy window, on the screen under the radio: on and off, and a slider for how hard it rains
+  const row4 = document.createElement('div'), rnb = mk('🌧 Rainy window', 'shuf', () => { if (!st.room && st.rainSnd !== false) ensureAudio(); setRoom(st.room ? '' : 'rain'); }), rnf = document.createElement('input'); row4.className = 'row rainrow';
+  rnb.id = 'rainBtn'; rnf.id = 'rainFs'; rnf.type = 'range'; rnf.min = 0; rnf.max = 1; rnf.step = 0.05; rnf.hidden = true; rnf.setAttribute('aria-label', 'Rain: drizzle to downpour'); rnf.oninput = () => setRoom('rain', rnf.value);
+  for (const ev of ['pointerdown', 'touchstart', 'mousedown']) rnf.addEventListener(ev, e => e.stopPropagation());
+  const rns = mk('', '', () => setRainSnd(st.rainSnd === false)); rns.id = 'rainSndFs'; rns.hidden = true;
+  row4.append(rnb, rnf, rns); wrap.insertBefore(row4, menu); setRoom(st.room || '');
   function fillMenu() { menu.innerHTML = ''; for (const [id, name] of shownSongs()) menu.append(mk(name, id === st.song ? 'cur' : '', () => { menu.hidden = true; shuf = null; if (song) stopSong(); st.song = id; $('#songPick').value = id; save(); playSong(0); })); }
   fillMenu();
   let hold = 0, held = false; const stop = e => { e.stopPropagation(); };
@@ -1329,4 +1424,4 @@ $('#actFile').onchange = e => { const f = e.target.files && e.target.files[0]; e
     toast(acts.length + (acts.length > 1 ? ' acts' : ' act') + ' imported' + (miss.length ? '. Wearables not made yet: ' + miss.length : '')); }).catch(() => toast('That file could not be read as acts')); };
 // the Wearing list comes from the bird model, so new items show up by themselves
 { const box = $('#wearPick'), have = new Set([...box.options].map(o => o.value)); for (const [id, name] of Bird.WEARS) if (!have.has(id)) { const o = document.createElement('option'); o.value = id; o.textContent = name; box.append(o); } }
-window.__perchy = {startShuffle, shuf: () => shuf, st, allActs, loadAct, actSpecs, cleanActs, missingWear, S, Mic, LIB, Bird, playSong, stopSong, songEl: () => song && song.el, FL, setFlock, editBird, warble, sing, hush, songs: () => SONGS, addSong, chirpRun, reply, callOut, loadSounds, budgify, sayPhrase, phrases: () => PHRASES, out: () => voice, ctx: () => ctx, state: () => ({awake, streak, heard: S.n, answered: S.answered, lastCall: $('#lastCall').textContent, lastReply: $('#lastReply').textContent})};
+window.__perchy = {playRadio, stopRadio, radio: () => radio, STATIONS, startShuffle, shuf: () => shuf, st, allActs, loadAct, actSpecs, cleanActs, missingWear, S, Mic, LIB, Bird, playSong, stopSong, songEl: () => song && song.el, FL, setFlock, editBird, warble, sing, hush, songs: () => SONGS, addSong, chirpRun, reply, callOut, loadSounds, budgify, sayPhrase, phrases: () => PHRASES, out: () => voice, ctx: () => ctx, state: () => ({awake, streak, heard: S.n, answered: S.answered, lastCall: $('#lastCall').textContent, lastReply: $('#lastReply').textContent})};
