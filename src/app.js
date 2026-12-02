@@ -901,6 +901,39 @@ for (const sel of ['#birdPick', '#myPick']) $(sel).onchange = e => { if (e.targe
 function setCere(c) { es.cere = c; es.spec = Object.assign({}, EB.getSpec(), es.spec || {}, {cere: c}); EB.setSpec(es.spec); renderBirds(); save(); }
 document.querySelectorAll('#cereChips button').forEach(b => { b.onclick = () => setCere(b.dataset.c); });
 $('#cerePick').oninput = e => setCere(e.target.value);
+// ----- dice: a random bird, random things to wear, and nothing to wear. They act on the bird being changed -----
+const WEAR_HEAD = ['crown', 'party', 'fedora', 'fedora_grey', 'fedora_black', 'witch', 'beanie', 'cap_red', 'visor_blue', 'tophat', 'minitop', 'helmet_silver', 'helmet_gold', 'afro', 'afro_big', 'afro_green', 'fro_wild', 'bandana', 'flowers', 'bow'],
+  WEAR_NECK = ['chain', 'chain_silver', 'pearls', 'choker', 'collar_purple', 'collar_green', 'collar_plaid', 'scarf', 'scarf_floral', 'scarf_lace', 'tie_silver', 'bowtie', 'bowtie_gold'];
+const pickOf = l => l[Math.floor(Math.random() * l.length)], hx2 = v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0');
+function hsl(h, sa, l) { const f = n => { const k = (n + h / 30) % 12, a = sa * Math.min(l, 1 - l); return 255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))); }; return '#' + hx2(f(0)) + hx2(f(8)) + hx2(f(4)); }
+function diceBusy() { if (song || staging) { toast('Wait until the song is over'); return true; } return false; }
+function setWear(w) { if (diceBusy()) return; es.spec = Object.assign({}, EB.getSpec(), es.spec || {}, {wear: w}); es.edited = true; EB.setSpec(es.spec); fillControls(EB.getSpec()); renderBirds(); save(); }
+function randomWear() {
+  if (diceBusy()) return; const have = new Set(Bird.WEARS.map(x => x[0])), cur = (es.spec || EB.getSpec()).wear || ''; let w = cur;
+  for (let i = 0; i < 8 && w === cur; i++) {                   // a hat most times, sometimes shades, sometimes something round the neck, never nothing and never the same again
+    const parts = [], head = Math.random() < 0.78 ? pickOf(WEAR_HEAD) : ''; if (head) parts.push(head);
+    if (!/^helmet/.test(head) && Math.random() < 0.3) parts.push('shades'); if (Math.random() < (parts.length ? 0.45 : 1)) parts.push(pickOf(WEAR_NECK));
+    w = parts.filter(x => have.has(x)).join('+');
+  }
+  setWear(w); toast('Wearing: ' + (w.split('+').map(id => (Bird.WEARS.find(x => x[0] === id) || [])[1]).filter(Boolean).join(', ').toLowerCase() || 'nothing'));
+}
+function randomBird() {
+  if (diceBusy()) return; const cur = es.spec || EB.getSpec(), types = [...new Set(Bird.PRESETS.filter(b => !b.own).map(b => b.type || 'budgie'))];
+  let ty = Math.random() < 0.4 ? 'budgie' : pickOf(types), base = pickOf(Bird.PRESETS.filter(b => !b.own && (b.type || 'budgie') === ty)), sp = Object.assign({}, base);
+  if (ty === 'budgie' && Math.random() < 0.75) {               // a budgie of its own: the green kinds have a yellow face, the blue kinds a white one, as real budgies do
+    const green = Math.random() < 0.45, h = green ? 70 + Math.random() * 75 : 175 + Math.random() * 115, pale = Math.random() < 0.14;
+    sp.body = pale ? (green ? hsl(52 + Math.random() * 8, 0.9, 0.62) : hsl(200, 0.12, 0.93)) : hsl(h, 0.45 + Math.random() * 0.4, 0.42 + Math.random() * 0.2);
+    sp.face = green ? hsl(50 + Math.random() * 8, 0.92, 0.6 + Math.random() * 0.08) : '#f7f7f3'; sp.cheek = pale ? '#e9e6f2' : hsl(225 + Math.random() * 55, 0.5 + Math.random() * 0.3, 0.45 + Math.random() * 0.15);
+    sp.marks = Math.random() < 0.8 ? '#1d1d24' : hsl(25 + Math.random() * 15, 0.25, 0.3 + Math.random() * 0.15); sp.markAmt = pale ? Math.random() * 0.15 : Math.random() < 0.2 ? 0.3 + Math.random() * 0.4 : 0.8 + Math.random() * 0.2;
+    sp.barStart = Math.round((0.3 + Math.random() * 0.7) * 20) / 20; sp.cap = Math.random() < 0.3 ? Math.round(Math.random() * 20) / 20 : 0; sp.name = 'Random budgie';
+    es.cere = pickOf(['#5b86d8', '#5b86d8', '#b98f66', '#d6a391', '#e8dcd0']);
+  }
+  const r2 = (a, b) => Math.round((a + Math.random() * (b - a)) * 100) / 100;
+  Object.assign(sp, {size: r2(0.86, 1.14), build: r2(0.2, 0.85), fluff: r2(0.05, 0.6), tailLen: r2(0.8, 1.25), cere: es.cere, wear: cur.wear || ''}); if (base.size) sp.size = Math.round(base.size * r2(0.94, 1.08) * 100) / 100;
+  es.bird = base.id; es.spec = sp; es.edited = sp.name !== base.name || true; EB.setSpec(sp); fillControls(EB.getSpec()); $('#birdName').value = ''; renderBirds(); save();
+  toast('🎲 ' + (ty === 'budgie' && sp.name === 'Random budgie' ? 'A budgie of its own' : $('#typePick').selectedOptions[0].textContent + ': ' + base.name.toLowerCase()));
+}
+$('#diceBird').onclick = randomBird; $('#diceWear').onclick = randomWear; $('#clearWear').onclick = () => setWear('');
 let specT;
 $('#wearPick').onchange = e => { es.spec = Object.assign({}, EB.getSpec(), es.spec || {}, {wear: e.target.value}); es.edited = true; EB.setSpec(es.spec); renderBirds(); save(); };
 document.querySelectorAll('#custom [data-k]').forEach(el => { el.oninput = () => {
@@ -1437,7 +1470,10 @@ $('#songBtn').onclick = playSong;
   rnb.id = 'rainBtn'; rnf.id = 'rainFs'; rnf.type = 'range'; rnf.min = 0; rnf.max = 1; rnf.step = 0.05; rnf.hidden = true; rnf.setAttribute('aria-label', 'Rain: drizzle to downpour'); rnf.oninput = () => setRoom('rain', rnf.value);
   for (const ev of ['pointerdown', 'touchstart', 'mousedown']) rnf.addEventListener(ev, e => e.stopPropagation());
   const rns = mk('', '', () => setRainSnd(st.rainSnd === false)); rns.id = 'rainSndFs'; rns.hidden = true;
-  row4.append(rnb, rnf, rns); wrap.insertBefore(row4, menu); setRoom(st.room || '');
+  row4.append(rnb, rnf, rns); wrap.insertBefore(row4, menu);
+  // the dice, on the screen under the rain: a random bird, random things to wear, and take everything off
+  const row5 = document.createElement('div'); row5.className = 'row dice'; const d1 = mk('🎲 Bird', 'shuf', randomBird), d2 = mk('🎲 Wearables', 'shuf', randomWear), d3 = mk('✕ Wearables', 'shuf', () => setWear(''));
+  d1.setAttribute('aria-label', 'Random bird'); d2.setAttribute('aria-label', 'Random wearables'); d3.setAttribute('aria-label', 'Clear wearables'); row5.append(d1, d2, d3); wrap.insertBefore(row5, menu); setRoom(st.room || '');
   function fillMenu() { menu.innerHTML = ''; for (const [id, name] of shownSongs()) menu.append(mk(name, id === st.song ? 'cur' : '', () => { menu.hidden = true; shuf = null; if (song) stopSong(); st.song = id; $('#songPick').value = id; save(); playSong(0); })); }
   fillMenu();
   let hold = 0, held = false; const stop = e => { e.stopPropagation(); };
