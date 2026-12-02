@@ -4435,6 +4435,283 @@
    "first_beat_sec": 0.09,
    "timing_note": "Times used as written; the recording measures 179.3 s and 120.1 BPM and its sections match. The sound ends at about 176 s, so the song is closed at 177.",
    "backdrop": "songs/disco-stage.jpg"
+  },
+  {
+   "track_id": "the_egg_carton_kids_acoustic_duo",
+   "act_id": "the_egg_carton_kids",
+   "bpm": 104.0,
+   "time_signature": "4/4",
+   "duration_sec": 134.4,
+   "move_set_version": "14_core_moves_v1",
+   "performer_slots": {
+    "left": "egg_left",
+    "right": "egg_right"
+   },
+   "events": [
+    {
+     "section": "intro",
+     "start": 0.0,
+     "end": 4.8,
+     "target": "all",
+     "singers": [],
+     "move": "stretch",
+     "intensity": 0.3,
+     "pre_trigger_sec": 0.4,
+     "cue_note": "Delicate fingerpicked acoustic guitar opening"
+    },
+    {
+     "section": "intro",
+     "start": 4.8,
+     "end": 9.6,
+     "target": "left",
+     "singers": [],
+     "move": "head_bob",
+     "secondary_move": "look",
+     "look_at": "right",
+     "intensity": 0.35,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Intense rhythmic guitar lock-in looking at partner"
+    },
+    {
+     "section": "intro",
+     "start": 4.8,
+     "end": 9.6,
+     "target": "right",
+     "singers": [],
+     "move": "grind",
+     "secondary_move": "look",
+     "look_at": "left",
+     "intensity": 0.25,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Stoic deadpan focus locking eyes with left"
+    },
+    {
+     "section": "verse_1",
+     "start": 9.6,
+     "end": 28.8,
+     "target": "right",
+     "singers": [
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "forehead",
+     "intensity": 0.4,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Solemn, upright lead vocal delivery (Kenneth)"
+    },
+    {
+     "section": "verse_1",
+     "start": 9.6,
+     "end": 28.8,
+     "target": "left",
+     "singers": [],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "look_at": "right",
+     "intensity": 0.35,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Tight fingerpicking rhythm watching singer (Joey)"
+    },
+    {
+     "section": "verse_1",
+     "start": 28.8,
+     "end": 48.0,
+     "target": "right",
+     "singers": [
+      "right"
+     ],
+     "move": "peer",
+     "secondary_move": "head_bob",
+     "intensity": 0.45,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Leaning slightly into camera for intimate verse close"
+    },
+    {
+     "section": "verse_1",
+     "start": 28.8,
+     "end": 48.0,
+     "target": "left",
+     "singers": [],
+     "move": "shuffle",
+     "secondary_move": "head_bob",
+     "intensity": 0.4,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Subtle acoustic pocket build into chorus"
+    },
+    {
+     "section": "chorus_1",
+     "start": 48.0,
+     "end": 57.6,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "forehead",
+     "intensity": 0.6,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Tight two-part vocal harmony lock-in"
+    },
+    {
+     "section": "chorus_1",
+     "start": 57.6,
+     "end": 64.8,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "wing",
+     "secondary_move": "head_bob",
+     "intensity": 0.5,
+     "pre_trigger_sec": 0.15,
+     "cue_note": "Gentle acoustic swell on chorus peak"
+    },
+    {
+     "section": "chorus_1_exit",
+     "start": 64.8,
+     "end": 67.2,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "turn",
+     "intensity": 0.45,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Synced turn into guitar interlude"
+    },
+    {
+     "section": "instrumental_interlude",
+     "start": 67.2,
+     "end": 76.8,
+     "target": "left",
+     "singers": [],
+     "move": "head_bob",
+     "secondary_move": "shuffle",
+     "intensity": 0.65,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Intricate acoustic guitar counterpoint spotlight"
+    },
+    {
+     "section": "instrumental_interlude_gag",
+     "start": 69.0,
+     "end": 74.5,
+     "target": "right",
+     "singers": [],
+     "move": "preen",
+     "intensity": 0.35,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Deadpan comedy beat: casually preening during partner's solo"
+    },
+    {
+     "section": "verse_2",
+     "start": 76.8,
+     "end": 96.0,
+     "target": "right",
+     "singers": [
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "forehead",
+     "intensity": 0.45,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Verse 2 close-mic'd vocal return"
+    },
+    {
+     "section": "verse_2",
+     "start": 76.8,
+     "end": 96.0,
+     "target": "left",
+     "singers": [],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "look_at": "right",
+     "intensity": 0.4,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Sparkling fingerpicked accompaniment"
+    },
+    {
+     "section": "verse_2",
+     "start": 96.0,
+     "end": 115.2,
+     "target": "right",
+     "singers": [
+      "right"
+     ],
+     "move": "peer",
+     "secondary_move": "look",
+     "look_at": "left",
+     "intensity": 0.5,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Shared glance across the perch before final chorus"
+    },
+    {
+     "section": "verse_2",
+     "start": 96.0,
+     "end": 115.2,
+     "target": "left",
+     "singers": [],
+     "move": "shuffle",
+     "secondary_move": "look",
+     "look_at": "right",
+     "intensity": 0.45,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Building acoustic drive into final chorus"
+    },
+    {
+     "section": "final_chorus",
+     "start": 115.2,
+     "end": 124.8,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "forehead",
+     "intensity": 0.65,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Emotional peak two-part harmony"
+    },
+    {
+     "section": "final_chorus",
+     "start": 124.8,
+     "end": 130.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "wing",
+     "secondary_move": "tail_wag",
+     "intensity": 0.55,
+     "pre_trigger_sec": 0.15,
+     "cue_note": "Warm acoustic resolution"
+    },
+    {
+     "section": "outro",
+     "start": 130.0,
+     "end": 134.4,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "grind",
+     "secondary_move": "look",
+     "look_at": "camera",
+     "intensity": 0.25,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Quiet humming fade-out holding camera gaze"
+    }
+   ],
+   "title": "Coffee Cup Circles",
+   "audio": "songs/coffee-cup-circles.mp3",
+   "backdrop": "songs/barn-stage.jpg",
+   "first_beat_sec": 0.52,
+   "timing_note": "Times used as written; the recording measures 137.7 s and 104 BPM (sheet says 100) and its sections match (chorus at 48 s, interlude at 66 s, final chorus at about 114 s). Title taken from the file name, confirmed by Kyle's go-ahead."
   }
  ]
 }

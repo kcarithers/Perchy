@@ -1089,7 +1089,7 @@ setInterval(() => { const n = FL.length; if (n < 2 || !awake || song || Math.ran
 // The birds read the beat from the same clock the music is scheduled on, so the dancing stays in time. At the last chord they all fly off.
 const SONG = {bpm: 88, intro: 4, beats: 40};
 let song = null;
-function songBtns() { for (const b of [$('#songBtn'), $('#songSideBtn')]) if (b) { b.textContent = staging ? (song || castBack ? 'Getting ready' : 'Play song') : song ? 'Stop song' : 'Play song'; b.classList.toggle('on', !!song || staging); } const a = $('#shufAct'), al = $('#shufAll'), se = $('#songAct'); if (a) { a.hidden = !st.act; a.classList.toggle('on', !!shuf && !!shuf.act && shuf.act === st.act); al.classList.toggle('on', !!shuf && !shuf.act); if (se.value !== (st.act || '')) se.value = st.act || ''; } }
+function songBtns() { for (const b of [$('#songBtn'), $('#songSideBtn')]) if (b) { b.textContent = staging ? (song || castBack ? 'Getting ready' : 'Play song') : song ? 'Stop song' : 'Play song'; b.classList.toggle('on', !!song || staging); } const a = $('#shufAct'), al = $('#shufAll'), se = $('#songAct'); if (a) { a.hidden = !st.act; a.classList.toggle('on', !!shuf && !!shuf.act && shuf.act === st.act); al.classList.toggle('on', !!shuf && !shuf.act); se.textContent = ((allActs().find(x => x.act_id === st.act) || {}).display_name || 'All performers') + ' ▾'; } const sk = $('#songSeek'); if (sk) { document.body.classList.toggle('song-on', !!(song && song.el)); sk.hidden = !(song && song.el); } }
 const ROOFTOP = 'songs/rooftop-stage.jpg'; let STAGE_PIC = ROOFTOP;       // the backdrop of the song now playing
 function stopSong(fly) {
   if (!song) return; if (!fly) shuf = null; if (!castBack || fly) Bird.setScene(STAGE_PIC, false); const s = song; song = null; clearTimeout(s.timer); clearInterval(s.capT); if (s.mvT) { clearInterval(s.mvT); for (const b of FL) b.setSing(null); } if (s.el) { try { s.el.pause(); } catch (e) {} } if (s.title) { setCap(awake ? (quietNow() ? 'Quiet hours' : 'Listening') : 'Dozing'); setStatus(); }
@@ -1248,7 +1248,7 @@ function playTrack(tr, from) {
   } else
   FL.forEach((b, i) => b.dance({beat, cue: cueFor(i), pf: profOf(b.getSpec().prof), secs: tr.secs + 3, seed: 5 + i * 23 + Math.floor(Math.random() * 1000), amp: [1, 0.92, 1.08][i], lag: 0.12, intro: 0, last: 1e9}));
   const quiet = () => { markOutput(8000); nextCallOut = Math.max(nextCallOut, Date.now() + 20000); nextFlock = Math.max(nextFlock, Date.now() + 30000); };
-  const s = song = {bus, el, title: tr.title, timer: 0, mvT, capT: setInterval(() => { if (song !== s) return; quiet(); setCap('♪ ' + tr.title); if (el.ended || el.currentTime >= tr.secs) { clearInterval(s.capT); if (shuf) { stopSong(true); nextShuffle(); } else { finale(); setTimeout(() => { if (song === s) stopSong(true); }, 8500); } } }, 400)};
+  const s = song = {bus, el, secs: tr.secs, title: tr.title, timer: 0, mvT, capT: setInterval(() => { if (song !== s) return; quiet(); setCap('♪ ' + tr.title); if (el.ended || el.currentTime >= tr.secs) { clearInterval(s.capT); if (shuf) { stopSong(true); nextShuffle(); } else { finale(); setTimeout(() => { if (song === s) stopSong(true); }, 8500); } } }, 400)};
   quiet(); setCap('♪ ' + tr.title); songBtns();
   el.addEventListener('error', () => { if (song === s) { stopSong(); toast('The song could not be loaded'); } });
   el.play().catch(() => { if (song === s) { stopSong(); toast('The song could not start. Tap Play song again'); } });
@@ -1262,23 +1262,34 @@ $('#songBtn').onclick = playSong;
   row.append(pv, b, nx); wrap.append(row, menu); $('.stage').append(wrap);
   // always on the screen under the song button: who performs, shuffle that performer, shuffle everything. Holding the song button lists the songs
   const mk = (txt, cls, fn) => { const m = document.createElement('button'); m.type = 'button'; m.textContent = txt; if (cls) m.className = cls; m.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); fn(); }); for (const ev of ['pointerdown', 'touchstart', 'mousedown']) m.addEventListener(ev, e => e.stopPropagation()); return m; };
-  const row2 = document.createElement('div'), sel = document.createElement('select'); row2.className = 'row pick'; sel.id = 'songAct'; sel.setAttribute('aria-label', 'Performer');
-  for (const [v, t] of [['', 'All performers']].concat(songActs().map(a => [a.act_id, a.display_name]))) { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.append(o); }
-  if (st.act && !songActs().some(a => a.act_id === st.act)) st.act = ''; sel.value = st.act || '';
-  for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) sel.addEventListener(ev, e => e.stopPropagation());
+  // the performer button opens a scrolling list of every act that has a song
+  const row2 = document.createElement('div'), actMenu = document.createElement('div'); row2.className = 'row pick'; actMenu.id = 'actMenu'; actMenu.className = 'drop'; actMenu.hidden = true;
+  if (st.act && !songActs().some(a => a.act_id === st.act)) st.act = '';
+  const pickAct = id => { actMenu.hidden = true; st.act = id; const l = shownSongs(); if (!l.some(x => x[0] === st.song)) { st.song = l[0][0]; $('#songPick').value = st.song; if (song && !shuf) stopSong(); } save(); songBtns(); };
+  const sel = mk('', 'act', () => { if (!actMenu.hidden) { actMenu.hidden = true; return; } menu.hidden = true; actMenu.innerHTML = ''; for (const [v, t] of [['', 'All performers']].concat(songActs().map(a => [a.act_id, a.display_name]))) actMenu.append(mk(t, v === (st.act || '') ? 'cur' : '', () => pickAct(v))); actMenu.hidden = false; });
+  sel.id = 'songAct'; sel.setAttribute('aria-label', 'Performer');
+  for (const ev of ['pointerdown', 'touchstart', 'mousedown']) actMenu.addEventListener(ev, e => e.stopPropagation());
   const shA = mk('🔀 Shuffle', 'shuf', () => { if (shuf && shuf.act === (st.act || '-')) { stopSong(); return; } if (st.act) startShuffle(st.act); }), shAll = mk('🔀 Shuffle all', 'shuf', () => { if (shuf && !shuf.act) { stopSong(); return; } startShuffle(''); });
   shA.id = 'shufAct'; shAll.id = 'shufAll'; shA.setAttribute('aria-label', 'Shuffle this performer');
-  sel.onchange = () => { st.act = sel.value; const l = shownSongs(); if (!l.some(x => x[0] === st.song)) { st.song = l[0][0]; $('#songPick').value = st.song; if (song && !shuf) stopSong(); } save(); songBtns(); };
-  row2.append(sel, shA, shAll); wrap.insertBefore(row2, menu);
+  row2.append(sel, shA, shAll); wrap.insertBefore(row2, menu); wrap.insertBefore(actMenu, menu);
   function fillMenu() { menu.innerHTML = ''; for (const [id, name] of shownSongs()) menu.append(mk(name, id === st.song ? 'cur' : '', () => { menu.hidden = true; shuf = null; if (song) stopSong(); st.song = id; $('#songPick').value = id; save(); playSong(0); })); }
   fillMenu();
   let hold = 0, held = false; const stop = e => { e.stopPropagation(); };
-  b.addEventListener('pointerdown', e => { stop(e); held = false; clearTimeout(hold); hold = setTimeout(() => { held = true; fillMenu(); menu.hidden = false; if (navigator.vibrate) { try { navigator.vibrate(12); } catch (x) {} } }, 450); });
+  b.addEventListener('pointerdown', e => { stop(e); held = false; clearTimeout(hold); hold = setTimeout(() => { held = true; fillMenu(); actMenu.hidden = true; menu.hidden = false; if (navigator.vibrate) { try { navigator.vibrate(12); } catch (x) {} } }, 450); });
   for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, e => { stop(e); clearTimeout(hold); });
   b.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); });
   b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (held) { held = false; return; } if (!menu.hidden) { menu.hidden = true; return; } playSong(); });
   for (const ev of ['pointerdown', 'touchstart', 'mousedown']) menu.addEventListener(ev, stop);
-  document.addEventListener('pointerdown', e => { if (!menu.hidden && !wrap.contains(e.target)) menu.hidden = true; }, true);
+  document.addEventListener('pointerdown', e => { if (!wrap.contains(e.target)) { menu.hidden = true; actMenu.hidden = true; } }, true);
+  // a bar along the bottom to move to any point in the song; the birds pick up the part that belongs there and ease into it
+  const sk = document.createElement('div'), t0 = document.createElement('span'), rg = document.createElement('input'), t1 = document.createElement('span'); sk.id = 'songSeek'; sk.hidden = true; rg.type = 'range'; rg.min = 0; rg.max = 1000; rg.value = 0; rg.setAttribute('aria-label', 'Position in the song'); sk.append(t0, rg, t1); $('.stage').append(sk);
+  const mmss = v => { v = Math.max(0, Math.floor(v)); return Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0'); }; let drag = false;
+  const len = () => { const e = song && song.el; return e ? Math.min(song.secs || 1e9, isFinite(e.duration) ? e.duration : song.secs || 0) : 0; };
+  for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) sk.addEventListener(ev, e => e.stopPropagation());
+  rg.addEventListener('pointerdown', () => { drag = true; }); rg.addEventListener('input', () => { drag = true; t0.textContent = mmss(rg.value / 1000 * len()); });
+  const seek = () => { const L = len(); if (L && song && song.el) { try { song.el.currentTime = Math.min(L - 0.5, rg.value / 1000 * L); } catch (e) {} } drag = false; };
+  rg.addEventListener('change', seek); for (const ev of ['pointerup', 'pointercancel']) rg.addEventListener(ev, () => { if (drag) seek(); });
+  setInterval(() => { const L = len(); if (!L || sk.hidden) return; t1.textContent = mmss(L); if (!drag) { rg.value = Math.round(song.el.currentTime / L * 1000); t0.textContent = mmss(song.el.currentTime); } }, 250);
   songBtns(); }
 $('#flockN').onchange = e => setFlock(+e.target.value);
 $('#flockCur').onchange = e => editBird(+e.target.value);
