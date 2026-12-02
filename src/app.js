@@ -1252,12 +1252,24 @@ const STATIONS = [
 let radio = null;
 const stationOf = id => STATIONS.find(x => x.id === id) || STATIONS[0];
 function radioBtns() { const b = $('#radioBtn'), n = $('#radioStn'), k = $('#radioSkip'); if (!b) return; b.classList.toggle('on', !!radio); b.textContent = radio ? '📻 Radio on' : '📻 Radio'; n.textContent = stationOf(st.station).name + ' ▾'; k.hidden = !radio; }
-function stopRadio() { if (!radio) return; const r = radio; radio = null; try { r.el.pause(); } catch (e) {} try { r.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.05); setTimeout(() => { try { r.bus.disconnect(); } catch (e) {} }, 600); } catch (e) {} radioBtns(); }
+function stopRadio() { if (!radio) return; const r = radio; radio = null; clearTimeout(r.wt); try { r.el.pause(); } catch (e) {} try { r.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.05); setTimeout(() => { try { r.bus.disconnect(); } catch (e) {} }, 600); } catch (e) {} radioBtns(); }
 function radioNext() {
   if (!radio) return; const r = radio, stn = stationOf(st.station);
   if (!r.queue.length) { const l = stn.songs.filter(id => radioTrack(id) && radioTrack(id).src); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (l.length > 1 && l[0] === r.last) l.push(l.shift()); r.queue = l; }
   const id = r.queue.shift(); if (!id) { stopRadio(); toast('This station has no songs yet'); return; }
   r.last = id; r.el.src = radioTrack(id).src; r.el.play().catch(() => { if (radio === r) { stopRadio(); toast('The radio could not start. Tap Radio again'); } }); toast('📻 ' + stn.name + ' · ' + radioTrack(id).title);
+}
+// while the radio plays the bird now and then warbles along with the music by itself: a short soft warble from its usual recordings,
+// never over its own voice, over your bird while it is calling, or in quiet hours
+function radioWarble(r) {
+  clearTimeout(r.wt); r.wt = setTimeout(() => {
+    if (radio !== r) return; radioWarble(r);
+    if (!awake || song || staging || r.el.paused || quietNow() || !bufs.size || Mic.cur || ctx.currentTime < voiceFree + 1.5 || Date.now() < singing) return;
+    const d = warble({sec: rand(1.6, 4.5), level: rand(0.5, 0.72), words: false}); if (!(d > 0)) return;
+    pending = {id: null, t: Date.now() + d * 1000}; $('#lastReply').textContent = 'Warbled along with the radio · ' + d.toFixed(2) + ' s';
+    if (Math.random() < 0.5) setTimeout(() => Bird.startAct('bob', performance.now()), rand(200, 700));
+    setCap('Warbling along'); setTimeout(() => { if (awake) setCap(quietNow() ? 'Quiet hours' : 'Listening'); }, d * 1000 + 700);
+  }, rand(r.wn ? 14 : 6, r.wn ? 38 : 12) * 1000); r.wn = 1;
 }
 function playRadio() {
   if (radio) { stopRadio(); return; }
@@ -1267,7 +1279,7 @@ function playRadio() {
   const el = new Audio(), bus = ctx.createGain(); el.preload = 'auto'; bus.gain.value = 0.55; bus.connect(master); try { ctx.createMediaElementSource(el).connect(bus); } catch (e) {}
   const r = radio = {el, bus, queue: [], last: '', errs: 0};
   el.addEventListener('ended', () => { if (radio === r) { r.errs = 0; radioNext(); } }); el.addEventListener('error', () => { if (radio !== r) return; if (++r.errs > 3) { stopRadio(); toast('The radio could not load its songs'); } else radioNext(); });
-  radioBtns(); radioNext();
+  radioBtns(); radioNext(); radioWarble(r);
 }
 function setStation(id) { st.station = stationOf(id).id; save(); radioBtns(); if (radio) { radio.queue = []; radioNext(); } }
 const songAct = id => allActs().find(a => a.song === id || (TRACKS[id] && TRACKS[id].act === a.act_id)) || null;
