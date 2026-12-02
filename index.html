@@ -3076,13 +3076,24 @@ const RADIO_TRACKS = {
   jazz_sunday_on_the_veranda: {title: 'Sunday on the Veranda', src: 'songs/jazz-sunday-on-the-veranda.mp3'},
   jazz_terrace_at_seven: {title: 'Terrace at Seven', src: 'songs/jazz-terrace-at-seven.mp3'},
   jazz_twelve_stories_up: {title: 'Twelve Stories Up', src: 'songs/jazz-twelve-stories-up.mp3'},
-  jazz_window_seat: {title: 'Window Seat', src: 'songs/jazz-window-seat.mp3'}
+  jazz_window_seat: {title: 'Window Seat', src: 'songs/jazz-window-seat.mp3'},
+  samba_abraco_tropical: {title: 'Abraço Tropical', src: 'songs/samba-abraco-tropical.mp3'},
+  samba_ceu_de_anil: {title: 'Céu de Anil', src: 'songs/samba-ceu-de-anil.mp3'},
+  samba_ceu_sem_defeito: {title: 'Céu Sem Defeito', src: 'songs/samba-ceu-sem-defeito.mp3'},
+  samba_entardecer_coral: {title: 'Entardecer Coral', src: 'songs/samba-entardecer-coral.mp3'},
+  samba_manha_de_seda: {title: 'Manhã de Seda', src: 'songs/samba-manha-de-seda.mp3'},
+  samba_palms_at_twilight: {title: 'Palms at Twilight', src: 'songs/samba-palms-at-twilight.mp3'},
+  samba_rincao_de_luz: {title: 'Rincão de Luz', src: 'songs/samba-rincao-de-luz.mp3'},
+  samba_salt_laced_breeze: {title: 'Salt Laced Breeze', src: 'songs/samba-salt-laced-breeze.mp3'},
+  samba_tarde_dourada: {title: 'Tarde Dourada', src: 'songs/samba-tarde-dourada.mp3'},
+  samba_tides_of_the_plaza: {title: 'Tides of the Plaza', src: 'songs/samba-tides-of-the-plaza.mp3'}
 };
 const radioTrack = id => RADIO_TRACKS[id] || TRACKS[id];
 const STATIONS = [
   {id: 'lowfly', name: 'Low-Fly Hip Hop', songs: ['lowfly_after_the_downpour', 'lowfly_afternoon_aviary', 'lowfly_glass_against_the_rain', 'lowfly_morning_on_the_sill', 'lowfly_morning_on_the_windowsill', 'lowfly_porch_swing_pocket', 'lowfly_quiet_trills_at_dusk', 'lowfly_spinning_in_the_light', 'lowfly_sunday_at_the_window', 'lowfly_velvet_perch']},
   {id: 'easy', name: 'Easy Nesting', songs: ['easy_amber_afternoon', 'easy_coffee_on_the_veranda', 'easy_first_light_on_the_branch', 'easy_light_through_the_blinds', 'easy_morning_on_the_wooden_fence', 'easy_sunday_morning_on_the_terrace', 'easy_sunlight_on_the_bookshelf', 'easy_sunlight_on_the_floor', 'easy_sunlight_on_the_manuscript', 'easy_terracotta_morning']},
-  {id: 'jazz', name: 'Flight Jazz', songs: ['jazz_across_the_morning_terrace', 'jazz_coffee_at_the_window_sill', 'jazz_gliding_at_daybreak', 'jazz_morning_on_the_terrace', 'jazz_over_the_morning_rim', 'jazz_paper_and_pour_over', 'jazz_sunday_on_the_veranda', 'jazz_terrace_at_seven', 'jazz_twelve_stories_up', 'jazz_window_seat']}
+  {id: 'jazz', name: 'Flight Jazz', songs: ['jazz_across_the_morning_terrace', 'jazz_coffee_at_the_window_sill', 'jazz_gliding_at_daybreak', 'jazz_morning_on_the_terrace', 'jazz_over_the_morning_rim', 'jazz_paper_and_pour_over', 'jazz_sunday_on_the_veranda', 'jazz_terrace_at_seven', 'jazz_twelve_stories_up', 'jazz_window_seat']},
+  {id: 'samba', name: 'Samba Skies', songs: ['samba_abraco_tropical', 'samba_ceu_de_anil', 'samba_ceu_sem_defeito', 'samba_entardecer_coral', 'samba_manha_de_seda', 'samba_palms_at_twilight', 'samba_rincao_de_luz', 'samba_salt_laced_breeze', 'samba_tarde_dourada', 'samba_tides_of_the_plaza']}
 ];
 let radio = null;
 const stationOf = id => STATIONS.find(x => x.id === id) || STATIONS[0];
