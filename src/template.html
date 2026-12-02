@@ -210,7 +210,10 @@ label.field{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
       <div class="card design">
         <div data-topic="bird" class="row between"><h2>Choose your Perchy</h2><button class="btn" id="custBtn" aria-expanded="false" aria-controls="custom">Customize</button></div>
         <div data-topic="bird" class="pickrow">
-          <label class="field" for="birdPick">Common variety<select id="birdPick"></select></label>
+          <label class="field" for="typePick">Bird type<select id="typePick"><option value="budgie">Budgie</option><option value="jay">Blue jay</option></select></label>
+        </div>
+        <div data-topic="bird" class="pickrow">
+          <label class="field" for="birdPick">Variety<select id="birdPick"></select></label>
           <label class="field" for="myPick">Your saved birds<select id="myPick"></select></label>
         </div>
         <div data-topic="bird" class="pickrow">
@@ -223,8 +226,8 @@ label.field{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
         <div data-topic="bird" class="row"><input type="text" id="flockName" maxlength="18" placeholder="Name this group" aria-label="Name this group of birds"><button class="btn" id="saveFlock">Save this group</button><button class="btn ghost" id="delFlock" hidden>Delete</button></div>
         <label class="field" data-topic="bird" for="actPick">Musical acts (puts the act on the branch)<select id="actPick"></select></label>
         <div data-topic="bird" class="row"><button class="btn ghost" id="actImport">Import acts file</button><input type="file" id="actFile" accept=".json,application/json" hidden></div>
-        <h3 data-topic="bird" class="picklabel">Cere colour (the band above the beak)</h3>
-        <div data-topic="bird" class="bgchips" id="cereChips">
+        <h3 data-topic="bird" data-budgie class="picklabel">Cere colour (the band above the beak)</h3>
+        <div data-topic="bird" data-budgie class="bgchips" id="cereChips">
           <button type="button" data-c="#5b86d8" style="background:#5b86d8" aria-label="Blue" title="Blue"></button>
           <button type="button" data-c="#b98f66" style="background:#b98f66" aria-label="Brown" title="Brown"></button>
           <button type="button" data-c="#d6a391" style="background:#d6a391" aria-label="Pink" title="Pink"></button>
@@ -237,16 +240,16 @@ label.field{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
             <label>Body<input type="color" data-k="body"></label>
             <label>Face<input type="color" data-k="face"></label>
             <label>Markings<input type="color" data-k="marks"></label>
-            <label>Cheek patch<input type="color" data-k="cheek"></label>
+            <label data-budgie>Cheek patch<input type="color" data-k="cheek"></label>
           </div>
           <div class="sliders">
-            <label class="field">Markings: faint to bold<input type="range" data-k="markAmt" min="0" max="1" step="0.02"></label>
+            <label class="field" data-budgie>Markings: faint to bold<input type="range" data-k="markAmt" min="0" max="1" step="0.02"></label>
             <label class="field">Size<input type="range" data-k="size" min="0.8" max="1.2" step="0.01"></label>
             <label class="field">Build: slim to plump<input type="range" data-k="build" min="0" max="1" step="0.02"></label>
             <label class="field">Fluffiness<input type="range" data-k="fluff" min="0" max="1" step="0.02"></label>
             <label class="field">Tail length<input type="range" data-k="tailLen" min="0.6" max="1.4" step="0.02"></label>
-            <label class="field">Head barring: young to older<input type="range" data-k="barStart" min="0" max="1" step="0.05"></label>
-            <label class="field">Forehead: slim to show bird<input type="range" data-k="cap" min="0" max="1" step="0.05"></label>
+            <label class="field" data-budgie>Head barring: young to older<input type="range" data-k="barStart" min="0" max="1" step="0.05"></label>
+            <label class="field" data-budgie>Forehead: slim to show bird<input type="range" data-k="cap" min="0" max="1" step="0.05"></label>
           </div>
           <div class="row"><input type="text" id="birdName" maxlength="18" placeholder="Name this bird" aria-label="Name this bird"><button class="btn" id="saveBird">Save as a new bird</button><button class="btn ghost" id="delBird" hidden>Delete</button></div>
         </div>
