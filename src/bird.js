@@ -1168,6 +1168,110 @@ const makeBird = () => {
   }
   let bgCol = '';
   const SCENE = {img: null, a: 0, t: 0};                         // a picture that fades in over the usual background, as a stage for a song
+  // ---- a window behind the bird: rain falls outside, beads on the glass and runs down it. All of it is drawn live, so it never loops ----
+  const RAIN = {on: false, amt: 0.5, a: 0, key: '', t0: 0, beads: [], run: [], str: [], acc: 0, racc: 0, G: null};
+  function rainBuild() {
+    const W = cw, H = ch_, ww = Math.round(Math.min(W * 0.86, H * 0.86)), wh = Math.round(Math.min(H * 0.66, ww * 1.5)), x0 = Math.round((W - ww) / 2), y0 = Math.round(H * 0.07), u = ww / 400, ft = 17 * u, bar = 10 * u;
+    const mk = (w, h) => { const c0 = document.createElement('canvas'); c0.width = Math.max(2, Math.round(w)); c0.height = Math.max(2, Math.round(h)); return c0; };
+    const soft = (c, col, blur, fn) => { c.save(); c.shadowColor = col; c.shadowBlur = blur; c.shadowOffsetX = 20000; c.fillStyle = '#000'; c.translate(-20000, 0); c.beginPath(); fn(c); c.fill(); c.restore(); };   // a shape with soft edges, as if out of focus
+    const blob = (c, x, y, a, col) => { const gr = c.createRadialGradient(x, y, 0, x, y, a); gr.addColorStop(0, 'rgba(' + col + ')'); gr.addColorStop(1, 'rgba(' + col.replace(/[\d.]+$/, '0') + ')'); c.fillStyle = gr; c.fillRect(x - a, y - a, 2 * a, 2 * a); };
+    RAIN.G = {x: x0, y: y0, w: ww, h: wh, u};
+    // the view outside, soft and far away: a grey sky, trees, a house with a lit window, a street lamp, wet ground
+    const ow = Math.round(ww / 2), oh = Math.round(wh / 2), o0 = mk(ow, oh), q = ow / 200, r = rng(11); let c = o0.getContext('2d');
+    let gr = c.createLinearGradient(0, 0, 0, oh); gr.addColorStop(0, '#cbd3d6'); gr.addColorStop(0.45, '#a9b5b7'); gr.addColorStop(0.72, '#84928d'); gr.addColorStop(1, '#56655d'); c.fillStyle = gr; c.fillRect(0, 0, ow, oh);
+    for (let i = 0; i < 22; i++) blob(c, r() * ow, r() * oh * 0.5, (30 + r() * 60) * q, r() < 0.5 ? '226,232,234,.16' : '120,132,138,.14');
+    for (let i = 0; i < 17; i++) { const x = (i / 16 + (r() - 0.5) * 0.05) * ow, y = (0.55 + (r() - 0.5) * 0.07) * oh, a = (15 + r() * 14) * q, b = (16 + r() * 22) * q; soft(c, 'rgba(112,132,124,.8)', 9 * q, k => k.ellipse(x, y, a, b, 0, 0, 7)); }
+    soft(c, 'rgba(92,96,104,.95)', 5 * q, k => k.rect(0.57 * ow, 0.5 * oh, 0.33 * ow, 0.3 * oh));
+    soft(c, 'rgba(66,64,72,.95)', 5 * q, k => { k.moveTo(0.52 * ow, 0.515 * oh); k.lineTo(0.735 * ow, 0.37 * oh); k.lineTo(0.95 * ow, 0.515 * oh); k.closePath(); });
+    blob(c, 0.675 * ow, 0.62 * oh, 34 * q, '255,204,128,.34'); soft(c, 'rgba(255,214,140,.97)', 3.5 * q, k => k.rect(0.64 * ow, 0.58 * oh, 0.07 * ow, 0.075 * oh));
+    soft(c, 'rgba(44,50,54,.8)', 2.5 * q, k => k.rect(0.2 * ow, 0.46 * oh, 2.4 * q, 0.4 * oh)); blob(c, 0.206 * ow, 0.45 * oh, 30 * q, '255,222,160,.5'); blob(c, 0.206 * ow, 0.45 * oh, 8 * q, '255,244,214,.95');
+    gr = c.createLinearGradient(0, 0.72 * oh, 0, oh); gr.addColorStop(0, 'rgba(64,82,70,0)'); gr.addColorStop(0.5, 'rgba(60,78,66,.85)'); gr.addColorStop(1, 'rgba(44,58,50,.95)'); c.fillStyle = gr; c.fillRect(0, 0.72 * oh, ow, oh);
+    blob(c, 0.206 * ow, 0.9 * oh, 26 * q, '255,222,160,.2'); blob(c, 0.675 * ow, 0.9 * oh, 22 * q, '255,204,128,.14');   // the lights again in the wet ground
+    for (let i = 0; i < 12; i++) { const x = r() * ow, y = (0.9 + r() * 0.12) * oh, a = (18 + r() * 20) * q; soft(c, 'rgba(46,66,54,.88)', 8 * q, k => k.ellipse(x, y, a, a * 0.8, 0, 0, 7)); }
+    RAIN.out = o0;
+    // a bough close to the window, which sways in the wind
+    const b0 = mk(ow, oh); c = b0.getContext('2d');
+    for (let i = 0; i < 18; i++) { const t = r(), x = (-0.04 + t * 0.5) * ow, y = (0.02 + t * 0.14 + (r() - 0.5) * 0.12) * oh, a = (10 + r() * 16) * q; soft(c, r() < 0.4 ? 'rgba(58,84,62,.85)' : 'rgba(38,58,46,.9)', 6 * q, k => k.ellipse(x, y, a * 1.3, a, 0.3, 0, 7)); }
+    RAIN.bough = b0;
+    // the room: a wall, and the window frame and sill, with the panes cut clear
+    const rm = mk(W / 2, H / 2); c = rm.getContext('2d'); c.scale(rm.width / W, rm.height / H);
+    const wb = bgCol ? mixc(hex(bgCol), [70, 62, 60], 0.3) : [174, 158, 140], rr = rng(5);
+    gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, css(mixc(wb, [255, 250, 240], 0.1))); gr.addColorStop(0.55, css(wb)); gr.addColorStop(1, css(mixc(wb, [30, 24, 30], 0.32))); c.fillStyle = gr; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 30; i++) { const col = mixc(wb, rr() < 0.5 ? [255, 246, 228] : [40, 32, 36], 0.4).map(Math.round).join(','); blob(c, rr() * W, rr() * H, (0.1 + rr() * 0.24) * Math.max(W, H), col + ',.1'); }
+    gr = c.createRadialGradient(W / 2, y0 + wh * 0.5, ww * 0.45, W / 2, y0 + wh * 0.5, Math.max(W, H) * 0.95); gr.addColorStop(0, 'rgba(24,18,24,0)'); gr.addColorStop(1, 'rgba(24,18,24,.5)'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
+    const X = x0 - ft, Y = y0 - ft, FW = ww + 2 * ft, FH = wh + 2 * ft, pw = (ww - bar) / 2, ph = (wh - bar) / 2, panes = [[x0, y0], [x0 + pw + bar, y0], [x0, y0 + ph + bar], [x0 + pw + bar, y0 + ph + bar]];
+    c.save(); c.shadowColor = 'rgba(20,14,18,.5)'; c.shadowBlur = 16 * u * rm.width / W; c.shadowOffsetY = 5 * u * rm.width / W; gr = c.createLinearGradient(X, Y, X + FW, Y + FH); gr.addColorStop(0, '#e2e0d8'); gr.addColorStop(1, '#c2c0ba'); c.fillStyle = gr; c.fillRect(X, Y, FW, FH); c.restore();
+    c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1.6 * u; c.strokeRect(X + u, Y + u, FW - 2 * u, FH - 2 * u); c.strokeStyle = 'rgba(70,66,70,.3)'; c.lineWidth = 1.2 * u; c.strokeRect(X + 5 * u, Y + 5 * u, FW - 10 * u, FH - 10 * u);
+    c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000'; for (const [px, py] of panes) c.fillRect(px, py, pw, ph); c.globalCompositeOperation = 'source-over';
+    for (const [px, py] of panes) {                           // the depth of the frame round each pane: shaded at the top and the left, lit along the bottom
+      gr = c.createLinearGradient(0, py, 0, py + 7 * u); gr.addColorStop(0, 'rgba(40,40,48,.42)'); gr.addColorStop(1, 'rgba(40,40,48,0)'); c.fillStyle = gr; c.fillRect(px, py, pw, 7 * u);
+      gr = c.createLinearGradient(px, 0, px + 5 * u, 0); gr.addColorStop(0, 'rgba(40,40,48,.3)'); gr.addColorStop(1, 'rgba(40,40,48,0)'); c.fillStyle = gr; c.fillRect(px, py, 5 * u, ph);
+      c.fillStyle = 'rgba(246,248,248,.55)'; c.fillRect(px, py + ph - 1.6 * u, pw, 1.6 * u);
+    }
+    const sx = X - 12 * u, sy = Y + FH, sw = FW + 24 * u, sh = 13 * u;
+    gr = c.createLinearGradient(0, sy + sh, 0, sy + sh + 22 * u); gr.addColorStop(0, 'rgba(20,14,18,.42)'); gr.addColorStop(1, 'rgba(20,14,18,0)'); c.fillStyle = gr; c.fillRect(sx + 6 * u, sy + sh, sw - 12 * u, 22 * u);
+    gr = c.createLinearGradient(0, sy, 0, sy + sh); gr.addColorStop(0, '#f0eee6'); gr.addColorStop(0.3, '#dcdad2'); gr.addColorStop(1, '#aeaba6'); c.fillStyle = gr; c.fillRect(sx, sy, sw, sh);
+    RAIN.room = rm;
+    // one bead of water: it turns the view upside down, so it is dark at the top and bright below, with a glint
+    const d0 = mk(64, 72); c = d0.getContext('2d'); gr = c.createLinearGradient(0, 4, 0, 68); gr.addColorStop(0, 'rgba(26,36,40,.66)'); gr.addColorStop(0.5, 'rgba(120,136,140,.3)'); gr.addColorStop(1, 'rgba(242,247,249,.9)');
+    c.fillStyle = gr; c.beginPath(); c.ellipse(32, 36, 27, 31, 0, 0, 7); c.fill(); c.strokeStyle = 'rgba(18,26,30,.4)'; c.lineWidth = 3; c.stroke(); c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.ellipse(22, 20, 7, 5, -0.5, 0, 7); c.fill();
+    RAIN.drop = d0;
+    const R = Math.random; RAIN.str = []; for (let i = 0; i < 280; i++) RAIN.str.push({x: R() * 1.3 - 0.15, y: R(), z: R()});
+    RAIN.beads = []; RAIN.run = []; for (let i = 0; i < 70 + 150 * RAIN.amt; i++) RAIN.beads.push({x: R() * ww, y: R() * wh, r: (0.9 + 2.4 * R() * R()) * u * 1.7, life: 4 + R() * 50});
+  }
+  function rainDraw() {
+    const now = performance.now() / 1000, dt = clamp(now - RAIN.t0, 0, 0.05); RAIN.t0 = now; RAIN.a = clamp(RAIN.a + (RAIN.on ? 1 : -1) * dt * 1.1, 0, 1); if (RAIN.a <= 0 || SCENE.a > 0.985) return;
+    const key = cw + 'x' + ch_ + bgCol; if (RAIN.key !== key) { RAIN.key = key; rainBuild(); }
+    const G = RAIN.G, u = G.u * 1.7, amt = RAIN.amt, k = 1 + 0.08 * zoomK, R = Math.random, fade = RAIN.a * RAIN.a * (3 - 2 * RAIN.a), beads = RAIN.beads, run = RAIN.run;
+    g.save(); g.setTransform(k, 0, 0, k, cw / 2 * (1 - k), ch_ * 0.45 * (1 - k)); g.globalAlpha = fade;
+    g.drawImage(RAIN.out, G.x, G.y, G.w, G.h);
+    g.beginPath(); g.rect(G.x, G.y, G.w, G.h); g.clip();
+    const gust = Math.sin(now * 0.8) + 0.5 * Math.sin(now * 1.9 + 1) + 0.3 * Math.sin(now * 3.1), m = 10 * u;
+    g.drawImage(RAIN.bough, G.x - m + gust * 2.4 * u * (0.5 + amt), G.y - m + Math.sin(now * 1.3) * 1.4 * u * (0.5 + amt), G.w + 2 * m, G.h + 2 * m);
+    g.fillStyle = 'rgba(190,201,206,' + (0.05 + 0.24 * amt).toFixed(3) + ')'; g.fillRect(G.x, G.y, G.w, G.h);          // heavier rain hides more of the view
+    // the rain itself, falling outside: three depths, leaning with the wind
+    const wind = 0.1 + 0.08 * Math.sin(now * 0.23) + 0.04 * Math.sin(now * 0.71) + 0.1 * amt, n = Math.round(22 + 250 * amt), S = RAIN.str; g.lineCap = 'round';
+    for (let b = 0; b < 3; b++) {
+      g.beginPath();
+      for (let i = b; i < n; i += 3) { const s = S[i], z = (b + s.z) / 3, len = (9 + 24 * z) * u, v = (420 + 600 * z) * u * (0.8 + 0.45 * amt) / G.h; s.y += v * dt; s.x += wind * v * dt * G.h / G.w;
+        if (s.y * G.h > G.h + len) { s.y = -R() * 0.2; s.x = R() * 1.3 - 0.25; }
+        const x = G.x + s.x * G.w, y = G.y + s.y * G.h; g.moveTo(x, y); g.lineTo(x - wind * len, y - len); }
+      g.strokeStyle = 'rgba(232,239,243,' + ((0.13 + 0.13 * b) * fade).toFixed(3) + ')'; g.lineWidth = (0.45 + 0.4 * b) * u; g.stroke();
+    }
+    { const gr = g.createLinearGradient(0, G.y + G.h * 0.35, 0, G.y + G.h); gr.addColorStop(0, 'rgba(216,224,228,0)'); gr.addColorStop(1, 'rgba(216,224,228,.17)'); g.fillStyle = gr; g.fillRect(G.x, G.y, G.w, G.h); }   // a little mist on the lower glass
+    // new drops land on the glass; one that lands on another joins it
+    RAIN.acc += dt * (2 + 12 * amt + 46 * amt * amt);
+    while (RAIN.acc >= 1) { RAIN.acc -= 1; const x = R() * G.w, y = R() * G.h, r = (0.9 + 2.3 * R() * R()) * u; let hit = null;
+      for (const b of beads) { const dx = b.x - x, dy = b.y - y, d = b.r + r; if (dx * dx + dy * dy < d * d * 0.8) { hit = b; break; } }
+      if (hit) { hit.r = Math.sqrt(hit.r * hit.r + r * r); hit.life = Math.max(hit.life, 8); } else beads.push({x, y, r, life: 22 + R() * 45, born: 0}); }
+    const max = 70 + 190 * amt; for (let i = 0, over = beads.length - max; i < over && i < beads.length; i++) if (beads[i].life > 1) beads[i].life = 1;
+    // now and then a heavy drop lets go and runs down, taking the drops in its way and leaving a trail
+    RAIN.racc += dt * (0.12 + 1.7 * amt);
+    for (let i = beads.length - 1; i >= 0; i--) { const b = beads[i]; if (b.r > (4.3 - 0.7 * amt) * u || (RAIN.racc >= 1 && b.r > 2 * u && b.y < G.h * 0.7 && R() < 0.2)) { if (RAIN.racc >= 1) RAIN.racc -= 1; beads.splice(i, 1); if (run.length < 26) run.push({x: b.x, y: b.y, r: Math.max(b.r, 2.6 * u), v: 0, vx: 0, pause: R() * 0.3, tr: [[b.x, b.y, now]], gone: 0, lay: 0}); } }
+    if (RAIN.racc > 2) RAIN.racc = 2;
+    for (let i = run.length - 1; i >= 0; i--) { const p = run[i];
+      if (!p.gone) {
+        if (p.pause > 0) { p.pause -= dt; p.v *= 1 - Math.min(1, 9 * dt); } else { const tv = clamp(50 + 85 * (p.r / u - 2), 40, 430) * u; p.v += (tv - p.v) * Math.min(1, 3 * dt); if (R() < dt * (1.3 - 0.25 * Math.min(4, p.r / u))) p.pause = 0.1 + R() * 0.6; }
+        p.vx += (R() - 0.5) * 520 * u * dt; p.vx *= 1 - Math.min(1, 5 * dt); const dy = p.v * dt; p.y += dy; p.x += p.vx * dt * Math.min(1, p.v / (60 * u)); p.r -= 0.22 * u * dt * (p.v > 5 * u ? 1 : 0); p.lay += dy;
+        const l = p.tr[p.tr.length - 1]; if (p.y - l[1] > 3 * u) p.tr.push([p.x, p.y, now]);
+        if (p.lay > 16 * u) { p.lay = -R() * 14 * u; beads.push({x: p.x + (R() - 0.5) * u, y: p.y - p.r * 1.3, r: (0.7 + 0.7 * R()) * u, life: 6 + R() * 14}); }
+        for (const b of beads) { const dx = b.x - p.x, dy2 = b.y - p.y, d = b.r + p.r; if (b.life > 0 && dy2 > -p.r && dx * dx + dy2 * dy2 < d * d) { p.r = Math.min(6.5 * u, Math.sqrt(p.r * p.r + 0.6 * b.r * b.r)); b.life = 0; } }
+        if (p.y > G.h + 8 * u) p.gone = 1; else if (p.r < 1.7 * u) { p.gone = 1; beads.push({x: p.x, y: p.y, r: p.r, life: 10 + R() * 20}); }
+      }
+      while (p.tr.length && now - p.tr[0][2] > 2.6) p.tr.shift();
+      if (p.gone && p.tr.length < 2) { run.splice(i, 1); continue; }
+      const t0 = p.tr[0]; if (t0 && (p.gone ? p.tr[p.tr.length - 1][1] : p.y) - t0[1] > 2 * u) {
+        const hy = p.gone ? p.tr[p.tr.length - 1][1] : p.y, gr = g.createLinearGradient(0, G.y + t0[1], 0, G.y + hy), age = clamp((now - p.tr[p.tr.length - 1][2]) / 2.6, 0, 1);
+        gr.addColorStop(0, 'rgba(230,238,242,0)'); gr.addColorStop(1, 'rgba(230,238,242,' + (0.3 * (p.gone ? 1 - age : 1)).toFixed(3) + ')');
+        g.beginPath(); g.moveTo(G.x + t0[0], G.y + t0[1]); for (let j = 1; j < p.tr.length; j++) g.lineTo(G.x + p.tr[j][0], G.y + p.tr[j][1]); if (!p.gone) g.lineTo(G.x + p.x, G.y + p.y);
+        g.strokeStyle = gr; g.lineWidth = Math.max(u, p.r * 0.85); g.lineJoin = 'round'; g.stroke();
+      }
+      if (!p.gone) g.drawImage(RAIN.drop, G.x + p.x - p.r, G.y + p.y - p.r * 1.7, 2 * p.r, 2.9 * p.r);
+    }
+    for (let i = beads.length - 1; i >= 0; i--) { const b = beads[i]; b.life -= dt; if (b.life <= 0) { beads.splice(i, 1); continue; } b.born = Math.min(1, (b.born == null ? 1 : b.born) + dt * 8);
+      const a = Math.min(1, b.life) * b.born; if (a < 1) g.globalAlpha = fade * a; g.drawImage(RAIN.drop, G.x + b.x - b.r, G.y + b.y - b.r * 1.1, 2 * b.r, 2.25 * b.r); if (a < 1) g.globalAlpha = fade; }
+    g.restore(); g.save(); g.setTransform(k, 0, 0, k, cw / 2 * (1 - k), ch_ * 0.45 * (1 - k)); g.globalAlpha = fade; g.drawImage(RAIN.room, 0, 0, cw, ch_); g.restore();
+  }
   function paintBg() {
     if (bgCol) {                                                // a chosen colour: the same soft out-of-focus look, in that colour
       const b = hex(bgCol), c0 = document.createElement('canvas'); c0.width = 120; c0.height = 120; const c = c0.getContext('2d'), r = rng(5), k = v => v.map(Math.round).join(',');
@@ -1247,6 +1351,7 @@ const makeBird = () => {
     const an = ch.angle.x * RAD, dpx = SHARED.dip * sc, cyB = cy + dpx; cy += dpx * (1 - clamp(FLY.y / 10, 0, 1));   // a perched bird rides the branch as it gives
     g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     if (overlay) g.clearRect(0, 0, cw, ch_); else { const bs = Math.max(cw, ch_) * (1.15 + 0.07 * zoomK); g.drawImage(bgC, (cw - bs) / 2, (ch_ - bs) / 2 + 0.02 * zoomK * ch_, bs, bs);   // the far background hardly changes as the camera comes nearer
+      if (RAIN.on || RAIN.a > 0) rainDraw();
       const im = SCENE.img; if (SCENE.a > 0.004 && im && im.complete && im.naturalWidth) {   // cover the stage, keeping the skyline and lights in view when the stage is wider than the picture
         const k = Math.max(cw / im.naturalWidth, ch_ / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k, e = SCENE.a * SCENE.a * (3 - 2 * SCENE.a);
         g.globalAlpha = e; g.drawImage(im, (cw - w) / 2, clamp(ch_ * 0.5 - h * 0.46, ch_ - h, 0), w, h); g.globalAlpha = 1; } }
@@ -1296,6 +1401,7 @@ const makeBird = () => {
     setSpec, getSpec: () => Object.assign({}, spec),
     setPlace(i, n) { slotI = i; slotN = Math.max(1, n); },
     setScene(src, on) { if (src && (!SCENE.img || SCENE.src !== src)) { SCENE.src = src; SCENE.img = new Image(); SCENE.img.src = src; } SCENE.t = on ? 1 : 0; },
+    setRain(on, amt) { RAIN.on = !!on; if (amt != null) RAIN.amt = clamp(+amt || 0, 0, 1); },
     setBg(c) { bgCol = /^#[0-9a-f]{6}$/i.test(c || '') ? c : ''; paintBg(); }, setAngle(a) { branchAngle = clamp(+a || 0, -30, 30); }, setLively(l) { lively = clamp(+l || 1, 0.4, 2); }, setNear(n) { near = clamp(+n || 0, 0, 1); zoomT = near; nextDrift = T + 10; }, setDrift(d) { drift = !!d; nextDrift = T + rr(6, 12); },
     setVisible(on) { visible = on; if (on && !raf && !manual) { last = 0; raf = requestAnimationFrame(frame); } },
     setAsleep(a) { if (a === asleep) return; asleep = a; act = null; queue = []; gq.length = 0; micro = null; freezeUntil = 0; if (a) { sleepSide = rnd() < 0.5 ? -1 : 1; sleptAt = T; tuckSide = rnd() < 0.5 ? 0 : 1; } else { setMood('relaxed', rr(8, 14)); look(true); gaze.yaw = rr(-10, 10); nextIdle = T + 1.2; queue.push(['shake']); nextBlink = T + 0.6; } },

@@ -933,6 +933,15 @@ for (const [label, act] of [['Spread wing', 'spread'], ['Stretch', 'stretch'], [
 if (st.spec) st.spec.cere = st.cere;
 Bird.init($('#stage'), {getEnv: voiceEnv, spec: st.spec || Object.assign({}, allBirds().find(b => b.id === st.bird) || Bird.PRESETS[0], {cere: st.cere}), angle: st.angle, lively: st.lively, near: st.near, drift: st.drift !== false});
 setBg(st.bg || '');
+// a window behind the bird with rain outside: on or off, and how hard it rains
+function setRoom(room, amt) {
+  st.room = room === 'rain' ? 'rain' : ''; if (amt != null) st.rainAmt = Math.max(0, Math.min(1, +amt || 0)); if (st.rainAmt == null) st.rainAmt = 0.5; save(); const on = !!st.room; Bird.setRain(on, st.rainAmt);
+  document.querySelectorAll('#roomRow button').forEach(b => b.classList.toggle('on', (b.dataset.room || '') === st.room)); $('#rainAmtBox').hidden = !on; $('#rainAmt').value = st.rainAmt; $('#bgLbl').textContent = on ? 'Wall colour' : 'Background colour';
+  const fb = $('#rainBtn'), fs = $('#rainFs'); if (fb) { fb.textContent = on ? '🌧 Rain on' : '🌧 Rainy window'; fb.setAttribute('aria-pressed', on); fb.parentNode.classList.toggle('on', on); fs.hidden = !on; fs.value = st.rainAmt; }
+}
+document.querySelectorAll('#roomRow button').forEach(b => { b.onclick = () => setRoom(b.dataset.room || ''); });
+$('#rainAmt').oninput = e => setRoom('rain', e.target.value);
+setRoom(st.room || '');
 fillControls(Bird.getSpec()); renderBirds();
 
 // ---------- up to three birds ----------
@@ -1332,6 +1341,11 @@ $('#songBtn').onclick = playSong;
   for (const ev of ['pointerdown', 'touchstart', 'mousedown']) radioMenu.addEventListener(ev, e => e.stopPropagation());
   row3.append(rb, rs, rk); wrap.insertBefore(row3, menu); wrap.insertBefore(radioMenu, menu); radioBtns();
   document.addEventListener('pointerdown', e => { if (!wrap.contains(e.target)) radioMenu.hidden = true; }, true);
+  // the rainy window, on the screen under the radio: on and off, and a slider for how hard it rains
+  const row4 = document.createElement('div'), rnb = mk('🌧 Rainy window', 'shuf', () => setRoom(st.room ? '' : 'rain')), rnf = document.createElement('input'); row4.className = 'row rainrow';
+  rnb.id = 'rainBtn'; rnf.id = 'rainFs'; rnf.type = 'range'; rnf.min = 0; rnf.max = 1; rnf.step = 0.05; rnf.hidden = true; rnf.setAttribute('aria-label', 'Rain: drizzle to downpour'); rnf.oninput = () => setRoom('rain', rnf.value);
+  for (const ev of ['pointerdown', 'touchstart', 'mousedown']) rnf.addEventListener(ev, e => e.stopPropagation());
+  row4.append(rnb, rnf); wrap.insertBefore(row4, menu); setRoom(st.room || '');
   function fillMenu() { menu.innerHTML = ''; for (const [id, name] of shownSongs()) menu.append(mk(name, id === st.song ? 'cur' : '', () => { menu.hidden = true; shuf = null; if (song) stopSong(); st.song = id; $('#songPick').value = id; save(); playSong(0); })); }
   fillMenu();
   let hold = 0, held = false; const stop = e => { e.stopPropagation(); };
