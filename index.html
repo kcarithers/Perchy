@@ -210,7 +210,7 @@ label.field{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
       <div class="card design">
         <div data-topic="bird" class="row between"><h2>Choose your Perchy</h2><button class="btn" id="custBtn" aria-expanded="false" aria-controls="custom">Customize</button></div>
         <div data-topic="bird" class="pickrow">
-          <label class="field" for="typePick">Bird type<select id="typePick"><option value="budgie">Budgie</option><option value="jay">Blue jay</option><option value="too">Cockatoo</option><option value="tiel">Cockatiel</option><option value="love">Lovebird</option><option value="agrey">African grey</option><option value="conure">Conure</option><option value="canary">Canary</option><option value="macaw">Macaw</option><option value="caique">Caique</option><option value="lori">Rainbow lorikeet</option></select></label>
+          <label class="field" for="typePick">Bird type<select id="typePick"><option value="budgie">Budgie</option><option value="jay">Blue jay</option><option value="too">Cockatoo</option><option value="tiel">Cockatiel</option><option value="love">Lovebird</option><option value="agrey">African grey</option><option value="conure">Conure</option><option value="canary">Canary</option><option value="macaw">Macaw</option><option value="caique">Caique</option><option value="lori">Rainbow lorikeet</option><option value="potoo">Potoo</option></select></label>
         </div>
         <div data-topic="bird" class="pickrow">
           <label class="field" for="birdPick">Variety<select id="birdPick"></select></label>
@@ -390,6 +390,7 @@ const makeBird = () => {
     {id: 'canary', type: 'canary', name: 'Yellow', body: '#f6da3c', face: '#f8de44', marks: '#1d1d24', cheek: '#f8de44', cere: '#eecebc', size: 0.86, build: 0.5, fluff: 0.3, tailLen: 1, barStart: 0, markAmt: 0},
     {id: 'macaw', type: 'macaw', name: 'Blue and gold', body: '#2f86d6', face: '#f6f4f0', marks: '#1d1d24', cheek: '#f6ba20', cere: '#eeece8', size: 1.02, build: 0.5, fluff: 0.15, tailLen: 1, barStart: 0, markAmt: 0},
     {id: 'caique', type: 'caique', name: 'Black-headed', body: '#3fa650', face: '#f4b43c', marks: '#1d1d24', cheek: '#ee8a2c', cere: '#48464a', size: 0.92, build: 0.55, fluff: 0.25, tailLen: 1, barStart: 0, markAmt: 0},
+    {id: 'potoo', type: 'potoo', name: 'Common potoo', body: '#857869', face: '#c2b5a2', marks: '#1d1d24', cheek: '#c2b5a2', cere: '#5a5048', size: 1, build: 0.4, fluff: 0.2, tailLen: 1, barStart: 0, markAmt: 0},
     {id: 'lori', type: 'lori', name: 'Rainbow', body: '#3cae4a', face: '#3c50c4', marks: '#1d1d24', cheek: '#f0602a', cere: '#5c525c', size: 0.98, build: 0.42, fluff: 0.15, tailLen: 1, barStart: 0, markAmt: 0}
   ].map(p => Object.assign({}, DEFAULT, p));
   let spec = Object.assign({}, PRESETS[0]), JAY = false, TOO = false, TIEL = false, G = null, BKZ = 1;
@@ -479,12 +480,12 @@ const makeBird = () => {
     const yel = hex(s.cheek), wash = mixc(body, yel, 0.22);
     const gdk = mixc(body, [40, 42, 50], 0.3), cyel = mixc(face, [246, 226, 90], 0.3);
     let gdefs = null;
-    if (G) { const C = G.cols(body, face, yel), BL = G.blades(body); for (const k of ['belly', 'mantle', 'face', 'cheek', 'bar', 'hbar', 'scallop']) if (!C[k]) C[k] = C[k === 'belly' || k === 'face' || k === 'cheek' ? 'body' : 'mantle'] || C.body;
+    if (G) { const C = G.cols(body, face, yel), BL = G.blades(body, face); for (const k of ['belly', 'mantle', 'face', 'cheek', 'bar', 'hbar', 'scallop']) if (!C[k]) C[k] = C[k === 'belly' || k === 'face' || k === 'cheek' ? 'body' : 'mantle'] || C.body;
       gdefs = []; for (const k in C) { const v = Array.isArray(C[k]) ? {c: C[k]} : C[k]; gdefs.push([k, v.p || 'feather', 40, 50, v.c, v.dark ? {dark: v.dark} : v.soft ? {soft: 1} : {}], [k + 'U', 'disc', 24, 24, mixc(v.dark ? mixc(v.c, v.dark, 0.3) : v.c, [0, 0, 0], 0.03), {hard: 0.25}]); }
       const bl = Array.isArray(C.belly) ? C.belly : C.belly.c;
       gdefs.push(['down', 'disc', 24, 24, mixc(bl, [250, 252, 255], 0.55), {hard: 0.12}], ['spot', 'disc', 20, 20, [40, 40, 46], {hard: 0.5}], ['cere', 'disc', 20, 20, G.cere, {hard: 0.5}], ['beak', 'disc', 20, 20, G.beakU, {hard: 0.35}], ['beak2', 'disc', 20, 20, G.beakL, {hard: 0.35}],
         ['mouth', 'disc', 20, 20, [58, 30, 30], {hard: 0.5}], ['nostril', 'disc', 12, 12, [60, 56, 58], {hard: 0.3}],
-        ['tail', 'blade', 30, 150, BL.tail[0], {edge: BL.tail[1]}], ['prim', 'blade', 26, 120, BL.prim[0], {edge: BL.prim[1]}], ['second', 'blade', 30, 80, BL.second[0], {edge: BL.second[1]}]); }
+        ['tail', 'blade', 30, 150, BL.tail[0], Object.assign({edge: BL.tail[1]}, BL.tail[2])], ['prim', 'blade', 26, 120, BL.prim[0], Object.assign({edge: BL.prim[1]}, BL.prim[2])], ['second', 'blade', 30, 80, BL.second[0], Object.assign({edge: BL.second[1]}, BL.second[2])]); }
     const defs = gdefs || (TIEL ? [
       ['body', 'feather', 44, 58, body, {}], ['belly', 'feather', 44, 58, mixc(body, [255, 255, 255], 0.1), {}], ['face', 'feather', 30, 38, face, {soft: 1}],
       ['bodyU', 'disc', 24, 24, mixc(body, [0, 0, 0], 0.05), {hard: 0.25}], ['faceU', 'disc', 24, 24, mixc(face, body, 0.3), {hard: 0.25}], ['down', 'disc', 24, 24, mixc(body, [250, 252, 255], 0.6), {hard: 0.12}],
@@ -615,7 +616,18 @@ const makeBird = () => {
       body: (t, cs, back, r) => back ? 'mantle' : cs > 0.12 ? (t > 0.62 ? (r() < 0.25 ? 'yel' : 'cheek') : t > 0.34 ? 'belly' : r() < 0.5 ? 'yg' : 'body') : 'body',
       neck: (y, cl, r) => cl < -0.2 ? (y > 88 ? 'collar' : 'body') : y > 91 ? 'face' : r() < 0.25 ? 'yel' : 'cheek',
       head: (p, r) => p[2] < -7 && p[1] < 3 ? 'collar' : r() < 0.3 ? 'streak' : 'face',
-      wing: (k, u, r) => r() < 0.3 ? 'body' : 'mantle'}
+      wing: (k, u, r) => r() < 0.3 ? 'body' : 'mantle'}    ,
+    // a potoo: a night bird that sits bolt upright like a broken branch. A broad flat head with no neck to speak of, enormous yellow eyes, bark-patterned
+    // grey-brown feathers, a long barred tail, and a mouth as wide as its head
+    potoo: {wide: 1, prof: pr(8.5, 16.5, 20.5, 22.8, 23.4, 22.4, 20.8, 19, 17.4), HS: 1.16, BK: 1, BKX: 1, NKW: 1.16, hx: 1.2, hy: 0.84, hz: 1.02, eyeR: 4.9, skin: [70, 60, 50], skinD: [36, 30, 26], iris: ['#4a3a08', '#f4cc20', '#eab616', '#a2720c'], foot: FT_G,
+      beakU: [58, 50, 44], beakT: [58, 50, 44], beakL: [70, 60, 52], cere: [70, 60, 52], tail: tails(92, 90, 86, 80, 6.4), tailW: 11,
+      cols: (b, f) => ({body: {c: mixc(b, f, 0.55), p: 'bar', dark: mixc(b, K3, 0.6)}, mott: {c: f, p: 'scallop', dark: mixc(b, K3, 0.4)}, pale: mixc(f, W3, 0.12), dk: mixc(b, K3, 0.45), mantle: {c: mixc(b, f, 0.3), p: 'scallop', dark: mixc(b, K3, 0.62)},
+        belly: {c: mixc(f, W3, 0.18), p: 'bar', dark: mixc(b, K3, 0.4)}, face: {c: mixc(b, f, 0.6), p: 'bar', dark: mixc(b, K3, 0.5)}}),
+      blades: (b, f) => ({tail: [mixc(mixc(b, f, 0.4), [150, 120, 90], 0.25), mixc(b, K3, 0.3), {bars: 8, dark: mixc(b, K3, 0.7)}], prim: [mixc(b, K3, 0.4), mixc(b, f, 0.3), {bars: 6, dark: mixc(b, K3, 0.75)}], second: [mixc(b, K3, 0.25), mixc(b, f, 0.5), {bars: 5, dark: mixc(b, K3, 0.7)}]}),
+      body: (t, cs, back, r) => { const x = r() + 0.22 * noise(t * 34, cs * 6) - (back ? 0.15 : cs > 0.2 ? -0.12 : 0); return x < 0.16 ? 'dk' : x < 0.5 ? 'mott' : x < 0.86 ? (cs > 0.2 ? 'belly' : 'body') : 'pale'; },
+      neck: (y, cl, r) => { const x = r(); return x < 0.14 ? 'dk' : x < 0.5 ? 'mott' : x < 0.88 ? 'body' : 'pale'; },
+      head: (p, r) => { const x = r() + 0.2 * noise(p[0] * 0.6, p[2] * 0.6); return x < 0.14 ? 'dk' : x < 0.48 ? 'mott' : x < 0.9 ? 'face' : 'pale'; },
+      wing: (k, u, r) => { const x = r(); return x < 0.22 ? 'dk' : x < 0.62 ? 'mantle' : x < 0.9 ? 'mott' : 'pale'; }}
   };
   function prof(t, build) {
     let i = 0; while (i < PROF.length - 2 && t > PROF[i + 1][0]) i++;
@@ -735,7 +747,8 @@ const makeBird = () => {
         const ps = o0 + (i + (r() - 0.5) * 0.35) * 2 * PI / n, cp = Math.cos(ps), tj = th + (r() - 0.5) * 0.008 + 0.03 * noise(ps * 4.3 + ring * 1.7, ring * 0.37) * sstep(0.9, 1.15, th), deg = tj / RAD;
         const lim = barLim(cp, ps);
         const f = headFrame(tj, ps, 0); if (f.p[1] < -18.5 && f.p[2] < 3) continue;              // buried in the neck
-        if (Math.abs(f.p[0]) < 4.4 * BKX && f.p[1] > BCY - (G && G.cone ? 5.2 : 9.6) * BK && f.p[1] < BCY + 0.5 * BK && f.p[2] > 8) continue;      // the beak's own ground: no feathers across it or in the mouth
+        if (G && G.wide) { const hd = headDir(tj, ps); if (hd[2] > 0.1 && hd[1] < YR + 0.02 && hd[1] > YR - 0.24) continue; }
+        else if (Math.abs(f.p[0]) < 4.4 * BKX && f.p[1] > BCY - (G && G.cone ? 5.2 : 9.6) * BK && f.p[1] < BCY + 0.5 * BK && f.p[2] > 8) continue;      // the beak's own ground: no feathers across it or in the mouth
         let mat = 'face', l = l0, w = l0 * 0.86;
         if (deg > lim) { if (cp < -0.8) { mat = 'face'; l = 6; w = 5; } else mat = 'bar'; }
         const ap = Math.abs(((ps % (2 * PI)) + 3 * PI) % (2 * PI) - PI) / RAD;                 // 0 = up ... 180 = down
@@ -771,6 +784,7 @@ const makeBird = () => {
     for (let th = 14 * RAD; th < 176 * RAD; th += 0.2) for (let i = 0, n = Math.max(5, Math.round(2 * PI * Math.sin(th) * 17 / 3.6)); i < n; i++) {
       const ps = (i + 0.5 * (Math.round(th * 5) % 2)) * 2 * PI / n, cp = Math.cos(ps), f = headFrame(th, ps, -1.3);
       if (f.p[1] < -18.5 && f.p[2] < 3) continue;
+      if (G && G.wide) { const hd = headDir(th, ps); if (hd[2] > 0.1 && hd[1] < YR + 0.02 && hd[1] > YR - 0.24) continue; }
       const blue = JAY && th / RAD > barLim(cp, ps); add(1, f, 8, 8, G ? G.head(f.p, () => 0.9) + 'U' : blue ? 'bodyU' : 'faceU', {kind: 1, anchor: 0.5, lift: 0, fl: 0.7, bias: -2.5, hu: 1});
     }
     if (TOO) {                                                    // a cockatoo's crest: long narrow yellow plumes rooted from the forehead to the crown. Each is three lengths, every one bent a little further
@@ -816,7 +830,7 @@ const makeBird = () => {
   sp('hyaw', 21, 0.88); sp('hpitch', 20, 0.88); sp('hroll', 17, 0.85); sp('hx', 15, 0.75); sp('hy', 15, 0.7); sp('hz', 14, 0.8);
   sp('jaw', 42, 1); sp('lid', 55, 1, 1); sp('fluff', 3.2, 1, 1); sp('ruffle', 9, 1); sp('throat', 30, 0.9);
   sp('tpitch', 10, 0.42); sp('tyaw', 10, 0.4); sp('tfan', 8, 0.8); sp('wingR', 6.5, 0.85); sp('wingL', 6.5, 0.85); sp('spR', 5.2, 0.88); sp('spL', 5.2, 0.88); sp('dim', 1.4, 1, 1); sp('angle', 5, 1); sp('bx', 8, 0.85); sp('crest', 4.5, 1); sp('fore', 7, 0.8); sp('zoom', 1.5, 1);
-  let singFn = null, singNow = 0;                                // a song's own singing level for this bird (0 to 1), when it performs with its everyday moves
+  let singFn = null, singNow = 0, singX = null, singTilt = 0;                                // a song's own singing level for this bird (0 to 1), when it performs with its everyday moves
   let held = false, T = 0, asleep = true, getEnv = () => 0, lively = 1, branchAngle = 0;
   const TOUCH_YAW = 85, TOUCH_PITCH = 40;
   const gaze = {yaw: 0, pitch: 0, roll: 0, ext: 0};
@@ -904,7 +918,7 @@ const makeBird = () => {
         const q = a.cue ? a.cue() : null;
         if (q) {
           if (q.look != null) { gaze.yaw = q.look; gaze.pitch = 0; nextLook = T + 1; }
-          if (q.sing > 0.03) { const s = q.sing; o.jaw = Math.max(o.jaw, (0.28 + 1.75 * s) * pf.jaw); o.throat = s; o.hpitch -= 9 * s + 15 * s * s + 12 * (q.hold || 0); o.hy += 2 * s + 1.5 * (q.hold || 0); o.tpitch += 4 * s; o.lidAdd = Math.max(o.lidAdd, 0.32 * s); o.fluffAdd += 0.22 * (q.hold || 0); }   // singing with the whole body: beak, throat, lifted head, chest filling on held notes
+          if (q.on || q.sing > 0.01) { const s = q.sing, h = q.hold || 0; o.jaw = Math.max(o.jaw, 2.3 * s); o.throat = q.thr || 0; o.hpitch -= 2 + 3 * h; o.hroll += (q.sd || 1) * 2.5 * h; o.hy += 0.5 * s + 0.6 * h; o.lidAdd = Math.max(o.lidAdd, 0.2 * h); o.fluffAdd += 0.1 * h; }   // singing with the whole body: beak, throat, lifted head, chest filling on held notes
           if (q.solo) { o.bpitch += 8; o.hz += 2.5; o.by += 1.2; o.fluffAdd += 0.12; }                        // the soloist steps up: leans out toward the room
           if (q.mv === 'freeze') { o.hy += 2.4; o.spR = o.spL = 0.45; o.tfan = 0.8; o.crest = 1; o.lid = 0; return; }
         }
@@ -1009,7 +1023,7 @@ const makeBird = () => {
   function start(name, arg) { const A = ACTS[name]; if (!A) return; if (act && ACTS[act.name].end) ACTS[act.name].end(); act = Object.assign({name, t0: T}, A.make(arg)); lastAct = name; }
   function update(dt) {
     T += dt;
-    singNow = singFn ? clamp(singFn() || 0, 0, 1) : 0; const env = Math.min(1, Math.max(getEnv(), singNow * 0.5) * 1.3), speaking = env > 0.06, L = lively, c = ch;
+    { const sv = singFn ? singFn() : 0; singX = sv && typeof sv === 'object' ? sv : null; singNow = clamp((singX ? singX.open : sv) || 0, 0, 1); } const env = Math.min(1, getEnv() * 1.3), speaking = env > 0.06, L = lively, c = ch;
     if (!asleep && !held && !act && T > moodUntil) setMood(pickW(MOODS[mood].next, null, k => LIVELY_MOODS[k] ? lively : k === 'sleepy' ? 1 / (lively * lively) : 1));
     const MD = MOODS[mood], idle = !asleep && !held && T > stillUntil;
     // now and then the bird comes up close to the camera for a look, stays a while, and backs away again, as one does in a real video
@@ -1039,7 +1053,8 @@ const makeBird = () => {
     if (o.hold) { hyaw = lerp(hyaw, o.hyawL + o.hyaw, o.hold); hpitch = lerp(hpitch, o.hpitchL, o.hold); hroll = lerp(hroll, o.hrollL, o.hold); }
     let fluff = spec.fluff + o.fluffAdd + (T < fluffHoldUntil ? fluffHold : 0) - (T < sleekUntil ? 0.3 : 0) - o.sleek, lid = Math.max(o.lid, T < blinkUntil ? 1 : 0, o.lidAdd);
     if (speaking) { o.jaw = Math.max(o.jaw, env * 0.75); hpitch -= 7 * env; o.hy += 1.6 * env; o.by -= 0.8 * env; o.tpitch += 6 * env; o.throat = env; }
-    if (singNow > 0.03) { const s = singNow; o.jaw = Math.max(o.jaw, 0.25 + 1.6 * s); hpitch -= 6 * s + 12 * s * s; o.hy += 1.2 * s; o.throat = Math.max(o.throat || 0, s); o.lidAdd = Math.max(o.lidAdd, 0.3 * s); }   // singing: the beak well open, the head lifting on the big notes
+    if (singX) { const s = singNow, tl = clamp(singX.tilt || 0, 0, 1); singTilt += (tl - singTilt) * 0.08; o.jaw = Math.max(o.jaw, 2.3 * s); hpitch -= 2 + 3 * singTilt; hroll += (singX.side || 1) * 2.5 * singTilt; o.hy += 0.5 * s + 0.6 * singTilt; o.throat = Math.max(o.throat || 0, clamp(singX.throat || 0, 0, 0.25)); o.lidAdd = Math.max(o.lidAdd, 0.2 * singTilt); }   // singing a song: quick, small beak movements that follow the syllables, the throat feathers stirring, and the head tipping up and a little aside on the high and the long notes, all laid over whatever move the bird is doing
+    else { singTilt *= 0.9; if (singNow > 0.03) { const s = singNow; o.jaw = Math.max(o.jaw, 0.25 + 1.6 * s); hpitch -= 6 * s + 12 * s * s; o.hy += 1.2 * s; o.throat = Math.max(o.throat || 0, s); o.lidAdd = Math.max(o.lidAdd, 0.3 * s); } }
     // the head stays put in space while the body sways and bumps under it
     o.hx += clamp(95 * Math.sin((c.broll.x - branchAngle * 0.12) * RAD) * 0.6, -8, 8); o.hy -= clamp(0.045 * c.by.v, -2.5, 2.5);
     o.tyaw -= 1.1 * (c.broll.x - branchAngle * 0.12);             // and the tail swings out against a lean
@@ -1110,7 +1125,7 @@ const makeBird = () => {
     const hp = [HC[0] + HPIV[0], HC[1] + HPIV[1], HC[2] + HPIV[2]];
     child(1, hl, hp, hoff); const hm = M[1], hcW = app(hm.m, HC); hm.t[0] += s * hcW[0]; hm.t[1] += s * hcW[1]; hm.t[2] += s * hcW[2];   // head feathers are stored relative to the head's centre
     // jaw: hangs from a hinge behind the beak
-    const jl = rot(0, c.jaw.x * 13, 0, tmpB), hinge = [0, -7.4 * HS, 5 * HS], jh = app(jl, hinge), jt = [hinge[0] - jh[0], hinge[1] - jh[1], hinge[2] - jh[2]], jw = app(hm.m, jt);
+    const jl = rot(0, c.jaw.x * (G && G.wide ? 21 : 13), 0, tmpB), hinge = G && G.wide ? [0, -3.4 * HS, 1.5 * HS] : [0, -7.4 * HS, 5 * HS], jh = app(jl, hinge), jt = [hinge[0] - jh[0], hinge[1] - jh[1], hinge[2] - jh[2]], jw = app(hm.m, jt);
     mul(hm.m, jl, M[2].m); M[2].t[0] = hm.t[0] + s * jw[0]; M[2].t[1] = hm.t[1] + s * jw[1]; M[2].t[2] = hm.t[2] + s * jw[2];
     for (let k = 0; k <= NL; k++) {                               // the neck: a run of in-between poses from the shoulders (0) to the skull (1)
       const w = k / NL, u = 1 - w;
@@ -1245,6 +1260,24 @@ const makeBird = () => {
     });
     return out;
   })();
+  // A potoo's mouth is nothing like a parrot's beak: a slit running right round the front of its broad head from below one eye to below the other, with only a
+  // small hooked nail of bill at the middle. The upper lip is part of the skull; the lower lip is the rim of a wide jaw that drops away like a frog's, showing a cavern of pink.
+  let MESHP = null; const YR = -0.15, SPAN = 82 * RAD;
+  function potooMesh() {
+    const out = [], P = [0, -0.12, 0.9928], U = [0, 0.9928, 0.12], body = hex(spec.body), face = hex(spec.face), dark = mixc(body, K3, 0.6), horn = [58, 50, 44];
+    const at = (a, yk, off) => { const d = norm([Math.sin(a), yk, Math.cos(a)]), th = Math.acos(clamp(d[1] * P[1] + d[2] * P[2], -1, 1)), ps = Math.atan2(d[0], d[1] * U[1] + d[2] * U[2]); return [headPt(th, ps, off), d]; };
+    const grid = (bone, nu, nv, fn, cf, extra) => { const v = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) v.push(fn(i / nu, j / nv)); out.push(Object.assign({bone, col: null, nu, nv, v, w: new Float32Array(v.length * 4), cf}, extra)); };
+    const tipK = a => Math.exp(-a * a / 0.045), bark = (u, q, k) => mixc(mixc(mixc(face, body, 0.5 + 0.35 * noise(u * 13, q * 2.2)), dark, clamp(0.22 + 0.3 * noise(u * 9 + 2, q * 3 + 1), 0, 1) * 0.55), horn, k);
+    // the back of the mouth, seen only when the jaw drops
+    grid(1, 40, 6, (u, q) => { const a = (2 * u - 1) * SPAN * 0.97, [p, d] = at(a, lerp(YR + 0.02, YR - 0.3, q), -2.6); return [p[0], p[1], p[2], d[0], d[1] + 0.5, d[2]]; }, (u, q) => mixc([226, 150, 150], [120, 44, 60], clamp(0.25 + 1.1 * q - 0.6 * Math.abs(2 * u - 1), 0, 1)), {inner: 1});
+    // the floor of the mouth and the tongue, riding on the jaw
+    grid(2, 40, 6, (u, q) => { const a = (2 * u - 1) * SPAN * 0.95, [p] = at(a, YR - 0.03, 0.4), k = 1 - q; return [p[0] * (1 - 0.8 * q), p[1] - 3.2 * Math.sin(PI * q * 0.8), lerp(p[2], 1, q * 0.85), 0, 1, 0.25]; }, (u, q) => mixc([238, 170, 168], [150, 62, 78], clamp(0.2 + q * 0.9, 0, 1)), {inner: 1});
+    // the lower lip and chin: the front of the jaw
+    grid(2, 44, 7, (u, q) => { const a = (2 * u - 1) * SPAN, k = tipK(a), [p, d] = at(a, lerp(YR - 0.012, YR - 0.27, q), lerp(1.0, 0.1, q) + 0.8 * k * (1 - q)); return [p[0], p[1], p[2], d[0], d[1] - 0.25 * (1 - q), d[2]]; }, (u, q) => q < 0.14 ? mixc(bark(u, q, 0), [40, 32, 28], 0.6) : bark(u, q, 0));
+    // the upper lip, with the little hooked bill at its middle
+    grid(1, 44, 7, (u, q) => { const a = (2 * u - 1) * SPAN, k = tipK(a), [p, d] = at(a, lerp(YR, YR + 0.12, q), lerp(1.5, 0.1, q) + 3.4 * k * (1 - q) * (1 - q)); return [p[0], p[1] - 2.6 * k * (1 - q) * (1 - q), p[2], d[0], d[1] + 0.25 * (1 - q), d[2]]; }, (u, q) => { const k = tipK((2 * u - 1) * SPAN) * (1 - 0.5 * q); return q < 0.14 ? mixc(bark(u, q, k), [34, 28, 24], 0.65) : bark(u, q, k); });
+    return out;
+  }
   const MESHJ = (() => {                                        // a jay's bill: straight, stout and black, the upper half overlapping the lower
     const out = [];
     function grid(bone, col, nu, nv, fn) { const v = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) v.push(fn(i / nu, j / nv)); out.push({bone, col, nu, nv, v, w: new Float32Array(v.length * 4), jay: 1}); }
@@ -1375,9 +1408,9 @@ const makeBird = () => {
   }
   const quads = []; let UA = 0, UC = 1, US = 0; const UH = [3.4, 13.0], upr = (y, z) => { const dy = y - UH[0], dz = z - UH[1]; return [UH[0] + dy * UC + dz * US, UH[1] - dy * US + dz * UC]; };
   function drawBeak() {
-    const s = spec.size, ss = s * sc * pz1(M[1].t[2]), HX = LX, HY = LY, HZ = LZ + 1, hl = Math.hypot(HX, HY, HZ), STR = JAY || !!(G && G.cone), MC = G ? mixc(G.beakL, [20, 16, 16], 0.3) : TOO ? [44, 44, 50] : TIEL ? [92, 92, 98] : [138, 124, 62], cere = G ? G.cere : TOO ? [84, 84, 92] : TIEL ? [158, 156, 160] : hex(spec.cere);   // a cockatoo's cere is dark like its beak, whatever cere colour was chosen for a budgie
-    quads.length = 0; UA = clamp(ch.jaw.x * 5 + 19 * sstep(0.9, 2.3, ch.jaw.x), 0, 33) * RAD; UC = Math.cos(UA); US = Math.sin(UA);   // a little for a chirp, a lot for a yawn
-    for (const ms of STR ? MESHJ : MESH) {
+    const s = spec.size, ss = s * sc * pz1(M[1].t[2]), HX = LX, HY = LY, HZ = LZ + 1, hl = Math.hypot(HX, HY, HZ), STR = JAY || !!(G && (G.cone || G.wide)), WIDE = !!(G && G.wide), MC = G ? mixc(G.beakL, [20, 16, 16], 0.3) : TOO ? [44, 44, 50] : TIEL ? [92, 92, 98] : [138, 124, 62], cere = G ? G.cere : TOO ? [84, 84, 92] : TIEL ? [158, 156, 160] : hex(spec.cere);   // a cockatoo's cere is dark like its beak, whatever cere colour was chosen for a budgie
+    quads.length = 0; UA = WIDE ? 0 : clamp(ch.jaw.x * 5 + 19 * sstep(0.9, 2.3, ch.jaw.x), 0, 33) * RAD; UC = Math.cos(UA); US = Math.sin(UA);   // a little for a chirp, a lot for a yawn
+    for (const ms of WIDE ? MESHP : STR ? MESHJ : MESH) { if (ms.inner && ch.jaw.x < 0.03) continue;
       const b = M[ms.bone], m = b.m, w = ms.w, col = ms.col || cere, up1 = ms.bone === 1;       // the cere is part of the upper beak: both swing up and out together on a hinge at the forehead when the beak opens
       for (let i = 0; i < ms.v.length; i++) { let v = ms.v[i]; if (up1 && UA) { const q = upr(v[1], v[2]), n = [v[4] * UC + v[5] * US, -v[4] * US + v[5] * UC]; v = [v[0], q[0], q[1], v[3], n[0], n[1]]; } const x = v[0] * BKX * HS, y = (BCY + (v[1] - BCY) * BK) * HS, z = (BCZ + (v[2] - BCZ) * (ms.jay ? BKZ : BK)) * HS;
         { const zr = m[6] * x + m[7] * y + m[8] * z, Z = b.t[2] + s * zr; w[i * 4] = SX(b.t[0] + s * (m[0] * x + m[1] * y + m[2] * z), Z); w[i * 4 + 1] = SY(b.t[1] + s * (m[3] * x + m[4] * y + m[5] * z), Z); w[i * 4 + 2] = zr; }
@@ -1389,7 +1422,7 @@ const makeBird = () => {
         if (la < 0 && lb < 0 && lc < 0 && ld < 0) continue;
         const dec = x => x < 0 ? [0.3, 0] : [x % 2, Math.floor(x / 2) / 100], A = dec(la), Bq = dec(lb), C = dec(lc), D = dec(ld), lit = (A[0] + Bq[0] + C[0] + D[0]) / 4, spc = (A[1] + Bq[1] + C[1] + D[1]) / 4;
         let base = col, occ = 1;
-        if (ms.jay) { occ = 1; if (G) base = ms.bone === 1 ? mixc(G.beakU, G.beakT, sstep(0.3, 1, i / ms.nu)) : G.beakL; } else if (G && ms.col) { base = ms.bone === 1 ? mixc(G.beakU, G.beakT, 0.6 * sstep(0.45, 1, i / ms.nu)) : G.beakL; occ = ms.bone === 1 ? lerp(0.75, 1, sstep(0, 0.18, i / ms.nu)) : 0.85; } else if ((TOO || TIEL) && ms.col) { base = TIEL ? (ms.bone === 1 ? mixc([128, 128, 134], [84, 84, 92], 0.6 * sstep(0.45, 1, i / ms.nu)) : [112, 112, 118]) : ms.bone === 1 ? mixc([56, 56, 62], [96, 96, 104], 0.5 * sstep(0.5, 1, i / ms.nu)) : [50, 50, 56]; occ = ms.bone === 1 ? lerp(0.75, 1, sstep(0, 0.18, i / ms.nu)) : 0.85; } else if (ms.bone === 1 && ms.col) {                             // horn: a touch olive and shaded under the cere, paler and faintly grey toward the tip, with fine streaks running its length
+        if (ms.cf) { base = ms.cf(i / ms.nu, j / ms.nv); occ = ms.inner ? 0.9 : 1; } else if (ms.jay) { occ = 1; if (G) base = ms.bone === 1 ? mixc(G.beakU, G.beakT, sstep(0.3, 1, i / ms.nu)) : G.beakL; } else if (G && ms.col) { base = ms.bone === 1 ? mixc(G.beakU, G.beakT, 0.6 * sstep(0.45, 1, i / ms.nu)) : G.beakL; occ = ms.bone === 1 ? lerp(0.75, 1, sstep(0, 0.18, i / ms.nu)) : 0.85; } else if ((TOO || TIEL) && ms.col) { base = TIEL ? (ms.bone === 1 ? mixc([128, 128, 134], [84, 84, 92], 0.6 * sstep(0.45, 1, i / ms.nu)) : [112, 112, 118]) : ms.bone === 1 ? mixc([56, 56, 62], [96, 96, 104], 0.5 * sstep(0.5, 1, i / ms.nu)) : [50, 50, 56]; occ = ms.bone === 1 ? lerp(0.75, 1, sstep(0, 0.18, i / ms.nu)) : 0.85; } else if (ms.bone === 1 && ms.col) {                             // horn: a touch olive and shaded under the cere, paler and faintly grey toward the tip, with fine streaks running its length
           const u = i / ms.nu, st = 0.5 + 0.5 * Math.sin(j * 2.7 + 1.3 * Math.sin(j * 0.9));
           const rq = (j / ms.nv - 0.5) / 0.11; base = mixc(mixc(col, [156, 150, 92], 0.5 * (1 - sstep(0, 0.2, u))), [232, 222, 160], 0.7 * sstep(0.4, 1, u)); base = mixc(mixc(base, [176, 156, 70], 0.06 * st * (1 - 0.6 * u)), [236, 224, 150], 0.22 * Math.exp(-rq * rq)); occ = lerp(0.7, 1, sstep(0, 0.18, u));
         } else if (!ms.col) {                                      // cere: waxy, paler round each nostril, a darker crease between the two lobes
@@ -1574,7 +1607,7 @@ const makeBird = () => {
     resize(); update(dt); draw(); raf = requestAnimationFrame(frame);
   }
   function setSpec(s) {
-    const old = spec; spec = Object.assign({}, DEFAULT, s); JAY = spec.type === 'jay'; TOO = spec.type === 'too'; TIEL = spec.type === 'tiel'; G = KINDS[spec.type] || null; HS = TOO ? 1.14 : JAY ? 0.95 : TIEL ? 0.94 : 1; BK = TOO ? 1.4 : TIEL ? 0.9 : 1; BKX = TOO ? 1.3 : TIEL ? 0.95 : 1; NKW = TOO ? 1.13 : JAY || TIEL ? 0.92 : 1; PROF = TOO ? PROF_T : JAY ? PROF_J : TIEL ? PROF_C : PROF_B; FOOT = JAY ? FOOT_J : TOO || TIEL ? FOOT_T : FOOT_B; BKZ = BK; if (G) { HS = G.HS; BK = G.BK; BKX = G.BKX; BKZ = G.BKZ || G.BK; NKW = G.NKW; PROF = G.prof; FOOT = G.foot; }
+    const old = spec; spec = Object.assign({}, DEFAULT, s); JAY = spec.type === 'jay'; TOO = spec.type === 'too'; TIEL = spec.type === 'tiel'; G = KINDS[spec.type] || null; HS = TOO ? 1.14 : JAY ? 0.95 : TIEL ? 0.94 : 1; BK = TOO ? 1.4 : TIEL ? 0.9 : 1; BKX = TOO ? 1.3 : TIEL ? 0.95 : 1; NKW = TOO ? 1.13 : JAY || TIEL ? 0.92 : 1; PROF = TOO ? PROF_T : JAY ? PROF_J : TIEL ? PROF_C : PROF_B; FOOT = JAY ? FOOT_J : TOO || TIEL ? FOOT_T : FOOT_B; BKZ = BK; if (G) { HS = G.HS; BK = G.BK; BKX = G.BKX; BKZ = G.BKZ || G.BK; NKW = G.NKW; PROF = G.prof; FOOT = G.foot; if (G.wide) MESHP = potooMesh(); }
     for (const k of ['size', 'build', 'fluff', 'tailLen', 'markAmt', 'barStart', 'cap']) spec[k] = +spec[k];
     spec.size = clamp(spec.size, 0.8, 1.2);
     spec.size = clamp(+s.size || spec.size, 0.8, TOO || (G && G.big) ? 1.3 : 1.2); buildAtlas(); if (!NS || old.type !== spec.type || old.build !== spec.build || old.tailLen !== spec.tailLen || old.markAmt !== spec.markAmt || old.barStart !== spec.barStart || old.cap !== spec.cap || old.wear !== spec.wear) build();
@@ -2518,7 +2551,7 @@ function chooseBird(id) {
   if (!own && cur && (cur.type || 'budgie') === (b.type || 'budgie')) for (const k of ['size', 'build', 'fluff', 'tailLen', 'barStart', 'cap', 'wear']) if (cur[k] !== undefined && !(k === 'wear' && b.wear)) keep[k] = cur[k];   // a variety changes colours only; size and shape stay as you set them
   if (own && b.cere) es.cere = b.cere;                         // one of your own birds brings the cere it was saved with
   es.bird = b.id; es.spec = Object.assign({}, b, keep, {cere: es.cere}); es.edited = false; EB.setSpec(es.spec); fillControls(EB.getSpec()); $('#birdName').value = own ? b.name : '';
-  if (es === st) $('#stage').setAttribute('aria-label', 'Perchy, a ' + b.name.toLowerCase() + ({jay: '', too: ' cockatoo', tiel: ' cockatiel', love: ' lovebird', agrey: ' African grey parrot', conure: '', canary: ' canary', macaw: ' macaw', caique: ' caique', lori: ' lorikeet'}[b.type] ?? ' budgie') + ' on a branch'); renderBirds(); save();
+  if (es === st) $('#stage').setAttribute('aria-label', 'Perchy, a ' + b.name.toLowerCase() + ({jay: '', too: ' cockatoo', tiel: ' cockatiel', love: ' lovebird', agrey: ' African grey parrot', conure: '', canary: ' canary', macaw: ' macaw', caique: ' caique', lori: ' lorikeet', potoo: ''}[b.type] ?? ' budgie') + ' on a branch'); renderBirds(); save();
 }
 $('#typePick').onchange = e => { const first = Bird.PRESETS.find(b => !b.own && (b.type || 'budgie') === e.target.value); if (first && typeOf(es) !== e.target.value) chooseBird(first.id); };   // the kind of bird comes first; its varieties are listed under it
 for (const sel of ['#birdPick', '#myPick']) $(sel).onchange = e => { if (e.target.value) chooseBird(e.target.value); };
@@ -2787,7 +2820,7 @@ const MOVE_KEYS = {head_bob: 'bob', tail_wag: 'tailwag', wing: 'spread', forehea
 function sheetTrack(sh) {
   const L = {left: 'L', center: 'C', middle: 'C', right: 'R', left_mid: 'L', right_mid: 'R', all: 'LCR'}, EN = {low: 0, medium: 1, high: 2, max: 2}, str = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').slice(0, n);
   const cues = (Array.isArray(sh.events) ? sh.events : []).slice(0, 400).map(e => [+e.start || 0, +e.end || 0, (Array.isArray(e.singers) ? e.singers : []).map(x => L[x] || '').join(''), L[e.listeners_look_at] || '', str(e.action, 60).toLowerCase(), e.intensity != null ? (+e.intensity < 0.34 ? 0 : +e.intensity < 0.6 ? 1 : 2) : EN[e.energy] ?? 1,
-    e.move ? {move: MOVE_KEYS[String(e.move).toLowerCase()] || '', second: MOVE_KEYS[String(e.secondary_move || '').toLowerCase()] || '', inten: clampN(+e.intensity || 0.5, 0, 1), pre: clampN(+e.pre_trigger_sec || 0, 0, 2), target: L[e.target] || '', cam: /camera/i.test(e.lyric_ref || ''), look: /camera/i.test(e.look_at || '') ? 'cam' : (L[e.look_at] || '').length === 1 ? L[e.look_at] : ''} : null]).filter(c => c[1] > c[0]).sort((a, b) => a[0] - b[0]);
+    e.move ? {move: MOVE_KEYS[String(e.move).toLowerCase()] || '', second: MOVE_KEYS[String(e.secondary_move || '').toLowerCase()] || '', inten: clampN(+e.intensity || 0.5, 0, 1), pre: clampN(+e.pre_trigger_sec || 0, 0, 2), target: L[e.target] || '', cam: /camera/i.test(e.lyric_ref || ''), look: /camera/i.test(e.look_at || '') ? 'cam' : (L[e.look_at] || '').length === 1 ? L[e.look_at] : ''} : null, e.beak_open != null || e.beak_max != null ? {open: e.beak_open != null ? clampN(+e.beak_open || 0, 0, 1) : null, max: e.beak_max != null ? clampN(+e.beak_max || 0, 0, 1) : null} : null]).filter(c => c[1] > c[0]).sort((a, b) => a[0] - b[0]);
   return {title: str(sh.title, 60), src: /^songs\/[\w.-]+\.(mp3|m4a|ogg|wav)$/i.test(sh.audio || '') ? sh.audio : '', bpm: clampN(+sh.bpm || 120, 40, 240), off: +sh.first_beat_sec || 0, secs: +sh.duration_sec || (cues.length ? cues[cues.length - 1][1] : 60), cues, moves: cues.some(c => c[6]), act: str(sh.act_id, 40), pic: /^songs\/[\w.-]+\.(jpg|jpeg|png|webp)$/i.test(sh.backdrop || '') ? sh.backdrop : ''};
 }
 function clampN(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -2831,10 +2864,29 @@ function stepSong(d) {
 }
 function playTrack(tr, from) {
   const el = new Audio(tr.src), n = FL.length, bus = ctx.createGain(); el.preload = 'auto'; if (from > 0) { try { el.currentTime = from; } catch (e) {} el.addEventListener('loadedmetadata', () => { if (el.currentTime < from - 1) el.currentTime = from; }, {once: true}); } bus.gain.value = 0.9; bus.connect(master);
-  let an = null, anB = null, anPk = 0.05; try { const srcN = ctx.createMediaElementSource(el); srcN.connect(bus); if (!tr.env) { an = ctx.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = 0.5; srcN.connect(an); anB = new Uint8Array(an.frequencyBinCount); } } catch (e) {}
+  let an = null, anB = null, anPk = 0.05; try { const srcN = ctx.createMediaElementSource(el); srcN.connect(bus); an = ctx.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = 0; srcN.connect(an); anB = new Float32Array(an.frequencyBinCount); } catch (e) {}
   if (tr.env && !tr.envA) { const s = atob(tr.env); tr.envA = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) tr.envA[i] = s.charCodeAt(i); }
-  // a song with no measured loudness curve is listened to as it plays: the level of the voice band, against its own recent peak
-  const live = () => { if (!an) return 0; an.getByteFrequencyData(anB); const hz = ctx.sampleRate / an.fftSize, a = Math.round(300 / hz), b = Math.round(3000 / hz); let s2 = 0; for (let i = a; i < b; i++) s2 += anB[i]; const v = s2 / ((b - a) * 255); anPk = Math.max(anPk * 0.9992, v, 0.02); return Math.max(0, (v / anPk - 0.45) / 0.55); };
+  // The singing is driven by the song itself as it plays. Only the band a voice lives in (300 Hz to 3.5 kHz) is heard, so a kick drum or a bass note
+  // opens no beak. Its level is followed quickly (up in about 20 ms, down in about 50), measured against its own recent peak and its own recent floor:
+  // what opens the beak is each syllable standing up out of the music under it, and in the gap between two words the beak snaps shut.
+  const vox = {t: 0, env: 0, pk: 1e-6, fl: 0, open: 0, hold: 0, hi: 0, cm: 1200};
+  const vocal = () => { const tn = performance.now(), dt = Math.min(0.1, (tn - vox.t) / 1000); if (dt < 0.005) return vox; vox.t = tn; if (!an || el.paused) { vox.open = vox.hold = vox.hi = 0; return vox; }
+    an.getFloatFrequencyData(anB); const hz = ctx.sampleRate / an.fftSize, a = Math.round(300 / hz), b = Math.round(3500 / hz); let p = 0, pc = 0;
+    for (let i = a; i < b; i++) { const q = Math.pow(10, anB[i] / 10); if (q > 0 && isFinite(q)) { p += q; pc += q * i; } }
+    const v = Math.sqrt(p), cen = p > 0 ? pc / p * hz : 0;
+    vox.env += (v - vox.env) * (1 - Math.exp(-dt / (v > vox.env ? 0.02 : 0.05)));
+    vox.pk = Math.max(vox.pk * Math.exp(-dt / 8), vox.env, 1e-6);
+    vox.fl = vox.env < vox.fl ? vox.env : vox.fl + (vox.env - vox.fl) * (1 - Math.exp(-dt / 0.32));
+    const rel = vox.env / vox.pk, mod = (vox.env - vox.fl) / vox.pk;
+    let o = rel < 0.2 ? 0 : clamp(0.06 * (rel - 0.2) / 0.8 + 2.7 * mod, 0, 1); if (o < 0.13) o = 0;                       // the gate: under it the beak is shut
+    vox.open = o; vox.hold += ((rel > 0.55 ? 1 : 0) - vox.hold) * (1 - Math.exp(-dt / 0.45));                               // a long, strong note
+    if (rel > 0.3) vox.cm += (cen - vox.cm) * (1 - Math.exp(-dt / 5)); vox.hi = rel > 0.3 ? clamp((cen - vox.cm) / 500, 0, 1) : 0;   // a note pitched above the song's usual run
+    return vox; };
+  // how far a singer's beak may open: small and crisp in a verse, wider in a big chorus (as shares of the widest the beak can go)
+  const CAPS = [0.36, 0.43, 0.66];
+  const singOf = (g, k) => { if (!g) return 0; const v = vocal(), o = g.open != null ? g.open : v.open * g.cap; return {open: o, throat: 0.25 * (g.open != null ? g.open : v.open), tilt: Math.max(v.hi, v.hold), side: k % 2 ? 1 : -1}; };
+  const gateOf = c => ({cap: c[7] && c[7].max != null ? c[7].max : CAPS[c[5]] ?? CAPS[1], open: c[7] && c[7].open != null ? c[7].open : null});
+  const live = () => vocal().open;
   let places = n === 1 ? ['LCR'] : n === 2 ? ['LC', 'R'] : ['L', 'C', 'R']; const idx = {};
   // performers of an act sing the part their voice role names; parts nobody holds go to the lead
   { const roles = FL.map(b => ROLE[b.getSpec().role] || ''); if (roles.some(Boolean)) { places = roles.slice(); const lead = Math.max(0, roles.indexOf('C')); for (const L of 'LCR') if (!places.some(q => q.includes(L))) places[lead] += L; }
@@ -2847,29 +2899,29 @@ function playTrack(tr, from) {
   const cueFor = k => () => {
     const t = now(); while (ci < tr.cues.length - 1 && t >= tr.cues[ci][1]) ci++; while (ci > 0 && t < tr.cues[ci][0]) ci--;
     const c = tr.cues[ci], me = places[k], sings = [...me].some(p => c[2].includes(p)), tgt = c[3] ? idx[c[3]] : -1, chorus = c[2].length === 3 || /chorus|belt|hit|party|climax/.test(c[4]);
-    const sing = sings ? Math.pow(Math.min(1, envAt(t + 0.05) * 1.9), 0.75) : 0; holds[k] += (sing - holds[k]) * 0.06;
+    const sv = sings ? singOf(gateOf(c), k) : 0, sing = sv ? sv.open : 0; holds[k] = sv ? sv.tilt : 0;
     // how big the section is: quiet intro and outro, medium verses, full choruses
     const en = c[5] != null ? c[5] : t < 8 || (t >= 136 && t < 164) ? 0 : (t >= 24 && t < 56) || (t >= 104 && t < 136) ? 2 : 1;
     const solo = n > 1 && c[2].length === 1, lead = solo ? idx[c[2]] : -1, backing = solo && lead !== k;
     let mv = cueMove(c[4], me.length > 1 ? (c[2] && me.includes(c[2][0]) ? c[2][0] : me[0]) : me, sings, tgt), amp = [0.45, 0.9, 1.45][en] * (sings ? 1 : 0.85);
     if (backing && mv !== 'hop' && mv !== 'pose' && mv !== 'tilt' && mv !== 'salute') { mv = 'nod'; amp *= 0.6; }      // behind a soloist the other two pull in to a small nod, turned toward the singer
     const to = backing ? lead : tgt;
-    return {sing, hold: holds[k], look: to < 0 || to === k ? away(k, t) : (to > k ? 1 : -1) * 56, mv, uni: /sync|unison|trio_chorus/.test(c[4]), amp, en, solo: solo && lead === k ? 1 : 0, sd: k < (n - 1) / 2 ? -1 : 1, slot: k, prog: (t - c[0]) / (c[1] - c[0])};
+    return {sing, on: sings ? 1 : 0, thr: sv ? sv.throat : 0, hold: holds[k], look: to < 0 || to === k ? away(k, t) : (to > k ? 1 : -1) * 56, mv, uni: /sync|unison|trio_chorus/.test(c[4]), amp, en, solo: solo && lead === k ? 1 : 0, sd: k < (n - 1) / 2 ? -1 : 1, slot: k, prog: (t - c[0]) / (c[1] - c[0])};
   };
   let mvT = 0;
   if (tr.moves) {
     // a song led by named moves: the bird is not dancing, it sings and does its own moves when the sheet calls them, then rests
-    const state = FL.map(() => ({cue: -1, last: 0, n: 0, done: {}})), sings = FL.map(() => 0);
+    const state = FL.map(() => ({cue: -1, last: 0, n: 0, done: {}})), sings = FL.map(() => null);
     const doMv = (b, mv, inten) => { if (!mv) return; if (mv === 'notice') (b === Bird ? noticeOne : b.notice)(); else if (mv === 'fly') b.flyOff({away: 1.6}); else b.actNow(mv, 0.3 + inten * 0.8); };
-    FL.forEach((b, k) => b.setSing(() => song === s ? sings[k] : 0));
+    FL.forEach((b, k) => b.setSing(() => song === s ? singOf(sings[k], k) : 0));   // a bird that is not one of the singers of the moment keeps its beak shut
     // each bird follows its own part: the latest cue aimed at its place (or at everyone), so three parts can run at once
     const mine = (c, me) => (c[6] && c[6].target || c[2] || 'LCR').split('').some(q => me.includes(q));
     const lookAt = (b, k, x) => { if (!x.look) return false; if (x.look === 'cam') b.glance(0); else { const to = idx[x.look]; if (to === k) return false; b.glance((to > k ? 1 : -1) * (50 + Math.random() * 12)); } return true; };
     mvT = setInterval(() => { if (song !== s) return; const t = now();
       FL.forEach((b, k) => { const me = places[k], stt = state[k]; let j = -1, sg = 0; b.quiet(2.5);
-        for (let q = 0; q < tr.cues.length; q++) { const c = tr.cues[q]; if (t >= c[1]) continue; if (t >= c[0] && [...me].some(l => c[2].includes(l))) sg = 1; if (c[6] && t >= c[0] - c[6].pre && mine(c, me)) j = q; }
+        for (let q = 0; q < tr.cues.length; q++) { const c = tr.cues[q]; if (t >= c[1]) continue; if (t >= c[0] && !sg && [...me].some(l => c[2].includes(l))) sg = c; if (c[6] && t >= c[0] - c[6].pre && mine(c, me)) j = q; }
         const c = j < 0 ? null : tr.cues[j], x = c && c[6];
-        sings[k] = sg ? Math.pow(Math.min(1, envAt(t) * 1.9), 0.75) * (0.6 + 0.5 * (x ? x.inten : 0.6)) : 0;
+        sings[k] = sg ? gateOf(sg) : null;
         if (!x) return;
         const go = mv => { if (mv === 'notice' && lookAt(b, k, x)) return; doMv(b, mv, x.inten); };
         if (stt.cue !== j) { stt.cue = j; stt.n = 1; stt.last = t; stt.done = {[x.move]: 1}; go(x.move); return; }

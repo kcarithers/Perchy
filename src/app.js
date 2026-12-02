@@ -894,7 +894,7 @@ function chooseBird(id) {
   if (!own && cur && (cur.type || 'budgie') === (b.type || 'budgie')) for (const k of ['size', 'build', 'fluff', 'tailLen', 'barStart', 'cap', 'wear']) if (cur[k] !== undefined && !(k === 'wear' && b.wear)) keep[k] = cur[k];   // a variety changes colours only; size and shape stay as you set them
   if (own && b.cere) es.cere = b.cere;                         // one of your own birds brings the cere it was saved with
   es.bird = b.id; es.spec = Object.assign({}, b, keep, {cere: es.cere}); es.edited = false; EB.setSpec(es.spec); fillControls(EB.getSpec()); $('#birdName').value = own ? b.name : '';
-  if (es === st) $('#stage').setAttribute('aria-label', 'Perchy, a ' + b.name.toLowerCase() + ({jay: '', too: ' cockatoo', tiel: ' cockatiel', love: ' lovebird', agrey: ' African grey parrot', conure: '', canary: ' canary', macaw: ' macaw', caique: ' caique', lori: ' lorikeet'}[b.type] ?? ' budgie') + ' on a branch'); renderBirds(); save();
+  if (es === st) $('#stage').setAttribute('aria-label', 'Perchy, a ' + b.name.toLowerCase() + ({jay: '', too: ' cockatoo', tiel: ' cockatiel', love: ' lovebird', agrey: ' African grey parrot', conure: '', canary: ' canary', macaw: ' macaw', caique: ' caique', lori: ' lorikeet', potoo: ''}[b.type] ?? ' budgie') + ' on a branch'); renderBirds(); save();
 }
 $('#typePick').onchange = e => { const first = Bird.PRESETS.find(b => !b.own && (b.type || 'budgie') === e.target.value); if (first && typeOf(es) !== e.target.value) chooseBird(first.id); };   // the kind of bird comes first; its varieties are listed under it
 for (const sel of ['#birdPick', '#myPick']) $(sel).onchange = e => { if (e.target.value) chooseBird(e.target.value); };
@@ -1163,7 +1163,7 @@ const MOVE_KEYS = {head_bob: 'bob', tail_wag: 'tailwag', wing: 'spread', forehea
 function sheetTrack(sh) {
   const L = {left: 'L', center: 'C', middle: 'C', right: 'R', left_mid: 'L', right_mid: 'R', all: 'LCR'}, EN = {low: 0, medium: 1, high: 2, max: 2}, str = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').slice(0, n);
   const cues = (Array.isArray(sh.events) ? sh.events : []).slice(0, 400).map(e => [+e.start || 0, +e.end || 0, (Array.isArray(e.singers) ? e.singers : []).map(x => L[x] || '').join(''), L[e.listeners_look_at] || '', str(e.action, 60).toLowerCase(), e.intensity != null ? (+e.intensity < 0.34 ? 0 : +e.intensity < 0.6 ? 1 : 2) : EN[e.energy] ?? 1,
-    e.move ? {move: MOVE_KEYS[String(e.move).toLowerCase()] || '', second: MOVE_KEYS[String(e.secondary_move || '').toLowerCase()] || '', inten: clampN(+e.intensity || 0.5, 0, 1), pre: clampN(+e.pre_trigger_sec || 0, 0, 2), target: L[e.target] || '', cam: /camera/i.test(e.lyric_ref || ''), look: /camera/i.test(e.look_at || '') ? 'cam' : (L[e.look_at] || '').length === 1 ? L[e.look_at] : ''} : null]).filter(c => c[1] > c[0]).sort((a, b) => a[0] - b[0]);
+    e.move ? {move: MOVE_KEYS[String(e.move).toLowerCase()] || '', second: MOVE_KEYS[String(e.secondary_move || '').toLowerCase()] || '', inten: clampN(+e.intensity || 0.5, 0, 1), pre: clampN(+e.pre_trigger_sec || 0, 0, 2), target: L[e.target] || '', cam: /camera/i.test(e.lyric_ref || ''), look: /camera/i.test(e.look_at || '') ? 'cam' : (L[e.look_at] || '').length === 1 ? L[e.look_at] : ''} : null, e.beak_open != null || e.beak_max != null ? {open: e.beak_open != null ? clampN(+e.beak_open || 0, 0, 1) : null, max: e.beak_max != null ? clampN(+e.beak_max || 0, 0, 1) : null} : null]).filter(c => c[1] > c[0]).sort((a, b) => a[0] - b[0]);
   return {title: str(sh.title, 60), src: /^songs\/[\w.-]+\.(mp3|m4a|ogg|wav)$/i.test(sh.audio || '') ? sh.audio : '', bpm: clampN(+sh.bpm || 120, 40, 240), off: +sh.first_beat_sec || 0, secs: +sh.duration_sec || (cues.length ? cues[cues.length - 1][1] : 60), cues, moves: cues.some(c => c[6]), act: str(sh.act_id, 40), pic: /^songs\/[\w.-]+\.(jpg|jpeg|png|webp)$/i.test(sh.backdrop || '') ? sh.backdrop : ''};
 }
 function clampN(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -1207,10 +1207,29 @@ function stepSong(d) {
 }
 function playTrack(tr, from) {
   const el = new Audio(tr.src), n = FL.length, bus = ctx.createGain(); el.preload = 'auto'; if (from > 0) { try { el.currentTime = from; } catch (e) {} el.addEventListener('loadedmetadata', () => { if (el.currentTime < from - 1) el.currentTime = from; }, {once: true}); } bus.gain.value = 0.9; bus.connect(master);
-  let an = null, anB = null, anPk = 0.05; try { const srcN = ctx.createMediaElementSource(el); srcN.connect(bus); if (!tr.env) { an = ctx.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = 0.5; srcN.connect(an); anB = new Uint8Array(an.frequencyBinCount); } } catch (e) {}
+  let an = null, anB = null, anPk = 0.05; try { const srcN = ctx.createMediaElementSource(el); srcN.connect(bus); an = ctx.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = 0; srcN.connect(an); anB = new Float32Array(an.frequencyBinCount); } catch (e) {}
   if (tr.env && !tr.envA) { const s = atob(tr.env); tr.envA = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) tr.envA[i] = s.charCodeAt(i); }
-  // a song with no measured loudness curve is listened to as it plays: the level of the voice band, against its own recent peak
-  const live = () => { if (!an) return 0; an.getByteFrequencyData(anB); const hz = ctx.sampleRate / an.fftSize, a = Math.round(300 / hz), b = Math.round(3000 / hz); let s2 = 0; for (let i = a; i < b; i++) s2 += anB[i]; const v = s2 / ((b - a) * 255); anPk = Math.max(anPk * 0.9992, v, 0.02); return Math.max(0, (v / anPk - 0.45) / 0.55); };
+  // The singing is driven by the song itself as it plays. Only the band a voice lives in (300 Hz to 3.5 kHz) is heard, so a kick drum or a bass note
+  // opens no beak. Its level is followed quickly (up in about 20 ms, down in about 50), measured against its own recent peak and its own recent floor:
+  // what opens the beak is each syllable standing up out of the music under it, and in the gap between two words the beak snaps shut.
+  const vox = {t: 0, env: 0, pk: 1e-6, fl: 0, open: 0, hold: 0, hi: 0, cm: 1200};
+  const vocal = () => { const tn = performance.now(), dt = Math.min(0.1, (tn - vox.t) / 1000); if (dt < 0.005) return vox; vox.t = tn; if (!an || el.paused) { vox.open = vox.hold = vox.hi = 0; return vox; }
+    an.getFloatFrequencyData(anB); const hz = ctx.sampleRate / an.fftSize, a = Math.round(300 / hz), b = Math.round(3500 / hz); let p = 0, pc = 0;
+    for (let i = a; i < b; i++) { const q = Math.pow(10, anB[i] / 10); if (q > 0 && isFinite(q)) { p += q; pc += q * i; } }
+    const v = Math.sqrt(p), cen = p > 0 ? pc / p * hz : 0;
+    vox.env += (v - vox.env) * (1 - Math.exp(-dt / (v > vox.env ? 0.02 : 0.05)));
+    vox.pk = Math.max(vox.pk * Math.exp(-dt / 8), vox.env, 1e-6);
+    vox.fl = vox.env < vox.fl ? vox.env : vox.fl + (vox.env - vox.fl) * (1 - Math.exp(-dt / 0.32));
+    const rel = vox.env / vox.pk, mod = (vox.env - vox.fl) / vox.pk;
+    let o = rel < 0.2 ? 0 : clamp(0.06 * (rel - 0.2) / 0.8 + 2.7 * mod, 0, 1); if (o < 0.13) o = 0;                       // the gate: under it the beak is shut
+    vox.open = o; vox.hold += ((rel > 0.55 ? 1 : 0) - vox.hold) * (1 - Math.exp(-dt / 0.45));                               // a long, strong note
+    if (rel > 0.3) vox.cm += (cen - vox.cm) * (1 - Math.exp(-dt / 5)); vox.hi = rel > 0.3 ? clamp((cen - vox.cm) / 500, 0, 1) : 0;   // a note pitched above the song's usual run
+    return vox; };
+  // how far a singer's beak may open: small and crisp in a verse, wider in a big chorus (as shares of the widest the beak can go)
+  const CAPS = [0.36, 0.43, 0.66];
+  const singOf = (g, k) => { if (!g) return 0; const v = vocal(), o = g.open != null ? g.open : v.open * g.cap; return {open: o, throat: 0.25 * (g.open != null ? g.open : v.open), tilt: Math.max(v.hi, v.hold), side: k % 2 ? 1 : -1}; };
+  const gateOf = c => ({cap: c[7] && c[7].max != null ? c[7].max : CAPS[c[5]] ?? CAPS[1], open: c[7] && c[7].open != null ? c[7].open : null});
+  const live = () => vocal().open;
   let places = n === 1 ? ['LCR'] : n === 2 ? ['LC', 'R'] : ['L', 'C', 'R']; const idx = {};
   // performers of an act sing the part their voice role names; parts nobody holds go to the lead
   { const roles = FL.map(b => ROLE[b.getSpec().role] || ''); if (roles.some(Boolean)) { places = roles.slice(); const lead = Math.max(0, roles.indexOf('C')); for (const L of 'LCR') if (!places.some(q => q.includes(L))) places[lead] += L; }
@@ -1223,29 +1242,29 @@ function playTrack(tr, from) {
   const cueFor = k => () => {
     const t = now(); while (ci < tr.cues.length - 1 && t >= tr.cues[ci][1]) ci++; while (ci > 0 && t < tr.cues[ci][0]) ci--;
     const c = tr.cues[ci], me = places[k], sings = [...me].some(p => c[2].includes(p)), tgt = c[3] ? idx[c[3]] : -1, chorus = c[2].length === 3 || /chorus|belt|hit|party|climax/.test(c[4]);
-    const sing = sings ? Math.pow(Math.min(1, envAt(t + 0.05) * 1.9), 0.75) : 0; holds[k] += (sing - holds[k]) * 0.06;
+    const sv = sings ? singOf(gateOf(c), k) : 0, sing = sv ? sv.open : 0; holds[k] = sv ? sv.tilt : 0;
     // how big the section is: quiet intro and outro, medium verses, full choruses
     const en = c[5] != null ? c[5] : t < 8 || (t >= 136 && t < 164) ? 0 : (t >= 24 && t < 56) || (t >= 104 && t < 136) ? 2 : 1;
     const solo = n > 1 && c[2].length === 1, lead = solo ? idx[c[2]] : -1, backing = solo && lead !== k;
     let mv = cueMove(c[4], me.length > 1 ? (c[2] && me.includes(c[2][0]) ? c[2][0] : me[0]) : me, sings, tgt), amp = [0.45, 0.9, 1.45][en] * (sings ? 1 : 0.85);
     if (backing && mv !== 'hop' && mv !== 'pose' && mv !== 'tilt' && mv !== 'salute') { mv = 'nod'; amp *= 0.6; }      // behind a soloist the other two pull in to a small nod, turned toward the singer
     const to = backing ? lead : tgt;
-    return {sing, hold: holds[k], look: to < 0 || to === k ? away(k, t) : (to > k ? 1 : -1) * 56, mv, uni: /sync|unison|trio_chorus/.test(c[4]), amp, en, solo: solo && lead === k ? 1 : 0, sd: k < (n - 1) / 2 ? -1 : 1, slot: k, prog: (t - c[0]) / (c[1] - c[0])};
+    return {sing, on: sings ? 1 : 0, thr: sv ? sv.throat : 0, hold: holds[k], look: to < 0 || to === k ? away(k, t) : (to > k ? 1 : -1) * 56, mv, uni: /sync|unison|trio_chorus/.test(c[4]), amp, en, solo: solo && lead === k ? 1 : 0, sd: k < (n - 1) / 2 ? -1 : 1, slot: k, prog: (t - c[0]) / (c[1] - c[0])};
   };
   let mvT = 0;
   if (tr.moves) {
     // a song led by named moves: the bird is not dancing, it sings and does its own moves when the sheet calls them, then rests
-    const state = FL.map(() => ({cue: -1, last: 0, n: 0, done: {}})), sings = FL.map(() => 0);
+    const state = FL.map(() => ({cue: -1, last: 0, n: 0, done: {}})), sings = FL.map(() => null);
     const doMv = (b, mv, inten) => { if (!mv) return; if (mv === 'notice') (b === Bird ? noticeOne : b.notice)(); else if (mv === 'fly') b.flyOff({away: 1.6}); else b.actNow(mv, 0.3 + inten * 0.8); };
-    FL.forEach((b, k) => b.setSing(() => song === s ? sings[k] : 0));
+    FL.forEach((b, k) => b.setSing(() => song === s ? singOf(sings[k], k) : 0));   // a bird that is not one of the singers of the moment keeps its beak shut
     // each bird follows its own part: the latest cue aimed at its place (or at everyone), so three parts can run at once
     const mine = (c, me) => (c[6] && c[6].target || c[2] || 'LCR').split('').some(q => me.includes(q));
     const lookAt = (b, k, x) => { if (!x.look) return false; if (x.look === 'cam') b.glance(0); else { const to = idx[x.look]; if (to === k) return false; b.glance((to > k ? 1 : -1) * (50 + Math.random() * 12)); } return true; };
     mvT = setInterval(() => { if (song !== s) return; const t = now();
       FL.forEach((b, k) => { const me = places[k], stt = state[k]; let j = -1, sg = 0; b.quiet(2.5);
-        for (let q = 0; q < tr.cues.length; q++) { const c = tr.cues[q]; if (t >= c[1]) continue; if (t >= c[0] && [...me].some(l => c[2].includes(l))) sg = 1; if (c[6] && t >= c[0] - c[6].pre && mine(c, me)) j = q; }
+        for (let q = 0; q < tr.cues.length; q++) { const c = tr.cues[q]; if (t >= c[1]) continue; if (t >= c[0] && !sg && [...me].some(l => c[2].includes(l))) sg = c; if (c[6] && t >= c[0] - c[6].pre && mine(c, me)) j = q; }
         const c = j < 0 ? null : tr.cues[j], x = c && c[6];
-        sings[k] = sg ? Math.pow(Math.min(1, envAt(t) * 1.9), 0.75) * (0.6 + 0.5 * (x ? x.inten : 0.6)) : 0;
+        sings[k] = sg ? gateOf(sg) : null;
         if (!x) return;
         const go = mv => { if (mv === 'notice' && lookAt(b, k, x)) return; doMv(b, mv, x.inten); };
         if (stt.cue !== j) { stt.cue = j; stt.n = 1; stt.last = t; stt.done = {[x.move]: 1}; go(x.move); return; }
