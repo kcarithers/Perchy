@@ -2607,6 +2607,557 @@
    "timing_note": "Times used as written. The recording measures 122 BPM; beat and sound file come from the built-in song."
   },
   {
+   "track_id": "the_funky_flock_sidewalk_swagger",
+   "act_id": "the_funky_flock",
+   "title": "Sidewalk Swagger",
+   "audio": "songs/sidewalk-swagger.mp3",
+   "backdrop": "songs/rooftop-stage.jpg",
+   "bpm": 121.8,
+   "time_signature": "4/4",
+   "first_beat_sec": 0.13,
+   "duration_sec": 166.0,
+   "move_set_version": "14_core_moves_v1",
+   "performer_slots": {
+    "left": "funky_left",
+    "middle": "funky_center",
+    "right": "funky_right"
+   },
+   "timing_note": "The recording is 169.9 s at 121.8 BPM (the sheet says 120 and 168 s) and the sound stops near 165 s. Cue times were moved onto the recording by bars: chorus 1 runs one bar longer than the sheet (verse 2 starts at 73.0 s, not 72.0), the solo starts at 136.1 s and is one bar shorter, the outro starts at 149.9 s, and the final hit lands at 163.7 s.",
+   "events": [
+    {
+     "section": "intro_a0",
+     "start": 0.0,
+     "end": 2.5,
+     "target": "all",
+     "singers": [
+      "left"
+     ],
+     "move": "stretch",
+     "intensity": 0.45,
+     "pre_trigger_sec": 0.4,
+     "cue_note": "(Yeah!) Tight 1970s retro-funk slap-bass and snare warm-up"
+    },
+    {
+     "section": "intro_a0",
+     "start": 2.5,
+     "end": 5.51,
+     "target": "left",
+     "singers": [
+      "left"
+     ],
+     "move": "shuffle",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.6,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "(Uh!) Syncopated bass pocket locking in"
+    },
+    {
+     "section": "intro_a0",
+     "start": 2.5,
+     "end": 5.51,
+     "target": "right",
+     "singers": [
+      "right"
+     ],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.6,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "(Let's get it!) Horn stab setup watching frontman"
+    },
+    {
+     "section": "intro_a0",
+     "start": 5.51,
+     "end": 8.01,
+     "target": "all",
+     "singers": [
+      "middle"
+     ],
+     "move": "turn",
+     "secondary_move": "head_bob",
+     "intensity": 0.8,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Get on up on your feet! Snap-turn to camera"
+    },
+    {
+     "section": "verse_1_b1",
+     "start": 8.01,
+     "end": 18.27,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "head_bob",
+     "secondary_move": "forehead",
+     "intensity": 0.75,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Walking down the avenue, head held high — swagger lead"
+    },
+    {
+     "section": "verse_1_b1",
+     "start": 8.01,
+     "end": 18.27,
+     "target": "left",
+     "singers": [],
+     "move": "shuffle",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.6,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Muted guitar scratching chords framing lead"
+    },
+    {
+     "section": "verse_1_b1",
+     "start": 8.01,
+     "end": 18.27,
+     "target": "right",
+     "singers": [],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.6,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Snare backbeat pocket framing lead"
+    },
+    {
+     "section": "verse_1_b1",
+     "start": 18.27,
+     "end": 22.37,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "wing",
+     "intensity": 0.8,
+     "pre_trigger_sec": 0.15,
+     "cue_note": "(Yeah, we do!) Trumpet and sax phrase punctuation"
+    },
+    {
+     "section": "verse_1_b1",
+     "start": 22.37,
+     "end": 38.26,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "peer",
+     "secondary_move": "head_bob",
+     "intensity": 0.8,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Left foot, right foot / The Funky Flock is here"
+    },
+    {
+     "section": "verse_1_b1",
+     "start": 22.37,
+     "end": 38.26,
+     "target": "left",
+     "singers": [],
+     "move": "shuffle",
+     "secondary_move": "head_bob",
+     "intensity": 0.7,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Strut footwork lock-in"
+    },
+    {
+     "section": "verse_1_b1",
+     "start": 22.37,
+     "end": 38.26,
+     "target": "right",
+     "singers": [],
+     "move": "head_bob",
+     "secondary_move": "tail_wag",
+     "intensity": 0.7,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Electric keyboard counterpoint groove"
+    },
+    {
+     "section": "verse_1_transition",
+     "start": 38.26,
+     "end": 40.82,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "shake",
+     "intensity": 0.9,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Drum and horn fill launching into Chorus 1"
+    },
+    {
+     "section": "chorus_1_c2",
+     "start": 40.82,
+     "end": 53.13,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "shuffle",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Feather strut, get down on the floor! Full unison groove"
+    },
+    {
+     "section": "chorus_1_c2",
+     "start": 53.13,
+     "end": 56.2,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "turn",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.3,
+     "cue_note": "(Ooh, yeah!) Synced trio bar-change turn"
+    },
+    {
+     "section": "chorus_1_c2",
+     "start": 56.2,
+     "end": 71.07,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "wing",
+     "secondary_move": "head_bob",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.1,
+     "cue_note": "Feather strut, don't you ever stop! Triumphant horn & vocal hook"
+    },
+    {
+     "section": "chorus_1_exit",
+     "start": 71.07,
+     "end": 73.04,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "turn",
+     "intensity": 0.85,
+     "pre_trigger_sec": 0.3,
+     "cue_note": "Snap-turn settling into Verse 2"
+    },
+    {
+     "section": "verse_2_b3",
+     "start": 73.04,
+     "end": 84.06,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "forehead",
+     "secondary_move": "peer",
+     "intensity": 0.78,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "I see a pigeon over there on the trash can lid — storytelling swagger"
+    },
+    {
+     "section": "verse_2_b3",
+     "start": 73.04,
+     "end": 84.06,
+     "target": "left",
+     "singers": [],
+     "move": "shuffle",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.65,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Percussive slap-bass pocket watching lead"
+    },
+    {
+     "section": "verse_2_b3",
+     "start": 73.04,
+     "end": 84.06,
+     "target": "right",
+     "singers": [],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.65,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Tight dry drum kit pocket watching lead"
+    },
+    {
+     "section": "verse_2_b3",
+     "start": 84.06,
+     "end": 87.73,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "wing",
+     "intensity": 0.85,
+     "pre_trigger_sec": 0.15,
+     "cue_note": "(That's right!) Horn stab punctuation"
+    },
+    {
+     "section": "verse_2_b3",
+     "start": 87.73,
+     "end": 100.13,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "peer",
+     "secondary_move": "head_bob",
+     "intensity": 0.85,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "The whole damn city is our personal stage"
+    },
+    {
+     "section": "verse_2_b3",
+     "start": 87.73,
+     "end": 100.13,
+     "target": "left",
+     "singers": [],
+     "move": "head_bob",
+     "secondary_move": "shuffle",
+     "intensity": 0.72,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Building momentum into Chorus 2"
+    },
+    {
+     "section": "verse_2_b3",
+     "start": 87.73,
+     "end": 100.13,
+     "target": "right",
+     "singers": [],
+     "move": "shuffle",
+     "secondary_move": "tail_wag",
+     "intensity": 0.72,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Building momentum into Chorus 2"
+    },
+    {
+     "section": "verse_2_transition",
+     "start": 100.13,
+     "end": 102.6,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "shake",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Pre-chorus drum & horn fill into Chorus 2"
+    },
+    {
+     "section": "chorus_2_c4",
+     "start": 102.6,
+     "end": 115.42,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "shuffle",
+     "intensity": 0.98,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Feather strut, get down on the floor! Wall-of-sound unison"
+    },
+    {
+     "section": "chorus_2_c4",
+     "start": 115.42,
+     "end": 118.63,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "turn",
+     "intensity": 0.98,
+     "pre_trigger_sec": 0.3,
+     "cue_note": "(Come on!) Synced trio bar-change turn"
+    },
+    {
+     "section": "chorus_2_c4",
+     "start": 118.63,
+     "end": 134.12,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "wing",
+     "secondary_move": "head_bob",
+     "intensity": 1.0,
+     "pre_trigger_sec": 0.1,
+     "cue_note": "Euphoric full-ensemble chorus peak"
+    },
+    {
+     "section": "bridge_d5_transition",
+     "start": 134.12,
+     "end": 136.09,
+     "target": "all",
+     "singers": [],
+     "move": "shake",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Vocals drop out into blistering wah-guitar & horn solo"
+    },
+    {
+     "section": "bridge_d5_solo",
+     "start": 136.09,
+     "end": 147.92,
+     "target": "left",
+     "singers": [],
+     "move": "shuffle",
+     "secondary_move": "head_bob",
+     "intensity": 0.92,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Searing wah-wah electric guitar solo footwork"
+    },
+    {
+     "section": "bridge_d5_solo",
+     "start": 136.09,
+     "end": 147.92,
+     "target": "right",
+     "singers": [],
+     "move": "wing",
+     "secondary_move": "head_bob",
+     "intensity": 0.92,
+     "pre_trigger_sec": 0.1,
+     "cue_note": "Sharp staccato horn section call-and-response hits"
+    },
+    {
+     "section": "bridge_d5_gag",
+     "start": 137.78,
+     "end": 144.12,
+     "target": "middle",
+     "singers": [],
+     "move": "preen",
+     "intensity": 0.45,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Character gag: frontman casually preens unbothered during guitar & horn solo"
+    },
+    {
+     "section": "bridge_d5_exit",
+     "start": 147.92,
+     "end": 149.89,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "shake",
+     "intensity": 1.0,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Solo climax reset into triumphant outro"
+    },
+    {
+     "section": "outro_e6",
+     "start": 149.89,
+     "end": 155.8,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "shuffle",
+     "intensity": 1.0,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Yeah, feather strut! We're the Funky Flock! High-energy outro groove"
+    },
+    {
+     "section": "outro_e6_fly",
+     "start": 155.8,
+     "end": 161.71,
+     "target": "middle",
+     "singers": [
+      "middle"
+     ],
+     "move": "fly",
+     "intensity": 1.0,
+     "pre_trigger_sec": 0.45,
+     "cue_note": "Keep on moving! Single finale aerial loop while left and right stay perched"
+    },
+    {
+     "section": "outro_e6_fly",
+     "start": 155.8,
+     "end": 161.71,
+     "target": "left",
+     "singers": [
+      "left"
+     ],
+     "move": "wing",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Anchored on perch singing harmonies while watching center fly"
+    },
+    {
+     "section": "outro_e6_fly",
+     "start": 155.8,
+     "end": 161.71,
+     "target": "right",
+     "singers": [
+      "right"
+     ],
+     "move": "wing",
+     "secondary_move": "look",
+     "look_at": "middle",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Anchored on perch singing harmonies while watching center fly"
+    },
+    {
+     "section": "outro_e6_close",
+     "start": 161.71,
+     "end": 163.68,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "turn",
+     "secondary_move": "head_bob",
+     "intensity": 1.0,
+     "pre_trigger_sec": 0.3,
+     "cue_note": "Don't ever stop! Synced trio turn into final hit"
+    },
+    {
+     "section": "outro_e6_hit",
+     "start": 163.68,
+     "end": 166.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "middle",
+      "right"
+     ],
+     "move": "wing",
+     "intensity": 1.0,
+     "pre_trigger_sec": 0.1,
+     "cue_note": "Out! Massive final band hit freeze pose"
+    }
+   ]
+  },
+  {
    "track_id": "peepwood_macaw_classic_rock",
    "title": "Trail of Feathers",
    "act_id": "peepwood_macaw",
