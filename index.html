@@ -210,7 +210,7 @@ label.field{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
       <div class="card design">
         <div data-topic="bird" class="row between"><h2>Choose your Perchy</h2><button class="btn" id="custBtn" aria-expanded="false" aria-controls="custom">Customize</button></div>
         <div data-topic="bird" class="pickrow">
-          <label class="field" for="typePick">Bird type<select id="typePick"><option value="budgie">Budgie</option><option value="jay">Blue jay</option><option value="too">Cockatoo</option><option value="tiel">Cockatiel</option><option value="love">Lovebird</option><option value="agrey">African grey</option><option value="conure">Conure</option><option value="canary">Canary</option><option value="macaw">Macaw</option><option value="caique">Caique</option><option value="lori">Rainbow lorikeet</option><option value="potoo">Potoo</option></select></label>
+          <label class="field" for="typePick">Bird type<select id="typePick"><option value="budgie">Budgie</option><option value="jay">Blue jay</option><option value="too">Cockatoo</option><option value="tiel">Cockatiel</option><option value="love">Lovebird</option><option value="agrey">African grey</option><option value="conure">Conure</option><option value="canary">Canary</option><option value="macaw">Macaw</option><option value="caique">Caique</option><option value="lori">Rainbow lorikeet</option><option value="potoo">Potoo</option><option value="toucan">Toucan</option></select></label>
         </div>
         <div data-topic="bird" class="pickrow">
           <label class="field" for="birdPick">Variety<select id="birdPick"></select></label>
@@ -391,6 +391,7 @@ const makeBird = () => {
     {id: 'macaw', type: 'macaw', name: 'Blue and gold', body: '#2f86d6', face: '#f6f4f0', marks: '#1d1d24', cheek: '#f6ba20', cere: '#eeece8', size: 1.02, build: 0.5, fluff: 0.15, tailLen: 1, barStart: 0, markAmt: 0},
     {id: 'caique', type: 'caique', name: 'Black-headed', body: '#3fa650', face: '#f4b43c', marks: '#1d1d24', cheek: '#ee8a2c', cere: '#48464a', size: 0.92, build: 0.55, fluff: 0.25, tailLen: 1, barStart: 0, markAmt: 0},
     {id: 'potoo', type: 'potoo', name: 'Common potoo', body: '#857869', face: '#c2b5a2', marks: '#1d1d24', cheek: '#c2b5a2', cere: '#5a5048', size: 1, build: 0.4, fluff: 0.2, tailLen: 1, barStart: 0, markAmt: 0},
+    {id: 'toucan', type: 'toucan', name: 'Toco toucan', body: '#1c1c22', face: '#f6f3ea', marks: '#1d1d24', cheek: '#f39a1e', cere: '#1e1c1e', size: 0.98, build: 0.5, fluff: 0.15, tailLen: 1, barStart: 0, markAmt: 0},
     {id: 'lori', type: 'lori', name: 'Rainbow', body: '#3cae4a', face: '#3c50c4', marks: '#1d1d24', cheek: '#f0602a', cere: '#5c525c', size: 0.98, build: 0.42, fluff: 0.15, tailLen: 1, barStart: 0, markAmt: 0}
   ].map(p => Object.assign({}, DEFAULT, p));
   let spec = Object.assign({}, PRESETS[0]), JAY = false, TOO = false, TIEL = false, G = null, BKZ = 1;
@@ -627,7 +628,16 @@ const makeBird = () => {
       body: (t, cs, back, r) => { const x = r() + 0.22 * noise(t * 34, cs * 6) - (back ? 0.15 : cs > 0.2 ? -0.12 : 0); return x < 0.16 ? 'dk' : x < 0.5 ? 'mott' : x < 0.86 ? (cs > 0.2 ? 'belly' : 'body') : 'pale'; },
       neck: (y, cl, r) => { const x = r(); return x < 0.14 ? 'dk' : x < 0.5 ? 'mott' : x < 0.88 ? 'body' : 'pale'; },
       head: (p, r) => { const x = r() + 0.2 * noise(p[0] * 0.6, p[2] * 0.6); return x < 0.14 ? 'dk' : x < 0.48 ? 'mott' : x < 0.9 ? 'face' : 'pale'; },
-      wing: (k, u, r) => { const x = r(); return x < 0.22 ? 'dk' : x < 0.62 ? 'mantle' : x < 0.9 ? 'mott' : 'pale'; }}
+      wing: (k, u, r) => { const x = r(); return x < 0.22 ? 'dk' : x < 0.62 ? 'mantle' : x < 0.9 ? 'mott' : 'pale'; }}    ,
+    // a toco toucan: black, with a white bib, bare orange skin round a blue-ringed eye, a white rump, red under the tail, a short square tail, and the bill
+    toucan: {tou: 1, prof: pr(10.5, 21, 26, 28.6, 28.6, 25.6, 22.6, 19.6, 17.2), HS: 1.02, BK: 1, BKX: 1, NKW: 1.05, hx: 0.98, hy: 1, hz: 1, eyeR: 2.3, skin: [70, 140, 214], skinD: [36, 84, 150], iris: IRD, foot: ['#5a7a9a', '#8aa6c0', '#3c566e', '#1a1a1e'],
+      beakU: [244, 150, 34], beakT: [244, 150, 34], beakL: [232, 104, 30], cere: [30, 28, 30], tail: tails(52, 52, 51, 50, 7), tailW: 12,
+      cols: (b, f) => ({body: b, belly: mixc(b, [40, 40, 52], 0.25), mantle: mixc(b, [36, 40, 70], 0.3), face: {c: f, soft: 1}, lemon: {c: mixc(f, [250, 226, 120], 0.45), soft: 1}, eye: {c: [244, 152, 44], soft: 1}, white: [244, 242, 236], red: [206, 40, 36]}),
+      blades: b => ({tail: [b, mixc(b, [50, 54, 80], 0.3)], prim: [mixc(b, [10, 10, 14], 0.4), mixc(b, [50, 54, 80], 0.3)], second: [b, mixc(b, [60, 64, 96], 0.3)]}),
+      body: (t, cs, back) => back ? 'mantle' : t < 0.15 ? (cs < 0.1 ? 'white' : 'red') : cs > 0.2 ? 'belly' : 'body',
+      neck: (y, cl, r) => cl > 0.12 + 0.2 * (r() - 0.5) && y > 79 ? 'face' : 'body',
+      head: (p, r) => Math.hypot(Math.abs(p[0]) - 10.7, p[1] - 3.4, (p[2] - 9.7) * 0.8) < 6.6 + 0.6 * noise(p[1], p[2]) ? 'eye' : p[1] < 1.6 + 0.5 * noise(p[0], p[2]) && p[2] > -1 + 0.6 * noise(p[1], p[0]) ? 'face' : 'body',
+      wing: (k, u, r) => r() < 0.4 ? 'body' : 'mantle'}
   };
   function prof(t, build) {
     let i = 0; while (i < PROF.length - 2 && t > PROF[i + 1][0]) i++;
@@ -748,6 +758,7 @@ const makeBird = () => {
         const lim = barLim(cp, ps);
         const f = headFrame(tj, ps, 0); if (f.p[1] < -18.5 && f.p[2] < 3) continue;              // buried in the neck
         if (G && G.wide) { const hd = headDir(tj, ps); if (hd[2] > 0.1 && hd[1] < YR + 0.02 && hd[1] > YR - 0.24) continue; }
+        else if (G && G.tou) { if (Math.abs(f.p[0]) < 4.9 && f.p[1] > -8 && f.p[1] < 6.6 && f.p[2] > 8) continue; }
         else if (Math.abs(f.p[0]) < 4.4 * BKX && f.p[1] > BCY - (G && G.cone ? 5.2 : 9.6) * BK && f.p[1] < BCY + 0.5 * BK && f.p[2] > 8) continue;      // the beak's own ground: no feathers across it or in the mouth
         let mat = 'face', l = l0, w = l0 * 0.86;
         if (deg > lim) { if (cp < -0.8) { mat = 'face'; l = 6; w = 5; } else mat = 'bar'; }
@@ -1278,6 +1289,18 @@ const makeBird = () => {
     grid(1, 44, 7, (u, q) => { const a = (2 * u - 1) * SPAN, k = tipK(a), [p, d] = at(a, lerp(YR, YR + 0.12, q), lerp(1.5, 0.1, q) + 3.4 * k * (1 - q) * (1 - q)); return [p[0], p[1] - 2.6 * k * (1 - q) * (1 - q), p[2], d[0], d[1] + 0.25 * (1 - q), d[2]]; }, (u, q) => { const k = tipK((2 * u - 1) * SPAN) * (1 - 0.5 * q); return q < 0.14 ? mixc(bark(u, q, k), [34, 28, 24], 0.65) : bark(u, q, k); });
     return out;
   }
+  // A toucan's bill: far longer than its head, deep and narrow like a blade, gently curving down to a blunt tip. Orange, redder along the ridge and on the lower half,
+  // with a black band where it meets the face and a black oval at the tip.
+  function toucanMesh() {
+    const out = [], c = hex(spec.cheek), yel = mixc(c, [252, 206, 70], 0.55), red = mixc(c, [226, 72, 24], 0.6), blk = [24, 22, 24], LEN = 50;
+    const grid = (bone, nu, nv, fn, cf) => { const v = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) v.push(fn(i / nu, j / nv)); out.push({bone, col: [1, 1, 1], nu, nv, v, w: new Float32Array(v.length * 4), cf, shine: 1}); };
+    const cy = u => -2.2 - 1.5 * u - 9 * u * u * u, dU = u => 9.4 * Math.pow(1 - Math.pow(u, 2.4), 0.62) + 0.05, wU = u => 5.2 * Math.pow(1 - Math.pow(u, 2.6), 0.6) + 0.05;
+    grid(1, 40, 24, (u, q) => { const al = (-100 + 200 * q) * RAD, sa = Math.sin(al), ca = Math.cos(al), w = wU(u), d = dU(u); return [w * sa, cy(u) + d * ca, 15 + LEN * u, ...norm([sa / w, ca / d, 0.1 + 0.5 * u * u])]; },
+      (u, q) => { const side = Math.abs(2 * q - 1), tip = sstep(0.8, 0.86, u + 0.05 * (1 - side)), base = 1 - sstep(0.035, 0.06, u); return mixc(mixc(mixc(yel, c, sstep(0.1, 0.7, u)), red, 0.75 * (1 - sstep(0.0, 0.5, side)) * sstep(0.05, 0.4, u)), blk, Math.max(tip, base)); });
+    grid(2, 36, 20, (u, q) => { const al = (-96 + 192 * q) * RAD, sa = Math.sin(al), ca = Math.cos(al), k = Math.pow(1 - Math.pow(u, 2.2), 0.62), w = 4.7 * k + 0.05, d = 5.4 * k + 0.05; return [w * sa, cy(u * 0.93) - 0.25 - d * ca, 15 + LEN * 0.93 * u, ...norm([sa / w, -ca / d, 0.1 + 0.5 * u * u])]; },
+      (u, q) => mixc(mixc(c, red, 0.55 + 0.3 * u), blk, 1 - sstep(0.04, 0.07, u)));
+    return out;
+  }
   const MESHJ = (() => {                                        // a jay's bill: straight, stout and black, the upper half overlapping the lower
     const out = [];
     function grid(bone, col, nu, nv, fn) { const v = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) v.push(fn(i / nu, j / nv)); out.push({bone, col, nu, nv, v, w: new Float32Array(v.length * 4), jay: 1}); }
@@ -1408,9 +1431,9 @@ const makeBird = () => {
   }
   const quads = []; let UA = 0, UC = 1, US = 0; const UH = [3.4, 13.0], upr = (y, z) => { const dy = y - UH[0], dz = z - UH[1]; return [UH[0] + dy * UC + dz * US, UH[1] - dy * US + dz * UC]; };
   function drawBeak() {
-    const s = spec.size, ss = s * sc * pz1(M[1].t[2]), HX = LX, HY = LY, HZ = LZ + 1, hl = Math.hypot(HX, HY, HZ), STR = JAY || !!(G && (G.cone || G.wide)), WIDE = !!(G && G.wide), MC = G ? mixc(G.beakL, [20, 16, 16], 0.3) : TOO ? [44, 44, 50] : TIEL ? [92, 92, 98] : [138, 124, 62], cere = G ? G.cere : TOO ? [84, 84, 92] : TIEL ? [158, 156, 160] : hex(spec.cere);   // a cockatoo's cere is dark like its beak, whatever cere colour was chosen for a budgie
-    quads.length = 0; UA = WIDE ? 0 : clamp(ch.jaw.x * 5 + 19 * sstep(0.9, 2.3, ch.jaw.x), 0, 33) * RAD; UC = Math.cos(UA); US = Math.sin(UA);   // a little for a chirp, a lot for a yawn
-    for (const ms of WIDE ? MESHP : STR ? MESHJ : MESH) { if (ms.inner && ch.jaw.x < 0.03) continue;
+    const s = spec.size, ss = s * sc * pz1(M[1].t[2]), HX = LX, HY = LY, HZ = LZ + 1, hl = Math.hypot(HX, HY, HZ), STR = JAY || !!(G && (G.cone || G.wide || G.tou)), WIDE = !!(G && G.wide), OWN = !!(G && (G.wide || G.tou)), MC = G ? mixc(G.beakL, [20, 16, 16], 0.3) : TOO ? [44, 44, 50] : TIEL ? [92, 92, 98] : [138, 124, 62], cere = G ? G.cere : TOO ? [84, 84, 92] : TIEL ? [158, 156, 160] : hex(spec.cere);   // a cockatoo's cere is dark like its beak, whatever cere colour was chosen for a budgie
+    quads.length = 0; UA = OWN ? 0 : clamp(ch.jaw.x * 5 + 19 * sstep(0.9, 2.3, ch.jaw.x), 0, 33) * RAD; UC = Math.cos(UA); US = Math.sin(UA);   // a little for a chirp, a lot for a yawn
+    for (const ms of OWN ? MESHP : STR ? MESHJ : MESH) { if (ms.inner && ch.jaw.x < 0.03) continue;
       const b = M[ms.bone], m = b.m, w = ms.w, col = ms.col || cere, up1 = ms.bone === 1;       // the cere is part of the upper beak: both swing up and out together on a hinge at the forehead when the beak opens
       for (let i = 0; i < ms.v.length; i++) { let v = ms.v[i]; if (up1 && UA) { const q = upr(v[1], v[2]), n = [v[4] * UC + v[5] * US, -v[4] * US + v[5] * UC]; v = [v[0], q[0], q[1], v[3], n[0], n[1]]; } const x = v[0] * BKX * HS, y = (BCY + (v[1] - BCY) * BK) * HS, z = (BCZ + (v[2] - BCZ) * (ms.jay ? BKZ : BK)) * HS;
         { const zr = m[6] * x + m[7] * y + m[8] * z, Z = b.t[2] + s * zr; w[i * 4] = SX(b.t[0] + s * (m[0] * x + m[1] * y + m[2] * z), Z); w[i * 4 + 1] = SY(b.t[1] + s * (m[3] * x + m[4] * y + m[5] * z), Z); w[i * 4 + 2] = zr; }
@@ -1607,7 +1630,7 @@ const makeBird = () => {
     resize(); update(dt); draw(); raf = requestAnimationFrame(frame);
   }
   function setSpec(s) {
-    const old = spec; spec = Object.assign({}, DEFAULT, s); JAY = spec.type === 'jay'; TOO = spec.type === 'too'; TIEL = spec.type === 'tiel'; G = KINDS[spec.type] || null; HS = TOO ? 1.14 : JAY ? 0.95 : TIEL ? 0.94 : 1; BK = TOO ? 1.4 : TIEL ? 0.9 : 1; BKX = TOO ? 1.3 : TIEL ? 0.95 : 1; NKW = TOO ? 1.13 : JAY || TIEL ? 0.92 : 1; PROF = TOO ? PROF_T : JAY ? PROF_J : TIEL ? PROF_C : PROF_B; FOOT = JAY ? FOOT_J : TOO || TIEL ? FOOT_T : FOOT_B; BKZ = BK; if (G) { HS = G.HS; BK = G.BK; BKX = G.BKX; BKZ = G.BKZ || G.BK; NKW = G.NKW; PROF = G.prof; FOOT = G.foot; if (G.wide) MESHP = potooMesh(); }
+    const old = spec; spec = Object.assign({}, DEFAULT, s); JAY = spec.type === 'jay'; TOO = spec.type === 'too'; TIEL = spec.type === 'tiel'; G = KINDS[spec.type] || null; HS = TOO ? 1.14 : JAY ? 0.95 : TIEL ? 0.94 : 1; BK = TOO ? 1.4 : TIEL ? 0.9 : 1; BKX = TOO ? 1.3 : TIEL ? 0.95 : 1; NKW = TOO ? 1.13 : JAY || TIEL ? 0.92 : 1; PROF = TOO ? PROF_T : JAY ? PROF_J : TIEL ? PROF_C : PROF_B; FOOT = JAY ? FOOT_J : TOO || TIEL ? FOOT_T : FOOT_B; BKZ = BK; if (G) { HS = G.HS; BK = G.BK; BKX = G.BKX; BKZ = G.BKZ || G.BK; NKW = G.NKW; PROF = G.prof; FOOT = G.foot; if (G.wide) MESHP = potooMesh(); if (G.tou) MESHP = toucanMesh(); }
     for (const k of ['size', 'build', 'fluff', 'tailLen', 'markAmt', 'barStart', 'cap']) spec[k] = +spec[k];
     spec.size = clamp(spec.size, 0.8, 1.2);
     spec.size = clamp(+s.size || spec.size, 0.8, TOO || (G && G.big) ? 1.3 : 1.2); buildAtlas(); if (!NS || old.type !== spec.type || old.build !== spec.build || old.tailLen !== spec.tailLen || old.markAmt !== spec.markAmt || old.barStart !== spec.barStart || old.cap !== spec.cap || old.wear !== spec.wear) build();
@@ -2551,7 +2574,7 @@ function chooseBird(id) {
   if (!own && cur && (cur.type || 'budgie') === (b.type || 'budgie')) for (const k of ['size', 'build', 'fluff', 'tailLen', 'barStart', 'cap', 'wear']) if (cur[k] !== undefined && !(k === 'wear' && b.wear)) keep[k] = cur[k];   // a variety changes colours only; size and shape stay as you set them
   if (own && b.cere) es.cere = b.cere;                         // one of your own birds brings the cere it was saved with
   es.bird = b.id; es.spec = Object.assign({}, b, keep, {cere: es.cere}); es.edited = false; EB.setSpec(es.spec); fillControls(EB.getSpec()); $('#birdName').value = own ? b.name : '';
-  if (es === st) $('#stage').setAttribute('aria-label', 'Perchy, a ' + b.name.toLowerCase() + ({jay: '', too: ' cockatoo', tiel: ' cockatiel', love: ' lovebird', agrey: ' African grey parrot', conure: '', canary: ' canary', macaw: ' macaw', caique: ' caique', lori: ' lorikeet', potoo: ''}[b.type] ?? ' budgie') + ' on a branch'); renderBirds(); save();
+  if (es === st) $('#stage').setAttribute('aria-label', 'Perchy, a ' + b.name.toLowerCase() + ({jay: '', too: ' cockatoo', tiel: ' cockatiel', love: ' lovebird', agrey: ' African grey parrot', conure: '', canary: ' canary', macaw: ' macaw', caique: ' caique', lori: ' lorikeet', potoo: '', toucan: ''}[b.type] ?? ' budgie') + ' on a branch'); renderBirds(); save();
 }
 $('#typePick').onchange = e => { const first = Bird.PRESETS.find(b => !b.own && (b.type || 'budgie') === e.target.value); if (first && typeOf(es) !== e.target.value) chooseBird(first.id); };   // the kind of bird comes first; its varieties are listed under it
 for (const sel of ['#birdPick', '#myPick']) $(sel).onchange = e => { if (e.target.value) chooseBird(e.target.value); };
