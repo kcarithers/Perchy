@@ -5288,6 +5288,412 @@
    "backdrop": "songs/neon-stage.jpg",
    "first_beat_sec": 0.13,
    "timing_note": "The recording measures 179.2 s and 126 BPM (sheet says 122). Section starts were moved to the measured ones: the first chorus lands at 54 s (sheet 48), the second at 108 s (sheet 104), the break at 131 s, and the sound ends at about 176 s. Title taken from the file name."
+  },
+  {
+   "track_id": "sparrow_and_goldfinch_1960s_folk_rock",
+   "act_id": "sparrow_and_goldfinch",
+   "bpm": 90.0,
+   "time_signature": "4/4",
+   "duration_sec": 177.0,
+   "move_set_version": "14_core_moves_v1",
+   "performer_slots": {
+    "left": "sparrow_left",
+    "right": "goldfinch_right"
+   },
+   "events": [
+    {
+     "section": "intro_a0",
+     "start": 0.0,
+     "end": 5.0,
+     "target": "all",
+     "singers": [],
+     "move": "stretch",
+     "intensity": 0.35,
+     "pre_trigger_sec": 0.4,
+     "cue_note": "Morning dew opening warm-up on fingerpicked acoustic guitar"
+    },
+    {
+     "section": "intro_a0",
+     "start": 5.0,
+     "end": 12.0,
+     "target": "left",
+     "singers": [
+      "left"
+     ],
+     "move": "head_bob",
+     "secondary_move": "look",
+     "look_at": "right",
+     "intensity": 0.45,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "High tenor lead enters softly, glancing toward goldfinch"
+    },
+    {
+     "section": "intro_a0",
+     "start": 5.0,
+     "end": 12.0,
+     "target": "right",
+     "singers": [],
+     "move": "look",
+     "secondary_move": "tail_wag",
+     "look_at": "left",
+     "intensity": 0.35,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Goldfinch listens warmly as rhythmic strumming settles in"
+    },
+    {
+     "section": "verse_1_b1",
+     "start": 12.0,
+     "end": 26.0,
+     "target": "left",
+     "singers": [
+      "left"
+     ],
+     "move": "head_bob",
+     "secondary_move": "forehead",
+     "intensity": 0.45,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Tender breathy high-tenor storytelling over woody acoustic and bass"
+    },
+    {
+     "section": "verse_1_b1",
+     "start": 12.0,
+     "end": 26.0,
+     "target": "right",
+     "singers": [],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "look_at": "left",
+     "intensity": 0.35,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Gentle perch timekeeping watching sparrow sing"
+    },
+    {
+     "section": "verse_1_b1",
+     "start": 26.0,
+     "end": 45.0,
+     "target": "left",
+     "singers": [
+      "left"
+     ],
+     "move": "peer",
+     "secondary_move": "head_bob",
+     "intensity": 0.6,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Vocal intensity swells toward chorus with plate reverb shimmer"
+    },
+    {
+     "section": "verse_1_b1",
+     "start": 26.0,
+     "end": 45.0,
+     "target": "right",
+     "singers": [],
+     "move": "shuffle",
+     "secondary_move": "head_bob",
+     "intensity": 0.45,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Soft groove lift into chorus"
+    },
+    {
+     "section": "verse_1_transition",
+     "start": 45.0,
+     "end": 48.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "turn",
+     "intensity": 0.55,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Warm turn into Chorus 1"
+    },
+    {
+     "section": "chorus_1_c2",
+     "start": 48.0,
+     "end": 58.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "forehead",
+     "intensity": 0.75,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "High tenor and warm baritone harmony soar over driving acoustic guitars"
+    },
+    {
+     "section": "chorus_1_c2",
+     "start": 58.0,
+     "end": 69.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "wing",
+     "secondary_move": "head_bob",
+     "intensity": 0.75,
+     "pre_trigger_sec": 0.15,
+     "cue_note": "Uplifting wind-in-wings punctuation with light organic percussion"
+    },
+    {
+     "section": "chorus_1_exit",
+     "start": 69.0,
+     "end": 72.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "turn",
+     "intensity": 0.55,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Smooth turn settling back into Verse 2"
+    },
+    {
+     "section": "verse_2_b3",
+     "start": 72.0,
+     "end": 88.0,
+     "target": "left",
+     "singers": [
+      "left"
+     ],
+     "move": "head_bob",
+     "secondary_move": "peer",
+     "intensity": 0.5,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Seasoned, intimate verse delivery over woody fingerpicking"
+    },
+    {
+     "section": "verse_2_b3",
+     "start": 72.0,
+     "end": 88.0,
+     "target": "right",
+     "singers": [],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "look_at": "left",
+     "intensity": 0.4,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Calm garden accompaniment watching left"
+    },
+    {
+     "section": "verse_2_gag",
+     "start": 82.0,
+     "end": 87.5,
+     "target": "right",
+     "singers": [],
+     "move": "preen",
+     "intensity": 0.35,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Character gag: goldfinch casually preens gold-tipped feathers during verse"
+    },
+    {
+     "section": "verse_2_b3",
+     "start": 88.0,
+     "end": 105.0,
+     "target": "right",
+     "singers": [
+      "right"
+     ],
+     "move": "peer",
+     "secondary_move": "look",
+     "look_at": "left",
+     "intensity": 0.55,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Head tilt and shared eye contact across the wire"
+    },
+    {
+     "section": "verse_2_b3",
+     "start": 88.0,
+     "end": 105.0,
+     "target": "left",
+     "singers": [],
+     "move": "shuffle",
+     "secondary_move": "head_bob",
+     "intensity": 0.5,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Warm acoustic build toward Chorus 2"
+    },
+    {
+     "section": "verse_2_transition",
+     "start": 105.0,
+     "end": 108.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "turn",
+     "intensity": 0.6,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Turn into Chorus 2"
+    },
+    {
+     "section": "chorus_2_c4",
+     "start": 108.0,
+     "end": 120.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "wing",
+     "intensity": 0.85,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Full-hearted dual harmony hook and bright acoustic shimmer"
+    },
+    {
+     "section": "chorus_2_c4",
+     "start": 120.0,
+     "end": 129.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "shuffle",
+     "secondary_move": "wing",
+     "intensity": 0.85,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Joyful organic momentum on chorus release"
+    },
+    {
+     "section": "bridge_transition",
+     "start": 129.0,
+     "end": 132.0,
+     "target": "all",
+     "singers": [],
+     "move": "turn",
+     "intensity": 0.4,
+     "pre_trigger_sec": 0.35,
+     "cue_note": "Gentle turn into introspective solo-guitar bridge"
+    },
+    {
+     "section": "bridge_d5",
+     "start": 132.0,
+     "end": 144.0,
+     "target": "left",
+     "singers": [
+      "left"
+     ],
+     "move": "forehead",
+     "secondary_move": "peer",
+     "intensity": 0.55,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Tender breathy high-tenor over single fingerpicked acoustic"
+    },
+    {
+     "section": "bridge_d5",
+     "start": 132.0,
+     "end": 144.0,
+     "target": "right",
+     "singers": [],
+     "move": "look",
+     "secondary_move": "tail_wag",
+     "look_at": "left",
+     "intensity": 0.4,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Quiet attentive gaze watching left"
+    },
+    {
+     "section": "bridge_d5_lift",
+     "start": 144.0,
+     "end": 156.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "wing",
+     "intensity": 0.75,
+     "pre_trigger_sec": 0.15,
+     "cue_note": "Emotional swell building toward final chorus climax"
+    },
+    {
+     "section": "final_chorus_c6",
+     "start": 156.0,
+     "end": 166.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "head_bob",
+     "secondary_move": "wing",
+     "intensity": 0.95,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Peak emotional harmony climax over driving acoustic guitars"
+    },
+    {
+     "section": "final_chorus_fly",
+     "start": 166.0,
+     "end": 171.5,
+     "target": "right",
+     "singers": [
+      "right"
+     ],
+     "move": "fly",
+     "intensity": 0.9,
+     "pre_trigger_sec": 0.45,
+     "cue_note": "Single finale flight loop on 'show us how to fly' while left stays perched"
+    },
+    {
+     "section": "final_chorus_fly",
+     "start": 166.0,
+     "end": 171.5,
+     "target": "left",
+     "singers": [
+      "left"
+     ],
+     "move": "wing",
+     "secondary_move": "look",
+     "look_at": "right",
+     "intensity": 0.85,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Anchored on perch singing harmonies while watching right fly"
+    },
+    {
+     "section": "outro_e7",
+     "start": 171.5,
+     "end": 177.5,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "tail_wag",
+     "secondary_move": "look",
+     "look_at": "camera",
+     "intensity": 0.4,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Instrumentation thins to gentle fingerpicking and warm bass fade"
+    },
+    {
+     "section": "outro_e7_close",
+     "start": 177.5,
+     "end": 180.0,
+     "target": "all",
+     "singers": [
+      "left",
+      "right"
+     ],
+     "move": "grind",
+     "secondary_move": "look",
+     "look_at": "camera",
+     "intensity": 0.25,
+     "pre_trigger_sec": 0.0,
+     "cue_note": "Soft humming resolution into peaceful silence"
+    }
+   ],
+   "title": "No Map Needed",
+   "audio": "songs/no-map-needed.mp3",
+   "backdrop": "songs/garden-stage.jpg",
+   "first_beat_sec": 0.02,
+   "timing_note": "Times used as written; the recording measures 180.6 s and exactly 90 BPM and its sections match. The sound has faded by about 176 s, so the song is closed at 177. Title taken from the file name."
   }
  ]
 }
