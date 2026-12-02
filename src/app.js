@@ -1089,7 +1089,7 @@ setInterval(() => { const n = FL.length; if (n < 2 || !awake || song || Math.ran
 // The birds read the beat from the same clock the music is scheduled on, so the dancing stays in time. At the last chord they all fly off.
 const SONG = {bpm: 88, intro: 4, beats: 40};
 let song = null;
-function songBtns() { for (const b of [$('#songBtn'), $('#songSideBtn')]) if (b) { b.textContent = staging ? (song || castBack ? 'Getting ready' : 'Play song') : song ? 'Stop song' : 'Play song'; b.classList.toggle('on', !!song || staging); } }
+function songBtns() { for (const b of [$('#songBtn'), $('#songSideBtn')]) if (b) { b.textContent = staging ? (song || castBack ? 'Getting ready' : 'Play song') : song ? 'Stop song' : 'Play song'; b.classList.toggle('on', !!song || staging); } const a = $('#shufAct'), al = $('#shufAll'), se = $('#songAct'); if (a) { a.hidden = !st.act; a.classList.toggle('on', !!shuf && !!shuf.act && shuf.act === st.act); al.classList.toggle('on', !!shuf && !shuf.act); if (se.value !== (st.act || '')) se.value = st.act || ''; } }
 const ROOFTOP = 'songs/rooftop-stage.jpg'; let STAGE_PIC = ROOFTOP;       // the backdrop of the song now playing
 function stopSong(fly) {
   if (!song) return; if (!fly) shuf = null; if (!castBack || fly) Bird.setScene(STAGE_PIC, false); const s = song; song = null; clearTimeout(s.timer); clearInterval(s.capT); if (s.mvT) { clearInterval(s.mvT); for (const b of FL) b.setSing(null); } if (s.el) { try { s.el.pause(); } catch (e) {} } if (s.title) { setCap(awake ? (quietNow() ? 'Quiet hours' : 'Listening') : 'Dozing'); setStatus(); }
@@ -1260,18 +1260,17 @@ $('#songBtn').onclick = playSong;
 // full screen: one song button at the top of the stage. A tap plays or stops; holding it opens the list of songs, and a tap on one plays it
 { const wrap = document.createElement('div'), b = document.createElement('button'), menu = document.createElement('div'); wrap.id = 'songFab'; b.type = 'button'; b.id = 'songSideBtn'; menu.id = 'songMenu'; menu.hidden = true; const row = document.createElement('div'), pv = document.createElement('button'), nx = document.createElement('button'); row.className = 'row'; for (const [x, d, t, lab] of [[pv, -1, '‹', 'Previous song'], [nx, 1, '›', 'Next song']]) { x.type = 'button'; x.className = 'step'; x.textContent = t; x.setAttribute('aria-label', lab); x.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); stepSong(d); }); for (const ev of ['pointerdown', 'touchstart', 'mousedown']) x.addEventListener(ev, e => e.stopPropagation()); }
   row.append(pv, b, nx); wrap.append(row, menu); $('.stage').append(wrap);
-  // the held-open menu: who performs, the two shuffles, then that performer's songs
-  const mk = (txt, cls, fn) => { const m = document.createElement('button'); m.type = 'button'; m.textContent = txt; if (cls) m.className = cls; m.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); fn(); }); return m; };
-  function fillMenu() {
-    menu.innerHTML = ''; const acts = songActs(); if (st.act && !acts.some(a => a.act_id === st.act)) st.act = '';
-    const lab = document.createElement('label'), sel = document.createElement('select'); lab.textContent = 'Performer'; sel.id = 'songAct'; for (const [v, t] of [['', 'All performers']].concat(acts.map(a => [a.act_id, a.display_name]))) { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.append(o); } sel.value = st.act || '';
-    sel.onchange = () => { st.act = sel.value; const l = shownSongs(); if (!l.some(x => x[0] === st.song)) { st.song = l[0][0]; $('#songPick').value = st.song; } save(); fillMenu(); };
-    lab.append(sel); menu.append(lab);
-    const cur = acts.find(a => a.act_id === st.act);
-    if (cur) menu.append(mk('🔀 Shuffle ' + cur.display_name, 'shuf' + (shuf && shuf.act === cur.act_id ? ' on' : ''), () => { menu.hidden = true; startShuffle(cur.act_id); }));
-    menu.append(mk('🔀 Shuffle all songs', 'shuf' + (shuf && !shuf.act ? ' on' : ''), () => { menu.hidden = true; startShuffle(''); }));
-    for (const [id, name] of shownSongs()) menu.append(mk(name, id === st.song ? 'cur' : '', () => { menu.hidden = true; shuf = null; if (song) stopSong(); st.song = id; $('#songPick').value = id; save(); playSong(0); }));
-  }
+  // always on the screen under the song button: who performs, shuffle that performer, shuffle everything. Holding the song button lists the songs
+  const mk = (txt, cls, fn) => { const m = document.createElement('button'); m.type = 'button'; m.textContent = txt; if (cls) m.className = cls; m.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); fn(); }); for (const ev of ['pointerdown', 'touchstart', 'mousedown']) m.addEventListener(ev, e => e.stopPropagation()); return m; };
+  const row2 = document.createElement('div'), sel = document.createElement('select'); row2.className = 'row pick'; sel.id = 'songAct'; sel.setAttribute('aria-label', 'Performer');
+  for (const [v, t] of [['', 'All performers']].concat(songActs().map(a => [a.act_id, a.display_name]))) { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.append(o); }
+  if (st.act && !songActs().some(a => a.act_id === st.act)) st.act = ''; sel.value = st.act || '';
+  for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) sel.addEventListener(ev, e => e.stopPropagation());
+  const shA = mk('🔀 Shuffle', 'shuf', () => { if (shuf && shuf.act === (st.act || '-')) { stopSong(); return; } if (st.act) startShuffle(st.act); }), shAll = mk('🔀 Shuffle all', 'shuf', () => { if (shuf && !shuf.act) { stopSong(); return; } startShuffle(''); });
+  shA.id = 'shufAct'; shAll.id = 'shufAll'; shA.setAttribute('aria-label', 'Shuffle this performer');
+  sel.onchange = () => { st.act = sel.value; const l = shownSongs(); if (!l.some(x => x[0] === st.song)) { st.song = l[0][0]; $('#songPick').value = st.song; if (song && !shuf) stopSong(); } save(); songBtns(); };
+  row2.append(sel, shA, shAll); wrap.insertBefore(row2, menu);
+  function fillMenu() { menu.innerHTML = ''; for (const [id, name] of shownSongs()) menu.append(mk(name, id === st.song ? 'cur' : '', () => { menu.hidden = true; shuf = null; if (song) stopSong(); st.song = id; $('#songPick').value = id; save(); playSong(0); })); }
   fillMenu();
   let hold = 0, held = false; const stop = e => { e.stopPropagation(); };
   b.addEventListener('pointerdown', e => { stop(e); held = false; clearTimeout(hold); hold = setTimeout(() => { held = true; fillMenu(); menu.hidden = false; if (navigator.vibrate) { try { navigator.vibrate(12); } catch (x) {} } }, 450); });
