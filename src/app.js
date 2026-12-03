@@ -1307,14 +1307,25 @@ const RADIO_TRACKS = {
   samba_rincao_de_luz: {title: 'Rincão de Luz', src: 'songs/samba-rincao-de-luz.mp3'},
   samba_salt_laced_breeze: {title: 'Salt Laced Breeze', src: 'songs/samba-salt-laced-breeze.mp3'},
   samba_tarde_dourada: {title: 'Tarde Dourada', src: 'songs/samba-tarde-dourada.mp3'},
-  samba_tides_of_the_plaza: {title: 'Tides of the Plaza', src: 'songs/samba-tides-of-the-plaza.mp3'}
+  samba_tides_of_the_plaza: {title: 'Tides of the Plaza', src: 'songs/samba-tides-of-the-plaza.mp3'},
+  folk_above_the_valley_floor: {title: 'Above the Valley Floor', src: 'songs/folk-above-the-valley-floor.mp3'},
+  folk_beneath_the_canopy: {title: 'Beneath the Canopy', src: 'songs/folk-beneath-the-canopy.mp3'},
+  folk_beyond_the_autumn_chill: {title: 'Beyond the Autumn Chill', src: 'songs/folk-beyond-the-autumn-chill.mp3'},
+  folk_lines_on_a_frozen_stream: {title: 'Lines on a Frozen Stream', src: 'songs/folk-lines-on-a-frozen-stream.mp3'},
+  folk_shoulders_of_an_autumn_breeze: {title: 'Shoulders of an Autumn Breeze', src: 'songs/folk-shoulders-of-an-autumn-breeze.mp3'},
+  folk_the_morning_holds_its_breath: {title: 'The Morning Holds Its Breath', src: 'songs/folk-the-morning-holds-its-breath.mp3'},
+  folk_two_miles_past_the_gravel: {title: 'Two Miles Past the Gravel', src: 'songs/folk-two-miles-past-the-gravel.mp3'},
+  folk_where_the_river_bends: {title: 'Where the River Bends', src: 'songs/folk-where-the-river-bends.mp3'},
+  folk_where_the_valley_folds: {title: 'Where the Valley Folds', src: 'songs/folk-where-the-valley-folds.mp3'},
+  folk_worn_paper_roads: {title: 'Worn Paper Roads', src: 'songs/folk-worn-paper-roads.mp3'}
 };
 const radioTrack = id => RADIO_TRACKS[id] || TRACKS[id];
 const STATIONS = [
   {id: 'lowfly', name: 'Low-Fly Hip Hop', songs: ['lowfly_after_the_downpour', 'lowfly_afternoon_aviary', 'lowfly_glass_against_the_rain', 'lowfly_morning_on_the_sill', 'lowfly_morning_on_the_windowsill', 'lowfly_porch_swing_pocket', 'lowfly_quiet_trills_at_dusk', 'lowfly_spinning_in_the_light', 'lowfly_sunday_at_the_window', 'lowfly_velvet_perch']},
   {id: 'easy', name: 'Easy Nesting', songs: ['easy_amber_afternoon', 'easy_coffee_on_the_veranda', 'easy_first_light_on_the_branch', 'easy_light_through_the_blinds', 'easy_morning_on_the_wooden_fence', 'easy_sunday_morning_on_the_terrace', 'easy_sunlight_on_the_bookshelf', 'easy_sunlight_on_the_floor', 'easy_sunlight_on_the_manuscript', 'easy_terracotta_morning']},
   {id: 'jazz', name: 'Flight Jazz', songs: ['jazz_across_the_morning_terrace', 'jazz_coffee_at_the_window_sill', 'jazz_gliding_at_daybreak', 'jazz_morning_on_the_terrace', 'jazz_over_the_morning_rim', 'jazz_paper_and_pour_over', 'jazz_sunday_on_the_veranda', 'jazz_terrace_at_seven', 'jazz_twelve_stories_up', 'jazz_window_seat']},
-  {id: 'samba', name: 'Samba Skies', songs: ['samba_abraco_tropical', 'samba_ceu_de_anil', 'samba_ceu_sem_defeito', 'samba_entardecer_coral', 'samba_manha_de_seda', 'samba_palms_at_twilight', 'samba_rincao_de_luz', 'samba_salt_laced_breeze', 'samba_tarde_dourada', 'samba_tides_of_the_plaza']}
+  {id: 'samba', name: 'Samba Skies', songs: ['samba_abraco_tropical', 'samba_ceu_de_anil', 'samba_ceu_sem_defeito', 'samba_entardecer_coral', 'samba_manha_de_seda', 'samba_palms_at_twilight', 'samba_rincao_de_luz', 'samba_salt_laced_breeze', 'samba_tarde_dourada', 'samba_tides_of_the_plaza']},
+  {id: 'folk', name: 'Free Range Folk', songs: ['folk_above_the_valley_floor', 'folk_beneath_the_canopy', 'folk_beyond_the_autumn_chill', 'folk_lines_on_a_frozen_stream', 'folk_shoulders_of_an_autumn_breeze', 'folk_the_morning_holds_its_breath', 'folk_two_miles_past_the_gravel', 'folk_where_the_river_bends', 'folk_where_the_valley_folds', 'folk_worn_paper_roads']}
 ];
 let radio = null;
 const stationOf = id => STATIONS.find(x => x.id === id) || STATIONS[0];
