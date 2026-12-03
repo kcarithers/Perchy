@@ -26,7 +26,7 @@ const bufs = new Map(), bedBufs = new Map(); let loading = null; const recent = 
 function ensureAudio() {
   if (!ctx) {
     try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
-    ctx = new (window.AudioContext || window.webkitAudioContext)({latencyHint: 'interactive'});
+    ctx = new (window.AudioContext || window.webkitAudioContext)({latencyHint: 'balanced'});   // a little more buffer than the lowest: on a busy phone the lowest crackles
     const lim = ctx.createDynamicsCompressor(); // only a safety limiter: calls keep their natural attack
     lim.threshold.value = -5; lim.knee.value = 4; lim.ratio.value = 14; lim.attack.value = 0.002; lim.release.value = 0.12;
     master = ctx.createGain(); master.connect(lim); lim.connect(ctx.destination);
@@ -47,7 +47,11 @@ function ensureAudio() {
 }
 const outGain = () => S.set.muteAll ? 0 : Math.pow(S.set.vol / 100, 1.6) * 1.5;
 function radioVol() { return Math.max(0, Math.min(1, 0.6 * outGain() * mixG('radio'))); }
-function applyVolume() { try { if (radio) radio.el.volume = radioVol(); } catch (e) {} if (!master) return; const g = outGain(); master.gain.value = g; if (bg) bg.gain.value = g; }
+// the act songs play from the phone's music player too, on the same Music slider as the radio, a little louder as they always were
+function songVol() { return Math.max(0, Math.min(1, 0.9 * outGain() * mixG('radio'))); }
+const VOX = (() => { try { return JSON.parse($('#voxData').textContent) || {}; } catch (e) { return {}; } })();
+function voxOf(src) { const d = VOX[src]; if (!d) return null; if (!d.V) { const un = t => { const b = atob(t), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }; d.V = {rate: d.rate, v: un(d.v), c: un(d.c)}; } return d.V; }
+function applyVolume() { try { if (radio) radio.el.volume = radioVol(); if (song && song.el) song.el.volume = songVol(); } catch (e) {} if (!master) return; const g = outGain(); master.gain.value = g; if (bg) bg.gain.value = g; }
 function markOutput(ms) { outputUntil = Math.max(outputUntil, performance.now() + ms); }
 function decode(b64) {
   const bin = atob(b64), u8 = new Uint8Array(bin.length);
@@ -999,7 +1003,9 @@ function rainSound() {
   if (!want) { if (rainSnd) { const r = rainSnd; rainSnd = null; r.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.2); setTimeout(() => { try { for (const l of Object.values(r.layers)) l.src.stop(); r.bus.disconnect(); } catch (e) {} }, 1500); } return; }
   if (!rainBufs) {                                             // decode the three loops once; the next tick starts them
     rainBufs = {}; const b64 = t => { const bin = atob(t), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
-    Promise.all(Object.entries(RAIN_SND.layers).map(([k, t]) => ctx.decodeAudioData(b64(t)).then(b => { rainBufs[k] = b; }))).then(() => { rainBufs.ready = true; rainSound(); }).catch(() => { rainBufs.failed = true; });
+    // the loops are files of their own now, at near full quality (tools/rainloops.py); older builds carried them inside the page
+    const get = (k, t) => RAIN_SND.files ? fetch(t).then(r => { if (!r.ok) throw new Error('rain'); return r.arrayBuffer(); }) : Promise.resolve(b64(t));
+    Promise.all(Object.entries(RAIN_SND.files || RAIN_SND.layers).map(([k, t]) => get(k, t).then(a => ctx.decodeAudioData(a)).then(b => { rainBufs[k] = b; }))).then(() => { rainBufs.ready = true; rainSound(); }).catch(() => { rainBufs.failed = true; });
     return;
   }
   if (!rainBufs.ready) return;
@@ -1189,7 +1195,7 @@ const ROOFTOP = 'songs/rooftop-stage.jpg'; let STAGE_PIC = ROOFTOP;       // the
 // keep: another song follows at once, so the stage stays up (it fades straight into the next one) and the act is not sent home
 function stopSong(fly, keep) {
   if (!song) return; if (!fly) shuf = null; if ((!castBack || fly) && !keep) Bird.setScene(STAGE_PIC, false); const s = song; song = null; clearTimeout(s.timer); clearInterval(s.capT); if (s.mvT) { clearInterval(s.mvT); for (const b of FL) b.setSing(null); } if (s.el) { try { s.el.pause(); } catch (e) {} } if (s.title) { setCap(awake ? (quietNow() ? 'Quiet hours' : 'Listening') : 'Dozing'); setStatus(); }
-  try { s.bus.gain.cancelScheduledValues(ctx.currentTime); s.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.05); setTimeout(() => { try { s.bus.disconnect(); } catch (e) {} }, 600); } catch (e) {}
+  if (s.bus) try { s.bus.gain.cancelScheduledValues(ctx.currentTime); s.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.05); setTimeout(() => { try { s.bus.disconnect(); } catch (e) {} }, 600); } catch (e) {}
   if (!fly) { for (const b of FL) b.stopDance(); if (castBack) finale(); }
   songBtns();
 }
@@ -1361,8 +1367,8 @@ function applyMix() {
 }
 function mixBtns() {
   const mb = $('#mixBtn'); if (!mb) return; const off = ['bird', 'radio', 'rain'].filter(mixMuted), ma = $('#muteAll');
-  mb.textContent = (off.length && !st.muteAll ? '🔉 Volume · ' + off.join(', ') + ' muted' : '🔊 Volume') + ' ▾'; ma.textContent = st.muteAll ? '🔇 All muted' : '🔇 Mute all'; ma.classList.toggle('on', !!st.muteAll); ma.setAttribute('aria-pressed', !!st.muteAll); const mc = $('#micBtn'); mc.textContent = st.micOff ? '🎤 Mic off' : '🎤 Mic on'; mc.classList.toggle('on', !!st.micOff); mc.setAttribute('aria-pressed', !!st.micOff);
-  for (const k of ['bird', 'radio', 'rain']) { const b = $('#mixMute-' + k), r = $('#mixVol-' + k), m = mixMuted(k); if (!b) continue; b.textContent = (m ? '🔇 ' : {bird: '🐦 ', radio: '📻 ', rain: '🌧 '}[k]) + {bird: 'Bird', radio: 'Radio', rain: 'Rain'}[k]; b.classList.toggle('cur', m); b.setAttribute('aria-pressed', m); r.value = (st.mix || {})[k] == null ? 100 : st.mix[k]; r.style.opacity = m ? 0.45 : 1; }
+  mb.textContent = (off.length && !st.muteAll ? '🔉 Volume · ' + off.map(k => k === 'radio' ? 'music' : k).join(', ') + ' muted' : '🔊 Volume') + ' ▾'; ma.textContent = st.muteAll ? '🔇 All muted' : '🔇 Mute all'; ma.classList.toggle('on', !!st.muteAll); ma.setAttribute('aria-pressed', !!st.muteAll); const mc = $('#micBtn'); mc.textContent = st.micOff ? '🎤 Mic off' : '🎤 Mic on'; mc.classList.toggle('on', !!st.micOff); mc.setAttribute('aria-pressed', !!st.micOff);
+  for (const k of ['bird', 'radio', 'rain']) { const b = $('#mixMute-' + k), r = $('#mixVol-' + k), m = mixMuted(k); if (!b) continue; b.textContent = (m ? '🔇 ' : {bird: '🐦 ', radio: '🎵 ', rain: '🌧 '}[k]) + {bird: 'Bird', radio: 'Music', rain: 'Rain'}[k]; b.classList.toggle('cur', m); b.setAttribute('aria-pressed', m); r.value = (st.mix || {})[k] == null ? 100 : st.mix[k]; r.style.opacity = m ? 0.45 : 1; }
 }
 // the microphone switch: off lets go of the microphone altogether (the app stops listening and never answers), on picks it up again
 async function setMic(on) { st.micOff = !on; save(); if (!on) stopListening(); else if (awake && !Mic.on) await startListening(); mixBtns(); setStatus(); if (awake) setCap(quietNow() ? 'Quiet hours' : (Mic.on ? 'Listening' : 'Awake')); }
@@ -1417,17 +1423,17 @@ function stepSong(d) {
   if (song) { cutSong(); if (staging) pendingPlay = true; else playSong(); }
 }
 function playTrack(tr, from) {
-  const el = new Audio(tr.src), n = FL.length, bus = ctx.createGain(); el.preload = 'auto'; if (from > 0) { try { el.currentTime = from; } catch (e) {} el.addEventListener('loadedmetadata', () => { if (el.currentTime < from - 1) el.currentTime = from; }, {once: true}); } bus.gain.value = 0.9; bus.connect(master);
-  let an = null, anB = null, anPk = 0.05; try { const srcN = ctx.createMediaElementSource(el); srcN.connect(bus); an = ctx.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = 0; srcN.connect(an); anB = new Float32Array(an.frequencyBinCount); } catch (e) {}
+  // the song plays straight from the phone's own music player, as the radio does, never through the app's sound engine
+  const el = new Audio(tr.src), n = FL.length, bus = null; el.preload = 'auto'; el.volume = songVol(); if (from > 0) { try { el.currentTime = from; } catch (e) {} el.addEventListener('loadedmetadata', () => { if (el.currentTime < from - 1) el.currentTime = from; }, {once: true}); }
+  const V = voxOf(tr.src);
   if (tr.env && !tr.envA) { const s = atob(tr.env); tr.envA = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) tr.envA[i] = s.charCodeAt(i); }
   // The singing is driven by the song itself as it plays. Only the band a voice lives in (300 Hz to 3.5 kHz) is heard, so a kick drum or a bass note
   // opens no beak. Its level is followed quickly (up in about 20 ms, down in about 50), measured against its own recent peak and its own recent floor:
   // what opens the beak is each syllable standing up out of the music under it, and in the gap between two words the beak snaps shut.
   const vox = {t: 0, env: 0, pk: 1e-6, fl: 0, open: 0, hold: 0, hi: 0, cm: 1200};
-  const vocal = () => { const tn = performance.now(), dt = Math.min(0.1, (tn - vox.t) / 1000); if (dt < 0.005) return vox; vox.t = tn; if (!an || el.paused) { vox.open = vox.hold = vox.hi = 0; return vox; }
-    an.getFloatFrequencyData(anB); const hz = ctx.sampleRate / an.fftSize, a = Math.round(300 / hz), b = Math.round(3500 / hz); let p = 0, pc = 0;
-    for (let i = a; i < b; i++) { const q = Math.pow(10, anB[i] / 10); if (q > 0 && isFinite(q)) { p += q; pc += q * i; } }
-    const v = Math.sqrt(p), cen = p > 0 ? pc / p * hz : 0;
+  const vocal = () => { const tn = performance.now(), dt = Math.min(0.1, (tn - vox.t) / 1000); if (dt < 0.005) return vox; vox.t = tn; if (!V || el.paused) { vox.open = vox.hold = vox.hi = 0; return vox; }
+    // the voice band's strength and pitch at this moment of the song, measured ahead of time (tools/vox.py), as the app used to measure them live
+    const fi = Math.min(V.v.length - 1, Math.max(0, Math.round(el.currentTime * V.rate))), v = Math.pow(10, (V.v[fi] / 2 - 100) / 20), cen = 300 + V.c[fi] * 12.6;
     vox.env += (v - vox.env) * (1 - Math.exp(-dt / (v > vox.env ? 0.02 : 0.05)));
     vox.pk = Math.max(vox.pk * Math.exp(-dt / 8), vox.env, 1e-6);
     vox.fl = vox.env < vox.fl ? vox.env : vox.fl + (vox.env - vox.fl) * (1 - Math.exp(-dt / 0.32));
@@ -1525,7 +1531,7 @@ $('#songBtn').onclick = playSong;
   const rowM = document.createElement('div'), mixP = document.createElement('div'); rowM.className = 'row'; mixP.id = 'mixPanel'; mixP.className = 'drop'; mixP.hidden = true;
   const mxb = mk('🔊 Volume ▾', 'shuf', () => { mixP.hidden = !mixP.hidden; if (!mixP.hidden) { menu.hidden = true; actMenu.hidden = true; radioMenu.hidden = true; } }), mab = mk('🔇 Mute all', '', () => { st.muteAll = !st.muteAll; save(); applyMix(); toast(st.muteAll ? 'Everything is muted' : 'Sound is back on'); });
   const mcb = mk('🎤 Mic on', '', () => { setMic(!!st.micOff); toast(st.micOff ? 'Microphone off: Perchy is not listening' : 'Microphone on: Perchy is listening'); }); mxb.id = 'mixBtn'; mab.id = 'muteAll'; mcb.id = 'micBtn'; mcb.setAttribute('aria-label', 'Microphone on or off'); rowM.className = 'row mixrow'; rowM.append(mxb, mab, mcb);
-  for (const k of ['bird', 'radio', 'rain']) { const ln = document.createElement('div'), b = mk('', '', () => mixMute(k)), r = document.createElement('input'); ln.className = 'mixln'; b.id = 'mixMute-' + k; b.setAttribute('aria-label', 'Mute the ' + k); r.id = 'mixVol-' + k; r.type = 'range'; r.min = 0; r.max = 150; r.step = 5; r.setAttribute('aria-label', k + ' volume');
+  for (const k of ['bird', 'radio', 'rain']) { const ln = document.createElement('div'), b = mk('', '', () => mixMute(k)), r = document.createElement('input'); ln.className = 'mixln'; b.id = 'mixMute-' + k; b.setAttribute('aria-label', 'Mute the ' + (k === 'radio' ? 'music' : k)); r.id = 'mixVol-' + k; r.type = 'range'; r.min = 0; r.max = 150; r.step = 5; r.setAttribute('aria-label', (k === 'radio' ? 'music' : k) + ' volume');
     r.oninput = () => { (st.mix || (st.mix = {}))[k] = +r.value; save(); applyMix(); }; ln.append(b, r); mixP.append(ln); }
   for (const ev of ['pointerdown', 'touchstart', 'mousedown']) mixP.addEventListener(ev, e => e.stopPropagation());
   document.addEventListener('pointerdown', e => { if (!wrap.contains(e.target)) mixP.hidden = true; }, true);
