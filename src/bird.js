@@ -494,7 +494,7 @@ const makeBird = () => {
   const TOUCH_YAW = 85, TOUCH_PITCH = 40;
   const gaze = {yaw: 0, pitch: 0, roll: 0, ext: 0};
   const post = {byaw: 0, bpitch: 0, broll: 0, by: 0, hy: 0}; let nextPost = 3, nextMicro = 2.5, freezeUntil = 0, micro = null, bphase = 0, gq = [], calm = 1; let baseYaw = -18, nextLook = 0, looks = 0, stillUntil = 0, sleekUntil = 0, nextBlink = 2, blinkUntil = 0, nextIdle = 4, fluffHold = 0, fluffHoldUntil = 0, act = null, queue = [], sleepSide = 1, breath = 0, lastAct = '';
-  const feet = [{u: -11, from: 0, to: 0, p: 1, lift: 0, flex: 1, grip: 1, tk: 0, tkT: 0}, {u: 11, from: 0, to: 0, p: 1, lift: 0, flex: 1, grip: 1, tk: 0, tkT: 0}];
+  const feet = [{u: -11, from: 0, to: 0, p: 1, lift: 0, flex: 1, grip: 1, tk: 0, tkT: 0, tap: 0}, {u: 11, from: 0, to: 0, p: 1, lift: 0, flex: 1, grip: 1, tk: 0, tkT: 0, tap: 0}];
   const FAST = {byaw: 0, broll: 0, hyaw: 0, hroll: 0, tyaw: 0, bx: 0};   // quick shakes and wags, added straight onto the pose (the springs would swallow anything this fast)
   let foreUntil = 0;
   let tlag = 0, tailBend = 0, mood = 'relaxed', moodUntil = 8, moodAt = 0, sleptAt = 0, heard = 0, heardAt = -99, tuckSide = 0;
@@ -622,11 +622,12 @@ const makeBird = () => {
     // four beats (a soft nod, head tilts, looking about, a tail wag, a side step, little wing lifts, a turn, a dip, head up), blended in and out
     groove: {make(e) { const per = clamp((e && e.per) || 1, 0.45, 1.8), n = Math.max(8, 4 * Math.round(clamp(Math.round((e && e.n) || 12), 4, 40) / 4)), seq = [];
         for (let k = 0; k < n / 4; k++) { let m; do m = GMOVES[Math.floor(rnd() * GMOVES.length)]; while (seq.length && (m === seq[seq.length - 1] || (k === 0 && m === 'nod'))); seq.push(m); }
-        return {dur: per * n, per, n, seq, home: ch.perch.t, sds: seq.map(() => rnd() < 0.5 ? 1 : -1)}; },
+        return {dur: per * n, per, n, seq, home: ch.perch.t, sds: seq.map(() => rnd() < 0.5 ? 1 : -1), fast: !!(e && e.fast), foot: rnd() < 0.5 ? 0 : 1}; },
       run(a, p, o) { const t = p * a.dur, b = t / a.per, fb = b - Math.floor(b), env = clamp(Math.min(t / (1.5 * a.per), (a.dur - t) / (1.5 * a.per)), 0, 1);
         const w = -Math.sin(2 * PI * fb), c = (1 - Math.cos(2 * PI * fb)) * 0.5, s2 = Math.sin(PI * b), s4 = Math.sin(PI * b / 2), sn = Math.floor(b) % 2 ? Math.sin(PI * fb) : 0;
         o.bx += 1.2 * s2 * env; o.broll += 2.6 * s2 * env; o.byaw += 1.4 * s2 * env; o.hroll -= 1.5 * s2 * env; o.by -= 0.6 * c * env; o.hpitch += 1.6 * w * env; o.hy += 0.6 * w * env; o.sleek += 0.15; o.crest = 0.6;
         const k = Math.min(a.seq.length - 1, Math.floor(b / 4)), lb = b - 4 * k, e = env * sstep(0, 0.7, lb) * (1 - sstep(3.3, 4, lb)), mv = a.seq[k], sd = a.sds[k];
+        if (a.fast && mv !== 'step') { const q = (2 * b) % 1, up = Math.pow(Math.sin(PI * q), 2) * env * (1 - (mv === 'step' ? 1 : 0)); o.tap = up; o.tapF = Math.floor(b / 8) % 2 ? 1 - a.foot : a.foot; }   // fast songs: a toe taps every beat (two taps to each groove step), swapping feet now and then
         if (mv === 'nod') { o.hpitch += 4.5 * w * e; o.hy += 1.6 * w * e; o.hz += 0.5 * c * e; }
         else if (mv === 'tilt') { o.hroll += sd * 15 * Math.tanh(2.5 * s2) * e; o.hyaw += sd * 6 * s4 * e; }
         else if (mv === 'look') { o.hyaw += sd * 30 * Math.tanh(3 * s4) * e; o.hroll += 5 * s2 * e; }
@@ -636,6 +637,14 @@ const makeBird = () => {
         else if (mv === 'turn') { o.byaw += sd * 16 * Math.tanh(2 * s4) * e; o.hroll += sd * 4 * s2 * e; }
         else if (mv === 'dip') { o.by -= 1.8 * c * e; o.bpitch += 4 * c * e; o.tfan = Math.max(o.tfan || 0, 0.3 * c * e); }
         else if (mv === 'up') { o.hpitch -= 7 * e; o.hy += 1.4 * e; o.hroll += sd * 5 * s2 * e; o.fluffAdd += 0.08 * e; } } },
+    // headbanging to the loud parts of a rock or dance song: the head snaps down on each beat and springs back up, the body and tail
+    // rocking with it, crest up, eyes half shut; on fast songs a toe keeps tapping
+    headbang: {make(e) { const per = clamp((e && e.per) || 0.5, 0.36, 1.2), n = clamp(Math.round((e && e.n) || 16), 4, 60); return {dur: per * n, per, n, fast: !!(e && e.fast), foot: rnd() < 0.5 ? 0 : 1, side: rnd() < 0.5 ? 1 : -1}; },
+      run(a, p, o) { const t = p * a.dur, b = t / a.per, fb = b - Math.floor(b), env = clamp(Math.min(t / a.per, (a.dur - t) / a.per), 0, 1);
+        const d = Math.pow(0.5 + 0.5 * Math.cos(2 * PI * fb), 1.6) * env, s2 = Math.sin(PI * b / 2) * env;
+        o.hpitch += 24 * d; o.hy -= 2.6 * d; o.hz += 2.2 * d; o.bpitch += 7 * d; o.by -= 1.3 * d; o.tpitch += 10 * d; o.tfan = Math.max(o.tfan || 0, 0.35 * d);
+        o.byaw += a.side * 3 * s2; o.hroll += a.side * 4 * s2; o.crest = 1; o.lidAdd = Math.max(o.lidAdd, 0.3 * env); o.fluffAdd += 0.08 * env; o.sleek += 0.1;
+        if (a.fast) { const q = (2 * b) % 1; o.tap = Math.pow(Math.sin(PI * q), 2) * env; o.tapF = Math.floor(b / 8) % 2 ? 1 - a.foot : a.foot; } } },
     bob: {make(e) { const en = clamp(e || rr(0.4, 0.9), 0.3, 1.3), n = 3 + Math.round(rr(1, 4) * en), bobs = []; let t = 0; for (let i = 0; i < n; i++) { const d = rr(0.2, 0.3) * (1 - 0.25 * Math.sin(PI * i / n)); bobs.push({t, d, a: (0.55 + 0.45 * Math.sin(PI * (i + 0.6) / n)) * rr(0.75, 1.15)}); t += d; } return {dur: t + 0.12, bobs, e: en, i: 0}; },
       run(a, p, o) { const t = p * a.dur; while (a.i < a.bobs.length - 1 && t > a.bobs[a.i].t + a.bobs[a.i].d) a.i++; const b = a.bobs[a.i], ph = clamp((t - b.t) / b.d, 0, 1), w = Math.sin(2 * PI * ph) * b.a, c2 = (Math.cos(2 * PI * ph) - 1) * -0.5 * b.a, E = a.e;
         o.hy += w * (4 + 5.5 * E); o.hz += c2 * (1.6 + 2 * E); o.hpitch += w * (7 + 7 * E); o.bpitch += w * 3.2 * E; o.by += Math.min(0, w) * 1.6 * E; o.tpitch -= w * 7 * E; o.sleek += 0.3; o.crest = 1; o.fore = 1; } },
@@ -719,7 +728,7 @@ const makeBird = () => {
     const q = calm * L;                                          // the body holds a posture and corrects it now and then, with only a trace of drift between
     const o = {perch: c.perch.t, byaw: baseYaw + post.byaw + 1.3 * noise(T * 0.31, 1) * q, bpitch: post.bpitch + (G && G.lean || 0) + 0.7 * noise(T * 0.4, 2) * q, broll: post.broll + 0.6 * noise(T * 0.27, 3) * q, by: post.by + 0.25 * breath,
       hyaw: 0.3 * noise(T * 1.5, 5) * calm, hpitch: 0.3 * noise(T * 1.2, 6) * calm - 0.4 * breath, hroll: 0.3 * noise(T * 0.8, 7) * calm, hx: 0, hy: 0.3 * breath + gaze.ext + post.hy, hz: 0, jaw: 0, lid: 0, lidAdd: 0, fluffAdd: 0, sleek: 0, ruffle: 0, throat: 0,
-      tpitch: 1.6 * breath + 1.2 * noise(T * 0.6, 8) * calm, tyaw: 1.6 * noise(T * 0.45, 9) * q, tfan: 0, wingR: 0, wingL: 0, spR: 0, spL: 0, hold: 0, hyawL: 0, hpitchL: 0, hrollL: 0, hyawW: null, bx: 0, crest: MD.crest || 0, fore: T < foreUntil ? 1 : 0, leg: -1, legK: 0};
+      tpitch: 1.6 * breath + 1.2 * noise(T * 0.6, 8) * calm, tyaw: 1.6 * noise(T * 0.45, 9) * q, tfan: 0, wingR: 0, wingL: 0, spR: 0, spL: 0, hold: 0, hyawL: 0, hpitchL: 0, hrollL: 0, hyawW: null, bx: 0, crest: MD.crest || 0, fore: T < foreUntil ? 1 : 0, leg: -1, legK: 0, tap: 0, tapF: 0};
     o.hy += MD.ext * (T < stillUntil ? 0.3 : 1); o.lidAdd = MD.lid || 0; o.fluffAdd = MD.fl;
     if (micro) { const p = (T - micro.t0) / micro.dur; if (p >= 1 || act || asleep) micro = null; else { const e = envl(p, 0.25, 0.3); if (micro.k === 'beak') o.jaw = 0.15 * e * (0.5 + 0.5 * Math.sin(T * 2 * PI * micro.hz)); else { o.tfan = 0.5 * e; o.tpitch += 4 * e; } } }
     FAST.byaw = FAST.broll = FAST.hyaw = FAST.hroll = FAST.tyaw = FAST.bx = 0; FLY.x = FLY.y = FLY.flap = 0;
@@ -739,6 +748,7 @@ const makeBird = () => {
     if (!asleep && T > nextBlink) { blinkUntil = T + 0.11; nextBlink = T + (rnd() < 0.2 ? 0.3 : rr(1.6, 5.5)); }
     // one foot drawn up into the belly feathers: for the wing-and-leg stretch, and to rest on one leg when drowsy or asleep
     const rest1 = (asleep ? T - sleptAt > 5 : mood === 'sleepy' && (!act || act.name === 'grind') && T - moodAt > 4) && !speaking;
+    for (let i = 0; i < 2; i++) feet[i].tap = o.tapF === i ? clamp(o.tap, 0, 1) : 0;   // a toe tap to the music: the toes lift off the branch and come down on the beat
     for (let i = 0; i < 2; i++) feet[i].tkT = Math.max(o.leg === i ? o.legK : 0, rest1 && tuckSide === i && feet[0].p >= 1 && feet[1].p >= 1 ? 1 : 0);
     let shift = 0; for (let i = 0; i < 2; i++) { const f = feet[i], sd = i ? -1 : 1; if (f.p < 1) shift += sd * (f.p < 0 ? sstep(-0.6, 0, f.p) : 1 - sstep(0.55, 1, f.p)); shift += sd * 2.4 * ease(f.tk) * (o.leg === i ? 0 : 1); }
     o.bx += 1.7 * shift; o.broll -= 1.6 * clamp(shift, -1.6, 1.6);
@@ -1322,7 +1332,7 @@ const makeBird = () => {
     bgC = c0;
   }
   const FOOT_B = ['#e6bcb0', '#f6ddd4', '#bb8c80', '#6a5650'], FOOT_J = ['#4a4a54', '#7a7a86', '#2c2c34', '#141418'], FOOT_T = ['#6c6c76', '#a0a0aa', '#46464e', '#1a1a1e']; let FOOT = FOOT_B;      // pale flesh pink, with dark-tipped claws
-  function footPt(i) { const an = ch.angle.x * RAD, f = feet[i], s = spec.size, P = [f.u * Math.cos(an), f.u * Math.sin(an) + (f.lift * 3.2 + 0.7 * Math.sin(PI * f.flex)) * s]; if (f.tk <= 0) return P;
+  function footPt(i) { const an = ch.angle.x * RAD, f = feet[i], s = spec.size, P = [f.u * Math.cos(an), f.u * Math.sin(an) + ((f.lift + 0.55 * f.tap) * 3.2 + 0.7 * Math.sin(PI * f.flex)) * s]; if (f.tk <= 0) return P;
     const m = M[0], a = [(i ? 1 : -1) * 4, 15, 4], k = ease(f.tk); return [lerp(P[0], m.t[0] + s * (m.m[0] * a[0] + m.m[1] * a[1] + m.m[2] * a[2]), k), lerp(P[1], m.t[1] + s * (m.m[3] * a[0] + m.m[4] * a[1] + m.m[5] * a[2]), k) + 2.5 * s * Math.sin(PI * k)]; }
   function drawShanks() {                                       // the lower leg stands clear in front of the belly feathers, fading up into them
     const s = spec.size, m = M[0];
@@ -1372,7 +1382,7 @@ const makeBird = () => {
     const s = spec.size * sc, an = ch.angle.x * RAD;
     for (let i = 0; i < 2; i++) {
       if (over) { g.globalAlpha = 1 - sstep(0.1, 0.5, feet[i].tk); if (g.globalAlpha < 0.02) continue; }
-      const F = footPt(i), f = feet[i], sd = i ? 1 : -1, sq = 0.09 * Math.sin(PI * f.grip), fx = k => 0.34 * Math.sin(PI * clamp(f.flex * 1.5 - k * 0.5, 0, 1)), curl = 1 - 0.5 * f.lift + sq - fx(0), curl2 = 1 - 0.5 * f.lift + sq - fx(1), tks = 1 - 0.45 * ease(f.tk);
+      const F = footPt(i), f = feet[i], sd = i ? 1 : -1, sq = 0.09 * Math.sin(PI * f.grip), fx = k => 0.34 * Math.sin(PI * clamp(f.flex * 1.5 - k * 0.5, 0, 1)), curl = 1 - 0.5 * f.lift - 0.9 * f.tap + sq - fx(0), curl2 = 1 - 0.5 * f.lift - 0.9 * f.tap + sq - fx(1), tks = 1 - 0.45 * ease(f.tk);
       { const fp = pz1(F[2] || 0); g.setTransform(Math.cos(an) * s * tks * fp, -Math.sin(an) * s * tks * fp, Math.sin(an) * s * tks * fp, Math.cos(an) * s * tks * fp, SX(F[0], F[2] || 0), SY(F[1], F[2] || 0)); }
       const open = 0.16 * (1 - Math.min(curl, curl2)) + 0.3 * f.lift;                       // the toes part a little as the foot opens
       toe(-1.5 - open + sd * 0.3, -1.5, -0.13 - open * 0.3 + sd * 0.05, curl, 2.6, sd < 0 ? 1 : 0.88); toe(1.5 + open + sd * 0.3, -1.5, 0.13 + open * 0.3 + sd * 0.05, curl2, 2.6, sd < 0 ? 0.88 : 1);   // two toes come over the front of the perch, side by side in a narrow V
