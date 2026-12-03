@@ -84,10 +84,11 @@ body.solo.sheet-open #songFab{display:none}
 #songFab button{border:0;border-radius:999px;padding:8px 16px;min-height:38px;font:700 .84rem var(--body);color:#fff;background:rgba(16,28,18,.6);cursor:pointer;white-space:nowrap;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 #songFab .row{display:flex;gap:5px;align-items:center}#songFab .row>button.on{background:var(--green);color:var(--green-ink)}
 #roomRow .btn.on{background:var(--green);border-color:var(--green);color:var(--green-ink)}#rainAmtBox[hidden]{display:none}#rainSndBox[hidden]{display:none}#songFab .row.rainrow #rainSndFs{padding:8px 10px;font-size:.78rem}#songFab .row.rainrow.on #rainSndFs{background:transparent;color:#fff}#rainSndFs[hidden]{display:none}#songFab .row.rainrow.on{padding-right:2px}#rainFs{width:92px;height:30px;accent-color:var(--green);touch-action:none}#rainFs[hidden]{display:none}#songFab .row.rainrow{background:rgba(16,28,18,.6);border-radius:999px;padding-right:0}#songFab .row.rainrow.on{padding-right:12px}#songFab .row.rainrow button{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}#songFab .row.rainrow.on button{background:var(--green);color:var(--green-ink)}
+#songFab .row.dice button{padding:8px 12px;font-size:.8rem}
 #songFab button.step{padding:6px 0;width:34px;font-size:1.15rem;line-height:1}
 #songPrev,#songNext{flex:0 0 auto;min-width:44px;font-size:1.2rem;line-height:1}
 body.solo .stage .cap{max-width:calc(100vw - 372px);min-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (max-width:520px){body.solo #songFab{right:auto;left:50%;transform:translateX(-50%);align-items:center;width:max-content;max-width:100vw;top:calc(max(12px,env(safe-area-inset-top,0px)) + 46px)}body.solo .side{top:calc(max(12px,env(safe-area-inset-top,0px)) + 226px)}body.solo .stage .cap{max-width:calc(100vw - 190px)}}
+@media (max-width:520px){body.solo #songFab{right:auto;left:50%;transform:translateX(-50%);align-items:center;width:max-content;max-width:100vw;top:calc(max(12px,env(safe-area-inset-top,0px)) + 46px)}body.solo .side{top:calc(max(12px,env(safe-area-inset-top,0px)) + 272px)}body.solo .stage .cap{max-width:calc(100vw - 190px)}}
 #songMenu{display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:16px;background:rgba(16,28,18,.82);max-height:60vh;overflow-y:auto}
 #songMenu[hidden]{display:none}
 #songMenu button{background:rgba(255,255,255,.1);text-align:left;border-radius:10px;min-height:34px;padding:6px 12px}
@@ -236,6 +237,7 @@ label.field{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
           <label class="bgpick" title="Any colour">Other<input type="color" id="cerePick" value="#5b86d8" aria-label="Any cere colour"></label>
         </div>
         <label class="field" data-topic="bird">Wearing<select id="wearPick"><option value="">Nothing</option><option value="crown">Crown</option><option value="party">Party hat</option><option value="fedora">Mafia fedora</option><option value="gangster">Gangster shades and gold chain</option><option value="shades">Dark shades</option><option value="witch">Halloween witch hat</option></select></label>
+        <div data-topic="bird" class="row"><button type="button" class="btn" id="diceBird">🎲 Random bird</button><button type="button" class="btn" id="diceWear">🎲 Random wearables</button><button type="button" class="btn ghost" id="clearWear">Clear wearables</button></div>
         <div data-topic="bird" class="design" id="custom" hidden>
           <div class="swatches">
             <label>Body<input type="color" data-k="body"></label>
@@ -2713,6 +2715,39 @@ for (const sel of ['#birdPick', '#myPick']) $(sel).onchange = e => { if (e.targe
 function setCere(c) { es.cere = c; es.spec = Object.assign({}, EB.getSpec(), es.spec || {}, {cere: c}); EB.setSpec(es.spec); renderBirds(); save(); }
 document.querySelectorAll('#cereChips button').forEach(b => { b.onclick = () => setCere(b.dataset.c); });
 $('#cerePick').oninput = e => setCere(e.target.value);
+// ----- dice: a random bird, random things to wear, and nothing to wear. They act on the bird being changed -----
+const WEAR_HEAD = ['crown', 'party', 'fedora', 'fedora_grey', 'fedora_black', 'witch', 'beanie', 'cap_red', 'visor_blue', 'tophat', 'minitop', 'helmet_silver', 'helmet_gold', 'afro', 'afro_big', 'afro_green', 'fro_wild', 'bandana', 'flowers', 'bow'],
+  WEAR_NECK = ['chain', 'chain_silver', 'pearls', 'choker', 'collar_purple', 'collar_green', 'collar_plaid', 'scarf', 'scarf_floral', 'scarf_lace', 'tie_silver', 'bowtie', 'bowtie_gold'];
+const pickOf = l => l[Math.floor(Math.random() * l.length)], hx2 = v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0');
+function hsl(h, sa, l) { const f = n => { const k = (n + h / 30) % 12, a = sa * Math.min(l, 1 - l); return 255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))); }; return '#' + hx2(f(0)) + hx2(f(8)) + hx2(f(4)); }
+function diceBusy() { if (song || staging) { toast('Wait until the song is over'); return true; } return false; }
+function setWear(w) { if (diceBusy()) return; es.spec = Object.assign({}, EB.getSpec(), es.spec || {}, {wear: w}); es.edited = true; EB.setSpec(es.spec); fillControls(EB.getSpec()); renderBirds(); save(); }
+function randomWear() {
+  if (diceBusy()) return; const have = new Set(Bird.WEARS.map(x => x[0])), cur = (es.spec || EB.getSpec()).wear || ''; let w = cur;
+  for (let i = 0; i < 8 && w === cur; i++) {                   // a hat most times, sometimes shades, sometimes something round the neck, never nothing and never the same again
+    const parts = [], head = Math.random() < 0.78 ? pickOf(WEAR_HEAD) : ''; if (head) parts.push(head);
+    if (!/^helmet/.test(head) && Math.random() < 0.3) parts.push('shades'); if (Math.random() < (parts.length ? 0.45 : 1)) parts.push(pickOf(WEAR_NECK));
+    w = parts.filter(x => have.has(x)).join('+');
+  }
+  setWear(w); toast('Wearing: ' + (w.split('+').map(id => (Bird.WEARS.find(x => x[0] === id) || [])[1]).filter(Boolean).join(', ').toLowerCase() || 'nothing'));
+}
+function randomBird() {
+  if (diceBusy()) return; const cur = es.spec || EB.getSpec(), types = [...new Set(Bird.PRESETS.filter(b => !b.own).map(b => b.type || 'budgie'))];
+  let ty = Math.random() < 0.4 ? 'budgie' : pickOf(types), base = pickOf(Bird.PRESETS.filter(b => !b.own && (b.type || 'budgie') === ty)), sp = Object.assign({}, base);
+  if (ty === 'budgie' && Math.random() < 0.75) {               // a budgie of its own: the green kinds have a yellow face, the blue kinds a white one, as real budgies do
+    const green = Math.random() < 0.45, h = green ? 70 + Math.random() * 75 : 175 + Math.random() * 115, pale = Math.random() < 0.14;
+    sp.body = pale ? (green ? hsl(52 + Math.random() * 8, 0.9, 0.62) : hsl(200, 0.12, 0.93)) : hsl(h, 0.45 + Math.random() * 0.4, 0.42 + Math.random() * 0.2);
+    sp.face = green ? hsl(50 + Math.random() * 8, 0.92, 0.6 + Math.random() * 0.08) : '#f7f7f3'; sp.cheek = pale ? '#e9e6f2' : hsl(225 + Math.random() * 55, 0.5 + Math.random() * 0.3, 0.45 + Math.random() * 0.15);
+    sp.marks = Math.random() < 0.8 ? '#1d1d24' : hsl(25 + Math.random() * 15, 0.25, 0.3 + Math.random() * 0.15); sp.markAmt = pale ? Math.random() * 0.15 : Math.random() < 0.2 ? 0.3 + Math.random() * 0.4 : 0.8 + Math.random() * 0.2;
+    sp.barStart = Math.round((0.3 + Math.random() * 0.7) * 20) / 20; sp.cap = Math.random() < 0.3 ? Math.round(Math.random() * 20) / 20 : 0; sp.name = 'Random budgie';
+    es.cere = pickOf(['#5b86d8', '#5b86d8', '#b98f66', '#d6a391', '#e8dcd0']);
+  }
+  const r2 = (a, b) => Math.round((a + Math.random() * (b - a)) * 100) / 100;
+  Object.assign(sp, {size: r2(0.86, 1.14), build: r2(0.2, 0.85), fluff: r2(0.05, 0.6), tailLen: r2(0.8, 1.25), cere: es.cere, wear: cur.wear || ''}); if (base.size) sp.size = Math.round(base.size * r2(0.94, 1.08) * 100) / 100;
+  es.bird = base.id; es.spec = sp; es.edited = sp.name !== base.name || true; EB.setSpec(sp); fillControls(EB.getSpec()); $('#birdName').value = ''; renderBirds(); save();
+  toast('🎲 ' + (ty === 'budgie' && sp.name === 'Random budgie' ? 'A budgie of its own' : $('#typePick').selectedOptions[0].textContent + ': ' + base.name.toLowerCase()));
+}
+$('#diceBird').onclick = randomBird; $('#diceWear').onclick = randomWear; $('#clearWear').onclick = () => setWear('');
 let specT;
 $('#wearPick').onchange = e => { es.spec = Object.assign({}, EB.getSpec(), es.spec || {}, {wear: e.target.value}); es.edited = true; EB.setSpec(es.spec); renderBirds(); save(); };
 document.querySelectorAll('#custom [data-k]').forEach(el => { el.oninput = () => {
@@ -3086,14 +3121,25 @@ const RADIO_TRACKS = {
   samba_rincao_de_luz: {title: 'Rincão de Luz', src: 'songs/samba-rincao-de-luz.mp3'},
   samba_salt_laced_breeze: {title: 'Salt Laced Breeze', src: 'songs/samba-salt-laced-breeze.mp3'},
   samba_tarde_dourada: {title: 'Tarde Dourada', src: 'songs/samba-tarde-dourada.mp3'},
-  samba_tides_of_the_plaza: {title: 'Tides of the Plaza', src: 'songs/samba-tides-of-the-plaza.mp3'}
+  samba_tides_of_the_plaza: {title: 'Tides of the Plaza', src: 'songs/samba-tides-of-the-plaza.mp3'},
+  folk_above_the_valley_floor: {title: 'Above the Valley Floor', src: 'songs/folk-above-the-valley-floor.mp3'},
+  folk_beneath_the_canopy: {title: 'Beneath the Canopy', src: 'songs/folk-beneath-the-canopy.mp3'},
+  folk_beyond_the_autumn_chill: {title: 'Beyond the Autumn Chill', src: 'songs/folk-beyond-the-autumn-chill.mp3'},
+  folk_lines_on_a_frozen_stream: {title: 'Lines on a Frozen Stream', src: 'songs/folk-lines-on-a-frozen-stream.mp3'},
+  folk_shoulders_of_an_autumn_breeze: {title: 'Shoulders of an Autumn Breeze', src: 'songs/folk-shoulders-of-an-autumn-breeze.mp3'},
+  folk_the_morning_holds_its_breath: {title: 'The Morning Holds Its Breath', src: 'songs/folk-the-morning-holds-its-breath.mp3'},
+  folk_two_miles_past_the_gravel: {title: 'Two Miles Past the Gravel', src: 'songs/folk-two-miles-past-the-gravel.mp3'},
+  folk_where_the_river_bends: {title: 'Where the River Bends', src: 'songs/folk-where-the-river-bends.mp3'},
+  folk_where_the_valley_folds: {title: 'Where the Valley Folds', src: 'songs/folk-where-the-valley-folds.mp3'},
+  folk_worn_paper_roads: {title: 'Worn Paper Roads', src: 'songs/folk-worn-paper-roads.mp3'}
 };
 const radioTrack = id => RADIO_TRACKS[id] || TRACKS[id];
 const STATIONS = [
   {id: 'lowfly', name: 'Low-Fly Hip Hop', songs: ['lowfly_after_the_downpour', 'lowfly_afternoon_aviary', 'lowfly_glass_against_the_rain', 'lowfly_morning_on_the_sill', 'lowfly_morning_on_the_windowsill', 'lowfly_porch_swing_pocket', 'lowfly_quiet_trills_at_dusk', 'lowfly_spinning_in_the_light', 'lowfly_sunday_at_the_window', 'lowfly_velvet_perch']},
   {id: 'easy', name: 'Easy Nesting', songs: ['easy_amber_afternoon', 'easy_coffee_on_the_veranda', 'easy_first_light_on_the_branch', 'easy_light_through_the_blinds', 'easy_morning_on_the_wooden_fence', 'easy_sunday_morning_on_the_terrace', 'easy_sunlight_on_the_bookshelf', 'easy_sunlight_on_the_floor', 'easy_sunlight_on_the_manuscript', 'easy_terracotta_morning']},
   {id: 'jazz', name: 'Flight Jazz', songs: ['jazz_across_the_morning_terrace', 'jazz_coffee_at_the_window_sill', 'jazz_gliding_at_daybreak', 'jazz_morning_on_the_terrace', 'jazz_over_the_morning_rim', 'jazz_paper_and_pour_over', 'jazz_sunday_on_the_veranda', 'jazz_terrace_at_seven', 'jazz_twelve_stories_up', 'jazz_window_seat']},
-  {id: 'samba', name: 'Samba Skies', songs: ['samba_abraco_tropical', 'samba_ceu_de_anil', 'samba_ceu_sem_defeito', 'samba_entardecer_coral', 'samba_manha_de_seda', 'samba_palms_at_twilight', 'samba_rincao_de_luz', 'samba_salt_laced_breeze', 'samba_tarde_dourada', 'samba_tides_of_the_plaza']}
+  {id: 'samba', name: 'Samba Skies', songs: ['samba_abraco_tropical', 'samba_ceu_de_anil', 'samba_ceu_sem_defeito', 'samba_entardecer_coral', 'samba_manha_de_seda', 'samba_palms_at_twilight', 'samba_rincao_de_luz', 'samba_salt_laced_breeze', 'samba_tarde_dourada', 'samba_tides_of_the_plaza']},
+  {id: 'folk', name: 'Free Range Folk', songs: ['folk_above_the_valley_floor', 'folk_beneath_the_canopy', 'folk_beyond_the_autumn_chill', 'folk_lines_on_a_frozen_stream', 'folk_shoulders_of_an_autumn_breeze', 'folk_the_morning_holds_its_breath', 'folk_two_miles_past_the_gravel', 'folk_where_the_river_bends', 'folk_where_the_valley_folds', 'folk_worn_paper_roads']}
 ];
 let radio = null;
 const stationOf = id => STATIONS.find(x => x.id === id) || STATIONS[0];
@@ -3249,7 +3295,10 @@ $('#songBtn').onclick = playSong;
   rnb.id = 'rainBtn'; rnf.id = 'rainFs'; rnf.type = 'range'; rnf.min = 0; rnf.max = 1; rnf.step = 0.05; rnf.hidden = true; rnf.setAttribute('aria-label', 'Rain: drizzle to downpour'); rnf.oninput = () => setRoom('rain', rnf.value);
   for (const ev of ['pointerdown', 'touchstart', 'mousedown']) rnf.addEventListener(ev, e => e.stopPropagation());
   const rns = mk('', '', () => setRainSnd(st.rainSnd === false)); rns.id = 'rainSndFs'; rns.hidden = true;
-  row4.append(rnb, rnf, rns); wrap.insertBefore(row4, menu); setRoom(st.room || '');
+  row4.append(rnb, rnf, rns); wrap.insertBefore(row4, menu);
+  // the dice, on the screen under the rain: a random bird, random things to wear, and take everything off
+  const row5 = document.createElement('div'); row5.className = 'row dice'; const d1 = mk('🎲 Bird', 'shuf', randomBird), d2 = mk('🎲 Wearables', 'shuf', randomWear), d3 = mk('✕ Wearables', 'shuf', () => setWear(''));
+  d1.setAttribute('aria-label', 'Random bird'); d2.setAttribute('aria-label', 'Random wearables'); d3.setAttribute('aria-label', 'Clear wearables'); row5.append(d1, d2, d3); wrap.insertBefore(row5, menu); setRoom(st.room || '');
   function fillMenu() { menu.innerHTML = ''; for (const [id, name] of shownSongs()) menu.append(mk(name, id === st.song ? 'cur' : '', () => { menu.hidden = true; shuf = null; if (song) stopSong(); st.song = id; $('#songPick').value = id; save(); playSong(0); })); }
   fillMenu();
   let hold = 0, held = false; const stop = e => { e.stopPropagation(); };
