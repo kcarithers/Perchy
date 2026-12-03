@@ -2529,7 +2529,7 @@ async function wake() {
   if (!awake) return;
   if (!quietNow()) { const c = choose('phrase', S.pitch); if (c) say(c, {level: 0.8}); }
   nextFlock = Date.now() + rand(45, 75) * 1000; missedCallOuts = 0; scheduleCallOut();
-  if (!st.micOff) await startListening();
+  if (!st.micOff && !radio && !song) await startListening();
   requestWakeLock(); setStatus(); setCap(quietNow() ? 'Quiet hours' : (Mic.on ? 'Listening' : 'Awake'));
 }
 async function requestWakeLock() { try { if (navigator.wakeLock && awake) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {} }
@@ -3185,11 +3185,26 @@ function applyMix() {
 }
 function mixBtns() {
   const mb = $('#mixBtn'); if (!mb) return; const off = ['bird', 'radio', 'rain'].filter(mixMuted), ma = $('#muteAll');
-  mb.textContent = (off.length && !st.muteAll ? '🔉 Volume · ' + off.map(k => k === 'radio' ? 'music' : k).join(', ') + ' muted' : '🔊 Volume') + ' ▾'; ma.textContent = st.muteAll ? '🔇 All muted' : '🔇 Mute all'; ma.classList.toggle('on', !!st.muteAll); ma.setAttribute('aria-pressed', !!st.muteAll); const mc = $('#micBtn'); mc.textContent = st.micOff ? '🎤 Mic off' : '🎤 Mic on'; mc.classList.toggle('on', !!st.micOff); mc.setAttribute('aria-pressed', !!st.micOff);
+  mb.textContent = (off.length && !st.muteAll ? '🔉 Volume · ' + off.map(k => k === 'radio' ? 'music' : k).join(', ') + ' muted' : '🔊 Volume') + ' ▾'; ma.textContent = st.muteAll ? '🔇 All muted' : '🔇 Mute all'; ma.classList.toggle('on', !!st.muteAll); ma.setAttribute('aria-pressed', !!st.muteAll); const mc = $('#micBtn'); mc.textContent = st.micOff ? '🎤 Mic off' : (radio || song) ? '🎤 Mic paused' : '🎤 Mic on'; mc.classList.toggle('on', !!st.micOff); mc.setAttribute('aria-pressed', !!st.micOff);
   for (const k of ['bird', 'radio', 'rain']) { const b = $('#mixMute-' + k), r = $('#mixVol-' + k), m = mixMuted(k); if (!b) continue; b.textContent = (m ? '🔇 ' : {bird: '🐦 ', radio: '🎵 ', rain: '🌧 '}[k]) + {bird: 'Bird', radio: 'Music', rain: 'Rain'}[k]; b.classList.toggle('cur', m); b.setAttribute('aria-pressed', m); r.value = (st.mix || {})[k] == null ? 100 : st.mix[k]; r.style.opacity = m ? 0.45 : 1; }
 }
 // the microphone switch: off lets go of the microphone altogether (the app stops listening and never answers), on picks it up again
-async function setMic(on) { st.micOff = !on; save(); if (!on) stopListening(); else if (awake && !Mic.on) await startListening(); mixBtns(); setStatus(); if (awake) setCap(quietNow() ? 'Quiet hours' : (Mic.on ? 'Listening' : 'Awake')); }
+// While music plays (the radio or an act's song) the microphone is let go. On Android an open microphone puts the whole phone into call mode,
+// and then every sound of the page, music included, comes out of the thin call speaker path; the volume buttons even turn the call volume.
+// When the music stops the microphone comes back by itself (unless it was switched off)
+let micBusy = false;
+function musicMic() {
+  const music = !!radio || !!song, want = awake && !st.micOff && !music;
+  if (!want && Mic.on) { stopListening(); mixBtns(); setStatus(); if (awake && !song) setCap(quietNow() ? 'Quiet hours' : 'Enjoying the music'); }
+  else if (want && !Mic.on && !micBusy) { micBusy = true; Promise.resolve(startListening()).finally(() => { micBusy = false; mixBtns(); setStatus(); if (awake && !song && !radio) setCap(quietNow() ? 'Quiet hours' : (Mic.on ? 'Listening' : 'Awake')); }); }
+  else mixBtns();
+  if (!music) try { if (navigator.mediaSession && navigator.mediaSession.metadata) navigator.mediaSession.metadata = null; } catch (e) {}
+}
+setInterval(musicMic, 700);
+// the phone's own media controls (lock screen, notification) show what is playing and can skip
+function mediaInfo(title, artist) { try { if (!('mediaSession' in navigator)) return; navigator.mediaSession.metadata = new MediaMetadata({title, artist, album: 'Perchy'});
+  navigator.mediaSession.setActionHandler('nexttrack', () => { if (radio) radioNext(); else if (song) stepSong(1); }); navigator.mediaSession.setActionHandler('previoustrack', () => { if (!radio && song) stepSong(-1); }); } catch (e) {} }
+async function setMic(on) { st.micOff = !on; save(); if (!on) stopListening(); else if (awake && !Mic.on && !radio && !song) await startListening(); mixBtns(); setStatus(); if (awake) setCap(quietNow() ? 'Quiet hours' : (Mic.on ? 'Listening' : 'Awake')); }
 function mixMute(k) { if (k === 'rain') { setRainSnd(st.rainSnd === false); } else { const m = st.mix || (st.mix = {}); m[k + 'Mute'] = !m[k + 'Mute']; save(); } applyMix(); }
 function radioBtns() { const b = $('#radioBtn'), n = $('#radioStn'), k = $('#radioSkip'); if (!b) return; b.classList.toggle('on', !!radio); b.textContent = radio ? '📻 Radio on' : '📻 Radio'; n.textContent = stationOf(st.station).name + ' ▾'; k.hidden = !radio; }
 function stopRadio() { if (!radio) return; const r = radio; radio = null; clearTimeout(r.wt); try { r.el.pause(); } catch (e) {} radioBtns(); }
@@ -3197,7 +3212,7 @@ function radioNext() {
   if (!radio) return; const r = radio, stn = stationOf(st.station);
   if (!r.queue.length) { const l = stn.songs.filter(id => radioTrack(id) && radioTrack(id).src); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (l.length > 1 && l[0] === r.last) l.push(l.shift()); r.queue = l; }
   const id = r.queue.shift(); if (!id) { stopRadio(); toast('This station has no songs yet'); return; }
-  r.last = id; r.el.src = radioTrack(id).src; r.el.play().catch(() => { if (radio === r) { stopRadio(); toast('The radio could not start. Tap Radio again'); } }); toast('📻 ' + stn.name + ' · ' + radioTrack(id).title);
+  r.last = id; r.el.src = radioTrack(id).src; mediaInfo(radioTrack(id).title, stn.name); r.el.play().catch(() => { if (radio === r) { stopRadio(); toast('The radio could not start. Tap Radio again'); } }); toast('📻 ' + stn.name + ' · ' + radioTrack(id).title);
 }
 // while the radio plays the bird now and then warbles along with the music by itself: a short soft warble from its usual recordings,
 // never over its own voice, over your bird while it is calling, or in quiet hours
@@ -3308,6 +3323,7 @@ function playTrack(tr, from) {
   } else
   FL.forEach((b, i) => b.dance({beat, cue: cueFor(i), pf: profOf(b.getSpec().prof), secs: tr.secs + 3, seed: 5 + i * 23 + Math.floor(Math.random() * 1000), amp: [1, 0.92, 1.08][i], lag: 0.12, intro: 0, last: 1e9}));
   const quiet = () => { markOutput(8000); nextCallOut = Math.max(nextCallOut, Date.now() + 20000); nextFlock = Math.max(nextFlock, Date.now() + 30000); };
+  mediaInfo(tr.title, ((allActs().find(a => a.act_id === tr.act) || {}).display_name) || 'Perchy');
   const s = song = {bus, el, secs: tr.secs, title: tr.title, timer: 0, mvT, capT: setInterval(() => { if (song !== s) return; quiet(); setCap('♪ ' + tr.title); if (el.ended || el.currentTime >= tr.secs) { clearInterval(s.capT); if (shuf) { cutSong(); nextShuffle(); } else { finale(); setTimeout(() => { if (song === s) stopSong(true); }, 8500); } } }, 400)};
   quiet(); setCap('♪ ' + tr.title); songBtns();
   el.addEventListener('error', () => { if (song === s) { stopSong(); toast('The song could not be loaded'); } });
