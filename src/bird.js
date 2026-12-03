@@ -1414,6 +1414,7 @@ const makeBird = () => {
     setSpec, getSpec: () => Object.assign({}, spec),
     setPlace(i, n) { slotI = i; slotN = Math.max(1, n); },
     setScene(src, on) { if (src && (!SCENE.img || SCENE.src !== src)) { SCENE.src = src; SCENE.img = new Image(); SCENE.img.src = src; } SCENE.t = on ? 1 : 0; },
+    get sceneOn() { return SCENE.t > 0; },
     setRain(on, amt) { RAIN.on = !!on; if (amt != null) RAIN.amt = clamp(+amt || 0, 0, 1); },
     setBg(c) { bgCol = /^#[0-9a-f]{6}$/i.test(c || '') ? c : ''; paintBg(); }, setAngle(a) { branchAngle = clamp(+a || 0, -30, 30); }, setLively(l) { lively = clamp(+l || 1, 0.4, 2); }, setNear(n) { near = clamp(+n || 0, 0, 1); zoomT = near; nextDrift = T + 10; }, setDrift(d) { drift = !!d; nextDrift = T + rr(6, 12); },
     setVisible(on) { visible = on; if (on && !raf && !manual) { last = 0; raf = requestAnimationFrame(frame); } },

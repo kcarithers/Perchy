@@ -978,6 +978,15 @@ function computeRainMix(intensity) {
   return {intensity: x, gains: {light: equalPowerGain(smoothstep(0, 0.1, x) * (1 - smoothstep(0.45, 0.7, x))) * k, medium: equalPowerGain(smoothstep(0.15, 0.45, x) * (1 - smoothstep(0.65, 0.85, x))) * k, heavy: equalPowerGain(smoothstep(0.5, 0.85, x)) * k},
     filterCutoffHz: 1800 + Math.pow(x, 1.2) * 14200, trim: 0.5 + 0.08 * smoothstep(0.85, 1, x)};
 }
+// Every ambient sound (the rain now, others later) goes through one ambient channel. It follows the backdrop: when a musical act's stage
+// fades in the ambience fades out with it, and it comes back as the stage fades out and your own birds return
+let ambient = null;
+function ambientBus() {
+  if (!ambient) { ambient = ctx.createGain(); ambient.gain.value = Bird.sceneOn ? 0 : 1; ambient.on = !Bird.sceneOn; ambient.connect(master); }
+  const on = !Bird.sceneOn; if (on !== ambient.on) { ambient.on = on; const t = ctx.currentTime; ambient.gain.cancelScheduledValues(t); ambient.gain.setValueAtTime(ambient.gain.value, t); ambient.gain.linearRampToValueAtTime(on ? 1 : 0, t + 1.6); }
+  return ambient;
+}
+setInterval(() => { if (ambient && ctx) ambientBus(); }, 150);
 function rainSound() {
   const want = st.room === 'rain' && st.rainSnd !== false && ctx && ctx.state === 'running' && RAIN_SND, amt = st.rainAmt == null ? 0.5 : st.rainAmt;
   if (!want) { if (rainSnd) { const r = rainSnd; rainSnd = null; r.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.2); setTimeout(() => { try { for (const l of Object.values(r.layers)) l.src.stop(); r.bus.disconnect(); } catch (e) {} }, 1500); } return; }
@@ -988,7 +997,7 @@ function rainSound() {
   }
   if (!rainBufs.ready) return;
   if (!rainSnd) {
-    const lp = ctx.createBiquadFilter(), bus = ctx.createGain(), layers = {}, at = ctx.currentTime + 0.05; lp.type = 'lowpass'; lp.Q.value = 0.5; lp.frequency.value = computeRainMix(amt).filterCutoffHz; bus.gain.value = 0; lp.connect(bus); bus.connect(master);
+    const lp = ctx.createBiquadFilter(), bus = ctx.createGain(), layers = {}, at = ctx.currentTime + 0.05; lp.type = 'lowpass'; lp.Q.value = 0.5; lp.frequency.value = computeRainMix(amt).filterCutoffHz; bus.gain.value = 0; lp.connect(bus); bus.connect(ambientBus());
     for (const k of ['light', 'medium', 'heavy']) { const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = rainBufs[k]; src.loop = true; src.loopStart = RAIN_SND.lead; src.loopEnd = RAIN_SND.lead + RAIN_SND.len; g.gain.value = 0; src.connect(g); g.connect(lp); src.start(at, RAIN_SND.lead + Math.random() * RAIN_SND.len * 0.9); layers[k] = {src, g}; }
     rainSnd = {layers, lp, bus, amt: -1};
   }
