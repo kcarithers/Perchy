@@ -637,6 +637,14 @@ const makeBird = () => {
         else if (mv === 'turn') { o.byaw += sd * 16 * Math.tanh(2 * s4) * e; o.hroll += sd * 4 * s2 * e; }
         else if (mv === 'dip') { o.by -= 1.8 * c * e; o.bpitch += 4 * c * e; o.tfan = Math.max(o.tfan || 0, 0.3 * c * e); }
         else if (mv === 'up') { o.hpitch -= 7 * e; o.hy += 1.4 * e; o.hroll += sd * 5 * s2 * e; o.fluffAdd += 0.08 * e; } } },
+    // headbanging to the loud parts of a rock or dance song: the head snaps down on each beat and springs back up, the body and tail
+    // rocking with it, crest up, eyes half shut; on fast songs a toe keeps tapping
+    headbang: {make(e) { const per = clamp((e && e.per) || 0.5, 0.36, 1.2), n = clamp(Math.round((e && e.n) || 16), 4, 60); return {dur: per * n, per, n, fast: !!(e && e.fast), foot: rnd() < 0.5 ? 0 : 1, side: rnd() < 0.5 ? 1 : -1}; },
+      run(a, p, o) { const t = p * a.dur, b = t / a.per, fb = b - Math.floor(b), env = clamp(Math.min(t / a.per, (a.dur - t) / a.per), 0, 1);
+        const d = Math.pow(0.5 + 0.5 * Math.cos(2 * PI * fb), 1.6) * env, s2 = Math.sin(PI * b / 2) * env;
+        o.hpitch += 24 * d; o.hy -= 2.6 * d; o.hz += 2.2 * d; o.bpitch += 7 * d; o.by -= 1.3 * d; o.tpitch += 10 * d; o.tfan = Math.max(o.tfan || 0, 0.35 * d);
+        o.byaw += a.side * 3 * s2; o.hroll += a.side * 4 * s2; o.crest = 1; o.lidAdd = Math.max(o.lidAdd, 0.3 * env); o.fluffAdd += 0.08 * env; o.sleek += 0.1;
+        if (a.fast) { const q = (2 * b) % 1; o.tap = Math.pow(Math.sin(PI * q), 2) * env; o.tapF = Math.floor(b / 8) % 2 ? 1 - a.foot : a.foot; } } },
     bob: {make(e) { const en = clamp(e || rr(0.4, 0.9), 0.3, 1.3), n = 3 + Math.round(rr(1, 4) * en), bobs = []; let t = 0; for (let i = 0; i < n; i++) { const d = rr(0.2, 0.3) * (1 - 0.25 * Math.sin(PI * i / n)); bobs.push({t, d, a: (0.55 + 0.45 * Math.sin(PI * (i + 0.6) / n)) * rr(0.75, 1.15)}); t += d; } return {dur: t + 0.12, bobs, e: en, i: 0}; },
       run(a, p, o) { const t = p * a.dur; while (a.i < a.bobs.length - 1 && t > a.bobs[a.i].t + a.bobs[a.i].d) a.i++; const b = a.bobs[a.i], ph = clamp((t - b.t) / b.d, 0, 1), w = Math.sin(2 * PI * ph) * b.a, c2 = (Math.cos(2 * PI * ph) - 1) * -0.5 * b.a, E = a.e;
         o.hy += w * (4 + 5.5 * E); o.hz += c2 * (1.6 + 2 * E); o.hpitch += w * (7 + 7 * E); o.bpitch += w * 3.2 * E; o.by += Math.min(0, w) * 1.6 * E; o.tpitch -= w * 7 * E; o.sleek += 0.3; o.crest = 1; o.fore = 1; } },

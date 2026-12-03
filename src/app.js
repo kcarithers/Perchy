@@ -1490,7 +1490,7 @@ function mediaInfo(title, artist) { try { if (!('mediaSession' in navigator)) re
 async function setMic(on) { st.micOff = !on; save(); if (!on) stopListening(); else if (awake && !Mic.on && !radio && !song) await startListening(); mixBtns(); setStatus(); if (awake) setCap(quietNow() ? 'Quiet hours' : (Mic.on ? 'Listening' : 'Awake')); }
 function mixMute(k) { if (k === 'rain') { setRainSnd(st.rainSnd === false); } else { const m = st.mix || (st.mix = {}); m[k + 'Mute'] = !m[k + 'Mute']; save(); } applyMix(); }
 function radioBtns() { const b = $('#radioBtn'), n = $('#radioStn'), k = $('#radioSkip'); if (!b) return; b.classList.toggle('on', !!radio); b.textContent = radio ? '📻 Radio on' : '📻 Radio'; n.textContent = stationOf(st.station).name + ' ▾'; k.hidden = !radio; }
-function stopRadio() { if (!radio) return; const r = radio; radio = null; clearTimeout(r.wt); clearTimeout(r.gt); try { r.el.pause(); } catch (e) {} radioBtns(); }
+function stopRadio() { if (!radio) return; const r = radio; radio = null; clearTimeout(r.wt); clearTimeout(r.gt); clearInterval(r.hb); try { r.el.pause(); } catch (e) {} radioBtns(); }
 function radioNext() {
   if (!radio) return; const r = radio, stn = stationOf(st.station);
   if (!r.queue.length) { const l = stn.songs.filter(id => radioTrack(id) && radioTrack(id).src); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (l.length > 1 && l[0] === r.last) l.push(l.shift()); r.queue = l; }
@@ -1526,6 +1526,21 @@ function radioGroove(r) {
       setCap('Grooving out'); setTimeout(() => { if (awake && radio === r) setCap(restCap()); }, n * per * 1000 + 300); }, Math.max(0, wait));
   }, rand(r.gn ? 25 : 10, r.gn ? 60 : 18) * 1000); r.gn = 1;
 }
+// in the loud, driving stretches of a rock or dance song (measured ahead by tools/tempo.py as `hot`), the bird headbangs on the beat
+// for 10 to 18 seconds, rests a few seconds, and goes again while the stretch lasts
+function radioBang(r) {
+  clearInterval(r.hb); r.hb = setInterval(() => {
+    if (radio !== r) { clearInterval(r.hb); return; }
+    const el = r.el, tp = TEMPO[(el.getAttribute('src') || '').replace(/^.*?(songs\/)/, '$1')];
+    if (!awake || song || staging || !tp || !tp.hot || !tp.hot.length || el.paused || Date.now() < (r.busy || 0)) return;
+    const now = el.currentTime, seg = tp.hot.find(s => now >= s[0] - 0.5 && now < s[1] - 6); if (!seg) return;
+    const beat = 60 / tp.bpm, per = beat * (tp.bpm > 130 ? 2 : 1), n = Math.max(8, Math.round(Math.min(seg[1] - now - 1, rand(10, 18)) / per));
+    const k = Math.ceil((now - tp.off) / per + 0.05), wait = (tp.off + k * per - now) * 1000, secs = n * per * 1000;
+    r.busy = Date.now() + wait + secs + rand(4, 10) * 1000;
+    setTimeout(() => { if (radio !== r || el.paused) return; FL.forEach((b, i) => setTimeout(() => b.startAct('headbang', performance.now(), {per, n, fast: tp.bpm > 96}), i * 40));
+      setCap('Headbanging'); setTimeout(() => { if (awake && radio === r) setCap(restCap()); }, secs + 300); }, Math.max(0, wait));
+  }, 1000);
+}
 function playRadio() {
   if (radio) { stopRadio(); return; }
   if (staging) { toast('One moment, the birds are changing over'); return; }
@@ -1535,7 +1550,7 @@ function playRadio() {
   const el = new Audio(); el.preload = 'auto'; el.volume = radioVol();
   const r = radio = {el, queue: [], last: '', errs: 0};
   el.addEventListener('ended', () => { if (radio === r) { r.errs = 0; radioNext(); } }); el.addEventListener('error', () => { if (radio !== r) return; if (++r.errs > 3) { stopRadio(); toast('The radio could not load its songs'); } else radioNext(); });
-  radioBtns(); musicMic(); radioNext(); radioWarble(r); radioGroove(r);
+  radioBtns(); musicMic(); radioNext(); radioWarble(r); radioGroove(r); radioBang(r);
 }
 function setStation(id) { st.station = stationOf(id).id; save(); radioBtns(); if (radio) { radio.queue = []; radioNext(); } }
 const songAct = id => allActs().find(a => a.song === id || (TRACKS[id] && TRACKS[id].act === a.act_id)) || null;
