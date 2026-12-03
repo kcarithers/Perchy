@@ -1342,7 +1342,10 @@ const STATIONS = [
 ];
 let radio = null;
 const stationOf = id => STATIONS.find(x => x.id === id) || STATIONS[0];
-function radioBtns() { const b = $('#radioBtn'), n = $('#radioStn'), k = $('#radioSkip'); if (!b) return; b.classList.toggle('on', !!radio); b.textContent = radio ? '📻 Radio on' : '📻 Radio'; n.textContent = stationOf(st.station).name + ' ▾'; k.hidden = !radio; }
+// in radio mode the bird can be muted: while the radio plays and the mute is on, its own voice and the passing flock are silent (the beak stays
+// shut too, since it follows the voice) and it does not warble along; the music is untouched. Everything comes back when the radio stops
+function birdMute() { if (!ctx || !voice) return; const m = !!radio && !!st.radioMute, t = ctx.currentTime; voice.gain.setTargetAtTime(m ? 0 : 1, t, 0.08); far.gain.setTargetAtTime(m ? 0 : 0.7, t, 0.08); }
+function radioBtns() { const b = $('#radioBtn'), n = $('#radioStn'), k = $('#radioSkip'); if (!b) return; birdMute(); const mu = $('#radioMute'); if (mu) { mu.hidden = !radio; mu.textContent = st.radioMute ? '🔇 Bird muted' : '🐦 Bird on'; mu.classList.toggle('on', !!st.radioMute); mu.setAttribute('aria-pressed', !!st.radioMute); } b.classList.toggle('on', !!radio); b.textContent = radio ? '📻 Radio on' : '📻 Radio'; n.textContent = stationOf(st.station).name + ' ▾'; k.hidden = !radio; }
 function stopRadio() { if (!radio) return; const r = radio; radio = null; clearTimeout(r.wt); try { r.el.pause(); } catch (e) {} try { r.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.05); setTimeout(() => { try { r.bus.disconnect(); } catch (e) {} }, 600); } catch (e) {} radioBtns(); }
 function radioNext() {
   if (!radio) return; const r = radio, stn = stationOf(st.station);
@@ -1355,7 +1358,7 @@ function radioNext() {
 function radioWarble(r) {
   clearTimeout(r.wt); r.wt = setTimeout(() => {
     if (radio !== r) return; radioWarble(r);
-    if (!awake || song || staging || r.el.paused || quietNow() || !bufs.size || Mic.cur || ctx.currentTime < voiceFree + 1.5 || Date.now() < singing) return;
+    if (!awake || song || staging || st.radioMute || r.el.paused || quietNow() || !bufs.size || Mic.cur || ctx.currentTime < voiceFree + 1.5 || Date.now() < singing) return;
     const d = warble({sec: rand(1.6, 4.5), level: rand(0.5, 0.72), words: false}); if (!(d > 0)) return;
     pending = {id: null, t: Date.now() + d * 1000}; $('#lastReply').textContent = 'Warbled along with the radio · ' + d.toFixed(2) + ' s';
     if (Math.random() < 0.5) setTimeout(() => Bird.startAct('bob', performance.now()), rand(200, 700));
@@ -1487,7 +1490,8 @@ $('#songBtn').onclick = playSong;
   const rb = mk('📻 Radio', 'shuf', () => { radioMenu.hidden = true; playRadio(); }), rs = mk('', 'act', () => { if (!radioMenu.hidden) { radioMenu.hidden = true; return; } menu.hidden = true; actMenu.hidden = true; radioMenu.innerHTML = ''; for (const x of STATIONS) radioMenu.append(mk(x.name, x.id === stationOf(st.station).id ? 'cur' : '', () => { radioMenu.hidden = true; setStation(x.id); if (!radio) playRadio(); })); radioMenu.hidden = false; }), rk = mk('›', 'step', () => { if (radio) radioNext(); });
   rb.id = 'radioBtn'; rs.id = 'radioStn'; rk.id = 'radioSkip'; rs.setAttribute('aria-label', 'Radio station'); rk.setAttribute('aria-label', 'Next song on the radio'); rk.hidden = true;
   for (const ev of ['pointerdown', 'touchstart', 'mousedown']) radioMenu.addEventListener(ev, e => e.stopPropagation());
-  row3.append(rb, rs, rk); wrap.insertBefore(row3, menu); wrap.insertBefore(radioMenu, menu); radioBtns();
+  const rm = mk('🐦 Bird on', 'shuf', () => { st.radioMute = !st.radioMute; save(); radioBtns(); toast(st.radioMute ? 'The bird is muted while the radio plays' : 'The bird can be heard again'); }); rm.id = 'radioMute'; rm.hidden = true; rm.setAttribute('aria-label', 'Mute the bird while the radio plays');
+  row3.append(rb, rs, rk); const row3b = document.createElement('div'); row3b.className = 'row'; row3b.append(rm); wrap.insertBefore(row3, menu); wrap.insertBefore(row3b, menu); wrap.insertBefore(radioMenu, menu); radioBtns();
   document.addEventListener('pointerdown', e => { if (!wrap.contains(e.target)) radioMenu.hidden = true; }, true);
   // the rainy window, on the screen under the radio: on and off, and a slider for how hard it rains
   const row4 = document.createElement('div'), rnb = mk('🌧 Rainy window', 'shuf', () => { if (!st.room && st.rainSnd !== false) ensureAudio(); setRoom(st.room ? '' : 'rain'); }), rnf = document.createElement('input'); row4.className = 'row rainrow';

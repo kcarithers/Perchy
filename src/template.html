@@ -85,6 +85,7 @@ body.solo.sheet-open #songFab{display:none}
 #songFab .row{display:flex;gap:5px;align-items:center}#songFab .row>button.on{background:var(--green);color:var(--green-ink)}
 #roomRow .btn.on{background:var(--green);border-color:var(--green);color:var(--green-ink)}#rainAmtBox[hidden]{display:none}#rainSndBox[hidden]{display:none}#songFab .row.rainrow #rainSndFs{padding:8px 10px;font-size:.78rem}#songFab .row.rainrow.on #rainSndFs{background:transparent;color:#fff}#rainSndFs[hidden]{display:none}#songFab .row.rainrow.on{padding-right:2px}#rainFs{width:92px;height:30px;accent-color:var(--green);touch-action:none}#rainFs[hidden]{display:none}#songFab .row.rainrow{background:rgba(16,28,18,.6);border-radius:999px;padding-right:0}#songFab .row.rainrow.on{padding-right:12px}#songFab .row.rainrow button{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}#songFab .row.rainrow.on button{background:var(--green);color:var(--green-ink)}
 #songFab .row.dice button{padding:8px 12px;font-size:.8rem}
+#radioMute[hidden]{display:none}#songFab .row:empty,#songFab .row:has(>#radioMute[hidden]){display:none}
 #songFab button.step{padding:6px 0;width:34px;font-size:1.15rem;line-height:1}
 #songPrev,#songNext{flex:0 0 auto;min-width:44px;font-size:1.2rem;line-height:1}
 body.solo .stage .cap{max-width:calc(100vw - 372px);min-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
