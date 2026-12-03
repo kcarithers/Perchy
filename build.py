@@ -10,6 +10,7 @@ html = html.replace('/*BIRD*/', (src / 'bird.js').read_text()).replace('/*APP*/'
 html = html.replace('/*ACTS*/', json.dumps(json.loads((src / 'acts.json').read_text()), separators=(',', ':')).replace('</', '<\\/'))
 html = html.replace('/*TRACKS*/', json.dumps(json.loads((src / 'tracks.json').read_text()), separators=(',', ':')).replace('</', '<\\/'))
 html = html.replace('/*VOX*/', (src / 'vox.json').read_text())   # the singing in each act song, measured ahead (tools/vox.py)
+html = html.replace('/*TEMPO*/', (src / 'tempo.json').read_text())   # the beat of each radio song (tools/tempo.py)
 html = html.replace('/*RAIN*/', (src / 'rain.json').read_text())   # three looping rain recordings, as base64 mp3
 (src.parent / 'index.html').write_text(html)
 print('index.html', len(html) // 1024, 'KB')

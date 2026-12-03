@@ -618,6 +618,11 @@ const makeBird = () => {
       run(a, p, o) { const q = clamp((p - a.lead) / (1 - a.lead), 0, 1) * a.steps, i = Math.min(a.steps - 1, Math.floor(q)), f = q - i; let d = 0; for (let k = 0; k < i; k++) d += a.lens[k]; d += a.lens[i] * ease(clamp(f * 1.25, 0, 1));
         o.perch = clamp(a.from + a.dir * d, -roam, roam); o.hyawW = a.dir * 30; o.sleek += 0.12; } },
     // head bobbing: a run of bobs that speeds up and dies away, each one a slightly different size, the head tracing a loop up-and-forward
+    // grooving to music: slow, easy head bobs in time with a beat (one every `per` seconds), easing in and out, with a slight sway of the body
+    groove: {make(e) { const per = clamp((e && e.per) || 1, 0.45, 1.8), n = clamp(Math.round((e && e.n) || 12), 4, 40); return {dur: per * n, per, n, side: rnd() < 0.5 ? 1 : -1}; },
+      run(a, p, o) { const t = p * a.dur, env = clamp(Math.min(t / (1.5 * a.per), (a.dur - t) / (1.5 * a.per)), 0, 1), ph = (t / a.per) % 1;
+        const w = -Math.sin(2 * PI * ph) * env, c2 = (1 - Math.cos(2 * PI * ph)) * 0.5 * env, sw = Math.sin(PI * t / a.per) * env * a.side;
+        o.hy += w * 3.4; o.hz += c2 * 1.3; o.hpitch += w * 7.5; o.bpitch += w * 1.4; o.tpitch -= w * 3; o.byaw += sw * 2.2; o.hroll += sw * 3; o.sleek += 0.2; } },
     bob: {make(e) { const en = clamp(e || rr(0.4, 0.9), 0.3, 1.3), n = 3 + Math.round(rr(1, 4) * en), bobs = []; let t = 0; for (let i = 0; i < n; i++) { const d = rr(0.2, 0.3) * (1 - 0.25 * Math.sin(PI * i / n)); bobs.push({t, d, a: (0.55 + 0.45 * Math.sin(PI * (i + 0.6) / n)) * rr(0.75, 1.15)}); t += d; } return {dur: t + 0.12, bobs, e: en, i: 0}; },
       run(a, p, o) { const t = p * a.dur; while (a.i < a.bobs.length - 1 && t > a.bobs[a.i].t + a.bobs[a.i].d) a.i++; const b = a.bobs[a.i], ph = clamp((t - b.t) / b.d, 0, 1), w = Math.sin(2 * PI * ph) * b.a, c2 = (Math.cos(2 * PI * ph) - 1) * -0.5 * b.a, E = a.e;
         o.hy += w * (4 + 5.5 * E); o.hz += c2 * (1.6 + 2 * E); o.hpitch += w * (7 + 7 * E); o.bpitch += w * 3.2 * E; o.by += Math.min(0, w) * 1.6 * E; o.tpitch -= w * 7 * E; o.sleek += 0.3; o.crest = 1; o.fore = 1; } },
@@ -1145,7 +1150,9 @@ const makeBird = () => {
   let quality = 1, slowAvg = 0.016, slowAt = 0;
   const RB = 7.6;                                               // half the branch's thickness
   function paintBranch() {
-    const res = 3, L = 1500, Hh = 44, c0 = document.createElement('canvas'); c0.width = L * res; c0.height = Hh * res;
+    // under 4096 pixels wide: a wider picture is more than many phone graphics chips can hold at once, and the branch (with the feathers drawn
+    // before it) could vanish now and then
+    const res = 2.6, L = 1500, Hh = 44, c0 = document.createElement('canvas'); c0.width = L * res; c0.height = Hh * res;
     const c = c0.getContext('2d'), r = rng(31); c.scale(res, res);
     const top = x => Hh / 2 - RB + 0.7 * Math.sin(x * 0.021) + 0.45 * Math.sin(x * 0.067 + 1) + 0.2 * Math.sin(x * 0.19), bot = x => Hh / 2 + RB + 0.8 * Math.sin(x * 0.017 + 2) + 0.4 * Math.sin(x * 0.081) + 0.2 * Math.sin(x * 0.23);
     c.beginPath(); c.moveTo(0, top(0)); for (let x = 0; x <= L; x += 4) c.lineTo(x, top(x)); for (let x = L; x >= 0; x -= 4) c.lineTo(x, bot(x)); c.closePath(); c.save(); c.clip();
