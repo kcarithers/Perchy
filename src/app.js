@@ -1399,7 +1399,7 @@ function mediaInfo(title, artist) { try { if (!('mediaSession' in navigator)) re
 async function setMic(on) { st.micOff = !on; save(); if (!on) stopListening(); else if (awake && !Mic.on && !radio && !song) await startListening(); mixBtns(); setStatus(); if (awake) setCap(quietNow() ? 'Quiet hours' : (Mic.on ? 'Listening' : 'Awake')); }
 function mixMute(k) { if (k === 'rain') { setRainSnd(st.rainSnd === false); } else { const m = st.mix || (st.mix = {}); m[k + 'Mute'] = !m[k + 'Mute']; save(); } applyMix(); }
 function radioBtns() { const b = $('#radioBtn'), n = $('#radioStn'), k = $('#radioSkip'); if (!b) return; b.classList.toggle('on', !!radio); b.textContent = radio ? '📻 Radio on' : '📻 Radio'; n.textContent = stationOf(st.station).name + ' ▾'; k.hidden = !radio; }
-function stopRadio() { if (!radio) return; const r = radio; radio = null; clearTimeout(r.wt); try { r.el.pause(); } catch (e) {} radioBtns(); }
+function stopRadio() { if (!radio) return; const r = radio; radio = null; clearTimeout(r.wt); clearTimeout(r.gt); try { r.el.pause(); } catch (e) {} radioBtns(); }
 function radioNext() {
   if (!radio) return; const r = radio, stn = stationOf(st.station);
   if (!r.queue.length) { const l = stn.songs.filter(id => radioTrack(id) && radioTrack(id).src); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (l.length > 1 && l[0] === r.last) l.push(l.shift()); r.queue = l; }
@@ -1411,12 +1411,29 @@ function radioNext() {
 function radioWarble(r) {
   clearTimeout(r.wt); r.wt = setTimeout(() => {
     if (radio !== r) return; radioWarble(r);
-    if (!awake || song || staging || mixG('bird') === 0 || r.el.paused || quietNow() || !bufs.size || Mic.cur || ctx.currentTime < voiceFree + 1.5 || Date.now() < singing) return;
+    if (!awake || song || staging || Date.now() < (r.busy || 0) || mixG('bird') === 0 || r.el.paused || quietNow() || !bufs.size || Mic.cur || ctx.currentTime < voiceFree + 1.5 || Date.now() < singing) return;
     const d = warble({sec: rand(1.6, 4.5), level: rand(0.5, 0.72), words: false}); if (!(d > 0)) return;
     pending = {id: null, t: Date.now() + d * 1000}; $('#lastReply').textContent = 'Warbled along with the radio · ' + d.toFixed(2) + ' s';
     if (Math.random() < 0.5) setTimeout(() => Bird.startAct('bob', performance.now()), rand(200, 700));
-    setCap('Warbling along'); setTimeout(() => { if (awake) setCap(quietNow() ? 'Quiet hours' : 'Listening'); }, d * 1000 + 700);
+    setCap('Warbling along'); setTimeout(() => { if (awake) setCap(restCap()); }, d * 1000 + 700);
   }, rand(r.wn ? 14 : 6, r.wn ? 38 : 12) * 1000); r.wn = 1;
+}
+// what the caption says when the bird is doing nothing in particular
+const restCap = () => quietNow() ? 'Quiet hours' : (radio || song) ? 'Enjoying the music' : Mic.on ? 'Listening' : 'Awake';
+// now and then, while the radio plays, the bird grooves: slow head bobs in time with the song (one every beat, or every other beat when the
+// song is quick), for 10 to 20 seconds, starting on a beat. The beat of each song is measured ahead (tools/tempo.py)
+const TEMPO = (() => { try { return JSON.parse($('#tempoData').textContent) || {}; } catch (e) { return {}; } })();
+function radioGroove(r) {
+  clearTimeout(r.gt); r.gt = setTimeout(() => {
+    if (radio !== r) return; radioGroove(r);
+    const el = r.el, tp = TEMPO[(el.getAttribute('src') || '').replace(/^.*?(songs\/)/, '$1')];
+    if (!awake || song || staging || !tp || el.paused || el.currentTime < 4 || !(el.duration - el.currentTime > 25) || Date.now() < (r.busy || 0)) return;
+    const beat = 60 / tp.bpm, per = beat * (tp.bpm > 96 ? 2 : 1), n = Math.round(rand(10, 20) / per);
+    const k = Math.ceil((el.currentTime - tp.off) / per + 0.05), wait = (tp.off + k * per - el.currentTime) * 1000;
+    r.busy = Date.now() + wait + n * per * 1000 + 2000;
+    setTimeout(() => { if (radio !== r || el.paused) return; FL.forEach((b, i) => setTimeout(() => b.startAct('groove', performance.now(), {per, n}), i * 40));
+      setCap('Grooving out'); setTimeout(() => { if (awake && radio === r) setCap(restCap()); }, n * per * 1000 + 300); }, Math.max(0, wait));
+  }, rand(r.gn ? 25 : 10, r.gn ? 60 : 18) * 1000); r.gn = 1;
 }
 function playRadio() {
   if (radio) { stopRadio(); return; }
@@ -1427,7 +1444,7 @@ function playRadio() {
   const el = new Audio(); el.preload = 'auto'; el.volume = radioVol();
   const r = radio = {el, queue: [], last: '', errs: 0};
   el.addEventListener('ended', () => { if (radio === r) { r.errs = 0; radioNext(); } }); el.addEventListener('error', () => { if (radio !== r) return; if (++r.errs > 3) { stopRadio(); toast('The radio could not load its songs'); } else radioNext(); });
-  radioBtns(); musicMic(); radioNext(); radioWarble(r);
+  radioBtns(); musicMic(); radioNext(); radioWarble(r); radioGroove(r);
 }
 function setStation(id) { st.station = stationOf(id).id; save(); radioBtns(); if (radio) { radio.queue = []; radioNext(); } }
 const songAct = id => allActs().find(a => a.song === id || (TRACKS[id] && TRACKS[id].act === a.act_id)) || null;
