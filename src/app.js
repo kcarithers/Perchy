@@ -1179,12 +1179,16 @@ const SONG = {bpm: 88, intro: 4, beats: 40};
 let song = null;
 function songBtns() { for (const b of [$('#songBtn'), $('#songSideBtn')]) if (b) { b.textContent = staging ? (song || castBack ? 'Getting ready' : 'Play song') : song ? 'Stop song' : 'Play song'; b.classList.toggle('on', !!song || staging); } const a = $('#shufAct'), al = $('#shufAll'), se = $('#songAct'); if (a) { a.hidden = !st.act; a.classList.toggle('on', !!shuf && !!shuf.act && shuf.act === st.act); al.classList.toggle('on', !!shuf && !shuf.act); se.textContent = ((allActs().find(x => x.act_id === st.act) || {}).display_name || 'All performers') + ' ▾'; } const sk = $('#songSeek'); if (sk) { document.body.classList.toggle('song-on', !!(song && song.el)); sk.hidden = !(song && song.el); } }
 const ROOFTOP = 'songs/rooftop-stage.jpg'; let STAGE_PIC = ROOFTOP;       // the backdrop of the song now playing
-function stopSong(fly) {
-  if (!song) return; if (!fly) shuf = null; if (!castBack || fly) Bird.setScene(STAGE_PIC, false); const s = song; song = null; clearTimeout(s.timer); clearInterval(s.capT); if (s.mvT) { clearInterval(s.mvT); for (const b of FL) b.setSing(null); } if (s.el) { try { s.el.pause(); } catch (e) {} } if (s.title) { setCap(awake ? (quietNow() ? 'Quiet hours' : 'Listening') : 'Dozing'); setStatus(); }
+// keep: another song follows at once, so the stage stays up (it fades straight into the next one) and the act is not sent home
+function stopSong(fly, keep) {
+  if (!song) return; if (!fly) shuf = null; if ((!castBack || fly) && !keep) Bird.setScene(STAGE_PIC, false); const s = song; song = null; clearTimeout(s.timer); clearInterval(s.capT); if (s.mvT) { clearInterval(s.mvT); for (const b of FL) b.setSing(null); } if (s.el) { try { s.el.pause(); } catch (e) {} } if (s.title) { setCap(awake ? (quietNow() ? 'Quiet hours' : 'Listening') : 'Dozing'); setStatus(); }
   try { s.bus.gain.cancelScheduledValues(ctx.currentTime); s.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.05); setTimeout(() => { try { s.bus.disconnect(); } catch (e) {} }, 600); } catch (e) {}
   if (!fly) { for (const b of FL) b.stopDance(); if (castBack) finale(); }
   songBtns();
 }
+// one song gives way to the next: the music stops, but the act stays on the branch on its stage. If the next song is the same act's it simply
+// carries on; if it is another act's, this one flies off, the stage fades into the next one and the new act flies in. Nobody goes home in between
+function cutSong() { const keep = shuf; stopSong(true, true); shuf = keep; for (const b of FL) b.stopDance(); }
 function playSong(from, staged) {
   if (staging) return;
   if (radio) stopRadio();                                       // a performance takes over from the radio
@@ -1376,7 +1380,7 @@ const shownSongs = () => { const l = st.act ? songsOf(st.act) : []; return l.len
 function nextShuffle() {
   if (!shuf) return; if (!shuf.queue.length) { const l = songsOf(shuf.act).map(x => x[0]); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (l.length > 1 && l[0] === shuf.last) l.push(l.shift()); shuf.queue = l; }
   const id = shuf.queue.shift(); if (!id) { shuf = null; return; } shuf.last = id; st.song = id; $('#songPick').value = id; save(); toast('♪ ' + (songList().find(x => x[0] === id) || [0, ''])[1]);
-  const keep = shuf; if (song) stopSong(true); shuf = keep; if (staging) pendingPlay = true; else playSong();
+  if (song) cutSong(); if (staging) pendingPlay = true; else playSong();
 }
 function startShuffle(actId) { if (!songsOf(actId).length) return; shuf = {act: actId || '', queue: [], last: song ? st.song : ''}; toast(actId ? 'Shuffling ' + ((allActs().find(a => a.act_id === actId) || {}).display_name || 'performer') : 'Shuffling all songs'); nextShuffle(); }
 function stepSong(d) {
@@ -1384,7 +1388,7 @@ function stepSong(d) {
   const list = shownSongs(), i = Math.max(0, list.findIndex(x => x[0] === (st.song || 'perch'))), nx = list[(i + d + list.length) % list.length], was = !!song || pendingPlay;
   st.song = nx[0]; $('#songPick').value = nx[0]; save(); toast('♪ ' + nx[1]);
   if (staging) { pendingPlay = was || pendingPlay; return; }
-  if (song) { stopSong(); if (staging) pendingPlay = true; else playSong(); }
+  if (song) { cutSong(); if (staging) pendingPlay = true; else playSong(); }
 }
 function playTrack(tr, from) {
   const el = new Audio(tr.src), n = FL.length, bus = ctx.createGain(); el.preload = 'auto'; if (from > 0) { try { el.currentTime = from; } catch (e) {} el.addEventListener('loadedmetadata', () => { if (el.currentTime < from - 1) el.currentTime = from; }, {once: true}); } bus.gain.value = 0.9; bus.connect(master);
@@ -1454,7 +1458,7 @@ function playTrack(tr, from) {
   } else
   FL.forEach((b, i) => b.dance({beat, cue: cueFor(i), pf: profOf(b.getSpec().prof), secs: tr.secs + 3, seed: 5 + i * 23 + Math.floor(Math.random() * 1000), amp: [1, 0.92, 1.08][i], lag: 0.12, intro: 0, last: 1e9}));
   const quiet = () => { markOutput(8000); nextCallOut = Math.max(nextCallOut, Date.now() + 20000); nextFlock = Math.max(nextFlock, Date.now() + 30000); };
-  const s = song = {bus, el, secs: tr.secs, title: tr.title, timer: 0, mvT, capT: setInterval(() => { if (song !== s) return; quiet(); setCap('♪ ' + tr.title); if (el.ended || el.currentTime >= tr.secs) { clearInterval(s.capT); if (shuf) { stopSong(true); nextShuffle(); } else { finale(); setTimeout(() => { if (song === s) stopSong(true); }, 8500); } } }, 400)};
+  const s = song = {bus, el, secs: tr.secs, title: tr.title, timer: 0, mvT, capT: setInterval(() => { if (song !== s) return; quiet(); setCap('♪ ' + tr.title); if (el.ended || el.currentTime >= tr.secs) { clearInterval(s.capT); if (shuf) { cutSong(); nextShuffle(); } else { finale(); setTimeout(() => { if (song === s) stopSong(true); }, 8500); } } }, 400)};
   quiet(); setCap('♪ ' + tr.title); songBtns();
   el.addEventListener('error', () => { if (song === s) { stopSong(); toast('The song could not be loaded'); } });
   el.play().catch(() => { if (song === s) { stopSong(); toast('The song could not start. Tap Play song again'); } });
@@ -1494,7 +1498,7 @@ $('#songBtn').onclick = playSong;
   // the dice, on the screen under the rain: a random bird, random things to wear, and take everything off
   const row5 = document.createElement('div'); row5.className = 'row dice'; const d1 = mk('🎲 Bird', 'shuf', randomBird), d2 = mk('🎲 Wearables', 'shuf', randomWear), d3 = mk('✕ Wearables', 'shuf', () => setWear(''));
   d1.setAttribute('aria-label', 'Random bird'); d2.setAttribute('aria-label', 'Random wearables'); d3.setAttribute('aria-label', 'Clear wearables'); row5.append(d1, d2, d3); wrap.insertBefore(row5, menu); setRoom(st.room || '');
-  function fillMenu() { menu.innerHTML = ''; for (const [id, name] of shownSongs()) menu.append(mk(name, id === st.song ? 'cur' : '', () => { menu.hidden = true; shuf = null; if (song) stopSong(); st.song = id; $('#songPick').value = id; save(); playSong(0); })); }
+  function fillMenu() { menu.innerHTML = ''; for (const [id, name] of shownSongs()) menu.append(mk(name, id === st.song ? 'cur' : '', () => { menu.hidden = true; shuf = null; if (song) cutSong(); st.song = id; $('#songPick').value = id; save(); playSong(0); })); }
   fillMenu();
   let hold = 0, held = false; const stop = e => { e.stopPropagation(); };
   b.addEventListener('pointerdown', e => { stop(e); held = false; clearTimeout(hold); hold = setTimeout(() => { held = true; fillMenu(); actMenu.hidden = true; menu.hidden = false; if (navigator.vibrate) { try { navigator.vibrate(12); } catch (x) {} } }, 450); });
