@@ -930,7 +930,7 @@ const makeBird = () => {
     back: {yaw: 132, pitch: 10, roll: -20, hy: -1.5, hx: 2, byaw: -13, wing: 0, tyaw: 8, bp: -3},
     tail: {yaw: 128, pitch: 50, roll: -18, hy: -8, hx: 4, byaw: -22, wing: 0.1, tyaw: 34, bp: 6}
   };
-  const DMOVES = ['nod', 'look', 'wings', 'step', 'tilt', 'tail', 'turn', 'dip'], dhash = (a, b) => { const x = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return x - Math.floor(x); };
+  const GMOVES = ['nod', 'tilt', 'look', 'tail', 'step', 'wings', 'turn', 'dip', 'up'], DMOVES = ['nod', 'look', 'wings', 'step', 'tilt', 'tail', 'turn', 'dip'], dhash = (a, b) => { const x = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return x - Math.floor(x); };
   const ACTS = {
     // Dancing to music. The beat comes from the music's own clock, so every move lands on it. All the birds share one groove (a bounce on each beat,
     // a sway over two); on top of it each bird picks its own move bar by bar, and on set bars they all do the same one together.
@@ -982,11 +982,24 @@ const makeBird = () => {
       run(a, p, o) { const q = clamp((p - a.lead) / (1 - a.lead), 0, 1) * a.steps, i = Math.min(a.steps - 1, Math.floor(q)), f = q - i; let d = 0; for (let k = 0; k < i; k++) d += a.lens[k]; d += a.lens[i] * ease(clamp(f * 1.25, 0, 1));
         o.perch = clamp(a.from + a.dir * d, -roam, roam); o.hyawW = a.dir * 30; o.sleek += 0.12; } },
     // head bobbing: a run of bobs that speeds up and dies away, each one a slightly different size, the head tracing a loop up-and-forward
-    // grooving to music: slow, easy head bobs in time with a beat (one every `per` seconds), easing in and out, with a slight sway of the body
-    groove: {make(e) { const per = clamp((e && e.per) || 1, 0.45, 1.8), n = clamp(Math.round((e && e.n) || 12), 4, 40); return {dur: per * n, per, n, side: rnd() < 0.5 ? 1 : -1}; },
-      run(a, p, o) { const t = p * a.dur, env = clamp(Math.min(t / (1.5 * a.per), (a.dur - t) / (1.5 * a.per)), 0, 1), ph = (t / a.per) % 1;
-        const w = -Math.sin(2 * PI * ph) * env, c2 = (1 - Math.cos(2 * PI * ph)) * 0.5 * env, sw = Math.sin(PI * t / a.per) * env * a.side;
-        o.hy += w * 3.4; o.hz += c2 * 1.3; o.hpitch += w * 7.5; o.bpitch += w * 1.4; o.tpitch -= w * 3; o.byaw += sw * 2.2; o.hroll += sw * 3; o.sleek += 0.2; } },
+    // grooving to music, in time with the beat (one every `per` seconds): a light sway all through, and on top of it a different move every
+    // four beats (a soft nod, head tilts, looking about, a tail wag, a side step, little wing lifts, a turn, a dip, head up), blended in and out
+    groove: {make(e) { const per = clamp((e && e.per) || 1, 0.45, 1.8), n = Math.max(8, 4 * Math.round(clamp(Math.round((e && e.n) || 12), 4, 40) / 4)), seq = [];
+        for (let k = 0; k < n / 4; k++) { let m; do m = GMOVES[Math.floor(rnd() * GMOVES.length)]; while (seq.length && (m === seq[seq.length - 1] || (k === 0 && m === 'nod'))); seq.push(m); }
+        return {dur: per * n, per, n, seq, home: ch.perch.t, sds: seq.map(() => rnd() < 0.5 ? 1 : -1)}; },
+      run(a, p, o) { const t = p * a.dur, b = t / a.per, fb = b - Math.floor(b), env = clamp(Math.min(t / (1.5 * a.per), (a.dur - t) / (1.5 * a.per)), 0, 1);
+        const w = -Math.sin(2 * PI * fb), c = (1 - Math.cos(2 * PI * fb)) * 0.5, s2 = Math.sin(PI * b), s4 = Math.sin(PI * b / 2), sn = Math.floor(b) % 2 ? Math.sin(PI * fb) : 0;
+        o.bx += 1.2 * s2 * env; o.broll += 2.6 * s2 * env; o.byaw += 1.4 * s2 * env; o.hroll -= 1.5 * s2 * env; o.by -= 0.6 * c * env; o.hpitch += 1.6 * w * env; o.hy += 0.6 * w * env; o.sleek += 0.15; o.crest = 0.6;
+        const k = Math.min(a.seq.length - 1, Math.floor(b / 4)), lb = b - 4 * k, e = env * sstep(0, 0.7, lb) * (1 - sstep(3.3, 4, lb)), mv = a.seq[k], sd = a.sds[k];
+        if (mv === 'nod') { o.hpitch += 4.5 * w * e; o.hy += 1.6 * w * e; o.hz += 0.5 * c * e; }
+        else if (mv === 'tilt') { o.hroll += sd * 15 * Math.tanh(2.5 * s2) * e; o.hyaw += sd * 6 * s4 * e; }
+        else if (mv === 'look') { o.hyaw += sd * 30 * Math.tanh(3 * s4) * e; o.hroll += 5 * s2 * e; }
+        else if (mv === 'tail') { o.tfan = Math.max(o.tfan || 0, 0.6 * c * e); o.tyaw += 13 * s2 * e; o.tpitch += 5 * c * e; }
+        else if (mv === 'step') { o.perch = clamp(a.home + sd * 4.5 * s4 * e, -roam, roam); o.hyaw += sd * 8 * s4 * e; }
+        else if (mv === 'wings') { o.spR = Math.max(o.spR || 0, 0.32 * sn * e); o.spL = Math.max(o.spL || 0, 0.32 * sn * e); o.hy += 0.8 * sn * e; }
+        else if (mv === 'turn') { o.byaw += sd * 16 * Math.tanh(2 * s4) * e; o.hroll += sd * 4 * s2 * e; }
+        else if (mv === 'dip') { o.by -= 1.8 * c * e; o.bpitch += 4 * c * e; o.tfan = Math.max(o.tfan || 0, 0.3 * c * e); }
+        else if (mv === 'up') { o.hpitch -= 7 * e; o.hy += 1.4 * e; o.hroll += sd * 5 * s2 * e; o.fluffAdd += 0.08 * e; } } },
     bob: {make(e) { const en = clamp(e || rr(0.4, 0.9), 0.3, 1.3), n = 3 + Math.round(rr(1, 4) * en), bobs = []; let t = 0; for (let i = 0; i < n; i++) { const d = rr(0.2, 0.3) * (1 - 0.25 * Math.sin(PI * i / n)); bobs.push({t, d, a: (0.55 + 0.45 * Math.sin(PI * (i + 0.6) / n)) * rr(0.75, 1.15)}); t += d; } return {dur: t + 0.12, bobs, e: en, i: 0}; },
       run(a, p, o) { const t = p * a.dur; while (a.i < a.bobs.length - 1 && t > a.bobs[a.i].t + a.bobs[a.i].d) a.i++; const b = a.bobs[a.i], ph = clamp((t - b.t) / b.d, 0, 1), w = Math.sin(2 * PI * ph) * b.a, c2 = (Math.cos(2 * PI * ph) - 1) * -0.5 * b.a, E = a.e;
         o.hy += w * (4 + 5.5 * E); o.hz += c2 * (1.6 + 2 * E); o.hpitch += w * (7 + 7 * E); o.bpitch += w * 3.2 * E; o.by += Math.min(0, w) * 1.6 * E; o.tpitch -= w * 7 * E; o.sleek += 0.3; o.crest = 1; o.fore = 1; } },
