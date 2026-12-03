@@ -1490,15 +1490,23 @@ function mediaInfo(title, artist) { try { if (!('mediaSession' in navigator)) re
 async function setMic(on) { st.micOff = !on; save(); if (!on) stopListening(); else if (awake && !Mic.on && !radio && !song) await startListening(); mixBtns(); setStatus(); if (awake) setCap(quietNow() ? 'Quiet hours' : (Mic.on ? 'Listening' : 'Awake')); }
 function mixMute(k) { if (k === 'rain') { setRainSnd(st.rainSnd === false); } else { const m = st.mix || (st.mix = {}); m[k + 'Mute'] = !m[k + 'Mute']; save(); } applyMix(); }
 function radioBtns() { const b = $('#radioBtn'), n = $('#radioStn'), k = $('#radioSkip'); if (!b) return; b.classList.toggle('on', !!radio); b.textContent = radio ? '📻 Radio on' : '📻 Radio'; n.textContent = stationOf(st.station).name + ' ▾'; k.hidden = !radio; }
-function stopRadio() { if (!radio) return; const r = radio; radio = null; clearTimeout(r.wt); clearTimeout(r.gt); clearInterval(r.hb); try { r.el.pause(); } catch (e) {} radioBtns(); }
+function stopRadio() { if (!radio) return; const r = radio; radio = null; clearTimeout(r.wt); clearTimeout(r.gt); clearInterval(r.hb); musicMood(null); try { r.el.pause(); } catch (e) {} radioBtns(); }
 function radioNext() {
   if (!radio) return; const r = radio, stn = stationOf(st.station);
   if (!r.queue.length) { const l = stn.songs.filter(id => radioTrack(id) && radioTrack(id).src); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (l.length > 1 && l[0] === r.last) l.push(l.shift()); r.queue = l; }
   const id = r.queue.shift(); if (!id) { stopRadio(); toast('This station has no songs yet'); return; }
-  r.last = id; r.el.src = radioTrack(id).src; mediaInfo(radioTrack(id).title, stn.name); r.el.play().catch(() => { if (radio === r) { stopRadio(); toast('The radio could not start. Tap Radio again'); } }); toast('📻 ' + stn.name + ' · ' + radioTrack(id).title);
+  r.last = id; r.el.src = radioTrack(id).src; musicMood(radioTrack(id).src); mediaInfo(radioTrack(id).title, stn.name); r.el.play().catch(() => { if (radio === r) { stopRadio(); toast('The radio could not start. Tap Radio again'); } }); toast('📻 ' + stn.name + ' · ' + radioTrack(id).title);
 }
 // while the radio plays the bird now and then warbles along with the music by itself: a short soft warble from its usual recordings,
 // never over its own voice, over your bird while it is calling, or in quiet hours
+// the eyes follow the music: wide open for fast, intense songs (rock, dance, or 125 BPM and up), drifting half shut now and then
+// for slow, calm ones (the focus and ambient stations, below 110 BPM); other songs leave the eyes as they are
+const CALM_ST = ['focus', 'neural', 'cloud', 'spirit', 'clear', 'easy'], HARD_ST = ['rock', 'edm'];
+function musicMood(src) {
+  let m = null; if (src) { const k = src.replace(/^.*?(songs\/)/, '$1'), tp = TEMPO[k], p = k.slice(6).split('-')[0], bpm = tp ? tp.bpm : 0;
+    if (HARD_ST.includes(p) || bpm >= 125) m = 'intense'; else if (CALM_ST.includes(p) && (!bpm || bpm < 110)) m = 'calm'; }
+  FL.forEach(b => b.setMusic && b.setMusic(m));
+}
 function radioWarble(r) {
   clearTimeout(r.wt); r.wt = setTimeout(() => {
     if (radio !== r) return; radioWarble(r);
