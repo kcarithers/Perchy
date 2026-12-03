@@ -1374,12 +1374,22 @@ function mixBtns() {
 // While music plays (the radio or an act's song) the microphone is let go. On Android an open microphone puts the whole phone into call mode,
 // and then every sound of the page, music included, comes out of the thin call speaker path; the volume buttons even turn the call volume.
 // When the music stops the microphone comes back by itself (unless it was switched off)
-let micBusy = false;
+let micBusy = false, micUsed = false;
+// Letting go of the microphone alone does not bring Android out of call mode: the page's sound engine stays on the call path. So when music
+// starts after the microphone has been open, the sound engine is closed and a fresh one made, which has never had a microphone
+function freshAudio() {
+  if (!ctx) return; const old = ctx; hush();
+  try { if (rainSnd) for (const l of Object.values(rainSnd.layers)) l.src.stop(); } catch (e) {}
+  rainSnd = null; ambient = null; ctx = master = voice = far = voiceAn = bg = null; Mic.an = null; voiceFree = 0; micUsed = false;
+  setTimeout(() => { try { old.close(); } catch (e) {} }, 200);
+  ensureAudio(); rainSound();
+}
 function musicMic() {
   const music = !!radio || !!song, want = awake && !st.micOff && !music;
-  if (!want && Mic.on) { stopListening(); mixBtns(); setStatus(); if (awake && !song) setCap(quietNow() ? 'Quiet hours' : 'Enjoying the music'); }
-  else if (want && !Mic.on && !micBusy) { micBusy = true; Promise.resolve(startListening()).finally(() => { micBusy = false; mixBtns(); setStatus(); if (awake && !song && !radio) setCap(quietNow() ? 'Quiet hours' : (Mic.on ? 'Listening' : 'Awake')); }); }
-  else mixBtns();
+  if (Mic.on) micUsed = true;
+  if (!want && Mic.on) { stopListening(); if (music && (radio || song.el)) freshAudio(); mixBtns(); setStatus(); if (awake && !song) setCap(quietNow() ? 'Quiet hours' : 'Enjoying the music'); }
+  else if (want && !Mic.on && !micBusy) { micBusy = true; micUsed = true; Promise.resolve(startListening()).finally(() => { micBusy = false; mixBtns(); setStatus(); if (awake && !song && !radio) setCap(quietNow() ? 'Quiet hours' : (Mic.on ? 'Listening' : 'Awake')); }); }
+  else { if (music && micUsed && !Mic.on && (radio || song.el)) freshAudio(); mixBtns(); }
   if (!music) try { if (navigator.mediaSession && navigator.mediaSession.metadata) navigator.mediaSession.metadata = null; } catch (e) {}
 }
 setInterval(musicMic, 700);
@@ -1417,7 +1427,7 @@ function playRadio() {
   const el = new Audio(); el.preload = 'auto'; el.volume = radioVol();
   const r = radio = {el, queue: [], last: '', errs: 0};
   el.addEventListener('ended', () => { if (radio === r) { r.errs = 0; radioNext(); } }); el.addEventListener('error', () => { if (radio !== r) return; if (++r.errs > 3) { stopRadio(); toast('The radio could not load its songs'); } else radioNext(); });
-  radioBtns(); radioNext(); radioWarble(r);
+  radioBtns(); musicMic(); radioNext(); radioWarble(r);
 }
 function setStation(id) { st.station = stationOf(id).id; save(); radioBtns(); if (radio) { radio.queue = []; radioNext(); } }
 const songAct = id => allActs().find(a => a.song === id || (TRACKS[id] && TRACKS[id].act === a.act_id)) || null;
@@ -1509,6 +1519,7 @@ function playTrack(tr, from) {
   const s = song = {bus, el, secs: tr.secs, title: tr.title, timer: 0, mvT, capT: setInterval(() => { if (song !== s) return; quiet(); setCap('♪ ' + tr.title); if (el.ended || el.currentTime >= tr.secs) { clearInterval(s.capT); if (shuf) { cutSong(); nextShuffle(); } else { finale(); setTimeout(() => { if (song === s) stopSong(true); }, 8500); } } }, 400)};
   quiet(); setCap('♪ ' + tr.title); songBtns();
   el.addEventListener('error', () => { if (song === s) { stopSong(); toast('The song could not be loaded'); } });
+  musicMic();
   el.play().catch(() => { if (song === s) { stopSong(); toast('The song could not start. Tap Play song again'); } });
 }
 { const box = $('#songPick'); box.innerHTML = ''; for (const [id, name] of songList()) { const o = document.createElement('option'); o.value = id; o.textContent = name; box.append(o); } if (st.song && st.song !== 'jam' && !TRACKS[st.song]) st.song = 'perch'; }
