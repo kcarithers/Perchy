@@ -19,7 +19,7 @@ function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localSto
 
 // ---------- sound ----------
 const LIB = window.PERCHY_SOUNDS || {calls: [], beds: []};
-let ctx = null, master = null, voice = null, far = null, voiceAn = null, envBuf = null;
+let ctx = null, bg = null, master = null, voice = null, far = null, voiceAn = null, envBuf = null;
 let outputUntil = 0;          // performance.now() until which Perchy's own sound is in the air
 let lastSoundEnd = 0;         // Date.now() when Perchy's last call ended
 const bufs = new Map(), bedBufs = new Map(); let loading = null; const recent = [];
@@ -36,12 +36,16 @@ function ensureAudio() {
     far = ctx.createGain(); far.gain.value = 0.7;
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 7500; lp.Q.value = 0.4;
     far.connect(lp); lp.connect(master);
-    applyVolume();
+    // the radio and the ambient sounds take their own way out: through the bird's limiter the beat of the music pushed the rain up and down.
+    // Only a gentle ceiling of their own sits on them
+    bg = ctx.createGain(); const bl = ctx.createDynamicsCompressor(); bl.threshold.value = -3; bl.knee.value = 3; bl.ratio.value = 6; bl.attack.value = 0.004; bl.release.value = 0.25;
+    bg.connect(bl); bl.connect(ctx.destination);
+    applyVolume(); try { applyMix(); } catch (e) {}
   }
   if (ctx.state === 'suspended') ctx.resume();
   return ctx;
 }
-function applyVolume() { if (master) master.gain.value = Math.pow(S.set.vol / 100, 1.6) * 1.5; }
+function applyVolume() { if (!master) return; const g = S.set.muteAll ? 0 : Math.pow(S.set.vol / 100, 1.6) * 1.5; master.gain.value = g; if (bg) bg.gain.value = g; }
 function markOutput(ms) { outputUntil = Math.max(outputUntil, performance.now() + ms); }
 function decode(b64) {
   const bin = atob(b64), u8 = new Uint8Array(bin.length);
@@ -701,7 +705,7 @@ async function wake() {
   if (!awake) return;
   if (!quietNow()) { const c = choose('phrase', S.pitch); if (c) say(c, {level: 0.8}); }
   nextFlock = Date.now() + rand(45, 75) * 1000; missedCallOuts = 0; scheduleCallOut();
-  await startListening();
+  if (!st.micOff) await startListening();
   requestWakeLock(); setStatus(); setCap(quietNow() ? 'Quiet hours' : (Mic.on ? 'Listening' : 'Awake'));
 }
 async function requestWakeLock() { try { if (navigator.wakeLock && awake) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {} }
@@ -919,7 +923,8 @@ function randomWear() {
 }
 function randomBird() {
   if (diceBusy()) return; const cur = es.spec || EB.getSpec(), types = [...new Set(Bird.PRESETS.filter(b => !b.own).map(b => b.type || 'budgie'))];
-  let ty = Math.random() < 0.4 ? 'budgie' : pickOf(types), base = pickOf(Bird.PRESETS.filter(b => !b.own && (b.type || 'budgie') === ty)), sp = Object.assign({}, base);
+  let ty = pickOf(types),                                    // every bird type has the same chance, then a variety within it
+      base = pickOf(Bird.PRESETS.filter(b => !b.own && (b.type || 'budgie') === ty)), sp = Object.assign({}, base);
   if (ty === 'budgie' && Math.random() < 0.75) {               // a budgie of its own: the green kinds have a yellow face, the blue kinds a white one, as real budgies do
     const green = Math.random() < 0.45, h = green ? 70 + Math.random() * 75 : 175 + Math.random() * 115, pale = Math.random() < 0.14;
     sp.body = pale ? (green ? hsl(52 + Math.random() * 8, 0.9, 0.62) : hsl(200, 0.12, 0.93)) : hsl(h, 0.45 + Math.random() * 0.4, 0.42 + Math.random() * 0.2);
@@ -982,7 +987,7 @@ function computeRainMix(intensity) {
 // fades in the ambience fades out with it, and it comes back as the stage fades out and your own birds return
 let ambient = null;
 function ambientBus() {
-  if (!ambient) { ambient = ctx.createGain(); ambient.gain.value = Bird.sceneOn ? 0 : 1; ambient.on = !Bird.sceneOn; ambient.connect(master); }
+  if (!ambient) { ambient = ctx.createGain(); ambient.gain.value = Bird.sceneOn ? 0 : 1; ambient.on = !Bird.sceneOn; ambient.connect(bg || master); }
   const on = !Bird.sceneOn; if (on !== ambient.on) { ambient.on = on; const t = ctx.currentTime; ambient.gain.cancelScheduledValues(t); ambient.gain.setValueAtTime(ambient.gain.value, t); ambient.gain.linearRampToValueAtTime(on ? 1 : 0, t + 1.6); }
   return ambient;
 }
@@ -1001,9 +1006,9 @@ function rainSound() {
     for (const k of ['light', 'medium', 'heavy']) { const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = rainBufs[k]; src.loop = true; src.loopStart = RAIN_SND.lead; src.loopEnd = RAIN_SND.lead + RAIN_SND.len; g.gain.value = 0; src.connect(g); g.connect(lp); src.start(at, RAIN_SND.lead + Math.random() * RAIN_SND.len * 0.9); layers[k] = {src, g}; }
     rainSnd = {layers, lp, bus, amt: -1};
   }
-  if (rainSnd.amt === amt) return; const first = rainSnd.amt < 0, m = computeRainMix(amt), t = ctx.currentTime, tc = first ? 0.4 : 0.05; rainSnd.amt = amt;   // a short ramp, so dragging the slider never zips
+  const rv = mixG('rain'), key = amt + '|' + rv; if (rainSnd.amt === key) return; const first = rainSnd.amt === -1, m = computeRainMix(amt), t = ctx.currentTime, tc = first ? 0.4 : 0.05; rainSnd.amt = key;   // a short ramp, so dragging the slider never zips
   for (const k in m.gains) rainSnd.layers[k].g.gain.setTargetAtTime(m.gains[k], t, first ? 0.01 : tc);
-  rainSnd.lp.frequency.setTargetAtTime(m.filterCutoffHz, t, 0.05); rainSnd.bus.gain.setTargetAtTime(m.trim, t, tc);
+  rainSnd.lp.frequency.setTargetAtTime(m.filterCutoffHz, t, 0.05); rainSnd.bus.gain.setTargetAtTime(m.trim * rv, t, tc);
 }
 setInterval(rainSound, 1200);
 function setRainSnd(on) { st.rainSnd = !!on; save(); if (on && st.room === 'rain') ensureAudio(); setRoom(st.room); }
@@ -1011,7 +1016,7 @@ function setRoom(room, amt) {
   st.room = room === 'rain' ? 'rain' : ''; if (amt != null) st.rainAmt = Math.max(0, Math.min(1, +amt || 0)); if (st.rainAmt == null) st.rainAmt = 0.5; save(); const on = !!st.room; Bird.setRain(on, st.rainAmt);
   document.querySelectorAll('#roomRow button').forEach(b => b.classList.toggle('on', (b.dataset.room || '') === st.room)); $('#rainAmtBox').hidden = !on; $('#rainAmt').value = st.rainAmt; $('#bgLbl').textContent = on ? 'Wall colour' : 'Background colour';
   const fb = $('#rainBtn'), fs = $('#rainFs'); if (fb) { fb.textContent = on ? '🌧 Rain on' : '🌧 Rainy window'; fb.setAttribute('aria-pressed', on); fb.parentNode.classList.toggle('on', on); fs.hidden = !on; fs.value = st.rainAmt; const sb = $('#rainSndFs'); sb.hidden = !on; sb.textContent = st.rainSnd !== false ? '🔊 Sound on' : '🔇 Sound off'; sb.setAttribute('aria-pressed', st.rainSnd !== false); }
-  $('#rainSndBox').hidden = !on; $('#rainSnd').checked = st.rainSnd !== false; rainSound();
+  $('#rainSndBox').hidden = !on; $('#rainSnd').checked = st.rainSnd !== false; rainSound(); mixBtns();
 }
 $('#rainSnd').onchange = e => setRainSnd(e.target.checked);
 document.querySelectorAll('#roomRow button').forEach(b => { b.onclick = () => setRoom(b.dataset.room || ''); });
@@ -1344,8 +1349,23 @@ let radio = null;
 const stationOf = id => STATIONS.find(x => x.id === id) || STATIONS[0];
 // in radio mode the bird can be muted: while the radio plays and the mute is on, its own voice and the passing flock are silent (the beak stays
 // shut too, since it follows the voice) and it does not warble along; the music is untouched. Everything comes back when the radio stops
-function birdMute() { if (!ctx || !voice) return; const m = !!radio && !!st.radioMute, t = ctx.currentTime; voice.gain.setTargetAtTime(m ? 0 : 1, t, 0.08); far.gain.setTargetAtTime(m ? 0 : 0.7, t, 0.08); }
-function radioBtns() { const b = $('#radioBtn'), n = $('#radioStn'), k = $('#radioSkip'); if (!b) return; birdMute(); const mu = $('#radioMute'); if (mu) { mu.hidden = !radio; mu.textContent = st.radioMute ? '🔇 Bird muted' : '🐦 Bird on'; mu.classList.toggle('on', !!st.radioMute); mu.setAttribute('aria-pressed', !!st.radioMute); } b.classList.toggle('on', !!radio); b.textContent = radio ? '📻 Radio on' : '📻 Radio'; n.textContent = stationOf(st.station).name + ' ▾'; k.hidden = !radio; }
+// The mixer: a volume for the bird, the radio and the rain (100 is the usual level, up to 150), a mute for each, and one mute for everything.
+// The rain's mute is the same switch as its "Sound on / off"
+function mixG(k) { const m = st.mix || (st.mix = {}); return m[k + 'Mute'] ? 0 : Math.pow((m[k] == null ? 100 : m[k]) / 100, 1.6); }
+const mixMuted = k => k === 'rain' ? st.rainSnd === false : !!(st.mix || {})[k + 'Mute'];
+function applyMix() {
+  if (ctx && voice) { const t = ctx.currentTime, b = mixG('bird'); voice.gain.setTargetAtTime(b, t, 0.05); far.gain.setTargetAtTime(0.7 * b, t, 0.05); if (radio) radio.bus.gain.setTargetAtTime(0.55 * mixG('radio'), t, 0.05); }
+  applyVolume(); rainSound(); mixBtns();
+}
+function mixBtns() {
+  const mb = $('#mixBtn'); if (!mb) return; const off = ['bird', 'radio', 'rain'].filter(mixMuted), ma = $('#muteAll');
+  mb.textContent = (off.length && !st.muteAll ? '🔉 Volume · ' + off.join(', ') + ' muted' : '🔊 Volume') + ' ▾'; ma.textContent = st.muteAll ? '🔇 All muted' : '🔇 Mute all'; ma.classList.toggle('on', !!st.muteAll); ma.setAttribute('aria-pressed', !!st.muteAll); const mc = $('#micBtn'); mc.textContent = st.micOff ? '🎤 Mic off' : '🎤 Mic on'; mc.classList.toggle('on', !!st.micOff); mc.setAttribute('aria-pressed', !!st.micOff);
+  for (const k of ['bird', 'radio', 'rain']) { const b = $('#mixMute-' + k), r = $('#mixVol-' + k), m = mixMuted(k); if (!b) continue; b.textContent = (m ? '🔇 ' : {bird: '🐦 ', radio: '📻 ', rain: '🌧 '}[k]) + {bird: 'Bird', radio: 'Radio', rain: 'Rain'}[k]; b.classList.toggle('cur', m); b.setAttribute('aria-pressed', m); r.value = (st.mix || {})[k] == null ? 100 : st.mix[k]; r.style.opacity = m ? 0.45 : 1; }
+}
+// the microphone switch: off lets go of the microphone altogether (the app stops listening and never answers), on picks it up again
+async function setMic(on) { st.micOff = !on; save(); if (!on) stopListening(); else if (awake && !Mic.on) await startListening(); mixBtns(); setStatus(); if (awake) setCap(quietNow() ? 'Quiet hours' : (Mic.on ? 'Listening' : 'Awake')); }
+function mixMute(k) { if (k === 'rain') { setRainSnd(st.rainSnd === false); } else { const m = st.mix || (st.mix = {}); m[k + 'Mute'] = !m[k + 'Mute']; save(); } applyMix(); }
+function radioBtns() { const b = $('#radioBtn'), n = $('#radioStn'), k = $('#radioSkip'); if (!b) return; b.classList.toggle('on', !!radio); b.textContent = radio ? '📻 Radio on' : '📻 Radio'; n.textContent = stationOf(st.station).name + ' ▾'; k.hidden = !radio; }
 function stopRadio() { if (!radio) return; const r = radio; radio = null; clearTimeout(r.wt); try { r.el.pause(); } catch (e) {} try { r.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.05); setTimeout(() => { try { r.bus.disconnect(); } catch (e) {} }, 600); } catch (e) {} radioBtns(); }
 function radioNext() {
   if (!radio) return; const r = radio, stn = stationOf(st.station);
@@ -1358,7 +1378,7 @@ function radioNext() {
 function radioWarble(r) {
   clearTimeout(r.wt); r.wt = setTimeout(() => {
     if (radio !== r) return; radioWarble(r);
-    if (!awake || song || staging || st.radioMute || r.el.paused || quietNow() || !bufs.size || Mic.cur || ctx.currentTime < voiceFree + 1.5 || Date.now() < singing) return;
+    if (!awake || song || staging || mixG('bird') === 0 || r.el.paused || quietNow() || !bufs.size || Mic.cur || ctx.currentTime < voiceFree + 1.5 || Date.now() < singing) return;
     const d = warble({sec: rand(1.6, 4.5), level: rand(0.5, 0.72), words: false}); if (!(d > 0)) return;
     pending = {id: null, t: Date.now() + d * 1000}; $('#lastReply').textContent = 'Warbled along with the radio · ' + d.toFixed(2) + ' s';
     if (Math.random() < 0.5) setTimeout(() => Bird.startAct('bob', performance.now()), rand(200, 700));
@@ -1370,7 +1390,7 @@ function playRadio() {
   if (staging) { toast('One moment, the birds are changing over'); return; }
   ensureAudio(); if (!awake) { Promise.resolve(wake()).then(() => { if (awake && !radio) playRadio(); else if (!awake) toast('Wake Perchy first'); }).catch(() => toast('Wake Perchy first')); return; }
   if (song) { shuf = null; stopSong(); }                        // a performance ends: the act flies off and your own birds come back
-  const el = new Audio(), bus = ctx.createGain(); el.preload = 'auto'; bus.gain.value = 0.55; bus.connect(master); try { ctx.createMediaElementSource(el).connect(bus); } catch (e) {}
+  const el = new Audio(), bus = ctx.createGain(); el.preload = 'auto'; bus.gain.value = 0.55 * mixG('radio'); bus.connect(bg || master); try { ctx.createMediaElementSource(el).connect(bus); } catch (e) {}
   const r = radio = {el, bus, queue: [], last: '', errs: 0};
   el.addEventListener('ended', () => { if (radio === r) { r.errs = 0; radioNext(); } }); el.addEventListener('error', () => { if (radio !== r) return; if (++r.errs > 3) { stopRadio(); toast('The radio could not load its songs'); } else radioNext(); });
   radioBtns(); radioNext(); radioWarble(r);
@@ -1490,8 +1510,7 @@ $('#songBtn').onclick = playSong;
   const rb = mk('📻 Radio', 'shuf', () => { radioMenu.hidden = true; playRadio(); }), rs = mk('', 'act', () => { if (!radioMenu.hidden) { radioMenu.hidden = true; return; } menu.hidden = true; actMenu.hidden = true; radioMenu.innerHTML = ''; for (const x of STATIONS) radioMenu.append(mk(x.name, x.id === stationOf(st.station).id ? 'cur' : '', () => { radioMenu.hidden = true; setStation(x.id); if (!radio) playRadio(); })); radioMenu.hidden = false; }), rk = mk('›', 'step', () => { if (radio) radioNext(); });
   rb.id = 'radioBtn'; rs.id = 'radioStn'; rk.id = 'radioSkip'; rs.setAttribute('aria-label', 'Radio station'); rk.setAttribute('aria-label', 'Next song on the radio'); rk.hidden = true;
   for (const ev of ['pointerdown', 'touchstart', 'mousedown']) radioMenu.addEventListener(ev, e => e.stopPropagation());
-  const rm = mk('🐦 Bird on', 'shuf', () => { st.radioMute = !st.radioMute; save(); radioBtns(); toast(st.radioMute ? 'The bird is muted while the radio plays' : 'The bird can be heard again'); }); rm.id = 'radioMute'; rm.hidden = true; rm.setAttribute('aria-label', 'Mute the bird while the radio plays');
-  row3.append(rb, rs, rk); const row3b = document.createElement('div'); row3b.className = 'row'; row3b.append(rm); wrap.insertBefore(row3, menu); wrap.insertBefore(row3b, menu); wrap.insertBefore(radioMenu, menu); radioBtns();
+  row3.append(rb, rs, rk); wrap.insertBefore(row3, menu); wrap.insertBefore(radioMenu, menu); radioBtns();
   document.addEventListener('pointerdown', e => { if (!wrap.contains(e.target)) radioMenu.hidden = true; }, true);
   // the rainy window, on the screen under the radio: on and off, and a slider for how hard it rains
   const row4 = document.createElement('div'), rnb = mk('🌧 Rainy window', 'shuf', () => { if (!st.room && st.rainSnd !== false) ensureAudio(); setRoom(st.room ? '' : 'rain'); }), rnf = document.createElement('input'); row4.className = 'row rainrow';
@@ -1499,6 +1518,15 @@ $('#songBtn').onclick = playSong;
   for (const ev of ['pointerdown', 'touchstart', 'mousedown']) rnf.addEventListener(ev, e => e.stopPropagation());
   const rns = mk('', '', () => setRainSnd(st.rainSnd === false)); rns.id = 'rainSndFs'; rns.hidden = true;
   row4.append(rnb, rnf, rns); wrap.insertBefore(row4, menu);
+  // the volumes, on the screen under the rain: a button that opens the three sliders, and one that mutes everything
+  const rowM = document.createElement('div'), mixP = document.createElement('div'); rowM.className = 'row'; mixP.id = 'mixPanel'; mixP.className = 'drop'; mixP.hidden = true;
+  const mxb = mk('🔊 Volume ▾', 'shuf', () => { mixP.hidden = !mixP.hidden; if (!mixP.hidden) { menu.hidden = true; actMenu.hidden = true; radioMenu.hidden = true; } }), mab = mk('🔇 Mute all', '', () => { st.muteAll = !st.muteAll; save(); applyMix(); toast(st.muteAll ? 'Everything is muted' : 'Sound is back on'); });
+  const mcb = mk('🎤 Mic on', '', () => { setMic(!!st.micOff); toast(st.micOff ? 'Microphone off: Perchy is not listening' : 'Microphone on: Perchy is listening'); }); mxb.id = 'mixBtn'; mab.id = 'muteAll'; mcb.id = 'micBtn'; mcb.setAttribute('aria-label', 'Microphone on or off'); rowM.className = 'row mixrow'; rowM.append(mxb, mab, mcb);
+  for (const k of ['bird', 'radio', 'rain']) { const ln = document.createElement('div'), b = mk('', '', () => mixMute(k)), r = document.createElement('input'); ln.className = 'mixln'; b.id = 'mixMute-' + k; b.setAttribute('aria-label', 'Mute the ' + k); r.id = 'mixVol-' + k; r.type = 'range'; r.min = 0; r.max = 150; r.step = 5; r.setAttribute('aria-label', k + ' volume');
+    r.oninput = () => { (st.mix || (st.mix = {}))[k] = +r.value; save(); applyMix(); }; ln.append(b, r); mixP.append(ln); }
+  for (const ev of ['pointerdown', 'touchstart', 'mousedown']) mixP.addEventListener(ev, e => e.stopPropagation());
+  document.addEventListener('pointerdown', e => { if (!wrap.contains(e.target)) mixP.hidden = true; }, true);
+  wrap.insertBefore(rowM, menu); wrap.insertBefore(mixP, menu); mixBtns();
   // the dice, on the screen under the rain: a random bird, random things to wear, and take everything off
   const row5 = document.createElement('div'); row5.className = 'row dice'; const d1 = mk('🎲 Bird', 'shuf', randomBird), d2 = mk('🎲 Wearables', 'shuf', randomWear), d3 = mk('✕ Wearables', 'shuf', () => setWear(''));
   d1.setAttribute('aria-label', 'Random bird'); d2.setAttribute('aria-label', 'Random wearables'); d3.setAttribute('aria-label', 'Clear wearables'); row5.append(d1, d2, d3); wrap.insertBefore(row5, menu); setRoom(st.room || '');
