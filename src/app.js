@@ -1190,7 +1190,15 @@ setInterval(() => { const n = FL.length; if (n < 2 || !awake || song || Math.ran
 // The birds read the beat from the same clock the music is scheduled on, so the dancing stays in time. At the last chord they all fly off.
 const SONG = {bpm: 88, intro: 4, beats: 40};
 let song = null;
-function songBtns() { for (const b of [$('#songBtn'), $('#songSideBtn')]) if (b) { b.textContent = staging ? (song || castBack ? 'Getting ready' : 'Play song') : song ? 'Stop song' : 'Play song'; b.classList.toggle('on', !!song || staging); } const a = $('#shufAct'), al = $('#shufAll'), se = $('#songAct'); if (a) { a.hidden = !st.act; a.classList.toggle('on', !!shuf && !!shuf.act && shuf.act === st.act); al.classList.toggle('on', !!shuf && !shuf.act); se.textContent = ((allActs().find(x => x.act_id === st.act) || {}).display_name || 'All performers') + ' ▾'; } const sk = $('#songSeek'); if (sk) { document.body.classList.toggle('song-on', !!(song && song.el)); sk.hidden = !(song && song.el); } }
+// the bar under the bird: what is playing (an act's song or the radio), and where in it we are
+function songBar() {
+  const sk = $('#songSeek'); if (!sk) return; const on = !!(song && song.el) || !!(radio && radio.el && radio.el.getAttribute('src'));
+  document.body.classList.toggle('song-on', on); sk.hidden = !on; const nm = sk.querySelector('.now'); if (!nm) return;
+  let txt = ''; if (song && song.el) { txt = '🎵 ' + (song.title || 'Song'); }
+  else if (radio && radio.last) { const tr = radioTrack(radio.last); txt = '📻 ' + (tr ? tr.title : '') + ' · ' + stationOf(st.station).name; }
+  if (nm.textContent !== txt) nm.textContent = txt;
+}
+function songBtns() { for (const b of [$('#songBtn'), $('#songSideBtn')]) if (b) { b.textContent = staging ? (song || castBack ? 'Getting ready' : 'Play song') : song ? 'Stop song' : 'Play song'; b.classList.toggle('on', !!song || staging); } const a = $('#shufAct'), al = $('#shufAll'), se = $('#songAct'); if (a) { a.hidden = !st.act; a.classList.toggle('on', !!shuf && !!shuf.act && shuf.act === st.act); al.classList.toggle('on', !!shuf && !shuf.act); se.textContent = ((allActs().find(x => x.act_id === st.act) || {}).display_name || 'All performers') + ' ▾'; } songBar(); }
 const ROOFTOP = 'songs/rooftop-stage.jpg'; let STAGE_PIC = ROOFTOP;       // the backdrop of the song now playing
 // keep: another song follows at once, so the stage stays up (it fades straight into the next one) and the act is not sent home
 function stopSong(fly, keep) {
@@ -1490,15 +1498,23 @@ function mediaInfo(title, artist) { try { if (!('mediaSession' in navigator)) re
 async function setMic(on) { st.micOff = !on; save(); if (!on) stopListening(); else if (awake && !Mic.on && !radio && !song) await startListening(); mixBtns(); setStatus(); if (awake) setCap(quietNow() ? 'Quiet hours' : (Mic.on ? 'Listening' : 'Awake')); }
 function mixMute(k) { if (k === 'rain') { setRainSnd(st.rainSnd === false); } else { const m = st.mix || (st.mix = {}); m[k + 'Mute'] = !m[k + 'Mute']; save(); } applyMix(); }
 function radioBtns() { const b = $('#radioBtn'), n = $('#radioStn'), k = $('#radioSkip'); if (!b) return; b.classList.toggle('on', !!radio); b.textContent = radio ? '📻 Radio on' : '📻 Radio'; n.textContent = stationOf(st.station).name + ' ▾'; k.hidden = !radio; }
-function stopRadio() { if (!radio) return; const r = radio; radio = null; clearTimeout(r.wt); clearTimeout(r.gt); clearInterval(r.hb); try { r.el.pause(); } catch (e) {} radioBtns(); }
+function stopRadio() { if (!radio) return; const r = radio; radio = null; clearTimeout(r.wt); clearTimeout(r.gt); clearInterval(r.hb); musicMood(null); try { r.el.pause(); } catch (e) {} radioBtns(); }
 function radioNext() {
   if (!radio) return; const r = radio, stn = stationOf(st.station);
   if (!r.queue.length) { const l = stn.songs.filter(id => radioTrack(id) && radioTrack(id).src); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (l.length > 1 && l[0] === r.last) l.push(l.shift()); r.queue = l; }
   const id = r.queue.shift(); if (!id) { stopRadio(); toast('This station has no songs yet'); return; }
-  r.last = id; r.el.src = radioTrack(id).src; mediaInfo(radioTrack(id).title, stn.name); r.el.play().catch(() => { if (radio === r) { stopRadio(); toast('The radio could not start. Tap Radio again'); } }); toast('📻 ' + stn.name + ' · ' + radioTrack(id).title);
+  r.last = id; r.el.src = radioTrack(id).src; musicMood(radioTrack(id).src); mediaInfo(radioTrack(id).title, stn.name); r.el.play().catch(() => { if (radio === r) { stopRadio(); toast('The radio could not start. Tap Radio again'); } }); toast('📻 ' + stn.name + ' · ' + radioTrack(id).title);
 }
 // while the radio plays the bird now and then warbles along with the music by itself: a short soft warble from its usual recordings,
 // never over its own voice, over your bird while it is calling, or in quiet hours
+// the eyes follow the music: wide open for fast, intense songs (rock, dance, or 125 BPM and up), drifting half shut now and then
+// for slow, calm ones (the focus and ambient stations, below 110 BPM); other songs leave the eyes as they are
+const CALM_ST = ['focus', 'neural', 'cloud', 'spirit', 'clear', 'easy'], HARD_ST = ['rock', 'edm'];
+function musicMood(src) {
+  let m = null; if (src) { const k = src.replace(/^.*?(songs\/)/, '$1'), tp = TEMPO[k], p = k.slice(6).split('-')[0], bpm = tp ? tp.bpm : 0;
+    if (HARD_ST.includes(p) || bpm >= 125) m = 'intense'; else if (CALM_ST.includes(p) && (!bpm || bpm < 110)) m = 'calm'; }
+  FL.forEach(b => b.setMusic && b.setMusic(m));
+}
 function radioWarble(r) {
   clearTimeout(r.wt); r.wt = setTimeout(() => {
     if (radio !== r) return; radioWarble(r);
@@ -1699,14 +1715,16 @@ $('#songBtn').onclick = playSong;
   for (const ev of ['pointerdown', 'touchstart', 'mousedown']) menu.addEventListener(ev, stop);
   document.addEventListener('pointerdown', e => { if (!wrap.contains(e.target)) { menu.hidden = true; actMenu.hidden = true; } }, true);
   // a bar along the bottom to move to any point in the song; the birds pick up the part that belongs there and ease into it
-  const sk = document.createElement('div'), t0 = document.createElement('span'), rg = document.createElement('input'), t1 = document.createElement('span'); sk.id = 'songSeek'; sk.hidden = true; rg.type = 'range'; rg.min = 0; rg.max = 1000; rg.value = 0; rg.setAttribute('aria-label', 'Position in the song'); sk.append(t0, rg, t1); $('.stage').append(sk);
+  // the same bar serves the radio, and above it the name of what is playing; it shows in full screen and in the normal view
+  const sk = document.createElement('div'), t0 = document.createElement('span'), rg = document.createElement('input'), t1 = document.createElement('span'), nm = document.createElement('div'); sk.id = 'songSeek'; sk.hidden = true; nm.className = 'now'; rg.type = 'range'; rg.min = 0; rg.max = 1000; rg.value = 0; rg.setAttribute('aria-label', 'Position in the song'); sk.append(nm, t0, rg, t1); $('.stage').append(sk);
   const mmss = v => { v = Math.max(0, Math.floor(v)); return Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0'); }; let drag = false;
-  const len = () => { const e = song && song.el; return e ? Math.min(song.secs || 1e9, isFinite(e.duration) ? e.duration : song.secs || 0) : 0; };
+  const curEl = () => song && song.el ? song.el : radio ? radio.el : null;
+  const len = () => { if (song && song.el) { const e = song.el; return Math.min(song.secs || 1e9, isFinite(e.duration) ? e.duration : song.secs || 0); } const e = radio && radio.el; return e && isFinite(e.duration) ? e.duration : 0; };
   for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) sk.addEventListener(ev, e => e.stopPropagation());
   rg.addEventListener('pointerdown', () => { drag = true; }); rg.addEventListener('input', () => { drag = true; t0.textContent = mmss(rg.value / 1000 * len()); });
-  const seek = () => { const L = len(); if (L && song && song.el) { try { song.el.currentTime = Math.min(L - 0.5, rg.value / 1000 * L); } catch (e) {} } drag = false; };
+  const seek = () => { const L = len(), e = curEl(); if (L && e) { try { e.currentTime = Math.min(L - 0.5, rg.value / 1000 * L); } catch (x) {} } drag = false; };
   rg.addEventListener('change', seek); for (const ev of ['pointerup', 'pointercancel']) rg.addEventListener(ev, () => { if (drag) seek(); });
-  setInterval(() => { const L = len(); if (!L || sk.hidden) return; t1.textContent = mmss(L); if (!drag) { rg.value = Math.round(song.el.currentTime / L * 1000); t0.textContent = mmss(song.el.currentTime); } }, 250);
+  setInterval(() => { songBar(); const L = len(), e = curEl(); if (!L || !e || sk.hidden) return; t1.textContent = mmss(L); if (!drag) { rg.value = Math.round(e.currentTime / L * 1000); t0.textContent = mmss(e.currentTime); } }, 250);
   songBtns(); }
 $('#flockN').onchange = e => setFlock(+e.target.value);
 $('#flockCur').onchange = e => editBird(+e.target.value);

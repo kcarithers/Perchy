@@ -494,6 +494,7 @@ const makeBird = () => {
   const TOUCH_YAW = 85, TOUCH_PITCH = 40;
   const gaze = {yaw: 0, pitch: 0, roll: 0, ext: 0};
   const post = {byaw: 0, bpitch: 0, broll: 0, by: 0, hy: 0}; let nextPost = 3, nextMicro = 2.5, freezeUntil = 0, micro = null, bphase = 0, gq = [], calm = 1; let baseYaw = -18, nextLook = 0, looks = 0, stillUntil = 0, sleekUntil = 0, nextBlink = 2, blinkUntil = 0, nextIdle = 4, fluffHold = 0, fluffHoldUntil = 0, act = null, queue = [], sleepSide = 1, breath = 0, lastAct = '';
+  let musicMode = null;                                         // what the music playing asks of the eyes: 'intense' keeps them wide open, 'calm' lets them drift half shut
   const feet = [{u: -11, from: 0, to: 0, p: 1, lift: 0, flex: 1, grip: 1, tk: 0, tkT: 0, tap: 0}, {u: 11, from: 0, to: 0, p: 1, lift: 0, flex: 1, grip: 1, tk: 0, tkT: 0, tap: 0}];
   const FAST = {byaw: 0, broll: 0, hyaw: 0, hroll: 0, tyaw: 0, bx: 0};   // quick shakes and wags, added straight onto the pose (the springs would swallow anything this fast)
   let foreUntil = 0;
@@ -638,12 +639,12 @@ const makeBird = () => {
         else if (mv === 'dip') { o.by -= 1.8 * c * e; o.bpitch += 4 * c * e; o.tfan = Math.max(o.tfan || 0, 0.3 * c * e); }
         else if (mv === 'up') { o.hpitch -= 7 * e; o.hy += 1.4 * e; o.hroll += sd * 5 * s2 * e; o.fluffAdd += 0.08 * e; } } },
     // headbanging to the loud parts of a rock or dance song: the head snaps down on each beat and springs back up, the body and tail
-    // rocking with it, crest up, eyes half shut; on fast songs a toe keeps tapping
+    // rocking with it, crest up, eyes wide; on fast songs a toe keeps tapping
     headbang: {make(e) { const per = clamp((e && e.per) || 0.5, 0.36, 1.2), n = clamp(Math.round((e && e.n) || 16), 4, 60); return {dur: per * n, per, n, fast: !!(e && e.fast), foot: rnd() < 0.5 ? 0 : 1, side: rnd() < 0.5 ? 1 : -1}; },
       run(a, p, o) { const t = p * a.dur, b = t / a.per, fb = b - Math.floor(b), env = clamp(Math.min(t / a.per, (a.dur - t) / a.per), 0, 1);
         const d = Math.pow(0.5 + 0.5 * Math.cos(2 * PI * fb), 1.6) * env, s2 = Math.sin(PI * b / 2) * env;
         o.hpitch += 24 * d; o.hy -= 2.6 * d; o.hz += 2.2 * d; o.bpitch += 7 * d; o.by -= 1.3 * d; o.tpitch += 10 * d; o.tfan = Math.max(o.tfan || 0, 0.35 * d);
-        o.byaw += a.side * 3 * s2; o.hroll += a.side * 4 * s2; o.crest = 1; o.lidAdd = Math.max(o.lidAdd, 0.3 * env); o.fluffAdd += 0.08 * env; o.sleek += 0.1;
+        o.byaw += a.side * 3 * s2; o.hroll += a.side * 4 * s2; o.crest = 1; o.fluffAdd += 0.08 * env; o.sleek += 0.1;
         if (a.fast) { const q = (2 * b) % 1; o.tap = Math.pow(Math.sin(PI * q), 2) * env; o.tapF = Math.floor(b / 8) % 2 ? 1 - a.foot : a.foot; } } },
     bob: {make(e) { const en = clamp(e || rr(0.4, 0.9), 0.3, 1.3), n = 3 + Math.round(rr(1, 4) * en), bobs = []; let t = 0; for (let i = 0; i < n; i++) { const d = rr(0.2, 0.3) * (1 - 0.25 * Math.sin(PI * i / n)); bobs.push({t, d, a: (0.55 + 0.45 * Math.sin(PI * (i + 0.6) / n)) * rr(0.75, 1.15)}); t += d; } return {dur: t + 0.12, bobs, e: en, i: 0}; },
       run(a, p, o) { const t = p * a.dur; while (a.i < a.bobs.length - 1 && t > a.bobs[a.i].t + a.bobs[a.i].d) a.i++; const b = a.bobs[a.i], ph = clamp((t - b.t) / b.d, 0, 1), w = Math.sin(2 * PI * ph) * b.a, c2 = (Math.cos(2 * PI * ph) - 1) * -0.5 * b.a, E = a.e;
@@ -737,7 +738,7 @@ const makeBird = () => {
     let gy = gaze.yaw; if (o.hyawW != null && T > stillUntil) gy = lerp(gy, o.hyawW, 0.5);
     let hyaw = clamp(gy - c.byaw.x, -128, 128) + o.hyaw, hpitch = gaze.pitch - 0.8 * c.bpitch.x + o.hpitch, hroll = gaze.roll - 0.8 * c.broll.x + o.hroll;
     if (o.hold) { hyaw = lerp(hyaw, o.hyawL + o.hyaw, o.hold); hpitch = lerp(hpitch, o.hpitchL, o.hold); hroll = lerp(hroll, o.hrollL, o.hold); }
-    let fluff = spec.fluff + o.fluffAdd + (T < fluffHoldUntil ? fluffHold : 0) - (T < sleekUntil ? 0.3 : 0) - o.sleek, lid = Math.max(o.lid, T < blinkUntil ? 1 : 0, o.lidAdd);
+    let fluff = spec.fluff + o.fluffAdd + (T < fluffHoldUntil ? fluffHold : 0) - (T < sleekUntil ? 0.3 : 0) - o.sleek, lid = Math.max(o.lid, T < blinkUntil ? 1 : 0, musicMode === 'intense' ? 0 : Math.max(o.lidAdd, musicMode === 'calm' ? 0.38 * sstep(-0.2, 0.5, Math.sin(T * 0.11) + 0.4 * Math.sin(T * 0.29)) : 0));
     if (speaking) { o.jaw = Math.max(o.jaw, env * 0.75); hpitch -= 7 * env; o.hy += 1.6 * env; o.by -= 0.8 * env; o.tpitch += 6 * env; o.throat = env; }
     if (singX) { const s = singNow, tl = clamp(singX.tilt || 0, 0, 1); singTilt += (tl - singTilt) * 0.08; o.jaw = Math.max(o.jaw, 2.3 * s); hpitch -= 2 + 3 * singTilt; hroll += (singX.side || 1) * 2.5 * singTilt; o.hy += 0.5 * s + 0.6 * singTilt; o.throat = Math.max(o.throat || 0, clamp(singX.throat || 0, 0, 0.25)); o.lidAdd = Math.max(o.lidAdd, 0.2 * singTilt); }   // singing a song: quick, small beak movements that follow the syllables, the throat feathers stirring, and the head tipping up and a little aside on the high and the long notes, all laid over whatever move the bird is doing
     else { singTilt *= 0.9; if (singNow > 0.03) { const s = singNow; o.jaw = Math.max(o.jaw, 0.25 + 1.6 * s); hpitch -= 6 * s + 12 * s * s; o.hy += 1.2 * s; o.throat = Math.max(o.throat || 0, s); o.lidAdd = Math.max(o.lidAdd, 0.3 * s); } }
@@ -1446,6 +1447,7 @@ const makeBird = () => {
     setPlace(i, n) { slotI = i; slotN = Math.max(1, n); },
     setScene(src, on) { if (src && (!SCENE.img || SCENE.src !== src)) { if (on && SCENE.a > 0.05 && SCENE.img) { SCENE.pimg = SCENE.img; SCENE.px = 1; } SCENE.src = src; SCENE.img = new Image(); SCENE.img.src = src; } SCENE.t = on ? 1 : 0; },
     get sceneOn() { return SCENE.t > 0; },
+    setMusic(m) { musicMode = m === 'intense' || m === 'calm' ? m : null; },
     setRain(on, amt) { RAIN.on = !!on; if (amt != null) RAIN.amt = clamp(+amt || 0, 0, 1); },
     setBg(c) { bgCol = /^#[0-9a-f]{6}$/i.test(c || '') ? c : ''; paintBg(); }, setAngle(a) { branchAngle = clamp(+a || 0, -30, 30); }, setLively(l) { lively = clamp(+l || 1, 0.4, 2); }, setNear(n) { near = clamp(+n || 0, 0, 1); zoomT = near; nextDrift = T + 10; }, setDrift(d) { drift = !!d; nextDrift = T + rr(6, 12); },
     setVisible(on) { visible = on; if (on && !raf && !manual) { last = 0; raf = requestAnimationFrame(frame); } },
