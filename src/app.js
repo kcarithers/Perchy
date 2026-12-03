@@ -45,7 +45,9 @@ function ensureAudio() {
   if (ctx.state === 'suspended') ctx.resume();
   return ctx;
 }
-function applyVolume() { if (!master) return; const g = S.set.muteAll ? 0 : Math.pow(S.set.vol / 100, 1.6) * 1.5; master.gain.value = g; if (bg) bg.gain.value = g; }
+const outGain = () => S.set.muteAll ? 0 : Math.pow(S.set.vol / 100, 1.6) * 1.5;
+function radioVol() { return Math.max(0, Math.min(1, 0.6 * outGain() * mixG('radio'))); }
+function applyVolume() { try { if (radio) radio.el.volume = radioVol(); } catch (e) {} if (!master) return; const g = outGain(); master.gain.value = g; if (bg) bg.gain.value = g; }
 function markOutput(ms) { outputUntil = Math.max(outputUntil, performance.now() + ms); }
 function decode(b64) {
   const bin = atob(b64), u8 = new Uint8Array(bin.length);
@@ -1354,7 +1356,7 @@ const stationOf = id => STATIONS.find(x => x.id === id) || STATIONS[0];
 function mixG(k) { const m = st.mix || (st.mix = {}); return m[k + 'Mute'] ? 0 : Math.pow((m[k] == null ? 100 : m[k]) / 100, 1.6); }
 const mixMuted = k => k === 'rain' ? st.rainSnd === false : !!(st.mix || {})[k + 'Mute'];
 function applyMix() {
-  if (ctx && voice) { const t = ctx.currentTime, b = mixG('bird'); voice.gain.setTargetAtTime(b, t, 0.05); far.gain.setTargetAtTime(0.7 * b, t, 0.05); if (radio) radio.bus.gain.setTargetAtTime(0.55 * mixG('radio'), t, 0.05); }
+  if (ctx && voice) { const t = ctx.currentTime, b = mixG('bird'); voice.gain.setTargetAtTime(b, t, 0.05); far.gain.setTargetAtTime(0.7 * b, t, 0.05); }
   applyVolume(); rainSound(); mixBtns();
 }
 function mixBtns() {
@@ -1366,7 +1368,7 @@ function mixBtns() {
 async function setMic(on) { st.micOff = !on; save(); if (!on) stopListening(); else if (awake && !Mic.on) await startListening(); mixBtns(); setStatus(); if (awake) setCap(quietNow() ? 'Quiet hours' : (Mic.on ? 'Listening' : 'Awake')); }
 function mixMute(k) { if (k === 'rain') { setRainSnd(st.rainSnd === false); } else { const m = st.mix || (st.mix = {}); m[k + 'Mute'] = !m[k + 'Mute']; save(); } applyMix(); }
 function radioBtns() { const b = $('#radioBtn'), n = $('#radioStn'), k = $('#radioSkip'); if (!b) return; b.classList.toggle('on', !!radio); b.textContent = radio ? '📻 Radio on' : '📻 Radio'; n.textContent = stationOf(st.station).name + ' ▾'; k.hidden = !radio; }
-function stopRadio() { if (!radio) return; const r = radio; radio = null; clearTimeout(r.wt); try { r.el.pause(); } catch (e) {} try { r.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.05); setTimeout(() => { try { r.bus.disconnect(); } catch (e) {} }, 600); } catch (e) {} radioBtns(); }
+function stopRadio() { if (!radio) return; const r = radio; radio = null; clearTimeout(r.wt); try { r.el.pause(); } catch (e) {} radioBtns(); }
 function radioNext() {
   if (!radio) return; const r = radio, stn = stationOf(st.station);
   if (!r.queue.length) { const l = stn.songs.filter(id => radioTrack(id) && radioTrack(id).src); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (l.length > 1 && l[0] === r.last) l.push(l.shift()); r.queue = l; }
@@ -1390,8 +1392,9 @@ function playRadio() {
   if (staging) { toast('One moment, the birds are changing over'); return; }
   ensureAudio(); if (!awake) { Promise.resolve(wake()).then(() => { if (awake && !radio) playRadio(); else if (!awake) toast('Wake Perchy first'); }).catch(() => toast('Wake Perchy first')); return; }
   if (song) { shuf = null; stopSong(); }                        // a performance ends: the act flies off and your own birds come back
-  const el = new Audio(), bus = ctx.createGain(); el.preload = 'auto'; bus.gain.value = 0.55 * mixG('radio'); bus.connect(bg || master); try { ctx.createMediaElementSource(el).connect(bus); } catch (e) {}
-  const r = radio = {el, bus, queue: [], last: '', errs: 0};
+  // the radio plays straight from the phone's own music player, not through the app's sound engine, so the songs sound as they do anywhere else
+  const el = new Audio(); el.preload = 'auto'; el.volume = radioVol();
+  const r = radio = {el, queue: [], last: '', errs: 0};
   el.addEventListener('ended', () => { if (radio === r) { r.errs = 0; radioNext(); } }); el.addEventListener('error', () => { if (radio !== r) return; if (++r.errs > 3) { stopRadio(); toast('The radio could not load its songs'); } else radioNext(); });
   radioBtns(); radioNext(); radioWarble(r);
 }
