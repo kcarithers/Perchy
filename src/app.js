@@ -1522,7 +1522,7 @@ function radioGroove(r) {
     const beat = 60 / tp.bpm, per = beat * (tp.bpm > 96 ? 2 : 1), n = Math.round(rand(10, 20) / per);
     const k = Math.ceil((el.currentTime - tp.off) / per + 0.05), wait = (tp.off + k * per - el.currentTime) * 1000;
     r.busy = Date.now() + wait + n * per * 1000 + 2000;
-    setTimeout(() => { if (radio !== r || el.paused) return; FL.forEach((b, i) => setTimeout(() => b.startAct('groove', performance.now(), {per, n}), i * 40));
+    setTimeout(() => { if (radio !== r || el.paused) return; FL.forEach((b, i) => setTimeout(() => b.startAct('groove', performance.now(), {per, n, fast: tp.bpm > 96}), i * 40));
       setCap('Grooving out'); setTimeout(() => { if (awake && radio === r) setCap(restCap()); }, n * per * 1000 + 300); }, Math.max(0, wait));
   }, rand(r.gn ? 25 : 10, r.gn ? 60 : 18) * 1000); r.gn = 1;
 }
