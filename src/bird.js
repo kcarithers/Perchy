@@ -1320,6 +1320,292 @@ const makeBird = () => {
       const a = Math.min(1, b.life) * b.born; if (a < 1) g.globalAlpha = fade * a; g.drawImage(RAIN.drop, G.x + b.x - b.r, G.y + b.y - b.r * 1.1, 2 * b.r, 2.25 * b.r); if (a < 1) g.globalAlpha = fade; }
     g.restore(); g.save(); g.setTransform(k, 0, 0, k, cw / 2 * (1 - k), ch_ * 0.45 * (1 - k)); g.globalAlpha = fade; g.drawImage(RAIN.room, 0, 0, cw, ch_); g.restore();
   }
+  // ---- other live places behind the bird: a fireplace, a snowy mountain, a forest, a desert, a jungle, a rainforest.
+  // Each is a soft still picture, painted once and laid down out of focus, with live things drawn over it every frame (flames, snow, leaves...), so it never loops ----
+  const VIEW = {id: '', want: '', amt: 0.5, a: 0, key: '', t0: 0, L: null};
+  const vmk = (w, h) => { const c0 = document.createElement('canvas'); c0.width = Math.max(2, Math.round(w)); c0.height = Math.max(2, Math.round(h)); return c0; };
+  const vblob = (c, x, y, a, col, al) => { if (a <= 0) return; const gr = c.createRadialGradient(x, y, 0, x, y, a); gr.addColorStop(0, 'rgba(' + col + ',' + al + ')'); gr.addColorStop(1, 'rgba(' + col + ',0)'); c.fillStyle = gr; c.fillRect(x - a, y - a, 2 * a, 2 * a); };
+  const vlin = (c, x0, y0, x1, y1, st) => { const gr = c.createLinearGradient(x0, y0, x1, y1); for (const s of st) gr.addColorStop(s[0], s[1]); return gr; };
+  const VDOT = {};
+  function vdot(col) { if (VDOT[col]) return VDOT[col]; const s = vmk(32, 32), c = s.getContext('2d'), gr = c.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(' + col + ',1)'); gr.addColorStop(0.35, 'rgba(' + col + ',.75)'); gr.addColorStop(1, 'rgba(' + col + ',0)'); c.fillStyle = gr; c.fillRect(0, 0, 32, 32); return (VDOT[col] = s); }
+  // paint sharp at half size, then lay it down blurred (a camera focused on the bird sees the room out of focus)
+  function vsoft(W, H, blur, paint) {
+    const s = vmk(W / 2, H / 2), c = s.getContext('2d'); c.scale(s.width / W, s.height / H); paint(c); if (!blur) return s;
+    const o = vmk(s.width, s.height), oc = o.getContext('2d'); oc.drawImage(s, 0, 0);
+    if ('filter' in oc) { oc.filter = 'blur(' + blur.toFixed(1) + 'px)'; oc.drawImage(s, 0, 0); oc.filter = 'none'; }
+    else { const t = vmk(s.width / 4, s.height / 4); t.getContext('2d').drawImage(s, 0, 0, t.width, t.height); oc.drawImage(t, 0, 0, o.width, o.height); }
+    return o;
+  }
+  const vstep = (c, x0, y0, x1, y1, n, col, wob, r) => { c.fillStyle = col; c.beginPath(); c.moveTo(x0, y1); for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n; c.lineTo(x, y0 + (r() - 0.5) * wob); } c.lineTo(x1, y1); c.closePath(); c.fill(); };
+  function leafSprite(len, wid, col, dark, blur) {         // one big tropical leaf with its midrib, for the swaying leaves at the edges
+    const s = vmk(len + 40, wid * 2 + 40), c = s.getContext('2d'); c.translate(20, wid + 20);
+    if ('filter' in c && blur) c.filter = 'blur(' + blur + 'px)';
+    c.fillStyle = vlin(c, 0, -wid, 0, wid, [[0, css(mixc(col, [255, 255, 220], 0.12))], [0.5, css(col)], [1, css(mixc(col, [0, 10, 0], 0.35))]]);
+    c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(len * 0.25, -wid * 1.1, len * 0.7, -wid * 0.9, len, 0); c.bezierCurveTo(len * 0.7, wid * 0.9, len * 0.25, wid * 1.1, 0, 0); c.fill();
+    c.strokeStyle = css(dark, 0.55); c.lineWidth = Math.max(1, wid * 0.06); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(len * 0.5, -wid * 0.08, len, 0); c.stroke();
+    c.lineWidth = Math.max(0.6, wid * 0.025); for (let i = 1; i < 9; i++) { const x = len * i / 10; for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(x, 0); c.quadraticCurveTo(x + len * 0.06, sd * wid * 0.4, x + len * 0.1, sd * wid * 0.78 * Math.sin(Math.PI * (i / 10 + 0.04))); c.stroke(); } }
+    return {s, ox: 20, oy: wid + 20};
+  }
+  const SCN = {
+    // a warm room at night with a fire in the grate
+    fire: {
+      build(W, H, u) {
+        const L = {}, FW = Math.min(W * 0.78, 230 * u), v = FW / 150, FH = 98 * v, cx = W / 2, by = H * 0.93, mt = by - FH - 46 * v, r = rng(21);
+        L.box = {x: cx - FW / 2, y: by - FH, w: FW, h: FH, cx, by}; L.cand = [[cx - FW / 2 - 28 * v, mt - 2 * v], [cx + FW / 2 + 28 * v, mt - 2 * v]]; L.v = v;
+        L.back = vsoft(W, H, 2.2 * u, c => {
+          c.fillStyle = vlin(c, 0, 0, 0, H, [[0, '#3a2a22'], [0.55, '#4a3428'], [1, '#241812']]); c.fillRect(0, 0, W, H);
+          const lx = W * 0.86, ly = H * 0.2; vblob(c, lx, ly, 120 * u, '255,196,120', 0.35); c.fillStyle = '#6a4a2a'; c.fillRect(lx - 3 * u, ly, 6 * u, 26 * u); c.fillStyle = vlin(c, 0, ly - 22 * u, 0, ly, [[0, '#f8e2b0'], [1, '#e0a860']]); c.beginPath(); c.moveTo(lx - 10 * u, ly - 22 * u); c.lineTo(lx + 10 * u, ly - 22 * u); c.lineTo(lx + 16 * u, ly); c.lineTo(lx - 16 * u, ly); c.fill();
+          for (let x = 0; x < W; x += 26 * u) { c.fillStyle = 'rgba(255,220,180,.025)'; c.fillRect(x, 0, 11 * u, H * 0.66); }
+          c.fillStyle = vlin(c, 0, H * 0.66, 0, H * 0.9, [[0, '#2b1d17'], [1, '#22160f']]); c.fillRect(0, H * 0.66, W, H * 0.24);
+          c.fillStyle = 'rgba(210,160,110,.22)'; c.fillRect(0, H * 0.66, W, 3 * u); for (let x = 12 * u; x < W; x += 70 * u) { c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = 2 * u; c.strokeRect(x, H * 0.68, 56 * u, H * 0.19); }
+          c.fillStyle = vlin(c, 0, H * 0.9, 0, H, [[0, '#4a2e1c'], [1, '#2a180e']]); c.fillRect(0, H * 0.9, W, H * 0.1);
+          for (let x = -r() * 60 * u; x < W; x += 60 * u) { c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(x, H * 0.9, 1.5 * u, H * 0.1); }
+          // a picture over the mantel, dim in the firelight
+          const px = W * 0.06, py = H * 0.1; c.fillStyle = '#6a4f2a'; c.fillRect(px - 8 * u, py - 8 * u, 140 * u, 106 * u);
+          c.fillStyle = vlin(c, 0, py, 0, py + 90 * u, [[0, '#4a5466'], [0.6, '#7a6a52'], [1, '#3a3a2a']]); c.fillRect(px, py, 124 * u, 90 * u);
+          // the stone surround, the mantel shelf, the hearth
+          const sx = cx - FW / 2 - 46 * v, sw = FW + 92 * v, sy = mt + 8 * v;
+          c.fillStyle = '#3a302c'; c.fillRect(sx, sy, sw, by - sy);
+          for (let y = sy; y < by; y += 15 * v) { let x = sx - r() * 20 * v; while (x < sx + sw) { const w = (22 + r() * 22) * v, n = Math.round(r() * 26); c.fillStyle = 'rgb(' + (92 + n) + ',' + (80 + n) + ',' + (72 + n) + ')'; c.fillRect(Math.max(sx, x) + v, y + v, Math.min(w, sx + sw - x) - 2 * v, 13 * v); x += w; } }
+          const b = L.box; c.fillStyle = '#0e0806'; c.beginPath(); c.moveTo(b.x, by); c.lineTo(b.x, b.y + 24 * v); c.quadraticCurveTo(cx, b.y - 14 * v, b.x + FW, b.y + 24 * v); c.lineTo(b.x + FW, by); c.fill();
+          c.fillStyle = vlin(c, 0, b.y, 0, by, [[0, 'rgba(40,20,12,.0)'], [1, 'rgba(70,30,14,.7)']]); c.fill();
+          c.fillStyle = vlin(c, 0, mt, 0, mt + 12 * u, [[0, '#7a5232'], [1, '#3e2614']]); c.fillRect(sx - 14 * v, mt, sw + 28 * v, 12 * v);
+          c.fillStyle = '#5e524a'; c.fillRect(sx - 10 * v, by, sw + 20 * v, 8 * v);
+          // logs in the grate, with the grate bars over them
+          for (const [lx, ly, lw, ro] of [[-30, -9, 70, -0.08], [26, -10, 64, 0.1], [-2, -21, 58, 0.02]]) { c.save(); c.translate(cx + lx * v, by + ly * v); c.rotate(ro); c.fillStyle = '#2a1a10'; c.beginPath(); c.ellipse(0, 0, lw * v / 2, 7 * v, 0, 0, 7); c.fill(); c.fillStyle = '#5a3a22'; c.beginPath(); c.ellipse(lw * v / 2, 0, 3.5 * v, 6.5 * v, 0, 0, 7); c.fill(); c.restore(); }
+          c.strokeStyle = '#111'; c.lineWidth = 3 * v; for (let i = 0; i < 7; i++) { const x = cx - 48 * v + i * 16 * v; c.beginPath(); c.moveTo(x, by - 3 * v); c.lineTo(x, by - 18 * v); c.stroke(); }
+          // candles on the mantel
+          for (const [x, y] of L.cand) { c.fillStyle = vlin(c, x - 5 * v, 0, x + 5 * v, 0, [[0, '#d8ccb0'], [0.5, '#f4ecd8'], [1, '#b8a888']]); c.fillRect(x - 4.5 * v, y - 34 * v, 9 * v, 34 * v); c.fillStyle = '#8a7048'; c.fillRect(x - 8 * v, y - 3 * v, 16 * v, 3 * v); }
+          // an armchair at the side, its arm caught by the fire
+          c.fillStyle = '#2a1a1a'; c.beginPath(); c.ellipse(W * 0.02, H * 0.8, 70 * u, 90 * u, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(200,110,60,.25)'; c.beginPath(); c.ellipse(W * 0.02 + 50 * u, H * 0.78, 18 * u, 60 * u, 0, 0, 7); c.fill();
+          const gr = c.createRadialGradient(W / 2, H * 0.55, Math.min(W, H) * 0.3, W / 2, H * 0.55, Math.max(W, H) * 0.85); gr.addColorStop(0, 'rgba(10,6,6,0)'); gr.addColorStop(1, 'rgba(10,6,6,.6)'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
+        });
+        L.sp = []; return L;
+      },
+      draw(L, now, dt, amt, fade, u, W, H) {
+        const b = L.box, R = Math.random, v = L.v, fl = 0.8 + 0.12 * noise(now * 2.3, 1) + 0.08 * noise(now * 7.1, 3), big = 0.45 + 0.55 * amt;
+        g.globalCompositeOperation = 'lighter';
+        g.globalAlpha = fade * (0.1 + 0.12 * amt) * fl; g.drawImage(vdot('255,140,60'), b.cx - Math.max(W, H) * 0.7, b.by - 30 * v - Math.max(W, H) * 0.7, Math.max(W, H) * 1.4, Math.max(W, H) * 1.4);
+        g.globalAlpha = fade * 0.35 * fl; g.drawImage(vdot('255,150,70'), b.cx - b.w * 0.9, b.by - b.h * 0.75, b.w * 1.8, b.h * 1.2);
+        g.save(); g.beginPath(); g.rect(b.x, b.y - 10 * v, b.w, b.h + 10 * v); g.clip();
+        for (let i = 0; i < 5; i++) { const x = b.cx + (i - 2) * 16 * v, p = 0.55 + 0.45 * Math.sin(now * (1.3 + i * 0.37) + i * 2); g.globalAlpha = fade * 0.55 * p; g.drawImage(vdot('255,90,20'), x - 16 * v, b.by - 22 * v, 32 * v, 16 * v); }
+        const n = 7 + Math.round(6 * amt);
+        for (let pass = 0; pass < 2; pass++) for (let i = 0; i < n; i++) {
+          const f = (i + 0.5) / n - 0.5, core = pass === 1, w = b.w * (core ? 0.05 : 0.085) * (0.8 + 0.4 * amt), bx = b.cx + f * b.w * (core ? 0.5 : 0.72), by = b.by - 16 * v,
+            h = b.h * big * (core ? 0.42 : 0.78) * (1 - 1.1 * f * f) * (0.55 + 0.45 * (0.5 + 0.5 * noise(now * 3.3 + i * 1.7, i + pass * 9))), sw = noise(now * 4.4 + i * 3.1, i + 7) * w * 1.3;
+          if (h < 3 * u) continue;
+          g.globalAlpha = fade * (core ? 0.75 : 0.6);
+          g.fillStyle = core ? vlin(g, 0, by, 0, by - h, [[0, 'rgba(255,250,220,.95)'], [0.45, 'rgba(255,214,120,.7)'], [1, 'rgba(255,150,40,0)']]) : vlin(g, 0, by, 0, by - h, [[0, 'rgba(255,200,90,.85)'], [0.35, 'rgba(250,130,40,.6)'], [0.75, 'rgba(200,60,20,.3)'], [1, 'rgba(150,30,10,0)']]);
+          g.beginPath(); g.moveTo(bx - w, by); g.bezierCurveTo(bx - w * 1.1, by - h * 0.45, bx + sw * 0.4 - w * 0.5, by - h * 0.7, bx + sw, by - h); g.bezierCurveTo(bx + sw * 0.4 + w * 0.5, by - h * 0.7, bx + w * 1.1, by - h * 0.45, bx + w, by); g.fill();
+        }
+        // sparks fly up from the logs
+        L.acc = (L.acc || 0) + dt * (1.5 + 9 * amt); while (L.acc >= 1 && L.sp.length < 40) { L.acc -= 1; L.sp.push({x: b.cx + (R() - 0.5) * b.w * 0.5, y: b.by - 20 * v, vy: -(40 + 70 * R()) * v, ph: R() * 9, t: 0, life: 0.8 + 1.6 * R(), s: (1 + 1.4 * R()) * v}); } if (L.acc > 1) L.acc = 1;
+        const sp = vdot('255,170,70');
+        for (let i = L.sp.length - 1; i >= 0; i--) { const p = L.sp[i]; p.t += dt; if (p.t > p.life) { L.sp.splice(i, 1); continue; } p.y += p.vy * dt; p.x += Math.sin(now * 5 + p.ph) * 18 * v * dt; g.globalAlpha = fade * (1 - p.t / p.life) * (0.6 + 0.4 * Math.sin(now * 20 + p.ph)); g.drawImage(sp, p.x - p.s * 2, p.y - p.s * 2, p.s * 4, p.s * 4); }
+        g.restore(); g.save();
+        for (const [x, y] of L.cand) { const u = L.v, s = 1 + 0.12 * noise(now * 6 + x, 2), hh = 13 * u * s, sw = noise(now * 3 + x, 5) * 1.4 * u; g.globalCompositeOperation = 'lighter'; g.globalAlpha = fade * 0.35; g.drawImage(vdot('255,190,110'), x - 40 * u, y - 34 * u - 44 * u, 80 * u, 80 * u);
+          g.globalAlpha = fade * 0.9; g.fillStyle = vlin(g, 0, y - 34 * u, 0, y - 34 * u - hh, [[0, 'rgba(255,240,200,.95)'], [0.6, 'rgba(255,190,90,.8)'], [1, 'rgba(255,140,40,0)']]); g.beginPath(); g.moveTo(x - 2.4 * u, y - 35 * u); g.quadraticCurveTo(x - 2.6 * u, y - 34 * u - hh * 0.5, x + sw, y - 34 * u - hh); g.quadraticCurveTo(x + 2.6 * u, y - 34 * u - hh * 0.5, x + 2.4 * u, y - 35 * u); g.fill(); }
+        g.restore();
+      }
+    },
+    // high in the mountains, snow falling and blowing in gusts
+    snow: {
+      build(W, H, u) {
+        const L = {}, r = rng(31);
+        L.back = vsoft(W, H, 2.6 * u, c => {
+          c.fillStyle = vlin(c, 0, 0, 0, H, [[0, '#7d9cc2'], [0.38, '#b4c7dc'], [0.6, '#e2e9f1'], [1, '#eef2f6']]); c.fillRect(0, 0, W, H);
+          vblob(c, W * 0.75, H * 0.18, Math.max(W, H) * 0.35, '255,250,236', 0.35);
+          const ridge = (y0, amp, n, lit, shade, seed) => { const rq = rng(seed); let pts = []; for (let i = 0; i <= n; i++) pts.push([W * (i / n) + (rq() - 0.5) * W / n * 0.6, y0 - (i % 2 ? amp * (0.55 + rq() * 0.5) : amp * rq() * 0.2)]);
+            for (let k = 0, d = amp * 0.22; k < 5; k++, d *= 0.55) { const q = []; for (let i = 0; i < pts.length - 1; i++) { q.push(pts[i]); q.push([(pts[i][0] + pts[i + 1][0]) / 2 + (rq() - 0.5) * d * 0.4, (pts[i][1] + pts[i + 1][1]) / 2 + (rq() - 0.5) * d]); } q.push(pts[pts.length - 1]); pts = q; }   // jagged ridgelines
+            c.fillStyle = vlin(c, 0, y0 - amp, 0, H * 0.75, [[0, lit[0]], [1, lit[1]]]); c.beginPath(); c.moveTo(-10, H); for (const p of pts) c.lineTo(p[0], p[1]); c.lineTo(W + 10, H); c.fill();
+            for (let i = 0; i < pts.length - 1; i++) { const p = pts[i], q = pts[i + 1]; if (q[1] <= p[1]) continue; const dn = (H * 0.72 - p[1]) * (0.5 + rq() * 0.5); c.fillStyle = shade; c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.lineTo(q[0] + dn * 0.45, q[1] + dn); c.lineTo(p[0] + dn * 0.3, p[1] + dn * 0.8); c.fill(); }
+            c.strokeStyle = 'rgba(70,84,104,.22)'; c.lineWidth = 1.5 * u; for (let i = 0; i < pts.length; i += 3) { const p = pts[i]; if (rq() < 0.5) continue; c.beginPath(); c.moveTo(p[0], p[1] + 4 * u); c.lineTo(p[0] + (rq() - 0.5) * 10 * u, p[1] + (16 + rq() * 30) * u); c.stroke(); } };
+          ridge(H * 0.4, H * 0.17, 7, ['#f4f7fb', '#cfdbe8'], 'rgba(120,142,176,.32)', 3);
+          c.fillStyle = 'rgba(226,234,242,.55)'; c.fillRect(0, H * 0.42, W, H * 0.2);
+          ridge(H * 0.56, H * 0.12, 9, ['#ffffff', '#dfe7f0'], 'rgba(130,152,184,.3)', 8);
+          // dark pines below, dusted with snow
+          for (let row = 0; row < 3; row++) for (let x = -10 * u; x < W + 10 * u; x += (7 + r() * 9) * u) { const s = (14 + r() * 16 + row * 10) * u, y = H * (0.66 + row * 0.035) + r() * 10 * u, col = row === 2 ? '#24383a' : row ? '#33494c' : '#4d6366';
+            c.fillStyle = col; c.beginPath(); c.moveTo(x, y - s * 2.2); c.lineTo(x + s * 0.55, y); c.lineTo(x - s * 0.55, y); c.fill(); c.fillStyle = 'rgba(240,245,250,.75)'; c.beginPath(); c.moveTo(x, y - s * 2.2); c.lineTo(x + s * 0.2, y - s * 1.6); c.lineTo(x - s * 0.18, y - s * 1.55); c.fill(); }
+          c.fillStyle = vlin(c, 0, H * 0.76, 0, H, [[0, '#e8eef5'], [1, '#c6d2e0']]); c.beginPath(); c.moveTo(0, H * 0.78); c.quadraticCurveTo(W * 0.3, H * 0.74, W * 0.6, H * 0.79); c.quadraticCurveTo(W * 0.85, H * 0.83, W, H * 0.77); c.lineTo(W, H); c.lineTo(0, H); c.fill();
+          for (let i = 0; i < 8; i++) vblob(c, r() * W, H * (0.82 + r() * 0.15), (40 + r() * 70) * u, '150,170,200', 0.18);
+        });
+        L.f = []; const R = Math.random; for (let i = 0; i < 300; i++) L.f.push({x: R(), y: R(), z: R(), ph: R() * 9});
+        L.d = []; for (let i = 0; i < 4; i++) L.d.push({x: R(), y: 0.5 + R() * 0.3, s: 0.3 + R() * 0.3});
+        return L;
+      },
+      draw(L, now, dt, amt, fade, u, W, H) {
+        const gust = Math.max(0, Math.sin(now * 0.21) + 0.6 * Math.sin(now * 0.53 + 1)) * (0.4 + amt), wind = (10 + 50 * amt) * u + gust * 90 * u, n = Math.round(60 + 240 * amt), d = vdot('255,255,255');
+        for (const s of L.d) { s.x += (wind / W) * dt * 0.8; if (s.x > 1.4) { s.x = -0.4; s.y = 0.5 + Math.random() * 0.3; } g.globalAlpha = fade * clamp(gust * 0.35, 0, 0.4); g.drawImage(d, s.x * W - s.s * W, s.y * H - s.s * W * 0.25, s.s * W * 2, s.s * W * 0.5); }
+        for (let i = 0; i < n; i++) { const f = L.f[i], z = f.z, vy = (18 + 60 * z) * u * (0.8 + 0.5 * amt), sz = (0.8 + 3.4 * z * z) * u * 1.4;
+          f.y += vy * dt / H; f.x += (wind * (0.35 + z) + Math.sin(now * 1.3 + f.ph) * 14 * u * (0.3 + z)) * dt / W;
+          if (f.y > 1.03) { f.y = -0.03; f.x = Math.random() * 1.4 - 0.4; } if (f.x > 1.05) f.x -= 1.1; else if (f.x < -0.05) f.x += 1.1;
+          g.globalAlpha = fade * (z > 0.8 ? 0.55 : 0.85); g.drawImage(d, f.x * W - sz, f.y * H - sz, sz * 2, sz * 2); }
+      }
+    },
+    // deep in a summer wood: sunbeams, drifting motes, leaves coming down
+    forest: {
+      build(W, H, u) {
+        const L = {}, r = rng(41);
+        L.back = vsoft(W, H, 3 * u, c => {
+          c.fillStyle = vlin(c, 0, 0, 0, H, [[0, '#d6e4b4'], [0.35, '#8fae6a'], [0.7, '#56763e'], [1, '#33482a']]); c.fillRect(0, 0, W, H);
+          for (let i = 0; i < 60; i++) { const y = r() * H * 0.55, lt = r() < 0.45; vblob(c, r() * W, y, (20 + r() * 50) * u, lt ? '240,248,200' : (r() < 0.5 ? '70,110,50' : '40,74,36'), lt ? 0.5 : 0.6); }
+          const tr = []; for (let i = 0; i < 11; i++) tr.push({x: r() * W, d: r()}); tr.sort((a, b) => a.d - b.d);
+          for (const t of tr) { const w = (8 + 34 * t.d * t.d) * u, col = mixc([150, 160, 140], [56, 44, 34], t.d); c.fillStyle = vlin(c, t.x - w, 0, t.x + w, 0, [[0, css(mixc(col, [230, 240, 200], 0.25))], [0.4, css(col)], [1, css(mixc(col, [10, 10, 8], 0.4))]]); c.fillRect(t.x - w, 0, 2 * w, H * (0.8 + t.d * 0.15));
+            for (let k = 0; k < 5; k++) vblob(c, t.x + (r() - 0.5) * w, r() * H * 0.4, (20 + r() * 40) * u * (0.5 + t.d), '60,100,44', 0.5 * t.d); }
+          c.fillStyle = vlin(c, 0, H * 0.78, 0, H, [[0, '#5a7a3e'], [1, '#2e4022']]); c.fillRect(0, H * 0.8, W, H * 0.2);
+          for (let i = 0; i < 26; i++) { const x = r() * W, y = H * (0.82 + r() * 0.2), s = (24 + r() * 40) * u; c.strokeStyle = r() < 0.5 ? 'rgba(70,110,50,.85)' : 'rgba(46,80,36,.9)'; c.lineWidth = 3 * u;
+            for (let k = 0; k < 7; k++) { const a = -Math.PI / 2 + (k - 3) * 0.32 + (r() - 0.5) * 0.2; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + Math.cos(a) * s * 0.6, y + Math.sin(a) * s * 0.6 - 6 * u, x + Math.cos(a) * s, y + Math.sin(a) * s * 0.7 + 8 * u); c.stroke(); } }
+          for (let i = 0; i < 10; i++) vblob(c, r() * W, H * (0.82 + r() * 0.1), (16 + r() * 30) * u, '230,240,170', 0.3);
+        });
+        const R = Math.random; L.lv = []; for (let i = 0; i < 28; i++) L.lv.push({x: R(), y: R(), rot: R() * 7, sp: 1 + R() * 3, ph: R() * 9, c: ['112,150,60', '170,170,70', '190,130,50', '140,90,40'][i % 4], s: 0.8 + R() * 0.7, z: R()});
+        L.m = []; for (let i = 0; i < 36; i++) L.m.push({x: R(), y: R(), ph: R() * 9});
+        return L;
+      },
+      draw(L, now, dt, amt, fade, u, W, H) {
+        g.save(); g.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < 4; i++) { const x = W * (0.12 + i * 0.24), a = (0.05 + 0.04 * Math.sin(now * 0.31 + i * 1.7)) * fade, w0 = 20 * u, w1 = 70 * u, sk = H * 0.4;
+          g.globalAlpha = 1; g.fillStyle = vlin(g, 0, 0, 0, H, [[0, 'rgba(255,250,210,' + a.toFixed(3) + ')'], [1, 'rgba(255,250,210,0)']]); g.beginPath(); g.moveTo(x - w0, 0); g.lineTo(x + w0, 0); g.lineTo(x + sk + w1, H); g.lineTo(x + sk - w1, H); g.fill(); }
+        const d = vdot('255,250,220');
+        for (const m of L.m) { m.y -= 0.004 * dt; m.x += 0.003 * Math.sin(now * 0.4 + m.ph) * dt; if (m.y < 0) m.y = 1; g.globalAlpha = fade * (0.25 + 0.25 * Math.sin(now * 1.7 + m.ph)); const s = 1.6 * u; g.drawImage(d, m.x * W - s, m.y * H - s, 2 * s, 2 * s); }
+        g.restore();
+        const n = Math.round(4 + 22 * amt), wind = (8 + 30 * amt) * u * (0.6 + 0.4 * Math.sin(now * 0.27));
+        for (let i = 0; i < n; i++) { const l = L.lv[i], s = (3 + 5 * l.z) * u * l.s;
+          l.y += (16 + 22 * l.z) * u * dt / H; l.x += (wind + Math.sin(now * 1.4 + l.ph) * 26 * u) * dt / W; l.rot += l.sp * dt;
+          if (l.y > 1.05) { l.y = -0.05; l.x = Math.random() * 1.2 - 0.2; } if (l.x > 1.05) l.x = -0.05;
+          g.save(); g.translate(l.x * W, l.y * H); g.rotate(Math.sin(now * 1.4 + l.ph) * 0.9); g.scale(Math.cos(l.rot), 1); g.globalAlpha = fade * 0.9; g.fillStyle = 'rgb(' + l.c + ')'; g.beginPath(); g.ellipse(0, 0, s * 0.55, s, 0, 0, 7); g.fill(); g.restore(); }
+      }
+    },
+    // dusk in the dunes: a low sun, the air shimmering in the heat, sand on the wind, a tumbleweed now and then
+    desert: {
+      build(W, H, u) {
+        const L = {}, r = rng(51), hz = H * 0.62; L.hz = hz;
+        L.back = vsoft(W, H, 1.4 * u, c => {
+          c.fillStyle = vlin(c, 0, 0, 0, hz, [[0, '#26386a'], [0.4, '#6a6896'], [0.75, '#e2906a'], [1, '#f8cc8c']]); c.fillRect(0, 0, W, H);
+          vblob(c, W * 0.26, hz - 30 * u, Math.max(W, H) * 0.5, '255,190,120', 0.5); vblob(c, W * 0.26, hz - 30 * u, 60 * u, '255,236,190', 0.9);
+          c.fillStyle = '#fff0cc'; c.beginPath(); c.arc(W * 0.26, hz - 30 * u, 16 * u, 0, 7); c.fill();
+          for (let i = 0; i < 4; i++) { c.fillStyle = 'rgba(250,200,170,.25)'; c.fillRect(0, hz * (0.55 + i * 0.08), W, 3 * u); }
+          c.fillStyle = '#9a6462'; c.beginPath(); c.moveTo(0, hz); for (const [x0, w, h] of [[0.02, 0.18, 40], [0.5, 0.14, 58], [0.66, 0.08, 34], [0.86, 0.2, 48]]) { c.lineTo(W * x0, hz); c.lineTo(W * x0 + 14 * u, hz - h * u * 0.55); c.lineTo(W * x0 + 20 * u, hz - h * u); c.lineTo(W * (x0 + w) - 24 * u, hz - h * u); c.lineTo(W * (x0 + w) - 16 * u, hz - h * u * 0.6); c.lineTo(W * (x0 + w), hz); } c.lineTo(W, hz); c.lineTo(W, hz + 4 * u); c.lineTo(0, hz + 4 * u); c.fill();
+          c.fillStyle = 'rgba(248,200,150,.35)'; c.fillRect(0, hz - 40 * u, W, 44 * u);
+          const dune = (y, amp, ph, lit, shade) => { c.fillStyle = vlin(c, 0, y - amp, 0, H, [[0, lit], [1, shade]]); c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W; x += 6 * u) c.lineTo(x, y - amp * (0.5 + 0.5 * Math.sin(x / W * 5 + ph)) * (0.6 + 0.4 * Math.sin(x / W * 2.3 + ph * 2))); c.lineTo(W, H); c.fill();
+            c.strokeStyle = 'rgba(255,230,190,.5)'; c.lineWidth = 2 * u; c.beginPath(); for (let x = 0; x <= W; x += 6 * u) { const yy = y - amp * (0.5 + 0.5 * Math.sin(x / W * 5 + ph)) * (0.6 + 0.4 * Math.sin(x / W * 2.3 + ph * 2)); x ? c.lineTo(x, yy) : c.moveTo(x, yy); } c.stroke(); };
+          dune(hz + 18 * u, 16 * u, 1, '#e0a070', '#b8744c'); dune(hz + 70 * u, 30 * u, 3, '#d89460', '#a6603c'); dune(H * 0.94, 50 * u, 5, '#c98250', '#8a4a2c');
+          const cactus = (x, y, s) => { c.fillStyle = '#3c4430'; c.lineCap = 'round'; c.strokeStyle = '#3c4430'; c.lineWidth = 14 * s * u; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 110 * s * u); c.stroke(); c.lineWidth = 9 * s * u;
+            c.beginPath(); c.moveTo(x, y - 46 * s * u); c.lineTo(x - 26 * s * u, y - 46 * s * u); c.lineTo(x - 26 * s * u, y - 82 * s * u); c.stroke(); c.beginPath(); c.moveTo(x, y - 60 * s * u); c.lineTo(x + 24 * s * u, y - 60 * s * u); c.lineTo(x + 24 * s * u, y - 92 * s * u); c.stroke();
+            c.strokeStyle = 'rgba(255,170,110,.35)'; c.lineWidth = 3 * s * u; c.beginPath(); c.moveTo(x - 4 * s * u, y); c.lineTo(x - 4 * s * u, y - 108 * s * u); c.stroke(); };
+          cactus(W * 0.84, H * 0.97, 1.3); cactus(W * 0.1, hz + 40 * u, 0.45);
+        });
+        const R = Math.random; L.st = []; for (let i = 0; i < 40; i++) L.st.push({x: R(), y: R() * 0.32, ph: R() * 9, s: 0.5 + R()});
+        L.sd = []; for (let i = 0; i < 50; i++) L.sd.push({x: R(), y: 0.7 + R() * 0.3, l: 10 + R() * 40, v: 0.6 + R()});
+        L.tw = null; L.next = performance.now() / 1000 + 6;
+        const t = vmk(64, 64), c = t.getContext('2d'); c.strokeStyle = 'rgba(120,84,52,.9)'; c.lineWidth = 1.6; for (let i = 0; i < 40; i++) { const a = R() * 7, b = a + 1 + R() * 2.5, rad = 10 + R() * 20; c.beginPath(); c.arc(32 + (R() - 0.5) * 8, 32 + (R() - 0.5) * 8, rad, a, b); c.stroke(); } L.twS = t;
+        return L;
+      },
+      draw(L, now, dt, amt, fade, u, W, H) {
+        const d = vdot('255,250,235'), hz = L.hz;
+        for (const s of L.st) { g.globalAlpha = fade * (0.35 + 0.35 * Math.sin(now * 2.1 * s.s + s.ph)) * (1 - s.y * 2.4); const z = 1.6 * u * s.s; g.drawImage(d, s.x * W - z, s.y * H - z, 2 * z, 2 * z); }
+        // the heat makes the horizon waver: slices of the picture redrawn a little to the side
+        const B = L.back, sy0 = (hz - 36 * u) / H, sy1 = (hz + 26 * u) / H, N = 22; g.globalAlpha = fade;
+        for (let i = 0; i < N; i++) { const a = sy0 + (sy1 - sy0) * i / N, b = sy0 + (sy1 - sy0) * (i + 1) / N, dx = Math.sin(a * 220 + now * 3.2) * (0.8 + 1.2 * amt) * u; g.drawImage(B, 0, a * B.height, B.width, (b - a) * B.height + 1, dx, a * H, W, (b - a) * H + 1); }
+        const wind = (0.04 + 0.18 * amt) * (0.6 + 0.4 * Math.sin(now * 0.4)); g.strokeStyle = 'rgba(250,214,170,.35)'; g.lineWidth = 1.2 * u; g.beginPath();
+        const n = Math.round(6 + 44 * amt); for (let i = 0; i < n; i++) { const s = L.sd[i]; s.x += wind * s.v * dt; if (s.x > 1.1) { s.x = -0.1; s.y = 0.7 + Math.random() * 0.3; } const x = s.x * W, y = s.y * H + Math.sin(now + i) * 2 * u; g.moveTo(x, y); g.lineTo(x - s.l * u * (0.5 + amt), y + 0.6 * u); }
+        g.globalAlpha = fade * (0.3 + 0.7 * amt); g.stroke();
+        if (!L.tw && now > L.next) L.tw = {x: -0.15, t: 0, rot: 0, s: (26 + Math.random() * 14) * u, y: H * (0.84 + Math.random() * 0.08)};
+        if (L.tw) { const t = L.tw, v = (0.06 + 0.1 * amt); t.x += v * dt; t.t += dt; t.rot += v * W * dt / t.s; const hop = Math.abs(Math.sin(t.t * 2.6)) * 18 * u;
+          g.save(); g.globalAlpha = fade * 0.25; g.fillStyle = '#5a2c18'; g.beginPath(); g.ellipse(t.x * W, t.y + t.s * 0.45, t.s * 0.5, t.s * 0.08, 0, 0, 7); g.fill(); g.globalAlpha = fade;
+          g.translate(t.x * W, t.y - hop); g.rotate(t.rot); g.drawImage(L.twS, -t.s / 2, -t.s / 2, t.s, t.s); g.restore();
+          if (t.x > 1.15) { L.tw = null; L.next = now + (30 - 20 * amt) * (0.6 + Math.random() * 0.8); } }
+      }
+    },
+    // inside a jungle: huge leaves, hanging vines, light falling through, mist, a big blue butterfly now and then
+    jungle: {
+      build(W, H, u) {
+        const L = {}, r = rng(61);
+        L.back = vsoft(W, H, 3.2 * u, c => {
+          c.fillStyle = vlin(c, 0, 0, 0, H, [[0, '#4e7a3e'], [0.45, '#2c5a32'], [1, '#0f2a1a']]); c.fillRect(0, 0, W, H);
+          vblob(c, W * 0.62, H * 0.04, Math.max(W, H) * 0.32, '226,244,170', 0.75); vblob(c, W * 0.3, H * 0.12, 90 * u, '200,236,150', 0.5);
+          for (let i = 0; i < 12; i++) { const x = r() * W, w = (6 + r() * 24) * u; c.fillStyle = r() < 0.5 ? '#3a4a30' : '#2a3626'; c.fillRect(x - w, 0, 2 * w, H); }
+          const leaf = (x, y, len, wid, rot, col) => { c.save(); c.translate(x, y); c.rotate(rot); c.fillStyle = col; c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(len * 0.25, -wid, len * 0.7, -wid * 0.9, len, 0); c.bezierCurveTo(len * 0.7, wid * 0.9, len * 0.25, wid, 0, 0); c.fill(); c.strokeStyle = 'rgba(10,30,10,.35)'; c.lineWidth = 2 * u; c.beginPath(); c.moveTo(0, 0); c.lineTo(len, 0); c.stroke(); c.restore(); };
+          const cols = ['#3f7a3a', '#2f6a34', '#5a9446', '#24502a', '#6aa050'];
+          for (let i = 0; i < 70; i++) { const y = r() * H, dk = y / H; leaf(r() * W, y, (40 + r() * 90) * u, (12 + r() * 26) * u, r() * 7, css(mixc(hex(cols[i % 5]), [8, 24, 12], dk * 0.5))); }
+          for (let i = 0; i < 8; i++) { c.strokeStyle = 'rgba(40,60,30,.8)'; c.lineWidth = (2 + r() * 3) * u; const x = r() * W; c.beginPath(); c.moveTo(x, 0); c.bezierCurveTo(x + (r() - 0.5) * 80 * u, H * 0.3, x + (r() - 0.5) * 80 * u, H * 0.5, x + (r() - 0.5) * 40 * u, H * (0.5 + r() * 0.4)); c.stroke(); }
+          for (let i = 0; i < 18; i++) vblob(c, r() * W, r() * H * 0.6, (8 + r() * 20) * u, '230,250,190', 0.55);
+          c.fillStyle = vlin(c, 0, H * 0.75, 0, H, [[0, 'rgba(10,30,16,0)'], [1, 'rgba(8,22,12,.7)']]); c.fillRect(0, H * 0.75, W, H * 0.25);
+        });
+        const R = Math.random, s = Math.min(W, H);
+        L.edge = [[0, H * 0.18, 0.25, leafSprite(s * 0.55, s * 0.12, [36, 84, 40], [10, 30, 12], 3 * u)], [W, H * 0.62, Math.PI + 0.35, leafSprite(s * 0.6, s * 0.13, [28, 70, 34], [8, 24, 10], 3 * u)], [0, H * 0.86, -0.45, leafSprite(s * 0.5, s * 0.11, [44, 92, 44], [10, 30, 12], 3 * u)], [W, H * 0.06, Math.PI - 0.5, leafSprite(s * 0.45, s * 0.1, [30, 74, 36], [8, 24, 10], 3 * u)]].map(e => ({x: e[0], y: e[1], a: e[2], sp: e[3], ph: R() * 9}));
+        L.vn = [0.15, 0.4, 0.78, 0.92].map(x => ({x, l: 0.3 + R() * 0.35, ph: R() * 9}));
+        L.mist = []; for (let i = 0; i < 4; i++) L.mist.push({x: R(), y: 0.55 + R() * 0.35, s: 0.35 + R() * 0.3});
+        L.m = []; for (let i = 0; i < 24; i++) L.m.push({x: R(), y: R(), ph: R() * 9});
+        L.bf = null; L.next = performance.now() / 1000 + 8;
+        return L;
+      },
+      draw(L, now, dt, amt, fade, u, W, H) {
+        g.save(); g.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < 3; i++) { const x = W * (0.5 + i * 0.12), a = (0.045 + 0.035 * Math.sin(now * 0.27 + i * 2.1)) * fade, w0 = 14 * u, w1 = 60 * u;
+          g.fillStyle = vlin(g, 0, 0, 0, H, [[0, 'rgba(240,255,200,' + a.toFixed(3) + ')'], [1, 'rgba(240,255,200,0)']]); g.beginPath(); g.moveTo(x - w0, 0); g.lineTo(x + w0, 0); g.lineTo(x - H * 0.25 + w1, H); g.lineTo(x - H * 0.25 - w1, H); g.fill(); }
+        const d = vdot('240,255,210'); for (const m of L.m) { m.y -= 0.006 * dt; m.x += 0.004 * Math.sin(now * 0.5 + m.ph) * dt; if (m.y < 0) m.y = 1; g.globalAlpha = fade * (0.2 + 0.2 * Math.sin(now * 1.3 + m.ph)); const s = 1.5 * u; g.drawImage(d, m.x * W - s, m.y * H - s, 2 * s, 2 * s); }
+        g.restore();
+        const w = vdot('210,230,214'); for (const m of L.mist) { m.x += 0.008 * dt; if (m.x > 1.4) m.x = -0.4; g.globalAlpha = fade * 0.16; g.drawImage(w, (m.x - m.s) * W, m.y * H - m.s * W * 0.3, m.s * W * 2, m.s * W * 0.6); }
+        const sway = 0.03 + 0.07 * amt;
+        g.globalAlpha = fade; g.strokeStyle = 'rgba(30,48,24,.9)'; g.lineWidth = 2.6 * u;
+        for (const v of L.vn) { const sw = Math.sin(now * 0.6 + v.ph) * (20 + 40 * amt) * u, x = v.x * W, l = v.l * H; g.beginPath(); g.moveTo(x, -5); g.bezierCurveTo(x + sw * 0.2, l * 0.4, x + sw * 0.7, l * 0.75, x + sw, l); g.stroke(); g.fillStyle = 'rgba(46,80,34,.9)'; for (let k = 1; k < 6; k++) { const t = k / 6, lx = x + sw * t * t, ly = l * t; g.beginPath(); g.ellipse(lx + 4 * u, ly, 5 * u, 2.4 * u, 0.5, 0, 7); g.fill(); } }
+        for (const e of L.edge) { const a = e.a + Math.sin(now * 0.7 + e.ph) * sway + Math.sin(now * 1.9 + e.ph) * sway * 0.3; g.save(); g.translate(e.x, e.y); g.rotate(a); g.drawImage(e.sp.s, -e.sp.ox, -e.sp.oy); g.restore(); }
+        if (!L.bf && now > L.next) { const dir = Math.random() < 0.5 ? 1 : -1; L.bf = {x: dir > 0 ? -0.1 : 1.1, y: 0.25 + Math.random() * 0.4, dir, t: 0, ph: Math.random() * 9}; }
+        if (L.bf) { const b = L.bf, s = 14 * u; b.t += dt; b.x += b.dir * 0.07 * dt; const y = (b.y + 0.06 * Math.sin(b.t * 0.9 + b.ph)) * H + Math.sin(b.t * 7) * 5 * u, fl = Math.abs(Math.sin(b.t * 11)) * 0.85 + 0.15;
+          g.save(); g.translate(b.x * W, y); g.scale(b.dir, 1); g.rotate(-0.2);
+          for (const sd of [-1, 1]) { g.save(); g.scale(sd * fl, 1); g.fillStyle = vlin(g, 0, 0, s, 0, [[0, '#2a5cd8'], [0.7, '#4a9cff'], [1, '#101830']]); g.beginPath(); g.ellipse(s * 0.55, -s * 0.25, s * 0.6, s * 0.45, -0.4, 0, 7); g.fill(); g.beginPath(); g.ellipse(s * 0.4, s * 0.3, s * 0.42, s * 0.35, 0.5, 0, 7); g.fill(); g.restore(); }
+          g.fillStyle = '#1a1410'; g.fillRect(-1 * u, -s * 0.4, 2 * u, s * 0.9); g.restore();
+          if (b.x < -0.15 || b.x > 1.15) { L.bf = null; L.next = now + 18 + Math.random() * 25; } }
+      }
+    },
+    // a misty rainforest with a waterfall, rain coming down through the canopy
+    rainforest: {
+      build(W, H, u) {
+        const L = {}, r = rng(71), wf = {x: W * 0.76, w: Math.max(30 * u, W * 0.1), y: H * 0.1, b: H * 0.66}; L.wf = wf;
+        L.back = vsoft(W, H, 2.4 * u, c => {
+          c.fillStyle = vlin(c, 0, 0, 0, H, [[0, '#c4d6c4'], [0.4, '#5f8a62'], [1, '#1e3a26']]); c.fillRect(0, 0, W, H);
+          c.fillStyle = '#3e5a44'; c.beginPath(); c.moveTo(W * 0.5, H); c.lineTo(W * 0.52, H * 0.3); c.quadraticCurveTo(W * 0.6, H * 0.06, W * 0.8, H * 0.08); c.lineTo(W, H * 0.02); c.lineTo(W, H); c.fill();
+          for (let i = 0; i < 40; i++) vblob(c, W * (0.52 + r() * 0.48), H * (0.08 + r() * 0.7), (14 + r() * 30) * u, r() < 0.6 ? '70,124,58' : '40,60,40', 0.75);
+          c.fillStyle = vlin(c, wf.x, 0, wf.x + wf.w, 0, [[0, '#c8d4d0'], [0.4, '#f0f4f2'], [1, '#b0c0bc']]); c.fillRect(wf.x, wf.y, wf.w, wf.b - wf.y);
+          vblob(c, wf.x + wf.w / 2, wf.b, wf.w * 1.8, '240,246,244', 0.8);
+          c.fillStyle = vlin(c, 0, wf.b, 0, H * 0.8, [[0, '#a8bcb6'], [1, '#4a6458']]); c.beginPath(); c.ellipse(wf.x + wf.w / 2, wf.b + 18 * u, W * 0.3, 22 * u, 0, 0, 7); c.fill();
+          for (let i = 0; i < 7; i++) { const x = r() * W * 0.55, w = (6 + r() * 20) * u; c.fillStyle = r() < 0.5 ? '#3e4a3c' : '#56604c'; c.fillRect(x - w, 0, 2 * w, H); vblob(c, x, H * (0.3 + r() * 0.4), w * 2, '80,120,60', 0.6); }
+          for (let i = 0; i < 50; i++) vblob(c, r() * W, r() * H * 0.25, (20 + r() * 40) * u, r() < 0.5 ? '50,90,54' : '90,130,80', 0.6);
+          for (let i = 0; i < 24; i++) { const x = r() * W, y = H * (0.82 + r() * 0.18), s = (30 + r() * 40) * u; c.strokeStyle = r() < 0.5 ? 'rgba(50,90,50,.9)' : 'rgba(30,64,36,.9)'; c.lineWidth = 3.5 * u;
+            for (let k = 0; k < 7; k++) { const a = -Math.PI / 2 + (k - 3) * 0.34; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + Math.cos(a) * s * 0.6, y + Math.sin(a) * s * 0.6 - 6 * u, x + Math.cos(a) * s, y + Math.sin(a) * s * 0.7 + 8 * u); c.stroke(); } }
+          c.fillStyle = 'rgba(200,220,206,.14)'; c.fillRect(0, 0, W, H);
+        });
+        const R = Math.random; L.fl = []; for (let i = 0; i < 46; i++) L.fl.push({x: R(), y: R(), l: 0.05 + R() * 0.1});
+        L.rn = []; for (let i = 0; i < 300; i++) L.rn.push({x: R() * 1.2 - 0.1, y: R(), z: R()});
+        L.mist = []; for (let i = 0; i < 4; i++) L.mist.push({x: R(), y: 0.35 + R() * 0.5, s: 0.3 + R() * 0.3});
+        L.dr = []; return L;
+      },
+      draw(L, now, dt, amt, fade, u, W, H) {
+        const wf = L.wf, R = Math.random;
+        g.save(); g.beginPath(); g.rect(wf.x, wf.y, wf.w, wf.b - wf.y); g.clip(); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 2.2 * u; g.beginPath();
+        for (const f of L.fl) { f.y += 0.9 * dt; if (f.y > 1) { f.y -= 1; f.x = R(); } const x = wf.x + f.x * wf.w, y = wf.y + f.y * (wf.b - wf.y); g.moveTo(x, y); g.lineTo(x, y + f.l * (wf.b - wf.y)); }
+        g.globalAlpha = fade * 0.6; g.stroke(); g.restore();
+        const w = vdot('236,244,240'); for (let i = 0; i < 3; i++) { const p = 0.5 + 0.5 * Math.sin(now * 1.7 + i * 2), s = wf.w * (1.2 + 0.4 * p + i * 0.3); g.globalAlpha = fade * (0.25 + 0.15 * p); g.drawImage(w, wf.x + wf.w / 2 - s, wf.b - s * 0.6, 2 * s, s); }
+        for (const m of L.mist) { m.x += 0.006 * dt; if (m.x > 1.4) m.x = -0.4; g.globalAlpha = fade * 0.18; g.drawImage(w, (m.x - m.s) * W, m.y * H - m.s * W * 0.3, m.s * W * 2, m.s * W * 0.6); }
+        const n = Math.round(40 + 260 * amt), wind = 0.06; g.strokeStyle = 'rgba(226,236,236,1)'; g.lineCap = 'round';
+        for (let b = 0; b < 3; b++) { g.beginPath(); for (let i = b; i < n; i += 3) { const s = L.rn[i], z = (b + s.z) / 3, len = (10 + 26 * z) * u, v = (500 + 700 * z) * u / H; s.y += v * dt; s.x += wind * v * dt * H / W; if (s.y > 1.05) { s.y = -0.05; s.x = R() * 1.2 - 0.15; } const x = s.x * W, y = s.y * H; g.moveTo(x, y); g.lineTo(x - wind * len, y - len); }
+          g.globalAlpha = fade * (0.1 + 0.08 * b); g.lineWidth = (0.5 + 0.45 * b) * u; g.stroke(); }
+        L.acc = (L.acc || 0) + dt * (0.6 + 2 * amt); if (L.acc >= 1) { L.acc -= 1; L.dr.push({x: R() * W, y: H * R() * 0.15, v: 0}); }
+        const dp = vdot('240,248,250'); for (let i = L.dr.length - 1; i >= 0; i--) { const p = L.dr[i]; p.v += 900 * u * dt; p.y += p.v * dt; if (p.y > H) { L.dr.splice(i, 1); continue; } g.globalAlpha = fade * 0.7; g.drawImage(dp, p.x - 2.2 * u, p.y - 4 * u, 4.4 * u, 8 * u); }
+      }
+    }
+  };
+  function viewDraw() {
+    const now = performance.now() / 1000, dt = clamp(now - VIEW.t0, 0, 0.05); VIEW.t0 = now;
+    if (VIEW.id !== VIEW.want) { VIEW.a = clamp(VIEW.a - dt * 1.4, 0, 1); if (VIEW.a <= 0) { VIEW.id = VIEW.want; VIEW.L = null; VIEW.key = ''; } }   // one place fades out before the next comes in
+    else VIEW.a = clamp(VIEW.a + (VIEW.id ? 1 : -1) * dt * 1.1, 0, 1);
+    if (!VIEW.id || VIEW.a <= 0 || SCENE.a > 0.985) return;
+    const S = SCN[VIEW.id], u = Math.min(cw, ch_) / 400, key = cw + 'x' + ch_; if (VIEW.key !== key || !VIEW.L) { VIEW.key = key; try { VIEW.L = S.build(cw, ch_, u); } catch (e) { VIEW.id = VIEW.want = ''; VIEW.L = null; return; } }
+    const k = 1 + 0.08 * zoomK, fade = VIEW.a * VIEW.a * (3 - 2 * VIEW.a);
+    g.save(); g.setTransform(k, 0, 0, k, cw / 2 * (1 - k), ch_ * 0.45 * (1 - k)); g.globalAlpha = fade; g.drawImage(VIEW.L.back, 0, 0, cw, ch_);
+    try { S.draw(VIEW.L, now, dt, VIEW.amt, fade, u, cw, ch_); } catch (e) { VIEW.id = VIEW.want = ''; }   // a fault in a scene must never stop the bird
+    g.restore();
+  }
   function paintBg() {
     if (bgCol) {                                                // a chosen colour: the same soft out-of-focus look, in that colour
       const b = hex(bgCol), c0 = document.createElement('canvas'); c0.width = 120; c0.height = 120; const c = c0.getContext('2d'), r = rng(5), k = v => v.map(Math.round).join(',');
@@ -1400,6 +1686,7 @@ const makeBird = () => {
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     if (overlay) g.clearRect(0, 0, cw, ch_); else { const bs = Math.max(cw, ch_) * (1.15 + 0.07 * zoomK); g.drawImage(bgC, (cw - bs) / 2, (ch_ - bs) / 2 + 0.02 * zoomK * ch_, bs, bs);   // the far background hardly changes as the camera comes nearer
       if (RAIN.on || RAIN.a > 0) rainDraw();
+      if (VIEW.id || VIEW.want) viewDraw();
       if (SCENE.a > 0.004) {                                   // cover the stage, keeping the skyline and lights in view when the stage is wider than the picture
         const e = SCENE.a * SCENE.a * (3 - 2 * SCENE.a), put = (im, al) => { if (!im || !im.complete || !im.naturalWidth || al <= 0.003) return; const k = Math.max(cw / im.naturalWidth, ch_ / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k; g.globalAlpha = al; g.drawImage(im, (cw - w) / 2, clamp(ch_ * 0.5 - h * 0.46, ch_ - h, 0), w, h); g.globalAlpha = 1; };
         if (SCENE.px > 0 && SCENE.pimg) { const x = 1 - SCENE.px, xs = x * x * (3 - 2 * x); put(SCENE.pimg, e); put(SCENE.img, e * xs); } else put(SCENE.img, e);   // one stage fades straight into the next
@@ -1452,6 +1739,7 @@ const makeBird = () => {
     setScene(src, on) { if (src && (!SCENE.img || SCENE.src !== src)) { if (on && SCENE.a > 0.05 && SCENE.img) { SCENE.pimg = SCENE.img; SCENE.px = 1; } SCENE.src = src; SCENE.img = new Image(); SCENE.img.src = src; } SCENE.t = on ? 1 : 0; },
     get sceneOn() { return SCENE.t > 0; },
     setMusic(m) { musicMode = m === 'intense' || m === 'calm' ? m : null; },
+    setView(id, amt) { VIEW.want = SCN[id] ? id : ''; if (amt != null) VIEW.amt = clamp(+amt || 0, 0, 1); },
     setRain(on, amt) { RAIN.on = !!on; if (amt != null) RAIN.amt = clamp(+amt || 0, 0, 1); },
     setBg(c) { bgCol = /^#[0-9a-f]{6}$/i.test(c || '') ? c : ''; paintBg(); }, setAngle(a) { branchAngle = clamp(+a || 0, -30, 30); }, setLively(l) { lively = clamp(+l || 1, 0.4, 2); }, setNear(n) { near = clamp(+n || 0, 0, 1); zoomT = near; nextDrift = T + 10; }, setDrift(d) { drift = !!d; nextDrift = T + rr(6, 12); },
     setVisible(on) { visible = on; if (on && !raf && !manual) { last = 0; raf = requestAnimationFrame(frame); } },
