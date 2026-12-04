@@ -86,10 +86,11 @@ body.solo.sheet-open #songFab{display:none}
 #roomRow .btn.on{background:var(--green);border-color:var(--green);color:var(--green-ink)}#rainAmtBox[hidden]{display:none}#rainSndBox[hidden]{display:none}#songFab .row.rainrow #rainSndFs{padding:8px 10px;font-size:.78rem}#songFab .row.rainrow.on #rainSndFs{background:transparent;color:#fff}#rainSndFs[hidden]{display:none}#songFab .row.rainrow.on{padding-right:2px}#rainFs{width:92px;height:30px;accent-color:var(--green);touch-action:none}#rainFs[hidden]{display:none}#songFab .row.rainrow{background:rgba(16,28,18,.6);border-radius:999px;padding-right:0}#songFab .row.rainrow.on{padding-right:12px}#songFab .row.rainrow button{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}#songFab .row.rainrow.on button{background:var(--green);color:var(--green-ink)}
 #songFab .row.dice button{padding:8px 12px;font-size:.8rem}
 #songFab .mixln{display:flex;gap:8px;align-items:center}#songFab .mixln button{flex:0 0 96px}#songFab .mixln input{flex:1;min-width:150px;accent-color:var(--green)}#songFab #muteAll.on,#songFab #micBtn.on{background:#b3402e;color:#fff}#songFab .row.mixrow button{padding:8px 11px;font-size:.78rem}#songFab #mixBtn{max-width:170px;overflow:hidden;text-overflow:ellipsis}
+#songFab .row.tools button{padding:8px 12px;font-size:.8rem}#songFab #mixBtn.mut{background:#b3402e;color:#fff}#songFab .drop input[type=range]{width:100%;min-width:200px;height:30px;accent-color:var(--green);touch-action:none}#songFab .drop input[hidden]{display:none}#songFab .drop #rainBtn[aria-pressed=true]{background:var(--green);color:var(--green-ink)}#songFab #muteAll.on{background:#b3402e;color:#fff}
 #songFab button.step{padding:6px 0;width:34px;font-size:1.15rem;line-height:1}
 #songPrev,#songNext{flex:0 0 auto;min-width:44px;font-size:1.2rem;line-height:1}
 body.solo .stage .cap{max-width:calc(100vw - 372px);min-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (max-width:520px){body.solo #songFab{right:auto;left:50%;transform:translateX(-50%);align-items:center;width:max-content;max-width:100vw;top:calc(max(12px,env(safe-area-inset-top,0px)) + 46px)}body.solo .side{top:calc(max(12px,env(safe-area-inset-top,0px)) + 316px)}body.solo .stage .cap{max-width:calc(100vw - 190px)}}
+@media (max-width:520px){body.solo #songFab{right:auto;left:50%;transform:translateX(-50%);align-items:center;width:max-content;max-width:100vw;top:calc(max(12px,env(safe-area-inset-top,0px)) + 46px)}body.solo .side{top:calc(max(12px,env(safe-area-inset-top,0px)) + 226px)}body.solo .stage .cap{max-width:calc(100vw - 190px)}}
 #songMenu{display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:16px;background:rgba(16,28,18,.82);max-height:60vh;overflow-y:auto}
 #songMenu[hidden]{display:none}
 #songMenu button{background:rgba(255,255,255,.1);text-align:left;border-radius:10px;min-height:34px;padding:6px 12px}
@@ -2878,7 +2879,7 @@ function setRainSnd(on) { st.rainSnd = !!on; save(); if (on && st.room === 'rain
 function setRoom(room, amt) {
   st.room = room === 'rain' ? 'rain' : ''; if (amt != null) st.rainAmt = Math.max(0, Math.min(1, +amt || 0)); if (st.rainAmt == null) st.rainAmt = 0.5; save(); const on = !!st.room; Bird.setRain(on, st.rainAmt);
   document.querySelectorAll('#roomRow button').forEach(b => b.classList.toggle('on', (b.dataset.room || '') === st.room)); $('#rainAmtBox').hidden = !on; $('#rainAmt').value = st.rainAmt; $('#bgLbl').textContent = on ? 'Wall colour' : 'Background colour';
-  const fb = $('#rainBtn'), fs = $('#rainFs'); if (fb) { fb.textContent = on ? '🌧 Rain on' : '🌧 Rainy window'; fb.setAttribute('aria-pressed', on); fb.parentNode.classList.toggle('on', on); fs.hidden = !on; fs.value = st.rainAmt; const sb = $('#rainSndFs'); sb.hidden = !on; sb.textContent = st.rainSnd !== false ? '🔊 Sound on' : '🔇 Sound off'; sb.setAttribute('aria-pressed', st.rainSnd !== false); }
+  const fb = $('#rainBtn'), fs = $('#rainFs'); if (fb) { fb.textContent = on ? '🌧 Rainy window: on' : '🌧 Rainy window: off'; fb.setAttribute('aria-pressed', on); const rt = $('#rainTool'); if (rt) rt.classList.toggle('on', on); fs.hidden = !on; fs.value = st.rainAmt; const sb = $('#rainSndFs'); sb.hidden = !on; sb.textContent = st.rainSnd !== false ? '🔊 Sound on' : '🔇 Sound off'; sb.setAttribute('aria-pressed', st.rainSnd !== false); }
   $('#rainSndBox').hidden = !on; $('#rainSnd').checked = st.rainSnd !== false; rainSound(); mixBtns();
 }
 $('#rainSnd').onchange = e => setRainSnd(e.target.checked);
@@ -3321,7 +3322,7 @@ function applyMix() {
 }
 function mixBtns() {
   const mb = $('#mixBtn'); if (!mb) return; const off = ['bird', 'radio', 'rain'].filter(mixMuted), ma = $('#muteAll');
-  mb.textContent = (off.length && !st.muteAll ? '🔉 Volume · ' + off.map(k => k === 'radio' ? 'music' : k).join(', ') + ' muted' : '🔊 Volume') + ' ▾'; ma.textContent = st.muteAll ? '🔇 All muted' : '🔇 Mute all'; ma.classList.toggle('on', !!st.muteAll); ma.setAttribute('aria-pressed', !!st.muteAll); const mc = $('#micBtn'); mc.textContent = st.micOff ? '🎤 Mic off' : (radio || song) ? '🎤 Mic paused' : '🎤 Mic on'; mc.classList.toggle('on', !!st.micOff); mc.setAttribute('aria-pressed', !!st.micOff);
+  mb.textContent = (st.muteAll ? '🔇 Muted' : off.length ? '🔉 Volume' : '🔊 Volume') + ' ▾'; mb.classList.toggle('mut', !!st.muteAll); ma.textContent = st.muteAll ? '🔇 All muted' : '🔇 Mute all'; ma.classList.toggle('on', !!st.muteAll); ma.setAttribute('aria-pressed', !!st.muteAll); const mc = $('#micBtn'); mc.textContent = st.micOff ? '🎤 Mic off' : (radio || song) ? '🎤 Mic paused' : '🎤 Mic on'; mc.classList.toggle('on', !!st.micOff); mc.setAttribute('aria-pressed', !!st.micOff);
   for (const k of ['bird', 'radio', 'rain']) { const b = $('#mixMute-' + k), r = $('#mixVol-' + k), m = mixMuted(k); if (!b) continue; b.textContent = (m ? '🔇 ' : {bird: '🐦 ', radio: '🎵 ', rain: '🌧 '}[k]) + {bird: 'Bird', radio: 'Music', rain: 'Rain'}[k]; b.classList.toggle('cur', m); b.setAttribute('aria-pressed', m); r.value = (st.mix || {})[k] == null ? 100 : st.mix[k]; r.style.opacity = m ? 0.45 : 1; }
 }
 // the microphone switch: off lets go of the microphone altogether (the app stops listening and never answers), on picks it up again
@@ -3542,24 +3543,31 @@ $('#songBtn').onclick = playSong;
   for (const ev of ['pointerdown', 'touchstart', 'mousedown']) radioMenu.addEventListener(ev, e => e.stopPropagation());
   row3.append(rb, rs, rk); wrap.insertBefore(row3, menu); wrap.insertBefore(radioMenu, menu); radioBtns();
   document.addEventListener('pointerdown', e => { if (!wrap.contains(e.target)) radioMenu.hidden = true; }, true);
-  // the rainy window, on the screen under the radio: on and off, and a slider for how hard it rains
-  const row4 = document.createElement('div'), rnb = mk('🌧 Rainy window', 'shuf', () => { if (!st.room && st.rainSnd !== false) ensureAudio(); setRoom(st.room ? '' : 'rain'); }), rnf = document.createElement('input'); row4.className = 'row rainrow';
+  // one row under the radio for the room and the sound: Rain ▾, Volume ▾, the microphone and 🎲 ▾. Each ▾ opens its own panel under the row,
+  // one at a time, and a tap anywhere else closes it
+  const rowT = document.createElement('div'), rainP = document.createElement('div'), mixP = document.createElement('div'), diceP = document.createElement('div'); rowT.className = 'row tools';
+  const panels = [rainP, mixP, diceP], openP = p => { const was = !p.hidden; for (const x of panels) x.hidden = true; menu.hidden = true; actMenu.hidden = true; radioMenu.hidden = true; p.hidden = was; };
+  for (const [p, id] of [[rainP, 'rainPanel'], [mixP, 'mixPanel'], [diceP, 'dicePanel']]) { p.id = id; p.className = 'drop'; p.hidden = true; for (const ev of ['pointerdown', 'touchstart', 'mousedown']) p.addEventListener(ev, e => e.stopPropagation()); }
+  document.addEventListener('pointerdown', e => { if (!wrap.contains(e.target)) for (const x of panels) x.hidden = true; }, true);
+  // rain: the window on and off, how hard it rains, and its sound
+  const rnt = mk('🌧 Rain ▾', '', () => openP(rainP)); rnt.id = 'rainTool';
+  const rnb = mk('🌧 Rainy window', '', () => { if (!st.room && st.rainSnd !== false) ensureAudio(); setRoom(st.room ? '' : 'rain'); }), rnf = document.createElement('input');
   rnb.id = 'rainBtn'; rnf.id = 'rainFs'; rnf.type = 'range'; rnf.min = 0; rnf.max = 1; rnf.step = 0.05; rnf.hidden = true; rnf.setAttribute('aria-label', 'Rain: drizzle to downpour'); rnf.oninput = () => setRoom('rain', rnf.value);
   for (const ev of ['pointerdown', 'touchstart', 'mousedown']) rnf.addEventListener(ev, e => e.stopPropagation());
   const rns = mk('', '', () => setRainSnd(st.rainSnd === false)); rns.id = 'rainSndFs'; rns.hidden = true;
-  row4.append(rnb, rnf, rns); wrap.insertBefore(row4, menu);
-  // the volumes, on the screen under the rain: a button that opens the three sliders, and one that mutes everything
-  const rowM = document.createElement('div'), mixP = document.createElement('div'); rowM.className = 'row'; mixP.id = 'mixPanel'; mixP.className = 'drop'; mixP.hidden = true;
-  const mxb = mk('🔊 Volume ▾', 'shuf', () => { mixP.hidden = !mixP.hidden; if (!mixP.hidden) { menu.hidden = true; actMenu.hidden = true; radioMenu.hidden = true; } }), mab = mk('🔇 Mute all', '', () => { st.muteAll = !st.muteAll; save(); applyMix(); toast(st.muteAll ? 'Everything is muted' : 'Sound is back on'); });
-  const mcb = mk('🎤 Mic on', '', () => { setMic(!!st.micOff); toast(st.micOff ? 'Microphone off: Perchy is not listening' : 'Microphone on: Perchy is listening'); }); mxb.id = 'mixBtn'; mab.id = 'muteAll'; mcb.id = 'micBtn'; mcb.setAttribute('aria-label', 'Microphone on or off'); rowM.className = 'row mixrow'; rowM.append(mxb, mab, mcb);
+  rainP.append(rnb, rnf, rns);
+  // sound: mute everything, and a slider with its own mute for the bird, the music and the rain
+  const mxb = mk('🔊 Volume ▾', '', () => openP(mixP)), mab = mk('🔇 Mute all', '', () => { st.muteAll = !st.muteAll; save(); applyMix(); toast(st.muteAll ? 'Everything is muted' : 'Sound is back on'); });
+  const mcb = mk('🎤 Mic on', '', () => { setMic(!!st.micOff); toast(st.micOff ? 'Microphone off: Perchy is not listening' : 'Microphone on: Perchy is listening'); }); mxb.id = 'mixBtn'; mab.id = 'muteAll'; mcb.id = 'micBtn'; mcb.setAttribute('aria-label', 'Microphone on or off');
+  mixP.append(mab);
   for (const k of ['bird', 'radio', 'rain']) { const ln = document.createElement('div'), b = mk('', '', () => mixMute(k)), r = document.createElement('input'); ln.className = 'mixln'; b.id = 'mixMute-' + k; b.setAttribute('aria-label', 'Mute the ' + (k === 'radio' ? 'music' : k)); r.id = 'mixVol-' + k; r.type = 'range'; r.min = 0; r.max = 150; r.step = 5; r.setAttribute('aria-label', (k === 'radio' ? 'music' : k) + ' volume');
+    for (const ev of ['pointerdown', 'touchstart', 'mousedown']) r.addEventListener(ev, e => e.stopPropagation());
     r.oninput = () => { (st.mix || (st.mix = {}))[k] = +r.value; save(); applyMix(); }; ln.append(b, r); mixP.append(ln); }
-  for (const ev of ['pointerdown', 'touchstart', 'mousedown']) mixP.addEventListener(ev, e => e.stopPropagation());
-  document.addEventListener('pointerdown', e => { if (!wrap.contains(e.target)) mixP.hidden = true; }, true);
-  wrap.insertBefore(rowM, menu); wrap.insertBefore(mixP, menu); mixBtns();
-  // the dice, on the screen under the rain: a random bird, random things to wear, and take everything off
-  const row5 = document.createElement('div'); row5.className = 'row dice'; const d1 = mk('🎲 Bird', 'shuf', randomBird), d2 = mk('🎲 Wearables', 'shuf', randomWear), d3 = mk('✕ Wearables', 'shuf', () => setWear(''));
-  d1.setAttribute('aria-label', 'Random bird'); d2.setAttribute('aria-label', 'Random wearables'); d3.setAttribute('aria-label', 'Clear wearables'); row5.append(d1, d2, d3); wrap.insertBefore(row5, menu); setRoom(st.room || '');
+  // the dice: a random bird, random things to wear, and take everything off (the panel stays open to roll again)
+  const dct = mk('🎲 ▾', '', () => openP(diceP)); dct.id = 'diceTool'; dct.setAttribute('aria-label', 'Random bird and wearables');
+  diceP.append(mk('🎲 Random bird', '', randomBird), mk('🎲 Random wearables', '', randomWear), mk('✕ Take off wearables', '', () => setWear('')));
+  rowT.append(rnt, mxb, mcb, dct); wrap.insertBefore(rowT, menu); for (const p of panels) wrap.insertBefore(p, menu);
+  mixBtns(); setRoom(st.room || '');
   function fillMenu() { menu.innerHTML = ''; for (const [id, name] of shownSongs()) menu.append(mk(name, id === st.song ? 'cur' : '', () => { menu.hidden = true; shuf = null; if (song) cutSong(); st.song = id; $('#songPick').value = id; save(); playSong(0); })); }
   fillMenu();
   let hold = 0, held = false; const stop = e => { e.stopPropagation(); };
