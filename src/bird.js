@@ -628,7 +628,7 @@ const makeBird = () => {
         const w = -Math.sin(2 * PI * fb), c = (1 - Math.cos(2 * PI * fb)) * 0.5, s2 = Math.sin(PI * b), s4 = Math.sin(PI * b / 2), sn = Math.floor(b) % 2 ? Math.sin(PI * fb) : 0;
         o.bx += 1.2 * s2 * env; o.broll += 2.6 * s2 * env; o.byaw += 1.4 * s2 * env; o.hroll -= 1.5 * s2 * env; o.by -= 0.6 * c * env; o.hpitch += 1.6 * w * env; o.hy += 0.6 * w * env; o.sleek += 0.15; o.crest = 0.6;
         const k = Math.min(a.seq.length - 1, Math.floor(b / 4)), lb = b - 4 * k, e = env * sstep(0, 0.7, lb) * (1 - sstep(3.3, 4, lb)), mv = a.seq[k], sd = a.sds[k];
-        if (a.fast && mv !== 'step') { const q = (2 * b) % 1, up = Math.pow(Math.sin(PI * q), 2) * env * (1 - (mv === 'step' ? 1 : 0)); o.tap = up; o.tapF = Math.floor(b / 8) % 2 ? 1 - a.foot : a.foot; }   // fast songs: a toe taps every beat (two taps to each groove step), swapping feet now and then
+        if (a.fast && mv !== 'step') { const q = b % 1, up = Math.pow(Math.sin(PI * q), 2) * env * (1 - (mv === 'step' ? 1 : 0)); o.tap = up; o.tapF = Math.floor(b / 8) % 2 ? 1 - a.foot : a.foot; }   // fast songs: a toe taps once to each groove step (every other beat), swapping feet now and then
         if (mv === 'nod') { o.hpitch += 4.5 * w * e; o.hy += 1.6 * w * e; o.hz += 0.5 * c * e; }
         else if (mv === 'tilt') { o.hroll += sd * 15 * Math.tanh(2.5 * s2) * e; o.hyaw += sd * 6 * s4 * e; }
         else if (mv === 'look') { o.hyaw += sd * 30 * Math.tanh(3 * s4) * e; o.hroll += 5 * s2 * e; }
@@ -639,13 +639,12 @@ const makeBird = () => {
         else if (mv === 'dip') { o.by -= 1.8 * c * e; o.bpitch += 4 * c * e; o.tfan = Math.max(o.tfan || 0, 0.3 * c * e); }
         else if (mv === 'up') { o.hpitch -= 7 * e; o.hy += 1.4 * e; o.hroll += sd * 5 * s2 * e; o.fluffAdd += 0.08 * e; } } },
     // headbanging to the loud parts of a rock or dance song: the head snaps down on each beat and springs back up, the body and tail
-    // rocking with it, crest up, eyes wide; on fast songs a toe keeps tapping
+    // rocking with it, crest up, eyes wide; no toe tapping while it headbangs
     headbang: {make(e) { const per = clamp((e && e.per) || 0.5, 0.36, 1.2), n = clamp(Math.round((e && e.n) || 16), 4, 60); return {dur: per * n, per, n, fast: !!(e && e.fast), foot: rnd() < 0.5 ? 0 : 1, side: rnd() < 0.5 ? 1 : -1}; },
       run(a, p, o) { const t = p * a.dur, b = t / a.per, fb = b - Math.floor(b), env = clamp(Math.min(t / a.per, (a.dur - t) / a.per), 0, 1);
         const d = Math.pow(0.5 + 0.5 * Math.cos(2 * PI * fb), 1.6) * env, s2 = Math.sin(PI * b / 2) * env;
         o.hpitch += 24 * d; o.hy -= 2.6 * d; o.hz += 2.2 * d; o.bpitch += 7 * d; o.by -= 1.3 * d; o.tpitch += 10 * d; o.tfan = Math.max(o.tfan || 0, 0.35 * d);
-        o.byaw += a.side * 3 * s2; o.hroll += a.side * 4 * s2; o.crest = 1; o.fluffAdd += 0.08 * env; o.sleek += 0.1;
-        if (a.fast) { const q = (2 * b) % 1; o.tap = Math.pow(Math.sin(PI * q), 2) * env; o.tapF = Math.floor(b / 8) % 2 ? 1 - a.foot : a.foot; } } },
+        o.byaw += a.side * 3 * s2; o.hroll += a.side * 4 * s2; o.crest = 1; o.fluffAdd += 0.08 * env; o.sleek += 0.1; } },
     bob: {make(e) { const en = clamp(e || rr(0.4, 0.9), 0.3, 1.3), n = 3 + Math.round(rr(1, 4) * en), bobs = []; let t = 0; for (let i = 0; i < n; i++) { const d = rr(0.2, 0.3) * (1 - 0.25 * Math.sin(PI * i / n)); bobs.push({t, d, a: (0.55 + 0.45 * Math.sin(PI * (i + 0.6) / n)) * rr(0.75, 1.15)}); t += d; } return {dur: t + 0.12, bobs, e: en, i: 0}; },
       run(a, p, o) { const t = p * a.dur; while (a.i < a.bobs.length - 1 && t > a.bobs[a.i].t + a.bobs[a.i].d) a.i++; const b = a.bobs[a.i], ph = clamp((t - b.t) / b.d, 0, 1), w = Math.sin(2 * PI * ph) * b.a, c2 = (Math.cos(2 * PI * ph) - 1) * -0.5 * b.a, E = a.e;
         o.hy += w * (4 + 5.5 * E); o.hz += c2 * (1.6 + 2 * E); o.hpitch += w * (7 + 7 * E); o.bpitch += w * 3.2 * E; o.by += Math.min(0, w) * 1.6 * E; o.tpitch -= w * 7 * E; o.sleek += 0.3; o.crest = 1; o.fore = 1; } },
