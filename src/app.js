@@ -999,7 +999,7 @@ function ambientBus() {
 }
 setInterval(() => { if (ambient && ctx) ambientBus(); }, 150);
 function rainSound() {
-  const want = st.room === 'rain' && st.rainSnd !== false && ctx && ctx.state === 'running' && RAIN_SND, amt = st.rainAmt == null ? 0.5 : st.rainAmt;
+  const want = (st.room === 'rain' || st.room === 'rainforest') && st.rainSnd !== false && ctx && ctx.state === 'running' && RAIN_SND, amt = sceneAmt(st.room);
   if (!want) { if (rainSnd) { const r = rainSnd; rainSnd = null; r.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.2); setTimeout(() => { try { for (const l of Object.values(r.layers)) l.src.stop(); r.bus.disconnect(); } catch (e) {} }, 1500); } return; }
   if (!rainBufs) {                                             // decode the three loops once; the next tick starts them
     rainBufs = {}; const b64 = t => { const bin = atob(t), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
@@ -1019,16 +1019,26 @@ function rainSound() {
   rainSnd.lp.frequency.setTargetAtTime(m.filterCutoffHz, t, 0.05); rainSnd.bus.gain.setTargetAtTime(m.trim * rv, t, tc);
 }
 setInterval(rainSound, 1200);
-function setRainSnd(on) { st.rainSnd = !!on; save(); if (on && st.room === 'rain') ensureAudio(); setRoom(st.room); }
+// the places that can be behind the bird. 'rain' is the rainy window; the rest are drawn by Bird.setView. snd: which have a sound so far
+const SCENES = [['', '⬜', 'Plain'], ['rain', '🌧', 'Rainy window'], ['fire', '🔥', 'Fireplace'], ['snow', '🏔', 'Snowy mountain'], ['forest', '🌲', 'Forest'], ['desert', '🏜', 'Desert'], ['jungle', '🌴', 'Jungle'], ['rainforest', '💦', 'Rainforest']];
+const SCENE_AMT = {rain: 'Rain: drizzle to downpour', fire: 'Fire: embers to roaring', snow: 'Snow: light to blizzard', forest: 'Leaves: a few to many', desert: 'Wind: calm to blowing sand', jungle: 'Breeze: still to windy', rainforest: 'Rain: light to heavy'};
+const SCENE_SND = {rain: 1, rainforest: 1};
+const sceneAmt = id => id === 'rain' ? (st.rainAmt == null ? 0.5 : st.rainAmt) : ((st.sceneAmt || {})[id] == null ? 0.5 : st.sceneAmt[id]);
+function setRainSnd(on) { st.rainSnd = !!on; save(); if (on && SCENE_SND[st.room]) ensureAudio(); setRoom(st.room); }
 function setRoom(room, amt) {
-  st.room = room === 'rain' ? 'rain' : ''; if (amt != null) st.rainAmt = Math.max(0, Math.min(1, +amt || 0)); if (st.rainAmt == null) st.rainAmt = 0.5; save(); const on = !!st.room; Bird.setRain(on, st.rainAmt);
-  document.querySelectorAll('#roomRow button').forEach(b => b.classList.toggle('on', (b.dataset.room || '') === st.room)); $('#rainAmtBox').hidden = !on; $('#rainAmt').value = st.rainAmt; $('#bgLbl').textContent = on ? 'Wall colour' : 'Background colour';
-  const fb = $('#rainBtn'), fs = $('#rainFs'); if (fb) { fb.textContent = on ? '🌧 Rainy window: on' : '🌧 Rainy window: off'; fb.setAttribute('aria-pressed', on); const rt = $('#rainTool'); if (rt) rt.classList.toggle('on', on); fs.hidden = !on; fs.value = st.rainAmt; const sb = $('#rainSndFs'); sb.hidden = !on; sb.textContent = st.rainSnd !== false ? '🔊 Sound on' : '🔇 Sound off'; sb.setAttribute('aria-pressed', st.rainSnd !== false); }
-  $('#rainSndBox').hidden = !on; $('#rainSnd').checked = st.rainSnd !== false; rainSound(); mixBtns();
+  st.room = SCENES.some(x => x[0] === room) ? room : ''; const id = st.room, on = !!id;
+  if (amt != null && on) { const a = Math.max(0, Math.min(1, +amt || 0)); if (id === 'rain') st.rainAmt = a; else (st.sceneAmt || (st.sceneAmt = {}))[id] = a; }
+  if (st.rainAmt == null) st.rainAmt = 0.5; save(); const a = sceneAmt(id), snd = !!SCENE_SND[id];
+  Bird.setRain(id === 'rain', st.rainAmt); Bird.setView(id === 'rain' ? '' : id, a);
+  document.querySelectorAll('#roomRow button').forEach(b => b.classList.toggle('on', (b.dataset.room || '') === id)); $('#rainAmtBox').hidden = !on; $('#rainAmt').value = a; $('#rainAmtLbl').textContent = SCENE_AMT[id] || ''; $('#bgLbl').textContent = id === 'rain' ? 'Wall colour' : on ? 'Background colour (with Plain)' : 'Background colour';
+  const sc = SCENES.find(x => x[0] === id), rt = $('#rainTool');
+  if (rt) { rt.textContent = (on ? sc[1] + ' ' + sc[2] : '🏞 Scene') + ' ▾'; rt.classList.toggle('on', on); document.querySelectorAll('#rainPanel .scn').forEach(b => b.classList.toggle('cur', (b.dataset.room || '') === id));
+    const fs = $('#rainFs'), fl = $('#rainFsLbl'); fs.hidden = fl.hidden = !on; fs.value = a; fl.textContent = SCENE_AMT[id] || ''; const sb = $('#rainSndFs'); sb.hidden = !snd; sb.textContent = st.rainSnd !== false ? '🔊 Sound on' : '🔇 Sound off'; sb.setAttribute('aria-pressed', st.rainSnd !== false); }
+  $('#rainSndBox').hidden = !snd; $('#rainSnd').checked = st.rainSnd !== false; rainSound(); mixBtns();
 }
 $('#rainSnd').onchange = e => setRainSnd(e.target.checked);
-document.querySelectorAll('#roomRow button').forEach(b => { b.onclick = () => setRoom(b.dataset.room || ''); });
-$('#rainAmt').oninput = e => setRoom('rain', e.target.value);
+{ const rw = $('#roomRow'); rw.innerHTML = ''; for (const [id, ic, name] of SCENES) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.dataset.room = id; b.textContent = (id ? ic + ' ' : '') + name; b.onclick = () => { if (id && SCENE_SND[id] && st.rainSnd !== false) ensureAudio(); setRoom(id); }; rw.append(b); } }
+$('#rainAmt').oninput = e => setRoom(st.room, e.target.value);
 setRoom(st.room || '');
 fillControls(Bird.getSpec()); renderBirds();
 
@@ -1467,7 +1477,7 @@ function applyMix() {
 function mixBtns() {
   const mb = $('#mixBtn'); if (!mb) return; const off = ['bird', 'radio', 'rain'].filter(mixMuted), ma = $('#muteAll');
   mb.textContent = (st.muteAll ? '🔇 Muted' : off.length ? '🔉 Volume' : '🔊 Volume') + ' ▾'; mb.classList.toggle('mut', !!st.muteAll); ma.textContent = st.muteAll ? '🔇 All muted' : '🔇 Mute all'; ma.classList.toggle('on', !!st.muteAll); ma.setAttribute('aria-pressed', !!st.muteAll); const mc = $('#micBtn'); mc.textContent = st.micOff ? '🎤 Mic off' : (radio || song) ? '🎤 Mic paused' : '🎤 Mic on'; mc.classList.toggle('on', !!st.micOff); mc.setAttribute('aria-pressed', !!st.micOff);
-  for (const k of ['bird', 'radio', 'rain']) { const b = $('#mixMute-' + k), r = $('#mixVol-' + k), m = mixMuted(k); if (!b) continue; b.textContent = (m ? '🔇 ' : {bird: '🐦 ', radio: '🎵 ', rain: '🌧 '}[k]) + {bird: 'Bird', radio: 'Music', rain: 'Rain'}[k]; b.classList.toggle('cur', m); b.setAttribute('aria-pressed', m); r.value = (st.mix || {})[k] == null ? 100 : st.mix[k]; r.style.opacity = m ? 0.45 : 1; }
+  for (const k of ['bird', 'radio', 'rain']) { const b = $('#mixMute-' + k), r = $('#mixVol-' + k), m = mixMuted(k); if (!b) continue; b.textContent = (m ? '🔇 ' : {bird: '🐦 ', radio: '🎵 ', rain: '🌧 '}[k]) + {bird: 'Bird', radio: 'Music', rain: 'Scene'}[k]; b.classList.toggle('cur', m); b.setAttribute('aria-pressed', m); r.value = (st.mix || {})[k] == null ? 100 : st.mix[k]; r.style.opacity = m ? 0.45 : 1; }
 }
 // the microphone switch: off lets go of the microphone altogether (the app stops listening and never answers), on picks it up again
 // While music plays (the radio or an act's song) the microphone is let go. On Android an open microphone puts the whole phone into call mode,
@@ -1693,13 +1703,15 @@ $('#songBtn').onclick = playSong;
   const panels = [rainP, mixP, diceP], openP = p => { const was = !p.hidden; for (const x of panels) x.hidden = true; menu.hidden = true; actMenu.hidden = true; radioMenu.hidden = true; p.hidden = was; };
   for (const [p, id] of [[rainP, 'rainPanel'], [mixP, 'mixPanel'], [diceP, 'dicePanel']]) { p.id = id; p.className = 'drop'; p.hidden = true; for (const ev of ['pointerdown', 'touchstart', 'mousedown']) p.addEventListener(ev, e => e.stopPropagation()); }
   document.addEventListener('pointerdown', e => { if (!wrap.contains(e.target)) for (const x of panels) x.hidden = true; }, true);
-  // rain: the window on and off, how hard it rains, and its sound
-  const rnt = mk('🌧 Rain ▾', '', () => openP(rainP)); rnt.id = 'rainTool';
-  const rnb = mk('🌧 Rainy window', '', () => { if (!st.room && st.rainSnd !== false) ensureAudio(); setRoom(st.room ? '' : 'rain'); }), rnf = document.createElement('input');
-  rnb.id = 'rainBtn'; rnf.id = 'rainFs'; rnf.type = 'range'; rnf.min = 0; rnf.max = 1; rnf.step = 0.05; rnf.hidden = true; rnf.setAttribute('aria-label', 'Rain: drizzle to downpour'); rnf.oninput = () => setRoom('rain', rnf.value);
+  // the scene behind the bird: one button for each place, how strong (rain, snow, fire...), and its sound
+  const rnt = mk('🏞 Scene ▾', '', () => openP(rainP)); rnt.id = 'rainTool';
+  const grid = document.createElement('div'); grid.className = 'scngrid';
+  for (const [id, ic, name] of SCENES) { const b = mk(ic + ' ' + name, 'scn', () => { if (id && SCENE_SND[id] && st.rainSnd !== false) ensureAudio(); setRoom(id); }); b.dataset.room = id; grid.append(b); }
+  const rnf = document.createElement('input'), rfl = document.createElement('div'); rfl.id = 'rainFsLbl'; rfl.className = 'lbl';
+  rnf.id = 'rainFs'; rnf.type = 'range'; rnf.min = 0; rnf.max = 1; rnf.step = 0.05; rnf.hidden = true; rnf.setAttribute('aria-label', 'How strong'); rnf.oninput = () => setRoom(st.room, rnf.value);
   for (const ev of ['pointerdown', 'touchstart', 'mousedown']) rnf.addEventListener(ev, e => e.stopPropagation());
   const rns = mk('', '', () => setRainSnd(st.rainSnd === false)); rns.id = 'rainSndFs'; rns.hidden = true;
-  rainP.append(rnb, rnf, rns);
+  rainP.append(grid, rfl, rnf, rns);
   // sound: mute everything, and a slider with its own mute for the bird, the music and the rain
   const mxb = mk('🔊 Volume ▾', '', () => openP(mixP)), mab = mk('🔇 Mute all', '', () => { st.muteAll = !st.muteAll; save(); applyMix(); toast(st.muteAll ? 'Everything is muted' : 'Sound is back on'); });
   const mcb = mk('🎤 Mic on', '', () => { setMic(!!st.micOff); toast(st.micOff ? 'Microphone off: Perchy is not listening' : 'Microphone on: Perchy is listening'); }); mxb.id = 'mixBtn'; mab.id = 'muteAll'; mcb.id = 'micBtn'; mcb.setAttribute('aria-label', 'Microphone on or off');
