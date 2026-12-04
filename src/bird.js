@@ -640,11 +640,13 @@ const makeBird = () => {
         else if (mv === 'up') { o.hpitch -= 7 * e; o.hy += 1.4 * e; o.hroll += sd * 5 * s2 * e; o.fluffAdd += 0.08 * e; } } },
     // headbanging to the loud parts of a rock or dance song: the head snaps down on each beat and springs back up, the body and tail
     // rocking with it, crest up, eyes wide; no toe tapping while it headbangs
-    headbang: {make(e) { const per = clamp((e && e.per) || 0.5, 0.36, 1.4), n = clamp(Math.round((e && e.n) || 16), 4, 60); return {dur: per * n, per, n, side: rnd() < 0.5 ? 1 : -1}; },
+    headbang: {make(e) { const per = clamp((e && e.per) || 0.5, 0.36, 1.4), n = clamp(Math.round((e && e.n) || 16), 4, 60), side = rnd() < 0.5 ? 1 : -1;
+        gq.length = 0; gaze.yaw = side * rr(28, 40); gaze.pitch = 0; gaze.roll = 0; nextLook = T + per * n;   // turned three-quarters away, so the nod reads from the side, never staring at the viewer
+        return {dur: per * n, per, n, side}; },
       run(a, p, o) { const t = p * a.dur, b = t / a.per, fb = b - Math.floor(b), env = clamp(Math.min(t / a.per, (a.dur - t) / a.per), 0, 1), s2 = Math.sin(PI * b / 2) * env;
         // down on the beat: an accelerating snap forward over the last fifth of each stroke, then a slow, easy lift back up
         const d = (fb < 0.78 ? 0.5 + 0.5 * Math.cos(PI * fb / 0.78) : Math.pow((fb - 0.78) / 0.22, 2)) * env, kick = Math.exp(-5 * fb) * env * (b > 0.9 ? 1 : 0);
-        o.whip = 1; o.hpitch += 26 * d; o.hy -= 2.6 * d; o.hz += 2.4 * d; o.bpitch += 7 * d; o.by -= 1.3 * d; o.tpitch += 10 * d; o.tfan = Math.max(o.tfan || 0, 0.35 * d);
+        o.whip = 1; o.hpitch += 38 * d; o.hy -= 3.4 * d; o.hz += 3.2 * d; o.bpitch += 12 * d; o.by -= 1.8 * d; o.tpitch += 10 * d; o.tfan = Math.max(o.tfan || 0, 0.35 * d);
         o.crest = 0.4 + 2.4 * kick; o.fore = 2.2 * kick;                                  // the crest flings up as the head stops and settles as it lifts
         o.byaw += a.side * 3 * s2; o.hroll += a.side * 4 * s2; o.fluffAdd += 0.08 * env; o.sleek += 0.1; } },
     bob: {make(e) { const en = clamp(e || rr(0.4, 0.9), 0.3, 1.3), n = 3 + Math.round(rr(1, 4) * en), bobs = []; let t = 0; for (let i = 0; i < n; i++) { const d = rr(0.2, 0.3) * (1 - 0.25 * Math.sin(PI * i / n)); bobs.push({t, d, a: (0.55 + 0.45 * Math.sin(PI * (i + 0.6) / n)) * rr(0.75, 1.15)}); t += d; } return {dur: t + 0.12, bobs, e: en, i: 0}; },
@@ -1384,7 +1386,7 @@ const makeBird = () => {
   function drawToes(over) {                                         // the front pair of toes on each foot lie side by side over the top of the branch (the back pair is hidden behind it)
     const s = spec.size * sc, an = ch.angle.x * RAD;
     for (let i = 0; i < 2; i++) {
-      if (over) { g.globalAlpha = 1 - sstep(0.1, 0.5, feet[i].tk); if (g.globalAlpha < 0.02) continue; }
+      if (over) { const al = 1 - sstep(0.1, 0.5, feet[i].tk); if (al < 0.02) continue; g.globalAlpha = al; }   // a foot drawn up into the belly is skipped without leaving the see-through setting behind (it used to hide the branch on the next frame)
       const F = footPt(i), f = feet[i], sd = i ? 1 : -1, sq = 0.09 * Math.sin(PI * f.grip), fx = k => 0.34 * Math.sin(PI * clamp(f.flex * 1.5 - k * 0.5, 0, 1)), curl = 1 - 0.5 * f.lift - 0.9 * f.tap + sq - fx(0), curl2 = 1 - 0.5 * f.lift - 0.9 * f.tap + sq - fx(1), tks = 1 - 0.45 * ease(f.tk);
       { const fp = pz1(F[2] || 0); g.setTransform(Math.cos(an) * s * tks * fp, -Math.sin(an) * s * tks * fp, Math.sin(an) * s * tks * fp, Math.cos(an) * s * tks * fp, SX(F[0], F[2] || 0), SY(F[1], F[2] || 0)); }
       const open = 0.16 * (1 - Math.min(curl, curl2)) + 0.3 * f.lift;                       // the toes part a little as the foot opens
@@ -1395,7 +1397,7 @@ const makeBird = () => {
   }
   function draw() {
     const an = ch.angle.x * RAD, dpx = SHARED.dip * sc, cyB = cy + dpx; cy += dpx * (1 - clamp(FLY.y / 10, 0, 1));   // a perched bird rides the branch as it gives
-    g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     if (overlay) g.clearRect(0, 0, cw, ch_); else { const bs = Math.max(cw, ch_) * (1.15 + 0.07 * zoomK); g.drawImage(bgC, (cw - bs) / 2, (ch_ - bs) / 2 + 0.02 * zoomK * ch_, bs, bs);   // the far background hardly changes as the camera comes nearer
       if (RAIN.on || RAIN.a > 0) rainDraw();
       if (SCENE.a > 0.004) {                                   // cover the stage, keeping the skyline and lights in view when the stage is wider than the picture
