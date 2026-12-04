@@ -999,7 +999,7 @@ function ambientBus() {
 }
 setInterval(() => { if (ambient && ctx) ambientBus(); }, 150);
 function rainSound() {
-  const want = (st.room === 'rain' || st.room === 'rainforest') && st.rainSnd !== false && ctx && ctx.state === 'running' && RAIN_SND, amt = sceneAmt(st.room);
+  const want = ((st.room === 'rain' && (st.homeWx || 'rain') === 'rain') || st.room === 'rainforest') && st.rainSnd !== false && ctx && ctx.state === 'running' && RAIN_SND, amt = sceneAmt(st.room);
   if (!want) { if (rainSnd) { const r = rainSnd; rainSnd = null; r.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.2); setTimeout(() => { try { for (const l of Object.values(r.layers)) l.src.stop(); r.bus.disconnect(); } catch (e) {} }, 1500); } return; }
   if (!rainBufs) {                                             // decode the three loops once; the next tick starts them
     rainBufs = {}; const b64 = t => { const bin = atob(t), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
@@ -1020,8 +1020,11 @@ function rainSound() {
 }
 setInterval(rainSound, 1200);
 // the places that can be behind the bird. 'rain' is the rainy window; the rest are drawn by Bird.setView. snd: which have a sound so far
-const SCENES = [['', '⬜', 'Plain'], ['rain', '🌧', 'Rainy window'], ['fire', '🔥', 'Fireplace'], ['snow', '🏔', 'Snowy mountain'], ['forest', '🌲', 'Forest'], ['desert', '🏜', 'Desert'], ['jungle', '🌴', 'Jungle'], ['rainforest', '💦', 'Rainforest']];
-const SCENE_AMT = {rain: 'Rain: drizzle to downpour', fire: 'Fire: embers to roaring', snow: 'Snow: light to blizzard', forest: 'Leaves: a few to many', desert: 'Wind: calm to blowing sand', jungle: 'Breeze: still to windy', rainforest: 'Rain: light to heavy'};
+const SCENES = [['', '⬜', 'Plain'], ['rain', '🏠', 'Home'], ['fire', '🔥', 'Fireplace'], ['treehouse', '🛖', 'Treehouse'], ['treetops', '🌳', 'Treetops'], ['forest', '🌲', 'Forest'], ['jungle', '🌴', 'Jungle'], ['rainforest', '💦', 'Rainforest'], ['lake', '🛶', 'Lake'], ['beach', '🏖', 'Beach'], ['shore', '🐚', 'On the beach'], ['snow', '🏔', 'Snowy mountain'], ['desert', '🏜', 'Desert']];
+// Home is a room with a window: what is outside it, and the weather
+const HOME_VIEWS = [['street', 'Neighborhood'], ['mountain', 'Mountains'], ['snow', 'Snowy'], ['lake', 'Lake'], ['forest', 'Forest'], ['city', 'City']], HOME_WX = [['rain', '🌧 Rain'], ['snow', '❄ Snow'], ['clear', '☀ Clear']];
+const SCENE_AMT = {rain: 'Rain: drizzle to downpour', fire: 'Fire: embers to roaring', snow: 'Snow: light to blizzard', forest: 'Leaves: a few to many', desert: 'Wind: calm to blowing sand', jungle: 'Breeze: still to windy', rainforest: 'Rain: light to heavy', treehouse: 'Breeze: still to windy', treetops: 'Breeze: still to windy', lake: 'Ripples: still to lively', beach: 'Waves: calm to rough', shore: 'Waves: gentle to big'};
+const homeAmtLbl = () => ({rain: 'Rain: drizzle to downpour', snow: 'Snow: light to heavy', clear: 'Breeze: still to windy'})[st.homeWx || 'rain'];
 const SCENE_SND = {rain: 1, rainforest: 1};
 const sceneAmt = id => id === 'rain' ? (st.rainAmt == null ? 0.5 : st.rainAmt) : ((st.sceneAmt || {})[id] == null ? 0.5 : st.sceneAmt[id]);
 function setRainSnd(on) { st.rainSnd = !!on; save(); if (on && SCENE_SND[st.room]) ensureAudio(); setRoom(st.room); }
@@ -1029,16 +1032,24 @@ function setRoom(room, amt) {
   st.room = SCENES.some(x => x[0] === room) ? room : ''; const id = st.room, on = !!id;
   if (amt != null && on) { const a = Math.max(0, Math.min(1, +amt || 0)); if (id === 'rain') st.rainAmt = a; else (st.sceneAmt || (st.sceneAmt = {}))[id] = a; }
   if (st.rainAmt == null) st.rainAmt = 0.5; save(); const a = sceneAmt(id), snd = !!SCENE_SND[id];
-  Bird.setRain(id === 'rain', st.rainAmt); Bird.setView(id === 'rain' ? '' : id, a);
-  document.querySelectorAll('#roomRow button').forEach(b => b.classList.toggle('on', (b.dataset.room || '') === id)); $('#rainAmtBox').hidden = !on; $('#rainAmt').value = a; $('#rainAmtLbl').textContent = SCENE_AMT[id] || ''; $('#bgLbl').textContent = id === 'rain' ? 'Wall colour' : on ? 'Background colour (with Plain)' : 'Background colour';
-  const sc = SCENES.find(x => x[0] === id), rt = $('#rainTool');
+  Bird.setRain(id === 'rain', st.rainAmt, st.homeView || 'street', st.homeWx || 'rain'); Bird.setView(id === 'rain' ? '' : id, a); const lbl = id === 'rain' ? homeAmtLbl() : SCENE_AMT[id] || '';
+  document.querySelectorAll('.homeView button').forEach(b => b.classList.toggle(b.classList.contains('btn') ? 'on' : 'cur', b.dataset.v === (st.homeView || 'street'))); document.querySelectorAll('.homeWx button').forEach(b => b.classList.toggle(b.classList.contains('btn') ? 'on' : 'cur', b.dataset.v === (st.homeWx || 'rain'))); document.querySelectorAll('.homeOpts').forEach(e => { e.hidden = id !== 'rain'; });
+  document.querySelectorAll('#roomRow button').forEach(b => b.classList.toggle('on', (b.dataset.room || '') === id)); $('#rainAmtBox').hidden = !on; $('#rainAmt').value = a; $('#rainAmtLbl').textContent = lbl; $('#bgLbl').textContent = id === 'rain' ? 'Wall colour' : on ? 'Background colour (with Plain)' : 'Background colour';
+  const sc = SCENES.find(x => x[0] === id), rt = $('#rainTool'), snd2 = snd && (id !== 'rain' || (st.homeWx || 'rain') === 'rain');
   if (rt) { rt.textContent = (on ? sc[1] + ' ' + sc[2] : '🏞 Scene') + ' ▾'; rt.classList.toggle('on', on); document.querySelectorAll('#rainPanel .scn').forEach(b => b.classList.toggle('cur', (b.dataset.room || '') === id));
-    const fs = $('#rainFs'), fl = $('#rainFsLbl'); fs.hidden = fl.hidden = !on; fs.value = a; fl.textContent = SCENE_AMT[id] || ''; const sb = $('#rainSndFs'); sb.hidden = !snd; sb.textContent = st.rainSnd !== false ? '🔊 Sound on' : '🔇 Sound off'; sb.setAttribute('aria-pressed', st.rainSnd !== false); }
-  $('#rainSndBox').hidden = !snd; $('#rainSnd').checked = st.rainSnd !== false; rainSound(); mixBtns();
+    const fs = $('#rainFs'), fl = $('#rainFsLbl'); fs.hidden = fl.hidden = !on; fs.value = a; fl.textContent = lbl; const sb = $('#rainSndFs'); sb.hidden = !snd2; sb.textContent = st.rainSnd !== false ? '🔊 Sound on' : '🔇 Sound off'; sb.setAttribute('aria-pressed', st.rainSnd !== false); }
+  $('#rainSndBox').hidden = !snd2; $('#rainSnd').checked = st.rainSnd !== false; rainSound(); mixBtns();
 }
 $('#rainSnd').onchange = e => setRainSnd(e.target.checked);
 { const rw = $('#roomRow'); rw.innerHTML = ''; for (const [id, ic, name] of SCENES) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.dataset.room = id; b.textContent = (id ? ic + ' ' : '') + name; b.onclick = () => { if (id && SCENE_SND[id] && st.rainSnd !== false) ensureAudio(); setRoom(id); }; rw.append(b); } }
 $('#rainAmt').oninput = e => setRoom(st.room, e.target.value);
+function homeOpts(cls) {                                       // two rows of choices for Home: the view out of the window and the weather
+  const box = document.createElement('div'); box.className = 'homeOpts' + (cls === 'btn' ? ' field' : ''); if (cls === 'btn') box.dataset.topic = 'bg';
+  for (const [list, key, rowCls] of [[HOME_VIEWS, 'homeView', 'homeView'], [HOME_WX, 'homeWx', 'homeWx']]) { const row = document.createElement('div'); row.className = 'row ' + rowCls;
+    for (const [v, name] of list) { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.dataset.v = v; b.textContent = name; b.onclick = () => { st[key] = v; save(); if (key === 'homeWx' && v === 'rain' && st.rainSnd !== false) ensureAudio(); setRoom('rain'); }; row.append(b); } box.append(row); }
+  return box;
+}
+$('#roomRow').parentNode.after(homeOpts('btn'));
 setRoom(st.room || '');
 fillControls(Bird.getSpec()); renderBirds();
 
@@ -1711,7 +1722,7 @@ $('#songBtn').onclick = playSong;
   rnf.id = 'rainFs'; rnf.type = 'range'; rnf.min = 0; rnf.max = 1; rnf.step = 0.05; rnf.hidden = true; rnf.setAttribute('aria-label', 'How strong'); rnf.oninput = () => setRoom(st.room, rnf.value);
   for (const ev of ['pointerdown', 'touchstart', 'mousedown']) rnf.addEventListener(ev, e => e.stopPropagation());
   const rns = mk('', '', () => setRainSnd(st.rainSnd === false)); rns.id = 'rainSndFs'; rns.hidden = true;
-  rainP.append(grid, rfl, rnf, rns);
+  rainP.append(grid, homeOpts('hopt'), rfl, rnf, rns);
   // sound: mute everything, and a slider with its own mute for the bird, the music and the rain
   const mxb = mk('🔊 Volume ▾', '', () => openP(mixP)), mab = mk('🔇 Mute all', '', () => { st.muteAll = !st.muteAll; save(); applyMix(); toast(st.muteAll ? 'Everything is muted' : 'Sound is back on'); });
   const mcb = mk('🎤 Mic on', '', () => { setMic(!!st.micOff); toast(st.micOff ? 'Microphone off: Perchy is not listening' : 'Microphone on: Perchy is listening'); }); mxb.id = 'mixBtn'; mab.id = 'muteAll'; mcb.id = 'micBtn'; mcb.setAttribute('aria-label', 'Microphone on or off');
