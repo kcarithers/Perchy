@@ -640,11 +640,13 @@ const makeBird = () => {
         else if (mv === 'up') { o.hpitch -= 7 * e; o.hy += 1.4 * e; o.hroll += sd * 5 * s2 * e; o.fluffAdd += 0.08 * e; } } },
     // headbanging to the loud parts of a rock or dance song: the head snaps down on each beat and springs back up, the body and tail
     // rocking with it, crest up, eyes wide; no toe tapping while it headbangs
-    headbang: {make(e) { const per = clamp((e && e.per) || 0.5, 0.36, 1.2), n = clamp(Math.round((e && e.n) || 16), 4, 60); return {dur: per * n, per, n, fast: !!(e && e.fast), foot: rnd() < 0.5 ? 0 : 1, side: rnd() < 0.5 ? 1 : -1}; },
-      run(a, p, o) { const t = p * a.dur, b = t / a.per, fb = b - Math.floor(b), env = clamp(Math.min(t / a.per, (a.dur - t) / a.per), 0, 1);
-        const d = Math.pow(0.5 + 0.5 * Math.cos(2 * PI * fb), 1.6) * env, s2 = Math.sin(PI * b / 2) * env;
-        o.hpitch += 24 * d; o.hy -= 2.6 * d; o.hz += 2.2 * d; o.bpitch += 7 * d; o.by -= 1.3 * d; o.tpitch += 10 * d; o.tfan = Math.max(o.tfan || 0, 0.35 * d);
-        o.byaw += a.side * 3 * s2; o.hroll += a.side * 4 * s2; o.crest = 1; o.fluffAdd += 0.08 * env; o.sleek += 0.1; } },
+    headbang: {make(e) { const per = clamp((e && e.per) || 0.5, 0.36, 1.4), n = clamp(Math.round((e && e.n) || 16), 4, 60); return {dur: per * n, per, n, side: rnd() < 0.5 ? 1 : -1}; },
+      run(a, p, o) { const t = p * a.dur, b = t / a.per, fb = b - Math.floor(b), env = clamp(Math.min(t / a.per, (a.dur - t) / a.per), 0, 1), s2 = Math.sin(PI * b / 2) * env;
+        // down on the beat: an accelerating snap forward over the last fifth of each stroke, then a slow, easy lift back up
+        const d = (fb < 0.78 ? 0.5 + 0.5 * Math.cos(PI * fb / 0.78) : Math.pow((fb - 0.78) / 0.22, 2)) * env, kick = Math.exp(-5 * fb) * env * (b > 0.9 ? 1 : 0);
+        o.whip = 1; o.hpitch += 26 * d; o.hy -= 2.6 * d; o.hz += 2.4 * d; o.bpitch += 7 * d; o.by -= 1.3 * d; o.tpitch += 10 * d; o.tfan = Math.max(o.tfan || 0, 0.35 * d);
+        o.crest = 0.4 + 2.4 * kick; o.fore = 2.2 * kick;                                  // the crest flings up as the head stops and settles as it lifts
+        o.byaw += a.side * 3 * s2; o.hroll += a.side * 4 * s2; o.fluffAdd += 0.08 * env; o.sleek += 0.1; } },
     bob: {make(e) { const en = clamp(e || rr(0.4, 0.9), 0.3, 1.3), n = 3 + Math.round(rr(1, 4) * en), bobs = []; let t = 0; for (let i = 0; i < n; i++) { const d = rr(0.2, 0.3) * (1 - 0.25 * Math.sin(PI * i / n)); bobs.push({t, d, a: (0.55 + 0.45 * Math.sin(PI * (i + 0.6) / n)) * rr(0.75, 1.15)}); t += d; } return {dur: t + 0.12, bobs, e: en, i: 0}; },
       run(a, p, o) { const t = p * a.dur; while (a.i < a.bobs.length - 1 && t > a.bobs[a.i].t + a.bobs[a.i].d) a.i++; const b = a.bobs[a.i], ph = clamp((t - b.t) / b.d, 0, 1), w = Math.sin(2 * PI * ph) * b.a, c2 = (Math.cos(2 * PI * ph) - 1) * -0.5 * b.a, E = a.e;
         o.hy += w * (4 + 5.5 * E); o.hz += c2 * (1.6 + 2 * E); o.hpitch += w * (7 + 7 * E); o.bpitch += w * 3.2 * E; o.by += Math.min(0, w) * 1.6 * E; o.tpitch -= w * 7 * E; o.sleek += 0.3; o.crest = 1; o.fore = 1; } },
@@ -728,7 +730,7 @@ const makeBird = () => {
     const q = calm * L;                                          // the body holds a posture and corrects it now and then, with only a trace of drift between
     const o = {perch: c.perch.t, byaw: baseYaw + post.byaw + 1.3 * noise(T * 0.31, 1) * q, bpitch: post.bpitch + (G && G.lean || 0) + 0.7 * noise(T * 0.4, 2) * q, broll: post.broll + 0.6 * noise(T * 0.27, 3) * q, by: post.by + 0.25 * breath,
       hyaw: 0.3 * noise(T * 1.5, 5) * calm, hpitch: 0.3 * noise(T * 1.2, 6) * calm - 0.4 * breath, hroll: 0.3 * noise(T * 0.8, 7) * calm, hx: 0, hy: 0.3 * breath + gaze.ext + post.hy, hz: 0, jaw: 0, lid: 0, lidAdd: 0, fluffAdd: 0, sleek: 0, ruffle: 0, throat: 0,
-      tpitch: 1.6 * breath + 1.2 * noise(T * 0.6, 8) * calm, tyaw: 1.6 * noise(T * 0.45, 9) * q, tfan: 0, wingR: 0, wingL: 0, spR: 0, spL: 0, hold: 0, hyawL: 0, hpitchL: 0, hrollL: 0, hyawW: null, bx: 0, crest: MD.crest || 0, fore: T < foreUntil ? 1 : 0, leg: -1, legK: 0, tap: 0, tapF: 0};
+      tpitch: 1.6 * breath + 1.2 * noise(T * 0.6, 8) * calm, tyaw: 1.6 * noise(T * 0.45, 9) * q, tfan: 0, wingR: 0, wingL: 0, spR: 0, spL: 0, hold: 0, hyawL: 0, hpitchL: 0, hrollL: 0, hyawW: null, bx: 0, crest: MD.crest || 0, fore: T < foreUntil ? 1 : 0, leg: -1, legK: 0, tap: 0, tapF: 0, whip: 0};
     o.hy += MD.ext * (T < stillUntil ? 0.3 : 1); o.lidAdd = MD.lid || 0; o.fluffAdd = MD.fl;
     if (micro) { const p = (T - micro.t0) / micro.dur; if (p >= 1 || act || asleep) micro = null; else { const e = envl(p, 0.25, 0.3); if (micro.k === 'beak') o.jaw = 0.15 * e * (0.5 + 0.5 * Math.sin(T * 2 * PI * micro.hz)); else { o.tfan = 0.5 * e; o.tpitch += 4 * e; } } }
     FAST.byaw = FAST.broll = FAST.hyaw = FAST.hroll = FAST.tyaw = FAST.bx = 0; FLY.x = FLY.y = FLY.flap = 0;
@@ -754,6 +756,7 @@ const makeBird = () => {
     o.bx += 1.7 * shift; o.broll -= 1.6 * clamp(shift, -1.6, 1.6);
     const set = {perch: o.perch, bx: o.bx, crest: o.crest, fore: o.fore, byaw: o.byaw, bpitch: o.bpitch, broll: o.broll + branchAngle * 0.12, by: o.by, hyaw, hpitch, hroll, hx: o.hx, hy: o.hy, hz: o.hz, jaw: o.jaw, lid, fluff, ruffle: o.ruffle, throat: o.throat,
       tpitch: o.tpitch - 0.5 * c.bpitch.x, tyaw: o.tyaw - 0.09 * c.byaw.v - 0.25 * c.perch.v, tfan: o.tfan, wingR: o.wingR, wingL: o.wingL, spR: o.spR, spL: o.spL, dim: asleep ? 1 : 0, angle: branchAngle, zoom: zoomT};
+    { const W = o.whip; c.crest.w = W ? 26 : 4.5; c.crest.z = W ? 0.42 : 1; c.fore.w = W ? 26 : 7; c.fore.z = W ? 0.42 : 0.8; c.hpitch.w = W ? 34 : 20; }   // headbanging: a quick head and a crest that flings and wobbles
     const slow = asleep ? 0.33 : 1, n = Math.max(1, Math.ceil(dt / 0.012)), h = dt / n;
     for (const k in c) { const s = c[k], w = s.w * (k === 'dim' || k === 'angle' || k === 'lid' ? 1 : slow); s.t = set[k]; for (let i = 0; i < n; i++) { s.v += (w * w * (s.t - s.x) - 2 * s.z * w * s.v) * h; s.x += s.v * h; } }
     if (!overlay) { SCENE.a += clamp(SCENE.t - SCENE.a, -dt / 1.5, dt / 1.6); if (SCENE.px > 0 && SCENE.img && SCENE.img.complete) { SCENE.px = Math.max(0, SCENE.px - dt / 1.6); if (!SCENE.px) SCENE.pimg = null; } }
