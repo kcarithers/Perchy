@@ -3403,7 +3403,7 @@ function radioBang(r) {
     const el = r.el, tp = TEMPO[(el.getAttribute('src') || '').replace(/^.*?(songs\/)/, '$1')];
     if (!awake || song || staging || !tp || !tp.hot || !tp.hot.length || el.paused || Date.now() < (r.busy || 0)) return;
     const now = el.currentTime, seg = tp.hot.find(s => now >= s[0] - 0.5 && now < s[1] - 6); if (!seg) return;
-    const beat = 60 / tp.bpm, per = beat * (tp.bpm > 96 ? 2 : 1), n = Math.max(8, Math.round(Math.min(seg[1] - now - 1, rand(10, 18)) / per));   // the same pace as the grooving and its toe tap
+    const beat = 60 / tp.bpm, per = beat, n = Math.max(8, Math.round(Math.min(seg[1] - now - 1, rand(10, 18)) / per));   // a bang on every beat: 1, 2, 3, 4
     const k = Math.ceil((now - tp.off) / per + 0.05), wait = (tp.off + k * per - now) * 1000, secs = n * per * 1000;
     r.busy = Date.now() + wait + secs + rand(4, 10) * 1000;
     setTimeout(() => { if (radio !== r || el.paused) return; FL.forEach((b, i) => setTimeout(() => b.startAct('headbang', performance.now(), {per, n}), i * 40));
