@@ -1550,10 +1550,10 @@ function radioBang(r) {
     const el = r.el, tp = TEMPO[(el.getAttribute('src') || '').replace(/^.*?(songs\/)/, '$1')];
     if (!awake || song || staging || !tp || !tp.hot || !tp.hot.length || el.paused || Date.now() < (r.busy || 0)) return;
     const now = el.currentTime, seg = tp.hot.find(s => now >= s[0] - 0.5 && now < s[1] - 6); if (!seg) return;
-    const beat = 60 / tp.bpm, per = beat * (tp.bpm > 130 ? 2 : 1), n = Math.max(8, Math.round(Math.min(seg[1] - now - 1, rand(10, 18)) / per));
+    const beat = 60 / tp.bpm, per = beat * (tp.bpm > 96 ? 2 : 1), n = Math.max(8, Math.round(Math.min(seg[1] - now - 1, rand(10, 18)) / per));   // the same pace as the grooving and its toe tap
     const k = Math.ceil((now - tp.off) / per + 0.05), wait = (tp.off + k * per - now) * 1000, secs = n * per * 1000;
     r.busy = Date.now() + wait + secs + rand(4, 10) * 1000;
-    setTimeout(() => { if (radio !== r || el.paused) return; FL.forEach((b, i) => setTimeout(() => b.startAct('headbang', performance.now(), {per, n, fast: tp.bpm > 96}), i * 40));
+    setTimeout(() => { if (radio !== r || el.paused) return; FL.forEach((b, i) => setTimeout(() => b.startAct('headbang', performance.now(), {per, n}), i * 40));
       setCap('Headbanging'); setTimeout(() => { if (awake && radio === r) setCap(restCap()); }, secs + 300); }, Math.max(0, wait));
   }, 1000);
 }
