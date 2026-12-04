@@ -1386,7 +1386,7 @@ const makeBird = () => {
   function drawToes(over) {                                         // the front pair of toes on each foot lie side by side over the top of the branch (the back pair is hidden behind it)
     const s = spec.size * sc, an = ch.angle.x * RAD;
     for (let i = 0; i < 2; i++) {
-      if (over) { g.globalAlpha = 1 - sstep(0.1, 0.5, feet[i].tk); if (g.globalAlpha < 0.02) continue; }
+      if (over) { const al = 1 - sstep(0.1, 0.5, feet[i].tk); if (al < 0.02) continue; g.globalAlpha = al; }   // a foot drawn up into the belly is skipped without leaving the see-through setting behind (it used to hide the branch on the next frame)
       const F = footPt(i), f = feet[i], sd = i ? 1 : -1, sq = 0.09 * Math.sin(PI * f.grip), fx = k => 0.34 * Math.sin(PI * clamp(f.flex * 1.5 - k * 0.5, 0, 1)), curl = 1 - 0.5 * f.lift - 0.9 * f.tap + sq - fx(0), curl2 = 1 - 0.5 * f.lift - 0.9 * f.tap + sq - fx(1), tks = 1 - 0.45 * ease(f.tk);
       { const fp = pz1(F[2] || 0); g.setTransform(Math.cos(an) * s * tks * fp, -Math.sin(an) * s * tks * fp, Math.sin(an) * s * tks * fp, Math.cos(an) * s * tks * fp, SX(F[0], F[2] || 0), SY(F[1], F[2] || 0)); }
       const open = 0.16 * (1 - Math.min(curl, curl2)) + 0.3 * f.lift;                       // the toes part a little as the foot opens
@@ -1397,7 +1397,7 @@ const makeBird = () => {
   }
   function draw() {
     const an = ch.angle.x * RAD, dpx = SHARED.dip * sc, cyB = cy + dpx; cy += dpx * (1 - clamp(FLY.y / 10, 0, 1));   // a perched bird rides the branch as it gives
-    g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     if (overlay) g.clearRect(0, 0, cw, ch_); else { const bs = Math.max(cw, ch_) * (1.15 + 0.07 * zoomK); g.drawImage(bgC, (cw - bs) / 2, (ch_ - bs) / 2 + 0.02 * zoomK * ch_, bs, bs);   // the far background hardly changes as the camera comes nearer
       if (RAIN.on || RAIN.a > 0) rainDraw();
       if (SCENE.a > 0.004) {                                   // cover the stage, keeping the skyline and lights in view when the stage is wider than the picture
