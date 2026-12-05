@@ -1213,7 +1213,7 @@ const makeBird = () => {
     RAIN.G = {x: x0, y: y0, w: ww, h: wh, u};
     // the view outside, soft and far away: a grey sky, trees, a house with a lit window, a street lamp, wet ground
     const ow = Math.round(ww / 2), oh = Math.round(wh / 2), o0 = mk(ow, oh), q = ow / 200, r = rng(11); let c = o0.getContext('2d');
-    let gr = c.createLinearGradient(0, 0, 0, oh); gr.addColorStop(0, '#dde4e6'); gr.addColorStop(0.45, '#bcc7c9'); gr.addColorStop(0.72, '#93a19b'); gr.addColorStop(1, '#62726a'); c.fillStyle = gr; c.fillRect(0, 0, ow, oh);
+    let gr = c.createLinearGradient(0, 0, 0, oh); gr.addColorStop(0, '#dde4e6'); gr.addColorStop(0.45, '#bcc7c9'); gr.addColorStop(0.72, '#93a19b'); gr.addColorStop(1, '#62726a'); c.fillStyle = gr; c.fillRect(0, 0, ow, oh); const hck = () => RAIN.wx === 'clear' ? cloudLayers(oh, 0, oh * 0.42, 25, 0.55, [255, 255, 255], [170, 186, 206]) : cloudLayers(oh, 0, oh * 0.48, 27, 0.4, [226, 230, 234], [128, 138, 150]); drawClouds(c, hck(), ow);
     for (let i = 0; i < 22; i++) blob(c, r() * ow, r() * oh * 0.5, (30 + r() * 60) * q, r() < 0.5 ? '226,232,234,.16' : '120,132,138,.14');
     for (let i = 0; i < 17; i++) { const x = (i / 16 + (r() - 0.5) * 0.05) * ow, y = (0.55 + (r() - 0.5) * 0.07) * oh, a = (15 + r() * 14) * q, b = (16 + r() * 22) * q; soft(c, 'rgba(112,132,124,.8)', 9 * q, k => k.ellipse(x, y, a, b, 0, 0, 7)); }
     soft(c, 'rgba(92,96,104,.95)', 5 * q, k => k.rect(0.57 * ow, 0.5 * oh, 0.33 * ow, 0.3 * oh));
@@ -1226,7 +1226,7 @@ const makeBird = () => {
     RAIN.out = o0;
     if (RAIN.view && RAIN.view !== 'street') {                // other views out of the window: soft and far away like the street
       const V = RAIN.view, wxS = RAIN.wx === 'snow', clr = RAIN.wx === 'clear', sky = clr ? ['#b8d4ea', '#d8e6ee'] : wxS ? ['#e4e8ec', '#cfd6dc'] : ['#d6dee2', '#b8c4c8'];
-      gr = c.createLinearGradient(0, 0, 0, oh); gr.addColorStop(0, sky[0]); gr.addColorStop(0.6, sky[1]); gr.addColorStop(1, sky[1]); c.fillStyle = gr; c.fillRect(0, 0, ow, oh);
+      gr = c.createLinearGradient(0, 0, 0, oh); gr.addColorStop(0, sky[0]); gr.addColorStop(0.6, sky[1]); gr.addColorStop(1, sky[1]); c.fillStyle = gr; c.fillRect(0, 0, ow, oh); drawClouds(c, hck(), ow);
       for (let i = 0; i < 14; i++) blob(c, r() * ow, r() * oh * 0.45, (30 + r() * 60) * q, clr ? '255,255,255,.35' : '226,232,234,.18');
       const peaks = (y0, amp, n, col, cap, seed) => { const rq = rng(seed), pts = []; for (let i = 0; i <= n; i++) pts.push([ow * i / n + (rq() - 0.5) * ow / n * 0.5, y0 - (i % 2 ? amp * (0.6 + rq() * 0.4) : amp * rq() * 0.2)]);
         soft(c, col, 3 * q, k => { k.moveTo(-5, oh); for (const p of pts) k.lineTo(p[0], p[1]); k.lineTo(ow + 5, oh); k.closePath(); });
@@ -1262,7 +1262,7 @@ const makeBird = () => {
     gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, css(mixc(wb, [255, 250, 240], 0.1))); gr.addColorStop(0.55, css(wb)); gr.addColorStop(1, css(mixc(wb, [30, 24, 30], 0.32))); c.fillStyle = gr; c.fillRect(0, 0, W, H);
     for (let i = 0; i < 30; i++) { const col = mixc(wb, rr() < 0.5 ? [255, 246, 228] : [40, 32, 36], 0.4).map(Math.round).join(','); blob(c, rr() * W, rr() * H, (0.1 + rr() * 0.24) * Math.max(W, H), col + ',.1'); }
     gr = c.createRadialGradient(W / 2, y0 + wh * 0.5, ww * 0.45, W / 2, y0 + wh * 0.5, Math.max(W, H) * 0.95); gr.addColorStop(0, 'rgba(24,18,24,0)'); gr.addColorStop(1, 'rgba(24,18,24,.5)'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
-    { const fy = H * 0.9; c.fillStyle = vlin(c, 0, fy, 0, H, [[0, '#5a3e2c'], [1, '#3a2618']]); c.fillRect(0, fy, W, H - fy); c.fillStyle = vlin(c, 0, fy - 16 * u, 0, fy, [[0, css(mixc(wb, [255, 255, 255], 0.3))], [1, css(mixc(wb, [40, 30, 30], 0.2))]]); c.fillRect(0, fy - 16 * u, W, 16 * u); for (let x = rr() * 40 * u; x < W; x += 70 * u) { c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(x, fy, 1.2 * u, H - fy); } }
+    { const fy = H * 0.9; c.fillStyle = vlin(c, 0, fy, 0, H, [[0, '#5a3e2c'], [1, '#3a2618']]); c.fillRect(0, fy, W, H - fy); persp(c, grainTex(7), fy, H, W, 0.9, null, 1.3); c.fillStyle = vlin(c, 0, fy - 16 * u, 0, fy, [[0, css(mixc(wb, [255, 255, 255], 0.3))], [1, css(mixc(wb, [40, 30, 30], 0.2))]]); c.fillRect(0, fy - 16 * u, W, 16 * u); for (let x = rr() * 40 * u; x < W; x += 70 * u) { c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(x, fy, 1.2 * u, H - fy); } }
     const lamp = () => { const L = Math.max(W, H), gl = c.createRadialGradient(W * 1.02, H * 0.6, 0, W * 1.02, H * 0.6, L * 0.62); gl.addColorStop(0, 'rgba(255,186,104,.46)'); gl.addColorStop(0.5, 'rgba(255,186,104,.16)'); gl.addColorStop(1, 'rgba(255,186,104,0)'); c.fillStyle = gl; c.fillRect(0, 0, W, H); }; lamp();   // a lamp somewhere to the right warms the room
     const X = x0 - ft, Y = y0 - ft, FW = ww + 2 * ft, FH = wh + 2 * ft, pw = (ww - bar) / 2, ph = (wh - bar) / 2, panes = [[x0, y0], [x0 + pw + bar, y0], [x0, y0 + ph + bar], [x0 + pw + bar, y0 + ph + bar]];
     c.save(); c.shadowColor = 'rgba(20,14,18,.5)'; c.shadowBlur = 16 * u * rm.width / W; c.shadowOffsetY = 5 * u * rm.width / W; gr = c.createLinearGradient(X, Y, X + FW, Y + FH); gr.addColorStop(0, '#bdb7ad'); gr.addColorStop(1, '#a39c93'); c.fillStyle = gr; c.fillRect(X, Y, FW, FH); c.restore();   // seen from inside, the frame is in shade against the daylight
@@ -1368,6 +1368,38 @@ const makeBird = () => {
   const vlin = (c, x0, y0, x1, y1, st) => { const gr = c.createLinearGradient(x0, y0, x1, y1); for (const s of st) gr.addColorStop(s[0], s[1]); return gr; };
   const VDOT = {};
   function vdot(col) { if (VDOT[col]) return VDOT[col]; const s = vmk(32, 32), c = s.getContext('2d'), gr = c.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(' + col + ',1)'); gr.addColorStop(0.35, 'rgba(' + col + ',.75)'); gr.addColorStop(1, 'rgba(' + col + ',0)'); c.fillStyle = gr; c.fillRect(0, 0, 32, 32); return (VDOT[col] = s); }
+  // ---- fractal noise: the endlessly varied pattern found in clouds, rock, sand and water, used in place of smooth fills ----
+  function vnoise(seed) { const P = new Float32Array(4096), r = rng(seed); for (let i = 0; i < 4096; i++) P[i] = r();
+    return (x, y, px) => { let xi = Math.floor(x); const yi = Math.floor(y), xf = x - xi, yf = y - yi, sx = xf * xf * (3 - 2 * xf), sy = yf * yf * (3 - 2 * yf); let x2 = xi + 1; if (px) { xi = ((xi % px) + px) % px; x2 = (xi + 1) % px; }
+      const h = (a, b) => P[((a * 73856093) ^ (b * 19349663)) & 4095], a = h(xi, yi), b = h(x2, yi), c = h(xi, yi + 1), d = h(x2, yi + 1); return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy; }; }
+  const NIMG = {};
+  function noiseImg(w, h, o, key) {                          // o: cx, cy (cells across and down), oct, seed, wrap (tiles left to right), map(v, x, y) -> [r, g, b, a]
+    if (key && NIMG[key]) return NIMG[key];
+    const s = vmk(w, h), c = s.getContext('2d'), d = c.createImageData(s.width, s.height), n = vnoise(o.seed || 1), oct = o.oct || 5, D = d.data;
+    for (let y = 0; y < s.height; y++) for (let x = 0; x < s.width; x++) { let v = 0, a = 0.5, f = 1, tot = 0;
+      for (let k = 0; k < oct; k++, a *= 0.5, f *= 2) { v += a * n(x / s.width * o.cx * f, y / s.height * o.cy * f + k * 17, o.wrap ? o.cx * f : 0); tot += a; }
+      const m = o.map(v / tot, x / s.width, y / s.height), i = (y * s.width + x) * 4; D[i] = m[0]; D[i + 1] = m[1]; D[i + 2] = m[2]; D[i + 3] = m[3]; }
+    c.putImageData(d, 0, 0); if (key) NIMG[key] = s; return s;
+  }
+  // a band of cloud that tiles left to right: bright tops, greyer undersides, thinning at the edges of the band
+  function cloudStrip(seed, cover, lit, shade, flat) {
+    return noiseImg(640, flat ? 110 : 200, {cx: flat ? 7 : 5, cy: flat ? 1.2 : 1.8, oct: 6, seed, wrap: 1, map(v, x, t) { const edge = Math.sin(Math.PI * t), a = sstep(cover, cover + 0.2, v) * edge * edge, k = clamp((v - cover) * 3 + (0.55 - t) * 0.8, 0, 1);
+      return [lit[0] * k + shade[0] * (1 - k), lit[1] * k + shade[1] * (1 - k), lit[2] * k + shade[2] * (1 - k), 255 * a]; }}, 'cl' + seed + cover + lit + shade + (flat ? 1 : 0));
+  }
+  // cloud layers for a sky between top and bottom: a big near layer high up and a flatter far one near the horizon (perspective)
+  function cloudLayers(H, top, bot, seed, cover, lit, shade) { return [{img: cloudStrip(seed, cover, lit, shade, 0), y: top, h: (bot - top) * 0.62, x: (seed % 7) / 7, v: 0.0035, a: 0.95},
+    {img: cloudStrip(seed + 5, cover + 0.04, lit, shade, 1), y: top + (bot - top) * 0.55, h: (bot - top) * 0.42, x: (seed % 3) / 3, v: 0.002, a: 0.8}]; }
+  function drawClouds(c, ck, W, scroll) { const a0 = c.globalAlpha; for (const k of ck) { const w = Math.max(W, k.img.width / k.img.height * k.h * 0.9), x0 = -((k.x + (scroll ? k.ofs || 0 : 0)) % 1) * w; c.globalAlpha = a0 * k.a; for (let x = x0; x < W; x += w) c.drawImage(k.img, x, k.y, w + 1, k.h); } c.globalAlpha = a0; }
+  // lay a texture over a flat ground or water, squeezed towards the horizon the way the real thing is
+  function persp(c, img, y0, y1, W, a, op, pw) { c.save(); c.globalAlpha = a; if (op) c.globalCompositeOperation = op; const N = 30, ih = img.height;
+    for (let i = 0; i < N; i++) { const t0 = Math.pow(i / N, pw || 2), t1 = Math.pow((i + 1) / N, pw || 2); c.drawImage(img, 0, ih * i / N, img.width, ih / N, 0, y0 + (y1 - y0) * t0, W, (y1 - y0) * (t1 - t0) + 1); } c.restore(); }
+  const waterTex = (seed, lt, dk) => noiseImg(320, 240, {cx: 3, cy: 40, oct: 4, seed, map(v) { return v > 0.55 ? [lt[0], lt[1], lt[2], Math.min(255, (v - 0.55) * 900)] : v < 0.44 ? [dk[0], dk[1], dk[2], Math.min(200, (0.44 - v) * 700)] : [0, 0, 0, 0]; }}, 'wa' + seed + lt + dk);
+  const rippleTex = (seed) => noiseImg(320, 240, {cx: 6, cy: 14, oct: 4, seed, map(v, x, t) { const s = Math.sin((t * 70 + v * 9) * Math.PI); return s > 0.55 ? [255, 236, 204, (s - 0.55) * 160] : s < -0.4 ? [110, 56, 30, (-s - 0.4) * 110] : [0, 0, 0, 0]; }}, 'rp' + seed);
+  const speckle = (seed, col, a) => noiseImg(256, 256, {cx: 40, cy: 40, oct: 2, seed, map(v) { return v > 0.62 ? [col[0], col[1], col[2], (v - 0.62) * a] : v < 0.38 ? [col[0] * 0.5, col[1] * 0.5, col[2] * 0.5, (0.38 - v) * a] : [0, 0, 0, 0]; }}, 'sp' + seed + col + a);
+  const rockTex = (seed) => noiseImg(256, 256, {cx: 9, cy: 3, oct: 6, seed, map(v, x, t) { const a = clamp((0.47 - v) * 7, 0, 1); return [78 + v * 60, 86 + v * 60, 102 + v * 60, 225 * a]; }}, 'rk' + seed);
+  const grainTex = (seed) => noiseImg(256, 128, {cx: 1.5, cy: 30, oct: 4, seed, map(v) { const s = Math.sin(v * 16 * Math.PI); return s > 0 ? [40, 20, 8, s * 70] : [255, 224, 176, -s * 30]; }}, 'gr' + seed);
+  const mossTex = (seed) => noiseImg(256, 256, {cx: 8, cy: 8, oct: 5, seed, map(v) { return v > 0.5 ? [150, 180, 90, (v - 0.5) * 300] : [10, 24, 8, (0.5 - v) * 340]; }}, 'ms' + seed);
+  function tiled(c, img, x, y, w, h, s, a, op) { c.save(); c.globalAlpha = a; if (op) c.globalCompositeOperation = op; c.beginPath(); c.rect(x, y, w, h); c.clip(); for (let yy = y; yy < y + h; yy += s) for (let xx = x; xx < x + w; xx += s * img.width / img.height) c.drawImage(img, xx, yy, s * img.width / img.height + 1, s + 1); c.restore(); }
   // what makes a painted picture read as a photograph: uneven surfaces (no flat fills), light that blooms a little, a faint vignette and fine grain
   let NZ = null;
   function noiseTex(n, seed) { const s = vmk(n, n), c = s.getContext('2d'), d = c.createImageData(n, n), r = rng(seed); for (let i = 0; i < n * n; i++) { const v = Math.round(128 + (r() - 0.5) * 255); d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = v; d.data[i * 4 + 3] = 255; } c.putImageData(d, 0, 0); return s; }
@@ -1425,7 +1457,7 @@ const makeBird = () => {
           
           c.fillStyle = vlin(c, 0, H * 0.66, 0, H * 0.9, [[0, '#2b1d17'], [1, '#22160f']]); c.fillRect(0, H * 0.66, W, H * 0.24);
           c.fillStyle = 'rgba(210,160,110,.22)'; c.fillRect(0, H * 0.66, W, 3 * u); for (let x = 12 * u; x < W; x += 70 * u) { c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = 2 * u; c.strokeRect(x, H * 0.68, 56 * u, H * 0.19); }
-          c.fillStyle = vlin(c, 0, H * 0.9, 0, H, [[0, '#4a2e1c'], [1, '#2a180e']]); c.fillRect(0, H * 0.9, W, H * 0.1);
+          c.fillStyle = vlin(c, 0, H * 0.9, 0, H, [[0, '#4a2e1c'], [1, '#2a180e']]); c.fillRect(0, H * 0.9, W, H * 0.1); persp(c, grainTex(3), H * 0.9, H, W, 0.9, null, 1.3);
           for (let x = -r() * 60 * u; x < W; x += 60 * u) { c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(x, H * 0.9, 1.5 * u, H * 0.1); }
           // a picture over the mantel, dim in the firelight
           const px = W * 0.06, py = H * 0.1; c.fillStyle = '#6a4f2a'; c.fillRect(px - 8 * u, py - 8 * u, 140 * u, 106 * u);
@@ -1481,10 +1513,10 @@ const makeBird = () => {
         const L = {}, r = rng(31);
         L.back = vsoft(W, H, 2.6 * u, c => {
           c.fillStyle = vlin(c, 0, 0, 0, H, [[0, '#7d9cc2'], [0.38, '#b4c7dc'], [0.6, '#e2e9f1'], [1, '#eef2f6']]); c.fillRect(0, 0, W, H);
-          vblob(c, W * 0.75, H * 0.18, Math.max(W, H) * 0.35, '255,250,236', 0.35);
+          vblob(c, W * 0.75, H * 0.18, Math.max(W, H) * 0.35, '255,250,236', 0.35); drawClouds(c, cloudLayers(H, H * 0.02, H * 0.3, 21, 0.54, [248, 250, 252], [150, 162, 186]), W);
           const ridge = (y0, amp, n, lit, shade, seed) => { const rq = rng(seed); let pts = []; for (let i = 0; i <= n; i++) pts.push([W * (i / n) + (rq() - 0.5) * W / n * 0.6, y0 - (i % 2 ? amp * (0.55 + rq() * 0.5) : amp * rq() * 0.2)]);
             for (let k = 0, d = amp * 0.22; k < 5; k++, d *= 0.55) { const q = []; for (let i = 0; i < pts.length - 1; i++) { q.push(pts[i]); q.push([(pts[i][0] + pts[i + 1][0]) / 2 + (rq() - 0.5) * d * 0.4, (pts[i][1] + pts[i + 1][1]) / 2 + (rq() - 0.5) * d]); } q.push(pts[pts.length - 1]); pts = q; }   // jagged ridgelines
-            c.fillStyle = vlin(c, 0, y0 - amp, 0, H * 0.75, [[0, lit[0]], [1, lit[1]]]); c.beginPath(); c.moveTo(-10, H); for (const p of pts) c.lineTo(p[0], p[1]); c.lineTo(W + 10, H); c.fill();
+            c.fillStyle = vlin(c, 0, y0 - amp, 0, H * 0.75, [[0, lit[0]], [1, lit[1]]]); c.beginPath(); c.moveTo(-10, H); for (const p of pts) c.lineTo(p[0], p[1]); c.lineTo(W + 10, H); c.fill(); c.save(); c.clip(); c.drawImage(rockTex(seed), (seed % 3) * -20 * u, y0 - amp * 1.1, W + 60 * u, H * 0.75 - y0 + amp * 1.1); c.restore();
             for (let i = 0; i < pts.length - 1; i++) { const p = pts[i], q = pts[i + 1]; if (q[1] <= p[1]) continue; const dn = (H * 0.72 - p[1]) * (0.5 + rq() * 0.5); c.fillStyle = shade; c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.lineTo(q[0] + dn * 0.45, q[1] + dn); c.lineTo(p[0] + dn * 0.3, p[1] + dn * 0.8); c.fill(); }
             c.strokeStyle = 'rgba(70,84,104,.22)'; c.lineWidth = 1.5 * u; for (let i = 0; i < pts.length; i += 3) { const p = pts[i]; if (rq() < 0.5) continue; c.beginPath(); c.moveTo(p[0], p[1] + 4 * u); c.lineTo(p[0] + (rq() - 0.5) * 10 * u, p[1] + (16 + rq() * 30) * u); c.stroke(); } };
           ridge(H * 0.4, H * 0.17, 7, ['#f4f7fb', '#cfdbe8'], 'rgba(120,142,176,.32)', 3);
@@ -1494,7 +1526,7 @@ const makeBird = () => {
           for (let row = 0; row < 3; row++) for (let x = -10 * u; x < W + 10 * u; x += (7 + r() * 9) * u) { const s = (14 + r() * 16 + row * 10) * u, y = H * (0.66 + row * 0.035) + r() * 10 * u, col = row === 2 ? '#24383a' : row ? '#33494c' : '#4d6366';
             c.fillStyle = col; c.beginPath(); c.moveTo(x, y - s * 2.2); c.lineTo(x + s * 0.55, y); c.lineTo(x - s * 0.55, y); c.fill(); c.fillStyle = 'rgba(240,245,250,.75)'; c.beginPath(); c.moveTo(x, y - s * 2.2); c.lineTo(x + s * 0.2, y - s * 1.6); c.lineTo(x - s * 0.18, y - s * 1.55); c.fill(); }
           c.fillStyle = vlin(c, 0, H * 0.76, 0, H, [[0, '#e8eef5'], [1, '#c6d2e0']]); c.beginPath(); c.moveTo(0, H * 0.78); c.quadraticCurveTo(W * 0.3, H * 0.74, W * 0.6, H * 0.79); c.quadraticCurveTo(W * 0.85, H * 0.83, W, H * 0.77); c.lineTo(W, H); c.lineTo(0, H); c.fill();
-          for (let i = 0; i < 8; i++) vblob(c, r() * W, H * (0.82 + r() * 0.15), (40 + r() * 70) * u, '150,170,200', 0.18);
+          for (let i = 0; i < 8; i++) vblob(c, r() * W, H * (0.82 + r() * 0.15), (40 + r() * 70) * u, '150,170,200', 0.18); persp(c, noiseImg(256, 256, {cx: 5, cy: 9, oct: 5, seed: 4, map(v) { return v > 0.5 ? [255, 255, 255, (v - 0.5) * 400] : [120, 140, 176, (0.5 - v) * 300]; }}, 'sdrift'), H * 0.76, H, W, 0.6, null, 1.4);
         }, null, {tex: 0.08, grain: 0.02});
         L.f = []; const R = Math.random; for (let i = 0; i < 300; i++) L.f.push({x: R(), y: R(), z: R(), ph: R() * 9});
         L.d = []; for (let i = 0; i < 4; i++) L.d.push({x: R(), y: 0.5 + R() * 0.3, s: 0.3 + R() * 0.3});
@@ -1519,7 +1551,7 @@ const makeBird = () => {
           const tr = []; for (let i = 0; i < 11; i++) tr.push({x: r() * W, d: r()}); tr.sort((a, b) => a.d - b.d);
           for (const t of tr) { const w = (8 + 34 * t.d * t.d) * u, col = mixc([150, 160, 140], [56, 44, 34], t.d); trunk(c, t.x, w, 0, H * (0.8 + t.d * 0.15), col, r);
             for (let k = 0; k < 4; k++) leafCluster(c, t.x + (r() - 0.5) * w * 2, r() * H * 0.4, (20 + r() * 34) * u * (0.5 + t.d), mixc([60, 100, 44], [150, 160, 140], 1 - t.d), r); }
-          c.fillStyle = vlin(c, 0, H * 0.78, 0, H, [[0, '#5a7a3e'], [1, '#2e4022']]); c.fillRect(0, H * 0.8, W, H * 0.2);
+          c.fillStyle = vlin(c, 0, H * 0.78, 0, H, [[0, '#5a7a3e'], [1, '#2e4022']]); c.fillRect(0, H * 0.8, W, H * 0.2); persp(c, mossTex(2), H * 0.8, H, W, 0.7, null, 1.4);
           for (let i = 0; i < 26; i++) { const x = r() * W, y = H * (0.82 + r() * 0.2), s = (24 + r() * 40) * u; c.strokeStyle = r() < 0.5 ? 'rgba(70,110,50,.85)' : 'rgba(46,80,36,.9)'; c.lineWidth = 3 * u;
             for (let k = 0; k < 7; k++) { const a = -Math.PI / 2 + (k - 3) * 0.32 + (r() - 0.5) * 0.2; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + Math.cos(a) * s * 0.6, y + Math.sin(a) * s * 0.6 - 6 * u, x + Math.cos(a) * s, y + Math.sin(a) * s * 0.7 + 8 * u); c.stroke(); } }
           for (let i = 0; i < 10; i++) vblob(c, r() * W, H * (0.82 + r() * 0.1), (16 + r() * 30) * u, '230,240,170', 0.3);
@@ -1550,13 +1582,13 @@ const makeBird = () => {
         L.back = vsoft(W, H, 1.4 * u, c => {
           c.fillStyle = vlin(c, 0, 0, 0, hz, [[0, '#26386a'], [0.4, '#6a6896'], [0.75, '#e2906a'], [1, '#f8cc8c']]); c.fillRect(0, 0, W, H);
           vblob(c, W * 0.26, hz - 30 * u, Math.max(W, H) * 0.5, '255,190,120', 0.5); vblob(c, W * 0.26, hz - 30 * u, 60 * u, '255,236,190', 0.9);
-          c.fillStyle = '#fff0cc'; c.beginPath(); c.arc(W * 0.26, hz - 30 * u, 16 * u, 0, 7); c.fill();
+          c.fillStyle = '#fff0cc'; c.beginPath(); c.arc(W * 0.26, hz - 30 * u, 16 * u, 0, 7); c.fill(); drawClouds(c, cloudLayers(H, H * 0.05, hz - 60 * u, 9, 0.56, [255, 196, 168], [104, 74, 116]), W);
           for (let i = 0; i < 4; i++) { c.fillStyle = 'rgba(250,200,170,.25)'; c.fillRect(0, hz * (0.55 + i * 0.08), W, 3 * u); }
           c.fillStyle = '#9a6462'; c.beginPath(); c.moveTo(0, hz); for (const [x0, w, h] of [[0.02, 0.18, 40], [0.5, 0.14, 58], [0.66, 0.08, 34], [0.86, 0.2, 48]]) { c.lineTo(W * x0, hz); c.lineTo(W * x0 + 14 * u, hz - h * u * 0.55); c.lineTo(W * x0 + 20 * u, hz - h * u); c.lineTo(W * (x0 + w) - 24 * u, hz - h * u); c.lineTo(W * (x0 + w) - 16 * u, hz - h * u * 0.6); c.lineTo(W * (x0 + w), hz); } c.lineTo(W, hz); c.lineTo(W, hz + 4 * u); c.lineTo(0, hz + 4 * u); c.fill();
           c.fillStyle = 'rgba(248,200,150,.35)'; c.fillRect(0, hz - 40 * u, W, 44 * u);
           const dune = (y, amp, ph, lit, shade) => { c.fillStyle = vlin(c, 0, y - amp, 0, H, [[0, lit], [1, shade]]); c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W; x += 6 * u) c.lineTo(x, y - amp * (0.5 + 0.5 * Math.sin(x / W * 5 + ph)) * (0.6 + 0.4 * Math.sin(x / W * 2.3 + ph * 2))); c.lineTo(W, H); c.fill();
             c.strokeStyle = 'rgba(255,230,190,.5)'; c.lineWidth = 2 * u; c.beginPath(); for (let x = 0; x <= W; x += 6 * u) { const yy = y - amp * (0.5 + 0.5 * Math.sin(x / W * 5 + ph)) * (0.6 + 0.4 * Math.sin(x / W * 2.3 + ph * 2)); x ? c.lineTo(x, yy) : c.moveTo(x, yy); } c.stroke(); };
-          dune(hz + 18 * u, 16 * u, 1, '#e0a070', '#b8744c'); dune(hz + 70 * u, 30 * u, 3, '#d89460', '#a6603c'); dune(H * 0.94, 50 * u, 5, '#c98250', '#8a4a2c');
+          dune(hz + 18 * u, 16 * u, 1, '#e0a070', '#b8744c'); dune(hz + 70 * u, 30 * u, 3, '#d89460', '#a6603c'); dune(H * 0.94, 50 * u, 5, '#c98250', '#8a4a2c'); persp(c, rippleTex(4), hz + 6 * u, H, W, 0.45, null, 1.7); tiled(c, speckle(5, [255, 214, 170], 380), 0, hz, W, H - hz, 50 * u, 0.6);
           const cactus = (x, y, s) => { c.fillStyle = '#3c4430'; c.lineCap = 'round'; c.strokeStyle = '#3c4430'; c.lineWidth = 14 * s * u; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 110 * s * u); c.stroke(); c.lineWidth = 9 * s * u;
             c.beginPath(); c.moveTo(x, y - 46 * s * u); c.lineTo(x - 26 * s * u, y - 46 * s * u); c.lineTo(x - 26 * s * u, y - 82 * s * u); c.stroke(); c.beginPath(); c.moveTo(x, y - 60 * s * u); c.lineTo(x + 24 * s * u, y - 60 * s * u); c.lineTo(x + 24 * s * u, y - 92 * s * u); c.stroke();
             c.strokeStyle = 'rgba(255,170,110,.35)'; c.lineWidth = 3 * s * u; c.beginPath(); c.moveTo(x - 4 * s * u, y); c.lineTo(x - 4 * s * u, y - 108 * s * u); c.stroke(); };
@@ -1634,7 +1666,7 @@ const makeBird = () => {
         L.back = vsoft(W, H, 2.2 * u, c => {
           for (let y = 0; y < H; y += 22 * u) { const n = Math.round(r() * 22); c.fillStyle = 'rgb(' + (120 + n) + ',' + (82 + n) + ',' + (52 + n * 0.6) + ')'; c.fillRect(0, y, W, 22 * u); c.fillStyle = 'rgba(40,24,14,.5)'; c.fillRect(0, y + 20.5 * u, W, 1.5 * u);
             for (let x = r() * 200 * u; x < W; x += (120 + r() * 160) * u) { c.fillStyle = 'rgba(40,24,14,.45)'; c.fillRect(x, y, 1.5 * u, 22 * u); } for (let k = 0; k < 3; k++) { c.fillStyle = 'rgba(60,36,20,.12)'; c.fillRect(r() * W, y + r() * 18 * u, (40 + r() * 120) * u, 1 * u); } }
-          const b = L.win; c.fillStyle = vlin(c, 0, b.y, 0, b.y + b.h, [[0, '#cfe6f2'], [0.5, '#a6cf8a'], [1, '#5f8f48']]); c.fillRect(b.x, b.y, b.w, b.h);
+          tiled(c, grainTex(5), 0, 0, W, H, 22 * u, 0.85); const b = L.win; c.fillStyle = vlin(c, 0, b.y, 0, b.y + b.h, [[0, '#cfe6f2'], [0.5, '#a6cf8a'], [1, '#5f8f48']]); c.fillRect(b.x, b.y, b.w, b.h);
           for (let i = 0; i < 30; i++) leafCluster(c, b.x + r() * b.w, b.y + r() * b.h, (14 + r() * 26) * u, r() < 0.5 ? [70, 120, 50] : [110, 158, 72], r); L.bk = []; for (let i = 0; i < 10; i++) L.bk.push([b.x + r() * b.w, b.y + r() * b.h * 0.6, (3 + r() * 7) * u, '250,252,230', 0.2 + r() * 0.2]);
           c.strokeStyle = '#5a3a20'; c.lineWidth = 12 * u; c.strokeRect(b.x, b.y, b.w, b.h); c.fillStyle = '#6e4826'; c.fillRect(b.x - 16 * u, b.y + b.h, b.w + 32 * u, 12 * u);
           c.fillStyle = 'rgba(30,18,10,.3)'; c.fillRect(0, H * 0.86, W, H * 0.14);
@@ -1659,12 +1691,12 @@ const makeBird = () => {
     // a bright beach seen from the dunes: the sea rolling in, palms in the breeze, gulls far off, glitter on the water
     beach: {
       build(W, H, u) {
-        const L = {}, r = rng(91), hz = H * 0.46; L.hz = hz;
+        const L = {}, r = rng(91), hz = H * 0.46; L.hz = hz; L.ck = cloudLayers(H, H * 0.03, hz - 6 * u, 3, 0.5, [255, 255, 255], [168, 186, 210]);
         L.back = vsoft(W, H, 1.8 * u, c => {
           c.fillStyle = vlin(c, 0, 0, 0, hz, [[0, '#4a9ad8'], [0.7, '#9ccbe8'], [1, '#d8ecf4']]); c.fillRect(0, 0, W, hz + 2);
-          c.fillStyle = vlin(c, 0, hz, 0, H * 0.7, [[0, '#2c7aa8'], [0.6, '#3aa0b8'], [1, '#6cc6c4']]); c.fillRect(0, hz, W, H * 0.3);
+          c.fillStyle = vlin(c, 0, hz, 0, H * 0.7, [[0, '#2c7aa8'], [0.6, '#3aa0b8'], [1, '#6cc6c4']]); c.fillRect(0, hz, W, H * 0.3); persp(c, waterTex(5, [236, 250, 255], [10, 54, 90]), hz, H * 0.7, W, 0.75);
           c.fillStyle = vlin(c, 0, H * 0.68, 0, H, [[0, '#e8d6ac'], [1, '#d4b884']]); c.beginPath(); c.moveTo(0, H * 0.7); for (let x = 0; x <= W; x += 10 * u) c.lineTo(x, H * 0.69 + Math.sin(x / W * 6) * 6 * u); c.lineTo(W, H); c.lineTo(0, H); c.fill();
-          c.fillStyle = 'rgba(170,140,90,.25)'; c.fillRect(0, H * 0.7, W, 6 * u);
+          c.fillStyle = 'rgba(170,140,90,.25)'; c.fillRect(0, H * 0.7, W, 6 * u); tiled(c, speckle(2, [250, 236, 206], 500), 0, H * 0.69, W, H * 0.31, 60 * u, 0.7); persp(c, rippleTex(6), H * 0.7, H, W, 0.35, null, 1.5);
           for (let i = 0; i < 30; i++) vblob(c, r() * W, H * (0.75 + r() * 0.25), (10 + r() * 30) * u, '180,150,100', 0.25);
           for (let i = 0; i < 10; i++) { const x = r() * W, y = H * (0.86 + r() * 0.12); c.strokeStyle = 'rgba(110,130,70,.8)'; c.lineWidth = 2 * u; for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + (k - 2.5) * 6 * u, y - 16 * u, x + (k - 2.5) * 12 * u, y - 26 * u); c.stroke(); } }
           for (const [x, h] of [[W * 0.06, H * 0.55], [W * 0.95, H * 0.62]]) { c.strokeStyle = '#7a5a3a'; c.lineWidth = 10 * u; c.beginPath(); c.moveTo(x, H); c.quadraticCurveTo(x + (x < W / 2 ? 30 : -30) * u, H - h * 0.5, x + (x < W / 2 ? 20 : -20) * u, H - h); c.stroke(); }
@@ -1681,14 +1713,14 @@ const makeBird = () => {
     // down on the sand at golden hour: waves wash up close and slide back
     shore: {
       build(W, H, u) {
-        const L = {}, r = rng(101), hz = H * 0.42; L.hz = hz;
+        const L = {}, r = rng(101), hz = H * 0.42; L.hz = hz; L.ck = cloudLayers(H, H * 0.03, hz - 6 * u, 11, 0.52, [255, 222, 196], [150, 118, 150]);
         L.back = vsoft(W, H, 1.8 * u, c => {
           c.fillStyle = vlin(c, 0, 0, 0, hz, [[0, '#5a78b0'], [0.55, '#e8a888'], [1, '#f8d8a4']]); c.fillRect(0, 0, W, hz + 2);
           vblob(c, W * 0.7, hz - 10 * u, Math.max(W, H) * 0.4, '255,210,150', 0.55); c.fillStyle = '#fff0c8'; c.beginPath(); c.arc(W * 0.7, hz - 12 * u, 15 * u, 0, 7); c.fill();
-          c.fillStyle = vlin(c, 0, hz, 0, H * 0.62, [[0, '#4a6a90'], [1, '#6a9aa8']]); c.fillRect(0, hz, W, H * 0.22);
+          c.fillStyle = vlin(c, 0, hz, 0, H * 0.62, [[0, '#4a6a90'], [1, '#6a9aa8']]); c.fillRect(0, hz, W, H * 0.22); persp(c, waterTex(7, [255, 222, 180], [30, 40, 70]), hz, H * 0.62, W, 0.8);
           for (let i = 0; i < 30; i++) { c.fillStyle = 'rgba(255,214,160,.4)'; c.fillRect(W * 0.7 + (r() - 0.5) * 80 * u * (1 + i / 15), hz + i * 3 * u, (10 + r() * 30) * u, 1.5 * u); }
           c.fillStyle = vlin(c, 0, H * 0.6, 0, H, [[0, '#b89a78'], [0.3, '#d8b890'], [1, '#e6cca0']]); c.fillRect(0, H * 0.62, W, H * 0.38);
-          for (let i = 0; i < 40; i++) vblob(c, r() * W, H * (0.7 + r() * 0.3), (6 + r() * 20) * u, '160,130,96', 0.25);
+          for (let i = 0; i < 40; i++) vblob(c, r() * W, H * (0.7 + r() * 0.3), (6 + r() * 20) * u, '160,130,96', 0.25); tiled(c, speckle(3, [246, 226, 196], 500), 0, H * 0.62, W, H * 0.38, 60 * u, 0.7); c.fillStyle = vlin(c, 0, H * 0.62, 0, H * 0.72, [[0, 'rgba(255,214,170,.35)'], [1, 'rgba(255,214,170,0)']]); c.fillRect(0, H * 0.62, W, H * 0.1);
           for (let i = 0; i < 7; i++) { const x = r() * W, y = H * (0.82 + r() * 0.14); c.fillStyle = r() < 0.5 ? '#f4e6d6' : '#e8c8b0'; c.beginPath(); c.ellipse(x, y, 5 * u, 3.5 * u, r() * 3, 0, 7); c.fill(); }
         }, null, {tex: 0.08, grain: 0.02});
         const R = Math.random; L.cl = []; for (let i = 0; i < 5; i++) L.cl.push({x: R(), y: 0.05 + R() * 0.22, s: 0.15 + R() * 0.2, warm: 1});
@@ -1706,7 +1738,7 @@ const makeBird = () => {
     // above the forest: the crowns of the trees below, clouds drifting by, a soft breeze
     treetops: {
       build(W, H, u) {
-        const L = {}, r = rng(111);
+        const L = {}, r = rng(111); L.ck = cloudLayers(H, H * 0.02, H * 0.5, 13, 0.48, [255, 255, 255], [164, 182, 208]);
         L.back = vsoft(W, H, 2 * u, c => {
           c.fillStyle = vlin(c, 0, 0, 0, H, [[0, '#3c86c8'], [0.5, '#9cc8e4'], [0.62, '#d4e8ec'], [1, '#a8c8a0']]); c.fillRect(0, 0, W, H);
           for (let i = 0; i < 3; i++) { const y = H * (0.52 + i * 0.05); c.fillStyle = ['rgba(120,150,160,.6)', 'rgba(90,124,110,.75)', 'rgba(70,104,80,.85)'][i]; c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W; x += 8 * u) c.lineTo(x, y - Math.abs(Math.sin(x / W * (4 + i * 2) + i)) * 20 * u); c.lineTo(W, H); c.fill(); }
@@ -1730,11 +1762,11 @@ const makeBird = () => {
       build(W, H, u) {
         const L = {}, r = rng(121), hz = H * 0.5; L.hz = hz;
         L.back = vsoft(W, H, 2 * u, c => {
-          c.fillStyle = vlin(c, 0, 0, 0, hz, [[0, '#7ea8d0'], [0.7, '#d6e2e8'], [1, '#f0e8d8']]); c.fillRect(0, 0, W, hz);
+          c.fillStyle = vlin(c, 0, 0, 0, hz, [[0, '#7ea8d0'], [0.7, '#d6e2e8'], [1, '#f0e8d8']]); c.fillRect(0, 0, W, hz); const ck = cloudLayers(H, H * 0.03, hz - 90 * u, 17, 0.52, [255, 252, 246], [160, 172, 192]); drawClouds(c, ck, W);
           const land = cc => { const rq = rng(7); cc.fillStyle = '#8496a4'; cc.beginPath(); cc.moveTo(0, hz); for (let x = 0; x <= W; x += 8 * u) cc.lineTo(x, hz - 40 * u - Math.abs(Math.sin(x / W * 3 + 1)) * 70 * u); cc.lineTo(W, hz); cc.fill();
             for (let x = 0; x < W; x += (5 + rq() * 7) * u) { const s = (16 + rq() * 26) * u; cc.fillStyle = '#2e4a3e'; cc.beginPath(); cc.moveTo(x, hz - s); cc.lineTo(x + s * 0.25, hz); cc.lineTo(x - s * 0.25, hz); cc.fill(); } };
-          land(c); c.save(); c.translate(0, 2 * hz); c.scale(1, -1); c.globalAlpha = 0.55; c.fillStyle = vlin(c, 0, 0, 0, hz, [[0, '#7ea8d0'], [1, '#c8d6dc']]); c.fillRect(0, 0, W, hz); land(c); c.restore();
-          c.fillStyle = vlin(c, 0, hz, 0, H, [[0, 'rgba(150,176,190,.35)'], [1, 'rgba(60,90,100,.6)']]); c.fillRect(0, hz, W, H - hz);
+          land(c); c.save(); c.translate(0, 2 * hz); c.scale(1, -1); c.globalAlpha = 0.55; c.fillStyle = vlin(c, 0, 0, 0, hz, [[0, '#7ea8d0'], [1, '#c8d6dc']]); c.fillRect(0, 0, W, hz); drawClouds(c, ck, W); land(c); c.restore();
+          c.fillStyle = vlin(c, 0, hz, 0, H, [[0, 'rgba(150,176,190,.35)'], [1, 'rgba(60,90,100,.6)']]); c.fillRect(0, hz, W, H - hz); persp(c, waterTex(8, [240, 248, 252], [30, 50, 60]), hz, H * 0.9, W, 0.55);
           c.fillStyle = vlin(c, 0, H * 0.86, 0, H, [[0, '#4e6a3e'], [1, '#34482a']]); c.beginPath(); c.moveTo(0, H * 0.9); c.quadraticCurveTo(W * 0.5, H * 0.84, W, H * 0.92); c.lineTo(W, H); c.lineTo(0, H); c.fill();
           for (let i = 0; i < 16; i++) { const x = r() * W, y = H * (0.88 + r() * 0.1); c.strokeStyle = 'rgba(80,104,60,.9)'; c.lineWidth = 2 * u; for (let k = 0; k < 5; k++) { c.beginPath(); c.moveTo(x + k * 3 * u, y); c.lineTo(x + k * 3 * u + (k - 2) * 3 * u, y - (20 + r() * 20) * u); c.stroke(); } }
         }, null, {tex: 0.08, grain: 0.02});
@@ -1798,7 +1830,7 @@ const makeBird = () => {
     g.save(); g.globalAlpha = a0; if ('filter' in g) g.filter = 'blur(' + blur.toFixed(1) + 'px)'; g.drawImage(SOFT, 0, 0, W, H); g.restore();
   }
   // shared by the sea scenes: drifting clouds, glitter on the water, waves rolling in, gulls far off, and palms in the breeze
-  function clouds(L, dt, fade, W, H, amt) { const w = vdot('255,255,255'); for (const c of L.cl) { c.x += (0.004 + 0.01 * amt) * dt; if (c.x > 1 + c.s) c.x = -c.s; const cw2 = c.s * W * 1.6, chh = c.s * W * 0.4; g.globalAlpha = fade * 0.55; for (let k = 0; k < 4; k++) g.drawImage(c.warm ? vdot('255,226,200') : w, (c.x + (k - 1.5) * c.s * 0.4) * W - cw2 / 2, c.y * H - chh / 2 - Math.sin(k * 1.7) * chh * 0.3, cw2, chh); } }
+  function clouds(L, dt, fade, W, H, amt) { if (L.ck) { for (const k of L.ck) k.ofs = ((k.ofs || 0) + k.v * (0.4 + amt) * dt) % 1; const a0 = g.globalAlpha; g.save(); g.globalAlpha = fade; const sv = g.globalAlpha; for (const k of L.ck) { const w = Math.max(W, k.img.width / k.img.height * k.h * 0.9), x0 = -((k.x + k.ofs) % 1) * w; g.globalAlpha = sv * k.a; for (let x = x0; x < W; x += w) g.drawImage(k.img, x, k.y, w + 1, k.h); } g.restore(); g.globalAlpha = a0; return; } const w = vdot('255,255,255'); for (const c of L.cl) { c.x += (0.004 + 0.01 * amt) * dt; if (c.x > 1 + c.s) c.x = -c.s; const cw2 = c.s * W * 1.6, chh = c.s * W * 0.4; g.globalAlpha = fade * 0.55; for (let k = 0; k < 4; k++) g.drawImage(c.warm ? vdot('255,226,200') : w, (c.x + (k - 1.5) * c.s * 0.4) * W - cw2 / 2, c.y * H - chh / 2 - Math.sin(k * 1.7) * chh * 0.3, cw2, chh); } }
   function seaLive(L, now, dt, amt, fade, u, W, H, sh) {
     const hz = L.hz; clouds(L, dt, fade, W, H, amt);
     g.save(); g.globalCompositeOperation = 'lighter'; const d = vdot('255,252,236');
