@@ -1616,6 +1616,7 @@ const makeBird = () => {
       if (wxS) { gr = c.createLinearGradient(0, 0.7 * oh, 0, oh); gr.addColorStop(0, 'rgba(240,244,248,0)'); gr.addColorStop(1, 'rgba(240,244,248,.6)'); c.fillStyle = gr; c.fillRect(0, 0.7 * oh, ow, 0.3 * oh); }
       RAIN.out = o0;
     }
+    camFx(RAIN.out, {tex: 0.12, vig: 0, grain: 0.02, bloom: 0.22});
     // a bough close to the window, which sways in the wind
     const b0 = mk(ow, oh); c = b0.getContext('2d');
     for (let i = 0; i < 18; i++) { const t = r(), x = (-0.04 + t * 0.5) * ow, y = (0.02 + t * 0.14 + (r() - 0.5) * 0.12) * oh, a = (10 + r() * 16) * q; soft(c, r() < 0.4 ? 'rgba(104,132,104,.7)' : 'rgba(78,104,84,.75)', 7 * q, k => k.ellipse(x, y, a * 1.1, a * 0.8, 0.3, 0, 7)); }
@@ -1626,10 +1627,12 @@ const makeBird = () => {
     gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, css(mixc(wb, [255, 250, 240], 0.1))); gr.addColorStop(0.55, css(wb)); gr.addColorStop(1, css(mixc(wb, [30, 24, 30], 0.32))); c.fillStyle = gr; c.fillRect(0, 0, W, H);
     for (let i = 0; i < 30; i++) { const col = mixc(wb, rr() < 0.5 ? [255, 246, 228] : [40, 32, 36], 0.4).map(Math.round).join(','); blob(c, rr() * W, rr() * H, (0.1 + rr() * 0.24) * Math.max(W, H), col + ',.1'); }
     gr = c.createRadialGradient(W / 2, y0 + wh * 0.5, ww * 0.45, W / 2, y0 + wh * 0.5, Math.max(W, H) * 0.95); gr.addColorStop(0, 'rgba(24,18,24,0)'); gr.addColorStop(1, 'rgba(24,18,24,.5)'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
+    { const fy = H * 0.9; c.fillStyle = vlin(c, 0, fy, 0, H, [[0, '#5a3e2c'], [1, '#3a2618']]); c.fillRect(0, fy, W, H - fy); c.fillStyle = vlin(c, 0, fy - 16 * u, 0, fy, [[0, css(mixc(wb, [255, 255, 255], 0.3))], [1, css(mixc(wb, [40, 30, 30], 0.2))]]); c.fillRect(0, fy - 16 * u, W, 16 * u); for (let x = rr() * 40 * u; x < W; x += 70 * u) { c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(x, fy, 1.2 * u, H - fy); } }
     const lamp = () => { const L = Math.max(W, H), gl = c.createRadialGradient(W * 1.02, H * 0.6, 0, W * 1.02, H * 0.6, L * 0.62); gl.addColorStop(0, 'rgba(255,186,104,.46)'); gl.addColorStop(0.5, 'rgba(255,186,104,.16)'); gl.addColorStop(1, 'rgba(255,186,104,0)'); c.fillStyle = gl; c.fillRect(0, 0, W, H); }; lamp();   // a lamp somewhere to the right warms the room
     const X = x0 - ft, Y = y0 - ft, FW = ww + 2 * ft, FH = wh + 2 * ft, pw = (ww - bar) / 2, ph = (wh - bar) / 2, panes = [[x0, y0], [x0 + pw + bar, y0], [x0, y0 + ph + bar], [x0 + pw + bar, y0 + ph + bar]];
     c.save(); c.shadowColor = 'rgba(20,14,18,.5)'; c.shadowBlur = 16 * u * rm.width / W; c.shadowOffsetY = 5 * u * rm.width / W; gr = c.createLinearGradient(X, Y, X + FW, Y + FH); gr.addColorStop(0, '#bdb7ad'); gr.addColorStop(1, '#a39c93'); c.fillStyle = gr; c.fillRect(X, Y, FW, FH); c.restore();   // seen from inside, the frame is in shade against the daylight
     c.strokeStyle = 'rgba(255,250,240,.22)'; c.lineWidth = 1.6 * u; c.strokeRect(X + u, Y + u, FW - 2 * u, FH - 2 * u); c.strokeStyle = 'rgba(60,54,58,.32)'; c.lineWidth = 1.2 * u; c.strokeRect(X + 5 * u, Y + 5 * u, FW - 10 * u, FH - 10 * u);
+    { const sp = c.createRadialGradient(W / 2, y0 + wh * 0.5, ww * 0.3, W / 2, y0 + wh * 0.6, Math.max(ww, wh) * 1.1); sp.addColorStop(0, 'rgba(236,240,244,.28)'); sp.addColorStop(1, 'rgba(236,240,244,0)'); c.fillStyle = sp; c.fillRect(0, 0, W, H); }   // daylight from the window spills onto the wall round it
     c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000'; for (const [px, py] of panes) c.fillRect(px, py, pw, ph); c.globalCompositeOperation = 'source-over';
     for (const [px, py] of panes) {                           // the depth of the frame round each pane: shaded at the top and the left, lit along the bottom
       gr = c.createLinearGradient(0, py, 0, py + 7 * u); gr.addColorStop(0, 'rgba(40,40,48,.42)'); gr.addColorStop(1, 'rgba(40,40,48,0)'); c.fillStyle = gr; c.fillRect(px, py, pw, 7 * u);
@@ -1639,6 +1642,11 @@ const makeBird = () => {
     const sx = X - 12 * u, sy = Y + FH, sw = FW + 24 * u, sh = 13 * u;
     gr = c.createLinearGradient(0, sy + sh, 0, sy + sh + 22 * u); gr.addColorStop(0, 'rgba(20,14,18,.42)'); gr.addColorStop(1, 'rgba(20,14,18,0)'); c.fillStyle = gr; c.fillRect(sx + 6 * u, sy + sh, sw - 12 * u, 22 * u);
     gr = c.createLinearGradient(0, sy, 0, sy + sh); gr.addColorStop(0, '#e6e8e6'); gr.addColorStop(0.3, '#c6c2ba'); gr.addColorStop(1, '#8f8880'); c.fillStyle = gr; c.fillRect(sx, sy, sw, sh);
+    { const pr = rng(17), px = X + FW - 30 * u, ph = 26 * u, pw = 24 * u;                                                     // a pot plant on the sill, and daylight from the window on the wall and sill
+      c.save(); c.shadowColor = 'rgba(20,14,18,.4)'; c.shadowBlur = 8 * u * rm.width / W; c.fillStyle = vlin(c, px - pw / 2, 0, px + pw / 2, 0, [[0, '#c87a52'], [0.4, '#b0603c'], [1, '#6e3420']]); c.beginPath(); c.moveTo(px - pw / 2, sy - ph); c.lineTo(px + pw / 2, sy - ph); c.lineTo(px + pw * 0.38, sy); c.lineTo(px - pw * 0.38, sy); c.fill(); c.restore();
+      c.fillStyle = '#9a4c30'; c.fillRect(px - pw / 2 - 2 * u, sy - ph - 4 * u, pw + 4 * u, 5 * u);
+      for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (pr() - 0.5) * 2.2, l = (30 + pr() * 30) * u; c.strokeStyle = '#3e6a30'; c.lineWidth = 1.6 * u; c.beginPath(); c.moveTo(px, sy - ph); c.quadraticCurveTo(px + Math.cos(a) * l * 0.4, sy - ph - l * 0.6, px + Math.cos(a) * l, sy - ph + Math.sin(a) * l * 0.8); c.stroke(); leafCluster(c, px + Math.cos(a) * l, sy - ph + Math.sin(a) * l * 0.8, 9 * u, [62, 118, 52], pr, 6); }
+      const lg = c.createLinearGradient(0, sy, 0, sy + sh); lg.addColorStop(0, 'rgba(255,255,250,.35)'); lg.addColorStop(1, 'rgba(255,255,250,0)'); c.fillStyle = lg; c.fillRect(X, sy, FW, sh); }
     // curtains on a rod, drawn back to either side: the plainest sign that this is a room
     const ry = Y - 30 * u, cwd = ft + 0.15 * ww + 34 * u, cc = [156, 80, 62];
     for (const sd of [-1, 1]) {
@@ -1651,7 +1659,7 @@ const makeBird = () => {
     lamp();
     gr = c.createLinearGradient(0, ry - 4 * u, 0, ry + 4 * u); gr.addColorStop(0, '#8a6a48'); gr.addColorStop(0.35, '#c9a26e'); gr.addColorStop(1, '#4e3826'); c.fillStyle = gr; c.fillRect(X - 46 * u, ry - 4 * u, FW + 92 * u, 8 * u);
     for (const fx of [X - 48 * u, X + FW + 48 * u]) { gr = c.createRadialGradient(fx - 2 * u, ry - 2 * u, 0, fx, ry, 8 * u); gr.addColorStop(0, '#d8b480'); gr.addColorStop(1, '#4e3826'); c.fillStyle = gr; c.beginPath(); c.arc(fx, ry, 7.5 * u, 0, 7); c.fill(); }
-    RAIN.room = rm;
+    RAIN.room = camFx(rm, {bloom: 0, vig: 0, grain: 0.03, alpha: 1});
     // one bead of water: it turns the view upside down, so it is dark at the top and bright below, with a glint
     const d0 = mk(64, 72); c = d0.getContext('2d'); gr = c.createLinearGradient(0, 4, 0, 68); gr.addColorStop(0, 'rgba(26,36,40,.66)'); gr.addColorStop(0.5, 'rgba(120,136,140,.3)'); gr.addColorStop(1, 'rgba(242,247,249,.9)');
     c.fillStyle = gr; c.beginPath(); c.ellipse(32, 36, 27, 31, 0, 0, 7); c.fill(); c.strokeStyle = 'rgba(18,26,30,.4)'; c.lineWidth = 3; c.stroke(); c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.ellipse(22, 20, 7, 5, -0.5, 0, 7); c.fill();
@@ -1725,13 +1733,40 @@ const makeBird = () => {
   const vlin = (c, x0, y0, x1, y1, st) => { const gr = c.createLinearGradient(x0, y0, x1, y1); for (const s of st) gr.addColorStop(s[0], s[1]); return gr; };
   const VDOT = {};
   function vdot(col) { if (VDOT[col]) return VDOT[col]; const s = vmk(32, 32), c = s.getContext('2d'), gr = c.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(' + col + ',1)'); gr.addColorStop(0.35, 'rgba(' + col + ',.75)'); gr.addColorStop(1, 'rgba(' + col + ',0)'); c.fillStyle = gr; c.fillRect(0, 0, 32, 32); return (VDOT[col] = s); }
+  // what makes a painted picture read as a photograph: uneven surfaces (no flat fills), light that blooms a little, a faint vignette and fine grain
+  let NZ = null;
+  function noiseTex(n, seed) { const s = vmk(n, n), c = s.getContext('2d'), d = c.createImageData(n, n), r = rng(seed); for (let i = 0; i < n * n; i++) { const v = Math.round(128 + (r() - 0.5) * 255); d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = v; d.data[i * 4 + 3] = 255; } c.putImageData(d, 0, 0); return s; }
+  function camFx(o, opt) {
+    opt = Object.assign({tex: 0.22, bloom: 0.16, grain: 0.03, vig: 0.22}, opt || {});
+    if (!NZ) NZ = {a: noiseTex(24, 3), b: noiseTex(90, 7), c: noiseTex(256, 11)};
+    const c = o.getContext('2d'), W = o.width, H = o.height; let keep = null; if (opt.alpha) { keep = vmk(W, H); keep.getContext('2d').drawImage(o, 0, 0); } c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = true;
+    if (opt.tex) { c.globalCompositeOperation = 'soft-light'; const M = Math.max(W, H), m = M / 3; c.globalAlpha = opt.tex; c.drawImage(NZ.a, (W - M) / 2, (H - M) / 2, M, M); c.globalAlpha = opt.tex * 0.6; for (let y = 0; y < H; y += m) for (let x = 0; x < W; x += m) c.drawImage(NZ.b, x, y, m + 1, m + 1); }   // kept square, or the unevenness would run in streaks   // large and middle sized unevenness, like light and wear on real surfaces
+    if (opt.bloom && 'filter' in c) { const t = vmk(W / 3, H / 3), tc = t.getContext('2d'); tc.filter = 'blur(' + Math.max(2, W / 90).toFixed(1) + 'px) brightness(1.25) contrast(1.4)'; tc.drawImage(o, 0, 0, t.width, t.height); c.globalCompositeOperation = 'screen'; c.globalAlpha = opt.bloom; c.drawImage(t, 0, 0, W, H); }
+    if (opt.vig) { c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; const gr = c.createRadialGradient(W / 2, H * 0.48, Math.min(W, H) * 0.35, W / 2, H * 0.48, Math.hypot(W, H) * 0.62); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,' + opt.vig + ')'); c.fillStyle = gr; c.fillRect(0, 0, W, H); }
+    if (opt.grain) { c.imageSmoothingEnabled = false; c.globalCompositeOperation = 'overlay'; c.globalAlpha = opt.grain; for (let y = 0; y < H; y += 256) for (let x = 0; x < W; x += 256) c.drawImage(NZ.c, x, y); }
+    if (keep) { c.imageSmoothingEnabled = true; c.globalCompositeOperation = 'destination-in'; c.globalAlpha = 1; c.drawImage(keep, 0, 0); }   // a picture with holes in it (the window panes) keeps its holes
+    c.restore(); return o;
+  }
+  // a cluster of leaves rather than a smooth blob: many small leaves in a few greens, lit from above, darker inside
+  function leafCluster(c, x, y, R, col, r, n) {
+    n = n || Math.round(14 + R / 3); const lit = mixc(col, [235, 245, 190], 0.35), dk = mixc(col, [8, 20, 8], 0.45);
+    for (let i = 0; i < n; i++) { const a = r() * 7, d = Math.sqrt(r()) * R, lx = x + Math.cos(a) * d, ly = y + Math.sin(a) * d * 0.8, up = clamp(0.5 - (ly - y) / (2 * R), 0, 1), s = R * (0.16 + r() * 0.14);
+      c.fillStyle = css(mixc(mixc(dk, lit, up), col, 0.3 + r() * 0.4)); c.beginPath(); c.ellipse(lx, ly, s, s * 0.55, r() * 3.2, 0, 7); c.fill(); }
+  }
+  // out of focus, a bright point becomes a soft-edged disc
+  function bokeh(c, x, y, R, col, a) { const gr = c.createRadialGradient(x, y, 0, x, y, R); gr.addColorStop(0, 'rgba(' + col + ',' + (a * 0.75) + ')'); gr.addColorStop(0.82, 'rgba(' + col + ',' + a + ')'); gr.addColorStop(1, 'rgba(' + col + ',0)'); c.fillStyle = gr; c.beginPath(); c.arc(x, y, R, 0, 7); c.fill(); }
+  function vbok(c, list) { for (const b of list || []) bokeh(c, b[0], b[1], b[2], b[3], b[4]); }
+  // bark: a trunk with streaks running up it and light from one side
+  function trunk(c, x, w, y0, y1, col, r) { c.fillStyle = vlin(c, x - w, 0, x + w, 0, [[0, css(mixc(col, [230, 236, 210], 0.22))], [0.35, css(col)], [1, css(mixc(col, [6, 6, 4], 0.5))]]); c.fillRect(x - w, y0, 2 * w, y1 - y0);
+    c.lineWidth = Math.max(0.6, w * 0.08); for (let i = 0; i < w * 0.8; i++) { const xx = x - w + r() * 2 * w; c.strokeStyle = r() < 0.5 ? 'rgba(20,14,10,.28)' : 'rgba(230,220,200,.12)'; c.beginPath(); c.moveTo(xx, y0 + r() * (y1 - y0)); c.lineTo(xx + (r() - 0.5) * w * 0.2, y0 + r() * (y1 - y0)); c.stroke(); } }
   // paint sharp at half size, then lay it down blurred (a camera focused on the bird sees the room out of focus)
-  function vsoft(W, H, blur, paint) {
-    const s = vmk(W / 2, H / 2), c = s.getContext('2d'); c.scale(s.width / W, s.height / H); paint(c); if (!blur) return s;
+  function vsoft(W, H, blur, paint, post, fx) {
+    const s = vmk(W / 2, H / 2), c = s.getContext('2d'); c.scale(s.width / W, s.height / H); paint(c); if (!blur) return camFx(s, fx);
     const o = vmk(s.width, s.height), oc = o.getContext('2d'); oc.drawImage(s, 0, 0);
     if ('filter' in oc) { oc.filter = 'blur(' + blur.toFixed(1) + 'px)'; oc.drawImage(s, 0, 0); oc.filter = 'none'; }
     else { const t = vmk(s.width / 4, s.height / 4); t.getContext('2d').drawImage(s, 0, 0, t.width, t.height); oc.drawImage(t, 0, 0, o.width, o.height); }
-    return o;
+    if (post) { oc.save(); oc.scale(o.width / W, o.height / H); post(oc); oc.restore(); }   // things that stay crisp after the blur, such as bokeh discs
+    return camFx(o, fx);
   }
   const vstep = (c, x0, y0, x1, y1, n, col, wob, r) => { c.fillStyle = col; c.beginPath(); c.moveTo(x0, y1); for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n; c.lineTo(x, y0 + (r() - 0.5) * wob); } c.lineTo(x1, y1); c.closePath(); c.fill(); };
   function leafSprite(len, wid, col, dark, blur) {         // one big tropical leaf with its midrib, for the swaying leaves at the edges
@@ -1752,7 +1787,7 @@ const makeBird = () => {
         L.back = vsoft(W, H, 2.2 * u, c => {
           c.fillStyle = vlin(c, 0, 0, 0, H, [[0, '#3a2a22'], [0.55, '#4a3428'], [1, '#241812']]); c.fillRect(0, 0, W, H);
           const lx = W * 0.86, ly = H * 0.2; vblob(c, lx, ly, 120 * u, '255,196,120', 0.35); c.fillStyle = '#6a4a2a'; c.fillRect(lx - 3 * u, ly, 6 * u, 26 * u); c.fillStyle = vlin(c, 0, ly - 22 * u, 0, ly, [[0, '#f8e2b0'], [1, '#e0a860']]); c.beginPath(); c.moveTo(lx - 10 * u, ly - 22 * u); c.lineTo(lx + 10 * u, ly - 22 * u); c.lineTo(lx + 16 * u, ly); c.lineTo(lx - 16 * u, ly); c.fill();
-          for (let x = 0; x < W; x += 26 * u) { c.fillStyle = 'rgba(255,220,180,.025)'; c.fillRect(x, 0, 11 * u, H * 0.66); }
+          
           c.fillStyle = vlin(c, 0, H * 0.66, 0, H * 0.9, [[0, '#2b1d17'], [1, '#22160f']]); c.fillRect(0, H * 0.66, W, H * 0.24);
           c.fillStyle = 'rgba(210,160,110,.22)'; c.fillRect(0, H * 0.66, W, 3 * u); for (let x = 12 * u; x < W; x += 70 * u) { c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = 2 * u; c.strokeRect(x, H * 0.68, 56 * u, H * 0.19); }
           c.fillStyle = vlin(c, 0, H * 0.9, 0, H, [[0, '#4a2e1c'], [1, '#2a180e']]); c.fillRect(0, H * 0.9, W, H * 0.1);
@@ -1825,7 +1860,7 @@ const makeBird = () => {
             c.fillStyle = col; c.beginPath(); c.moveTo(x, y - s * 2.2); c.lineTo(x + s * 0.55, y); c.lineTo(x - s * 0.55, y); c.fill(); c.fillStyle = 'rgba(240,245,250,.75)'; c.beginPath(); c.moveTo(x, y - s * 2.2); c.lineTo(x + s * 0.2, y - s * 1.6); c.lineTo(x - s * 0.18, y - s * 1.55); c.fill(); }
           c.fillStyle = vlin(c, 0, H * 0.76, 0, H, [[0, '#e8eef5'], [1, '#c6d2e0']]); c.beginPath(); c.moveTo(0, H * 0.78); c.quadraticCurveTo(W * 0.3, H * 0.74, W * 0.6, H * 0.79); c.quadraticCurveTo(W * 0.85, H * 0.83, W, H * 0.77); c.lineTo(W, H); c.lineTo(0, H); c.fill();
           for (let i = 0; i < 8; i++) vblob(c, r() * W, H * (0.82 + r() * 0.15), (40 + r() * 70) * u, '150,170,200', 0.18);
-        });
+        }, null, {tex: 0.08, grain: 0.02});
         L.f = []; const R = Math.random; for (let i = 0; i < 300; i++) L.f.push({x: R(), y: R(), z: R(), ph: R() * 9});
         L.d = []; for (let i = 0; i < 4; i++) L.d.push({x: R(), y: 0.5 + R() * 0.3, s: 0.3 + R() * 0.3});
         return L;
@@ -1845,15 +1880,16 @@ const makeBird = () => {
         const L = {}, r = rng(41);
         L.back = vsoft(W, H, 3 * u, c => {
           c.fillStyle = vlin(c, 0, 0, 0, H, [[0, '#d6e4b4'], [0.35, '#8fae6a'], [0.7, '#56763e'], [1, '#33482a']]); c.fillRect(0, 0, W, H);
-          for (let i = 0; i < 60; i++) { const y = r() * H * 0.55, lt = r() < 0.45; vblob(c, r() * W, y, (20 + r() * 50) * u, lt ? '240,248,200' : (r() < 0.5 ? '70,110,50' : '40,74,36'), lt ? 0.5 : 0.6); }
+          L.bk = []; for (let i = 0; i < 60; i++) { const x = r() * W, y = r() * H * 0.55, lt = r() < 0.4; if (lt) { vblob(c, x, y, (20 + r() * 40) * u, '240,248,200', 0.45); if (r() < 0.6) L.bk.push([x, y, (4 + r() * 9) * u, '250,252,220', 0.16 + r() * 0.2]); } else leafCluster(c, x, y, (22 + r() * 40) * u, r() < 0.5 ? [70, 110, 50] : [40, 74, 36], r); }
           const tr = []; for (let i = 0; i < 11; i++) tr.push({x: r() * W, d: r()}); tr.sort((a, b) => a.d - b.d);
-          for (const t of tr) { const w = (8 + 34 * t.d * t.d) * u, col = mixc([150, 160, 140], [56, 44, 34], t.d); c.fillStyle = vlin(c, t.x - w, 0, t.x + w, 0, [[0, css(mixc(col, [230, 240, 200], 0.25))], [0.4, css(col)], [1, css(mixc(col, [10, 10, 8], 0.4))]]); c.fillRect(t.x - w, 0, 2 * w, H * (0.8 + t.d * 0.15));
-            for (let k = 0; k < 5; k++) vblob(c, t.x + (r() - 0.5) * w, r() * H * 0.4, (20 + r() * 40) * u * (0.5 + t.d), '60,100,44', 0.5 * t.d); }
+          for (const t of tr) { const w = (8 + 34 * t.d * t.d) * u, col = mixc([150, 160, 140], [56, 44, 34], t.d); trunk(c, t.x, w, 0, H * (0.8 + t.d * 0.15), col, r);
+            for (let k = 0; k < 4; k++) leafCluster(c, t.x + (r() - 0.5) * w * 2, r() * H * 0.4, (20 + r() * 34) * u * (0.5 + t.d), mixc([60, 100, 44], [150, 160, 140], 1 - t.d), r); }
           c.fillStyle = vlin(c, 0, H * 0.78, 0, H, [[0, '#5a7a3e'], [1, '#2e4022']]); c.fillRect(0, H * 0.8, W, H * 0.2);
           for (let i = 0; i < 26; i++) { const x = r() * W, y = H * (0.82 + r() * 0.2), s = (24 + r() * 40) * u; c.strokeStyle = r() < 0.5 ? 'rgba(70,110,50,.85)' : 'rgba(46,80,36,.9)'; c.lineWidth = 3 * u;
             for (let k = 0; k < 7; k++) { const a = -Math.PI / 2 + (k - 3) * 0.32 + (r() - 0.5) * 0.2; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + Math.cos(a) * s * 0.6, y + Math.sin(a) * s * 0.6 - 6 * u, x + Math.cos(a) * s, y + Math.sin(a) * s * 0.7 + 8 * u); c.stroke(); } }
           for (let i = 0; i < 10; i++) vblob(c, r() * W, H * (0.82 + r() * 0.1), (16 + r() * 30) * u, '230,240,170', 0.3);
-        });
+          for (let i = 0; i < 18; i++) leafCluster(c, r() * W, H * (0.86 + r() * 0.14), (14 + r() * 20) * u, r() < 0.5 ? [60, 96, 44] : [40, 70, 34], r);
+        }, c => vbok(c, L.bk));
         const R = Math.random; L.lv = []; for (let i = 0; i < 28; i++) L.lv.push({x: R(), y: R(), rot: R() * 7, sp: 1 + R() * 3, ph: R() * 9, c: ['112,150,60', '170,170,70', '190,130,50', '140,90,40'][i % 4], s: 0.8 + R() * 0.7, z: R()});
         L.m = []; for (let i = 0; i < 36; i++) L.m.push({x: R(), y: R(), ph: R() * 9});
         return L;
@@ -1890,7 +1926,7 @@ const makeBird = () => {
             c.beginPath(); c.moveTo(x, y - 46 * s * u); c.lineTo(x - 26 * s * u, y - 46 * s * u); c.lineTo(x - 26 * s * u, y - 82 * s * u); c.stroke(); c.beginPath(); c.moveTo(x, y - 60 * s * u); c.lineTo(x + 24 * s * u, y - 60 * s * u); c.lineTo(x + 24 * s * u, y - 92 * s * u); c.stroke();
             c.strokeStyle = 'rgba(255,170,110,.35)'; c.lineWidth = 3 * s * u; c.beginPath(); c.moveTo(x - 4 * s * u, y); c.lineTo(x - 4 * s * u, y - 108 * s * u); c.stroke(); };
           cactus(W * 0.84, H * 0.97, 1.3); cactus(W * 0.1, hz + 40 * u, 0.45);
-        });
+        }, null, {tex: 0.08, grain: 0.02});
         const R = Math.random; L.st = []; for (let i = 0; i < 40; i++) L.st.push({x: R(), y: R() * 0.32, ph: R() * 9, s: 0.5 + R()});
         L.sd = []; for (let i = 0; i < 50; i++) L.sd.push({x: R(), y: 0.7 + R() * 0.3, l: 10 + R() * 40, v: 0.6 + R()});
         L.tw = null; L.next = performance.now() / 1000 + 6;
@@ -1920,14 +1956,15 @@ const makeBird = () => {
         L.back = vsoft(W, H, 3.2 * u, c => {
           c.fillStyle = vlin(c, 0, 0, 0, H, [[0, '#4e7a3e'], [0.45, '#2c5a32'], [1, '#0f2a1a']]); c.fillRect(0, 0, W, H);
           vblob(c, W * 0.62, H * 0.04, Math.max(W, H) * 0.32, '226,244,170', 0.75); vblob(c, W * 0.3, H * 0.12, 90 * u, '200,236,150', 0.5);
-          for (let i = 0; i < 12; i++) { const x = r() * W, w = (6 + r() * 24) * u; c.fillStyle = r() < 0.5 ? '#3a4a30' : '#2a3626'; c.fillRect(x - w, 0, 2 * w, H); }
+          for (let i = 0; i < 12; i++) { const x = r() * W, w = (6 + r() * 24) * u; trunk(c, x, w, 0, H, r() < 0.5 ? [58, 74, 48] : [42, 54, 38], r); }
+          for (let i = 0; i < 30; i++) leafCluster(c, r() * W, r() * H, (24 + r() * 40) * u, r() < 0.5 ? [50, 100, 50] : [34, 76, 40], r);
           const leaf = (x, y, len, wid, rot, col) => { c.save(); c.translate(x, y); c.rotate(rot); c.fillStyle = col; c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(len * 0.25, -wid, len * 0.7, -wid * 0.9, len, 0); c.bezierCurveTo(len * 0.7, wid * 0.9, len * 0.25, wid, 0, 0); c.fill(); c.strokeStyle = 'rgba(10,30,10,.35)'; c.lineWidth = 2 * u; c.beginPath(); c.moveTo(0, 0); c.lineTo(len, 0); c.stroke(); c.restore(); };
           const cols = ['#3f7a3a', '#2f6a34', '#5a9446', '#24502a', '#6aa050'];
           for (let i = 0; i < 70; i++) { const y = r() * H, dk = y / H; leaf(r() * W, y, (40 + r() * 90) * u, (12 + r() * 26) * u, r() * 7, css(mixc(hex(cols[i % 5]), [8, 24, 12], dk * 0.5))); }
           for (let i = 0; i < 8; i++) { c.strokeStyle = 'rgba(40,60,30,.8)'; c.lineWidth = (2 + r() * 3) * u; const x = r() * W; c.beginPath(); c.moveTo(x, 0); c.bezierCurveTo(x + (r() - 0.5) * 80 * u, H * 0.3, x + (r() - 0.5) * 80 * u, H * 0.5, x + (r() - 0.5) * 40 * u, H * (0.5 + r() * 0.4)); c.stroke(); }
-          for (let i = 0; i < 18; i++) vblob(c, r() * W, r() * H * 0.6, (8 + r() * 20) * u, '230,250,190', 0.55);
+          L.bk = []; for (let i = 0; i < 22; i++) L.bk.push([r() * W, r() * H * 0.6, (4 + r() * 10) * u, '236,252,200', 0.14 + r() * 0.22]);
           c.fillStyle = vlin(c, 0, H * 0.75, 0, H, [[0, 'rgba(10,30,16,0)'], [1, 'rgba(8,22,12,.7)']]); c.fillRect(0, H * 0.75, W, H * 0.25);
-        });
+        }, c => vbok(c, L.bk));
         const R = Math.random, s = Math.min(W, H);
         L.edge = [[0, H * 0.18, 0.25, leafSprite(s * 0.55, s * 0.12, [36, 84, 40], [10, 30, 12], 3 * u)], [W, H * 0.62, Math.PI + 0.35, leafSprite(s * 0.6, s * 0.13, [28, 70, 34], [8, 24, 10], 3 * u)], [0, H * 0.86, -0.45, leafSprite(s * 0.5, s * 0.11, [44, 92, 44], [10, 30, 12], 3 * u)], [W, H * 0.06, Math.PI - 0.5, leafSprite(s * 0.45, s * 0.1, [30, 74, 36], [8, 24, 10], 3 * u)]].map(e => ({x: e[0], y: e[1], a: e[2], sp: e[3], ph: R() * 9}));
         L.vn = [0.15, 0.4, 0.78, 0.92].map(x => ({x, l: 0.3 + R() * 0.35, ph: R() * 9}));
@@ -1963,12 +2000,12 @@ const makeBird = () => {
           for (let y = 0; y < H; y += 22 * u) { const n = Math.round(r() * 22); c.fillStyle = 'rgb(' + (120 + n) + ',' + (82 + n) + ',' + (52 + n * 0.6) + ')'; c.fillRect(0, y, W, 22 * u); c.fillStyle = 'rgba(40,24,14,.5)'; c.fillRect(0, y + 20.5 * u, W, 1.5 * u);
             for (let x = r() * 200 * u; x < W; x += (120 + r() * 160) * u) { c.fillStyle = 'rgba(40,24,14,.45)'; c.fillRect(x, y, 1.5 * u, 22 * u); } for (let k = 0; k < 3; k++) { c.fillStyle = 'rgba(60,36,20,.12)'; c.fillRect(r() * W, y + r() * 18 * u, (40 + r() * 120) * u, 1 * u); } }
           const b = L.win; c.fillStyle = vlin(c, 0, b.y, 0, b.y + b.h, [[0, '#cfe6f2'], [0.5, '#a6cf8a'], [1, '#5f8f48']]); c.fillRect(b.x, b.y, b.w, b.h);
-          for (let i = 0; i < 40; i++) vblob(c, b.x + r() * b.w, b.y + r() * b.h, (12 + r() * 28) * u, r() < 0.5 ? '70,120,50' : '120,168,80', 0.8);
+          for (let i = 0; i < 30; i++) leafCluster(c, b.x + r() * b.w, b.y + r() * b.h, (14 + r() * 26) * u, r() < 0.5 ? [70, 120, 50] : [110, 158, 72], r); L.bk = []; for (let i = 0; i < 10; i++) L.bk.push([b.x + r() * b.w, b.y + r() * b.h * 0.6, (3 + r() * 7) * u, '250,252,230', 0.2 + r() * 0.2]);
           c.strokeStyle = '#5a3a20'; c.lineWidth = 12 * u; c.strokeRect(b.x, b.y, b.w, b.h); c.fillStyle = '#6e4826'; c.fillRect(b.x - 16 * u, b.y + b.h, b.w + 32 * u, 12 * u);
           c.fillStyle = 'rgba(30,18,10,.3)'; c.fillRect(0, H * 0.86, W, H * 0.14);
           for (let i = 0; i < 3; i++) { c.fillStyle = '#4a2e18'; c.fillRect(W * (0.08 + i * 0.42) - 6 * u, 0, 12 * u, H); }
           const gr = c.createRadialGradient(W / 2, H * 0.4, Math.min(W, H) * 0.3, W / 2, H * 0.4, Math.max(W, H) * 0.85); gr.addColorStop(0, 'rgba(20,10,4,0)'); gr.addColorStop(1, 'rgba(20,10,4,.5)'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
-        });
+        }, c => vbok(c, L.bk));
         const R = Math.random; L.lf = []; for (let i = 0; i < 16; i++) L.lf.push({x: R(), y: R(), s: 0.5 + R(), ph: R() * 9, c: R() < 0.5 ? '64,112,44' : '104,150,64'});
         L.dp = []; for (let i = 0; i < 14; i++) L.dp.push({x: R(), y: 0.45 + R() * 0.5, s: 0.5 + R(), ph: R() * 9});
         return L;
@@ -1996,7 +2033,7 @@ const makeBird = () => {
           for (let i = 0; i < 30; i++) vblob(c, r() * W, H * (0.75 + r() * 0.25), (10 + r() * 30) * u, '180,150,100', 0.25);
           for (let i = 0; i < 10; i++) { const x = r() * W, y = H * (0.86 + r() * 0.12); c.strokeStyle = 'rgba(110,130,70,.8)'; c.lineWidth = 2 * u; for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + (k - 2.5) * 6 * u, y - 16 * u, x + (k - 2.5) * 12 * u, y - 26 * u); c.stroke(); } }
           for (const [x, h] of [[W * 0.06, H * 0.55], [W * 0.95, H * 0.62]]) { c.strokeStyle = '#7a5a3a'; c.lineWidth = 10 * u; c.beginPath(); c.moveTo(x, H); c.quadraticCurveTo(x + (x < W / 2 ? 30 : -30) * u, H - h * 0.5, x + (x < W / 2 ? 20 : -20) * u, H - h); c.stroke(); }
-        });
+        }, null, {tex: 0.08, grain: 0.02});
         const R = Math.random; L.palm = [[W * 0.06 + 20 * u, H * 0.45], [W * 0.95 - 20 * u, H * 0.38]].map(([x, y]) => ({x, y, ph: R() * 9}));
         L.cl = []; for (let i = 0; i < 6; i++) L.cl.push({x: R(), y: 0.05 + R() * 0.25, s: 0.15 + R() * 0.2});
         L.wv = []; for (let i = 0; i < 6; i++) L.wv.push({t: i / 6});
@@ -2004,7 +2041,7 @@ const makeBird = () => {
         L.gu = []; for (let i = 0; i < 3; i++) L.gu.push({x: R(), y: 0.12 + R() * 0.2, v: 0.01 + R() * 0.015, ph: R() * 9});
         return L;
       },
-      draw(L, now, dt, amt, fade, u, W, H) { seaLive(L, now, dt, amt, fade, u, W, H, H * 0.69); palms(L, now, amt, fade, u); }
+      draw(L, now, dt, amt, fade, u, W, H) { seaLive(L, now, dt, amt, fade, u, W, H, H * 0.69); g.globalAlpha = fade; softly(2.2 * u, () => palms(L, now, amt, 1, u)); }
     },
     // down on the sand at golden hour: waves wash up close and slide back
     shore: {
@@ -2018,7 +2055,7 @@ const makeBird = () => {
           c.fillStyle = vlin(c, 0, H * 0.6, 0, H, [[0, '#b89a78'], [0.3, '#d8b890'], [1, '#e6cca0']]); c.fillRect(0, H * 0.62, W, H * 0.38);
           for (let i = 0; i < 40; i++) vblob(c, r() * W, H * (0.7 + r() * 0.3), (6 + r() * 20) * u, '160,130,96', 0.25);
           for (let i = 0; i < 7; i++) { const x = r() * W, y = H * (0.82 + r() * 0.14); c.fillStyle = r() < 0.5 ? '#f4e6d6' : '#e8c8b0'; c.beginPath(); c.ellipse(x, y, 5 * u, 3.5 * u, r() * 3, 0, 7); c.fill(); }
-        });
+        }, null, {tex: 0.08, grain: 0.02});
         const R = Math.random; L.cl = []; for (let i = 0; i < 5; i++) L.cl.push({x: R(), y: 0.05 + R() * 0.22, s: 0.15 + R() * 0.2, warm: 1});
         L.wv = []; for (let i = 0; i < 4; i++) L.wv.push({t: i / 4}); L.gl = []; for (let i = 0; i < 40; i++) L.gl.push({x: R(), y: R(), ph: R() * 9}); L.gu = []; for (let i = 0; i < 2; i++) L.gu.push({x: R(), y: 0.15 + R() * 0.15, v: 0.01 + R() * 0.01, ph: R() * 9});
         return L;
@@ -2038,8 +2075,8 @@ const makeBird = () => {
         L.back = vsoft(W, H, 2 * u, c => {
           c.fillStyle = vlin(c, 0, 0, 0, H, [[0, '#3c86c8'], [0.5, '#9cc8e4'], [0.62, '#d4e8ec'], [1, '#a8c8a0']]); c.fillRect(0, 0, W, H);
           for (let i = 0; i < 3; i++) { const y = H * (0.52 + i * 0.05); c.fillStyle = ['rgba(120,150,160,.6)', 'rgba(90,124,110,.75)', 'rgba(70,104,80,.85)'][i]; c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W; x += 8 * u) c.lineTo(x, y - Math.abs(Math.sin(x / W * (4 + i * 2) + i)) * 20 * u); c.lineTo(W, H); c.fill(); }
-          for (let row = 0; row < 4; row++) for (let i = 0; i < 18; i++) { const x = r() * W, y = H * (0.66 + row * 0.09) + r() * 10 * u, s = (24 + row * 16 + r() * 20) * u, col = mixc([70, 120, 60], [30, 70, 34], row / 3); vblob(c, x, y, s, col.map(Math.round).join(','), 0.95); vblob(c, x - s * 0.2, y - s * 0.3, s * 0.5, '150,190,100', 0.4); }
-        });
+          for (let row = 0; row < 4; row++) for (let i = 0; i < 18; i++) { const x = r() * W, y = H * (0.66 + row * 0.09) + r() * 10 * u, s = (24 + row * 16 + r() * 20) * u, col = mixc([70, 120, 60], [30, 70, 34], row / 3); vblob(c, x, y, s * 0.8, col.map(Math.round).join(','), 0.7); leafCluster(c, x, y, s, col, r, 28); }
+        }, null, {tex: 0.08, grain: 0.02});
         const R = Math.random; L.cl = []; for (let i = 0; i < 7; i++) L.cl.push({x: R(), y: 0.04 + R() * 0.36, s: 0.12 + R() * 0.25});
         L.cr = []; for (let i = 0; i < 10; i++) L.cr.push({x: (i + R() * 0.6) / 10, y: 0.86 + R() * 0.1, s: 0.8 + R() * 0.5, ph: R() * 9});
         L.lv = []; for (let i = 0; i < 10; i++) L.lv.push({x: R(), y: R(), ph: R() * 9, rot: R() * 7});
@@ -2065,7 +2102,7 @@ const makeBird = () => {
           c.fillStyle = vlin(c, 0, hz, 0, H, [[0, 'rgba(150,176,190,.35)'], [1, 'rgba(60,90,100,.6)']]); c.fillRect(0, hz, W, H - hz);
           c.fillStyle = vlin(c, 0, H * 0.86, 0, H, [[0, '#4e6a3e'], [1, '#34482a']]); c.beginPath(); c.moveTo(0, H * 0.9); c.quadraticCurveTo(W * 0.5, H * 0.84, W, H * 0.92); c.lineTo(W, H); c.lineTo(0, H); c.fill();
           for (let i = 0; i < 16; i++) { const x = r() * W, y = H * (0.88 + r() * 0.1); c.strokeStyle = 'rgba(80,104,60,.9)'; c.lineWidth = 2 * u; for (let k = 0; k < 5; k++) { c.beginPath(); c.moveTo(x + k * 3 * u, y); c.lineTo(x + k * 3 * u + (k - 2) * 3 * u, y - (20 + r() * 20) * u); c.stroke(); } }
-        });
+        }, null, {tex: 0.08, grain: 0.02});
         const R = Math.random; L.mist = []; for (let i = 0; i < 5; i++) L.mist.push({x: R(), y: 0.5 + R() * 0.12, s: 0.3 + R() * 0.3});
         L.rg = []; L.df = null; L.next = performance.now() / 1000 + 10; L.gl = []; for (let i = 0; i < 24; i++) L.gl.push({x: R(), y: R(), ph: R() * 9});
         return L;
@@ -2087,12 +2124,12 @@ const makeBird = () => {
         L.back = vsoft(W, H, 2.4 * u, c => {
           c.fillStyle = vlin(c, 0, 0, 0, H, [[0, '#c4d6c4'], [0.4, '#5f8a62'], [1, '#1e3a26']]); c.fillRect(0, 0, W, H);
           c.fillStyle = '#3e5a44'; c.beginPath(); c.moveTo(W * 0.5, H); c.lineTo(W * 0.52, H * 0.3); c.quadraticCurveTo(W * 0.6, H * 0.06, W * 0.8, H * 0.08); c.lineTo(W, H * 0.02); c.lineTo(W, H); c.fill();
-          for (let i = 0; i < 40; i++) vblob(c, W * (0.52 + r() * 0.48), H * (0.08 + r() * 0.7), (14 + r() * 30) * u, r() < 0.6 ? '70,124,58' : '40,60,40', 0.75);
+          for (let i = 0; i < 34; i++) leafCluster(c, W * (0.52 + r() * 0.48), H * (0.08 + r() * 0.7), (14 + r() * 26) * u, r() < 0.6 ? [70, 124, 58] : [44, 70, 44], r);
           c.fillStyle = vlin(c, wf.x, 0, wf.x + wf.w, 0, [[0, '#c8d4d0'], [0.4, '#f0f4f2'], [1, '#b0c0bc']]); c.fillRect(wf.x, wf.y, wf.w, wf.b - wf.y);
           vblob(c, wf.x + wf.w / 2, wf.b, wf.w * 1.8, '240,246,244', 0.8);
           c.fillStyle = vlin(c, 0, wf.b, 0, H * 0.8, [[0, '#a8bcb6'], [1, '#4a6458']]); c.beginPath(); c.ellipse(wf.x + wf.w / 2, wf.b + 18 * u, W * 0.3, 22 * u, 0, 0, 7); c.fill();
-          for (let i = 0; i < 7; i++) { const x = r() * W * 0.55, w = (6 + r() * 20) * u; c.fillStyle = r() < 0.5 ? '#3e4a3c' : '#56604c'; c.fillRect(x - w, 0, 2 * w, H); vblob(c, x, H * (0.3 + r() * 0.4), w * 2, '80,120,60', 0.6); }
-          for (let i = 0; i < 50; i++) vblob(c, r() * W, r() * H * 0.25, (20 + r() * 40) * u, r() < 0.5 ? '50,90,54' : '90,130,80', 0.6);
+          for (let i = 0; i < 7; i++) { const x = r() * W * 0.55, w = (6 + r() * 20) * u; trunk(c, x, w, 0, H, r() < 0.5 ? [62, 74, 60] : [86, 96, 76], r); for (let k = 0; k < 3; k++) leafCluster(c, x + (r() - 0.5) * w * 2, H * (0.2 + r() * 0.5), w * 1.6, [76, 118, 56], r, 12); }
+          for (let i = 0; i < 40; i++) leafCluster(c, r() * W, r() * H * 0.25, (20 + r() * 34) * u, r() < 0.5 ? [50, 90, 54] : [86, 126, 76], r);
           for (let i = 0; i < 24; i++) { const x = r() * W, y = H * (0.82 + r() * 0.18), s = (30 + r() * 40) * u; c.strokeStyle = r() < 0.5 ? 'rgba(50,90,50,.9)' : 'rgba(30,64,36,.9)'; c.lineWidth = 3.5 * u;
             for (let k = 0; k < 7; k++) { const a = -Math.PI / 2 + (k - 3) * 0.34; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + Math.cos(a) * s * 0.6, y + Math.sin(a) * s * 0.6 - 6 * u, x + Math.cos(a) * s, y + Math.sin(a) * s * 0.7 + 8 * u); c.stroke(); } }
           c.fillStyle = 'rgba(200,220,206,.14)'; c.fillRect(0, 0, W, H);
@@ -2117,16 +2154,24 @@ const makeBird = () => {
       }
     }
   };
+  // draw something live out of focus: onto a half size sheet, then laid down blurred in one go (one blur a frame, not one per stroke)
+  let SOFT = null;
+  function softly(blur, fn) {
+    const W = cw, H = ch_; if (!SOFT || SOFT.width !== Math.round(W / 2) || SOFT.height !== Math.round(H / 2)) SOFT = vmk(W / 2, H / 2);
+    const sc2 = SOFT.getContext('2d'); sc2.setTransform(1, 0, 0, 1, 0, 0); sc2.clearRect(0, 0, SOFT.width, SOFT.height); sc2.setTransform(SOFT.width / W, 0, 0, SOFT.height / H, 0, 0);
+    const g0 = g, a0 = g.globalAlpha; g = sc2; g.globalAlpha = 1; try { fn(); } finally { g = g0; }
+    g.save(); g.globalAlpha = a0; if ('filter' in g) g.filter = 'blur(' + blur.toFixed(1) + 'px)'; g.drawImage(SOFT, 0, 0, W, H); g.restore();
+  }
   // shared by the sea scenes: drifting clouds, glitter on the water, waves rolling in, gulls far off, and palms in the breeze
   function clouds(L, dt, fade, W, H, amt) { const w = vdot('255,255,255'); for (const c of L.cl) { c.x += (0.004 + 0.01 * amt) * dt; if (c.x > 1 + c.s) c.x = -c.s; const cw2 = c.s * W * 1.6, chh = c.s * W * 0.4; g.globalAlpha = fade * 0.55; for (let k = 0; k < 4; k++) g.drawImage(c.warm ? vdot('255,226,200') : w, (c.x + (k - 1.5) * c.s * 0.4) * W - cw2 / 2, c.y * H - chh / 2 - Math.sin(k * 1.7) * chh * 0.3, cw2, chh); } }
   function seaLive(L, now, dt, amt, fade, u, W, H, sh) {
     const hz = L.hz; clouds(L, dt, fade, W, H, amt);
     g.save(); g.globalCompositeOperation = 'lighter'; const d = vdot('255,252,236');
     for (const p of L.gl) { const a = Math.sin(now * 2.6 + p.ph * 3); if (a < 0.5) continue; g.globalAlpha = fade * (a - 0.5) * 1.2; const x = p.x * W, y = hz + p.y * (sh - hz) * 0.8, s = (1 + 2.5 * p.y) * u; g.drawImage(d, x - s * 3, y - s, s * 6, s * 2); } g.restore();
-    const per = 7 - 2.5 * amt; g.save(); g.strokeStyle = 'rgba(255,255,255,1)'; g.lineCap = 'round';
-    for (const v of L.wv) { v.t += dt / per; if (v.t > 1) v.t -= 1; const k = v.t * v.t, y = hz + (sh - hz) * (0.15 + 0.85 * k); g.globalAlpha = fade * (0.15 + 0.5 * k) * (v.t > 0.92 ? (1 - v.t) / 0.08 : 1); g.lineWidth = (0.8 + 3.5 * k) * u; g.beginPath();
+    const per = 7 - 2.5 * amt; g.globalAlpha = 1; softly(1.6 * u, () => { g.save(); g.strokeStyle = 'rgba(255,255,255,1)'; g.lineCap = 'round';
+    for (const v of L.wv) { v.t += dt / per; if (v.t > 1) v.t -= 1; const k = v.t * v.t, y = hz + (sh - hz) * (0.15 + 0.85 * k); g.globalAlpha = fade * (0.12 + 0.4 * k) * (v.t > 0.92 ? (1 - v.t) / 0.08 : 1); g.lineWidth = (1.2 + 5 * k) * u; g.beginPath();
       for (let x = -10 * u; x <= W + 10 * u; x += 14 * u) { const yy = y + Math.sin(x / W * 7 + v.t * 5) * 2 * u * (1 + 2 * k); if (Math.sin(x / W * 13 + v.t * 9) > 0.2 - k) { g.lineTo(x, yy); } else g.moveTo(x, yy); } g.stroke(); }
-    g.restore();
+    g.restore(); });
     g.save(); g.strokeStyle = 'rgba(50,56,64,.75)'; g.lineWidth = 1.4 * u; g.globalAlpha = fade;
     for (const b of L.gu) { b.x += b.v * dt; if (b.x > 1.1) { b.x = -0.1; b.y = 0.1 + Math.random() * 0.2; } const x = b.x * W, y = (b.y + 0.01 * Math.sin(now * 0.7 + b.ph)) * H, f = Math.sin(now * 3 + b.ph) * 2 * u, s = 7 * u; g.beginPath(); g.moveTo(x - s, y - 1 * u + f); g.quadraticCurveTo(x - s * 0.4, y - 3 * u, x, y); g.quadraticCurveTo(x + s * 0.4, y - 3 * u, x + s, y - 1 * u + f); g.stroke(); }
     g.restore();
