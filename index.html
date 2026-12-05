@@ -173,6 +173,34 @@ label.field{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
 #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:.92rem;z-index:60;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.show{opacity:1}
 @media (prefers-reduced-motion: reduce){.meter i{transition:none}}
+
+/* full screen layout, 2026-12-05: tabs along the top left, one mode drop-down under them, transport along the bottom */
+body.solo #songFab{left:max(8px,env(safe-area-inset-left,0px));right:calc(max(8px,env(safe-area-inset-right,0px)) + 50px);top:max(8px,env(safe-area-inset-top,0px));transform:none;align-items:flex-start;width:auto;max-width:none}
+#songFab .old{display:none!important}
+#songFab .row.fstabs{flex-wrap:nowrap;gap:4px;max-width:100%}
+#songFab button.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:48px;min-height:50px;padding:4px 6px;border-radius:14px;font-size:.66rem;line-height:1.1}
+#songFab button.tab .ic{font-size:1.2rem;line-height:1.1}
+#songFab button.tab.mini{min-width:22px;padding:4px 2px;font-size:.8rem;margin-left:-3px;border-top-left-radius:6px;border-bottom-left-radius:6px}
+#songFab button.tab.on{background:var(--green);color:var(--green-ink)}
+#songFab button.tab.red{background:#b3402e;color:#fff}
+#songFab button.tab.lit{box-shadow:inset 0 0 0 2px rgba(140,220,150,.75)}
+#songFab .row.fsmode button{min-height:36px;padding:6px 14px;font-size:.82rem;max-width:min(300px,calc(100vw - 80px));overflow:hidden;text-overflow:ellipsis}
+#songFab .drop{max-width:min(360px,calc(100vw - 24px))}
+body.solo .stage .say-btn{top:calc(max(12px,env(safe-area-inset-top,0px)) + 52px);right:max(12px,env(safe-area-inset-right,0px))}
+body.solo .stage .sing-btn{top:calc(max(12px,env(safe-area-inset-top,0px)) + 100px);right:max(12px,env(safe-area-inset-right,0px))}
+body.solo .stage .cap{top:calc(max(8px,env(safe-area-inset-top,0px)) + 104px);max-width:calc(100vw - 80px)}
+body.solo .side,body.solo .side-l,body.solo .side-r{top:calc(max(12px,env(safe-area-inset-top,0px)) + 150px)}
+body.solo .side-r{top:calc(max(12px,env(safe-area-inset-top,0px)) + 152px)}
+#fsTransport{display:none}
+body.solo.fs-music:not(.sheet-open) #fsTransport{display:flex;gap:8px;align-items:center;position:absolute;z-index:7;left:50%;transform:translateX(-50%);bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 54px)}
+#fsTransport button{border:0;border-radius:999px;width:46px;height:46px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 1.15rem/1 var(--body);color:#fff;background:rgba(16,28,18,.6);cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#fsTransport button small{font-size:.58rem;margin-top:1px}
+#fsTransport button.shf{width:52px}
+#fsTransport button.play{width:56px;height:56px;font-size:1.4rem}
+#fsTransport button.on{background:var(--green);color:var(--green-ink)}
+body.solo.fs-music:not(.sheet-open) #songSeek{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 116px)}
+body.solo.fs-music:not(.sheet-open) .side{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 176px)}
+@media (max-width:520px){body.solo #songFab{left:max(6px,env(safe-area-inset-left,0px));right:calc(max(6px,env(safe-area-inset-right,0px)) + 46px);transform:none;align-items:flex-start;width:auto;max-width:none;top:max(8px,env(safe-area-inset-top,0px))}#songFab button.tab{min-width:0;flex:1 1 0;padding:4px 3px}#songFab .row.fstabs{width:100%}#songFab button.tab.mini{flex:0 0 20px}}
 </style>
 </head>
 <body>
@@ -3152,10 +3180,12 @@ bind('#showBird', 'show', showBird);
 // Full screen: fill the window with just the bird, and ask the browser for true full screen where it allows it (iPhones do not)
 const stageBox = $('#stage').parentElement;
 function setSolo(on) {
+  const touch = matchMedia('(pointer:coarse)').matches;   // on a computer the big view stays a window (Kyle): only phones and tablets go truly full screen
+  const nm = touch ? 'full screen' : 'big view';
   document.body.classList.toggle('solo', on); $('#soloBtn').textContent = on ? '✕' : '⤢';
-  $('#soloBtn').setAttribute('aria-label', on ? 'Leave full screen' : 'Show only the bird, full screen'); $('#soloBtn').title = on ? 'Leave full screen' : 'Full screen';
+  $('#soloBtn').setAttribute('aria-label', on ? 'Leave ' + nm : 'Show only the bird, ' + nm); $('#soloBtn').title = on ? 'Leave ' + nm : (touch ? 'Full screen' : 'Big view');
   if (!on) setSheet('');
-  try { if (on && stageBox.requestFullscreen && !document.fullscreenElement) stageBox.requestFullscreen().catch(() => {}); else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
+  try { if (on && touch && stageBox.requestFullscreen && !document.fullscreenElement) stageBox.requestFullscreen().catch(() => {}); else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
 }
 // In full screen the close button needs a held press, so a peck cannot close it
 let holdT = 0, capBack = '';
@@ -3242,8 +3272,7 @@ for (const b of $('#tbar').children) {
 let fsNewT = 0;
 document.addEventListener('fullscreenchange', () => {
   if (!document.fullscreenElement && document.body.classList.contains('solo')) setSolo(false);
-  clearTimeout(fsNewT); document.body.classList.toggle('fs-new', !!document.fullscreenElement);
-  if (document.fullscreenElement) fsNewT = setTimeout(() => document.body.classList.remove('fs-new'), 6500);
+  clearTimeout(fsNewT); void fsNewT;   // the controls no longer move up for the browser's notice: the bottom row stays where the thumb expects it
 });
 document.addEventListener('keydown', e => { if (e.key !== 'Escape' || !document.body.classList.contains('solo')) return; if (topic) setSheet(''); else setSolo(false); });
 // ---------- touch to call ----------
@@ -3615,7 +3644,7 @@ function songBar() {
   const sk = $('#songSeek'); if (!sk) return; const on = !!(song && song.el) || !!(radio && radio.el && radio.el.getAttribute('src'));
   document.body.classList.toggle('song-on', on); sk.hidden = !on; const nm = sk.querySelector('.now'); if (!nm) return;
   let txt = ''; if (song && song.el) { txt = '🎵 ' + (song.title || 'Song'); }
-  else if (radio && radio.last) { const tr = radioTrack(radio.last); txt = '📻 ' + (tr ? tr.title : '') + ' · ' + stationOf(st.station).name; }
+  else if (radio && radio.last) { const tr = radioTrack(radio.last); txt = '📻 ' + (tr ? tr.title : '') + ' · ' + stationFor(radio.last).name; }
   if (nm.textContent !== txt) nm.textContent = txt;
 }
 function songBtns() { for (const b of [$('#songBtn'), $('#songSideBtn')]) if (b) { b.textContent = staging ? (song || castBack ? 'Getting ready' : 'Play song') : song ? 'Stop song' : 'Play song'; b.classList.toggle('on', !!song || staging); } const a = $('#shufAct'), al = $('#shufAll'), se = $('#songAct'); if (a) { a.hidden = !st.act; a.classList.toggle('on', !!shuf && !!shuf.act && shuf.act === st.act); al.classList.toggle('on', !!shuf && !shuf.act); se.textContent = ((allActs().find(x => x.act_id === st.act) || {}).display_name || 'All performers') + ' ▾'; } songBar(); }
@@ -3920,10 +3949,16 @@ function mixMute(k) { if (k === 'rain') { setRainSnd(st.rainSnd === false); } el
 function radioBtns() { const b = $('#radioBtn'), n = $('#radioStn'), k = $('#radioSkip'); if (!b) return; b.classList.toggle('on', !!radio); b.textContent = radio ? '📻 Radio on' : '📻 Radio'; n.textContent = stationOf(st.station).name + ' ▾'; k.hidden = !radio; }
 function stopRadio() { if (!radio) return; const r = radio; radio = null; clearTimeout(r.wt); clearTimeout(r.gt); clearInterval(r.hb); musicMood(null); try { r.el.pause(); } catch (e) {} radioBtns(); }
 function radioNext() {
-  if (!radio) return; const r = radio, stn = stationOf(st.station);
-  if (!r.queue.length) { const l = stn.songs.filter(id => radioTrack(id) && radioTrack(id).src); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (l.length > 1 && l[0] === r.last) l.push(l.shift()); r.queue = l; }
+  if (!radio) return; const r = radio, stn = stationOf(st.station); if (r.last) (r.hist || (r.hist = [])).push(r.last);
+  if (!r.queue.length) { const l = (st.radioAll ? [...new Set(STATIONS.flatMap(x => x.songs))] : stn.songs).filter(id => radioTrack(id) && radioTrack(id).src); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (l.length > 1 && l[0] === r.last) l.push(l.shift()); r.queue = l; }
   const id = r.queue.shift(); if (!id) { stopRadio(); toast('This station has no songs yet'); return; }
-  r.last = id; r.el.src = radioTrack(id).src; musicMood(radioTrack(id).src); mediaInfo(radioTrack(id).title, stn.name); r.el.play().catch(() => { if (radio === r) { stopRadio(); toast('The radio could not start. Tap Radio again'); } }); toast('📻 ' + stn.name + ' · ' + radioTrack(id).title);
+  radioPlay(r, id);
+}
+// back: to the start of this song, or to the one before if this one has only just begun
+function radioBack() { const r = radio; if (!r) return; if (r.el.currentTime > 4 || !(r.hist && r.hist.length)) { try { r.el.currentTime = 0; } catch (e) {} r.el.play().catch(() => {}); return; } if (r.last) r.queue.unshift(r.last); radioPlay(r, r.hist.pop()); }
+const stationFor = id => st.radioAll ? STATIONS.find(x => x.songs.includes(id)) || stationOf(st.station) : stationOf(st.station);
+function radioPlay(r, id) {
+  const stn = stationFor(id); r.last = id; r.el.src = radioTrack(id).src; musicMood(radioTrack(id).src); mediaInfo(radioTrack(id).title, stn.name); r.el.play().catch(() => { if (radio === r) { stopRadio(); toast('The radio could not start. Tap Radio again'); } }); toast('📻 ' + stn.name + ' · ' + radioTrack(id).title);
 }
 // while the radio plays the bird now and then warbles along with the music by itself: a short soft warble from its usual recordings,
 // never over its own voice, over your bird while it is calling, or in quiet hours
@@ -4133,6 +4168,71 @@ $('#songBtn').onclick = playSong;
   const dct = mk('🎲 ▾', '', () => openP(diceP)); dct.id = 'diceTool'; dct.setAttribute('aria-label', 'Random bird and wearables');
   diceP.append(mk('🎲 Random bird', '', randomBird), mk('🎲 Random wearables', '', randomWear), mk('✕ Take off wearables', '', () => setWear('')));
   rowT.append(rnt, mxb, mcb, dct); wrap.insertBefore(rowT, menu); for (const p of panels) wrap.insertBefore(p, menu);
+  // ---- the full screen layout (Kyle, 2026-12-05). Along the top: Scene, Bird, Radio, Acts, Mute, Mic. Under it one drop-down that follows the
+  // mode (a random bird for Bird, the genres for Radio, the performers and their songs for Acts). Along the bottom: the song bar, and under it
+  // shuffle all, back, play or pause, forward, and shuffle this genre or this act. The older rows stay in the page, hidden, so nothing else breaks ----
+  for (const r0 of [row, row2, row3, rowT]) r0.classList.add('old');
+  const tab = (ic, lab, fn) => { const t = mk('', 'tab', fn); t.innerHTML = '<span class="ic">' + ic + '</span><span class="lb">' + lab + '</span>'; return t; };
+  const closeAll = () => { for (const x of panels) x.hidden = true; menu.hidden = true; actMenu.hidden = true; radioMenu.hidden = true; };
+  const tabs = document.createElement('div'); tabs.className = 'row fstabs';
+  const tScene = tab('🏞', 'Scene', () => openP(rainP)), tBird = tab('🐦', 'Bird', () => setMode('bird')), tRadio = tab('📻', 'Radio', () => setMode('radio')), tActs = tab('🎤', 'Acts', () => setMode('acts'));
+  const tMute = tab('🔊', 'Mute', () => { st.muteAll = !st.muteAll; save(); applyMix(); fsBtns(); toast(st.muteAll ? 'Everything is muted' : 'Sound is back on'); }), tVol = mk('▾', 'tab mini', () => openP(mixP));
+  const tMic = tab('🎙', 'Mic', () => { setMic(!!st.micOff); setTimeout(fsBtns, 50); toast(st.micOff ? 'Microphone off: Perchy is not listening' : 'Microphone on: Perchy is listening'); });
+  tScene.id = 'tabScene'; tBird.id = 'tabBird'; tRadio.id = 'tabRadio'; tActs.id = 'tabActs'; tMute.id = 'tabMute'; tVol.id = 'tabVol'; tMic.id = 'tabMic'; tVol.setAttribute('aria-label', 'Volume sliders');
+  tabs.append(tScene, tBird, tRadio, tActs, tMute, tVol, tMic); wrap.insertBefore(tabs, wrap.firstChild);
+  const modeRow = document.createElement('div'); modeRow.className = 'row fsmode';
+  const lbl = t => { const d = document.createElement('div'); d.className = 'lbl'; d.textContent = t; return d; };
+  const modeBtn = mk('', 'act', () => {
+    const m = st.fsMode || 'bird';
+    if (m === 'bird') { openP(diceP); return; }
+    if (m === 'radio') { const was = !radioMenu.hidden; closeAll(); if (was) return; radioMenu.innerHTML = ''; radioMenu.append(mk('🔀 All genres', st.radioAll ? 'cur' : '', () => { radioMenu.hidden = true; shuffleMode(true); }));
+      for (const x of STATIONS) radioMenu.append(mk(x.name, !st.radioAll && x.id === stationOf(st.station).id ? 'cur' : '', () => { radioMenu.hidden = true; st.radioAll = false; setStation(x.id); if (!radio) playRadio(); fsBtns(); })); radioMenu.hidden = false; return; }
+    const was = !actMenu.hidden; closeAll(); if (was) return; actMenu.innerHTML = ''; actMenu.append(lbl('Performers'));
+    for (const [v, t] of [['', 'All performers']].concat(songActs().map(a => [a.act_id, a.display_name]))) actMenu.append(mk(t, v === (st.act || '') ? 'cur' : '', () => { pickAct(v); fsBtns(); }));
+    actMenu.append(lbl('Songs')); for (const [id, name] of shownSongs()) actMenu.append(mk(name, id === st.song ? 'cur' : '', () => { actMenu.hidden = true; shuf = null; if (song) cutSong(); st.song = id; $('#songPick').value = id; save(); playSong(0); fsBtns(); }));
+    actMenu.hidden = false; });
+  modeBtn.id = 'fsModeBtn'; modeRow.append(modeBtn); wrap.insertBefore(modeRow, tabs.nextSibling);
+  const tp = document.createElement('div'); tp.id = 'fsTransport';
+  const tAll = mk('', 'shf', () => shuffleMode(true)), tPrev = mk('⏮', '', () => stepMode(-1)), tPlay = mk('▶', 'play', () => playPause()), tNext = mk('⏭', '', () => stepMode(1)), tThis = mk('', 'shf', () => shuffleMode(false));
+  tAll.id = 'tpAll'; tPrev.id = 'tpPrev'; tPlay.id = 'tpPlay'; tNext.id = 'tpNext'; tThis.id = 'tpThis'; tPrev.setAttribute('aria-label', 'Back'); tNext.setAttribute('aria-label', 'Forward'); tPlay.setAttribute('aria-label', 'Play or pause');
+  for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) tp.addEventListener(ev, e => e.stopPropagation());
+  tp.append(tAll, tPrev, tPlay, tNext, tThis); $('.stage').append(tp);
+  function setMode(m) {
+    closeAll(); st.fsMode = m; save();
+    if (m === 'bird') { if (radio) stopRadio(); if (song) { shuf = null; stopSong(); }
+      else if (staging) { const t0 = Date.now(), w = setInterval(() => { if (st.fsMode !== 'bird' || Date.now() - t0 > 15000) { clearInterval(w); return; } if (song) { clearInterval(w); shuf = null; stopSong(); } }, 250); } }
+    else if (m === 'radio') { if (!radio) playRadio(); }
+    else if (m === 'acts') { if (!song && !staging) playSong(); }
+    fsBtns();
+  }
+  function playPause() {
+    if ((st.fsMode || 'bird') === 'radio') { if (!radio) playRadio(); else if (radio.el.paused) radio.el.play().catch(() => {}); else radio.el.pause(); }
+    else if (!song) { if (!staging) playSong(); } else if (song.el) { if (song.el.paused) song.el.play().catch(() => {}); else song.el.pause(); }
+    setTimeout(fsBtns, 60);
+  }
+  function stepMode(d) { if ((st.fsMode || 'bird') === 'radio') { if (!radio) { playRadio(); return; } if (d > 0) radioNext(); else radioBack(); } else stepSong(d); setTimeout(fsBtns, 60); }
+  function shuffleMode(all) {
+    if ((st.fsMode || 'bird') === 'radio') { st.radioAll = !!all; save(); if (radio) { radio.queue = []; radioNext(); } else playRadio(); toast(all ? '🔀 Shuffling every genre' : '🔀 Shuffling ' + stationOf(st.station).name); }
+    else { const a = st.act || ((songAct(st.song || 'perch') || {}).act_id) || ''; if (all) startShuffle(''); else if (a) startShuffle(a); else startShuffle(''); }
+    setTimeout(fsBtns, 60);
+  }
+  function fsBtns() {
+    if (radio && st.fsMode !== 'radio') st.fsMode = 'radio'; else if (song && st.fsMode !== 'acts') st.fsMode = 'acts';
+    const m = st.fsMode || 'bird', sc = SCENES.find(x => x[0] === (st.room || '')) || SCENES[0];
+    tBird.classList.toggle('on', m === 'bird'); tRadio.classList.toggle('on', m === 'radio'); tActs.classList.toggle('on', m === 'acts');
+    tScene.querySelector('.ic').textContent = st.room ? sc[1] : '🏞'; tScene.classList.toggle('lit', !!st.room);
+    tMute.querySelector('.ic').textContent = st.muteAll ? '🔇' : '🔊'; tMute.querySelector('.lb').textContent = st.muteAll ? 'Muted' : 'Mute'; tMute.classList.toggle('red', !!st.muteAll);
+    tMic.querySelector('.lb').textContent = st.micOff ? 'Mic off' : 'Mic'; tMic.classList.toggle('red', !!st.micOff);
+    modeBtn.textContent = m === 'bird' ? '🎲 Random bird ▾' : m === 'radio' ? (st.radioAll ? '🔀 All genres' : stationOf(st.station).name) + ' ▾' : ((allActs().find(x => x.act_id === st.act) || {}).display_name || 'All performers') + ' ▾';
+    document.body.classList.toggle('fs-music', m !== 'bird');
+    const el = m === 'radio' ? radio && radio.el : song && song.el, playing = m === 'radio' ? !!radio && !radio.el.paused : !!song && !!song.el && !song.el.paused;
+    tPlay.textContent = playing ? '⏸' : '▶'; tPlay.classList.toggle('on', playing);
+    tAll.innerHTML = '🔀<small>All</small>'; tThis.innerHTML = '🔀<small>' + (m === 'radio' ? 'Genre' : 'Act') + '</small>';
+    tAll.setAttribute('aria-label', m === 'radio' ? 'Shuffle every genre' : 'Shuffle every act'); tThis.setAttribute('aria-label', m === 'radio' ? 'Shuffle this genre' : 'Shuffle this act');
+    tAll.classList.toggle('on', m === 'radio' ? !!radio && !!st.radioAll : !!shuf && !shuf.act); tThis.classList.toggle('on', m === 'radio' ? !!radio && !st.radioAll : !!shuf && !!shuf.act);
+    void el;
+  }
+  setInterval(fsBtns, 500); fsBtns();
   mixBtns(); setRoom(st.room || '');
   function fillMenu() { menu.innerHTML = ''; for (const [id, name] of shownSongs()) menu.append(mk(name, id === st.song ? 'cur' : '', () => { menu.hidden = true; shuf = null; if (song) cutSong(); st.song = id; $('#songPick').value = id; save(); playSong(0); })); }
   fillMenu();

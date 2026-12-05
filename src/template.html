@@ -173,6 +173,34 @@ label.field{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
 #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:.92rem;z-index:60;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.show{opacity:1}
 @media (prefers-reduced-motion: reduce){.meter i{transition:none}}
+
+/* full screen layout, 2026-12-05: tabs along the top left, one mode drop-down under them, transport along the bottom */
+body.solo #songFab{left:max(8px,env(safe-area-inset-left,0px));right:calc(max(8px,env(safe-area-inset-right,0px)) + 50px);top:max(8px,env(safe-area-inset-top,0px));transform:none;align-items:flex-start;width:auto;max-width:none}
+#songFab .old{display:none!important}
+#songFab .row.fstabs{flex-wrap:nowrap;gap:4px;max-width:100%}
+#songFab button.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:48px;min-height:50px;padding:4px 6px;border-radius:14px;font-size:.66rem;line-height:1.1}
+#songFab button.tab .ic{font-size:1.2rem;line-height:1.1}
+#songFab button.tab.mini{min-width:22px;padding:4px 2px;font-size:.8rem;margin-left:-3px;border-top-left-radius:6px;border-bottom-left-radius:6px}
+#songFab button.tab.on{background:var(--green);color:var(--green-ink)}
+#songFab button.tab.red{background:#b3402e;color:#fff}
+#songFab button.tab.lit{box-shadow:inset 0 0 0 2px rgba(140,220,150,.75)}
+#songFab .row.fsmode button{min-height:36px;padding:6px 14px;font-size:.82rem;max-width:min(300px,calc(100vw - 80px));overflow:hidden;text-overflow:ellipsis}
+#songFab .drop{max-width:min(360px,calc(100vw - 24px))}
+body.solo .stage .say-btn{top:calc(max(12px,env(safe-area-inset-top,0px)) + 52px);right:max(12px,env(safe-area-inset-right,0px))}
+body.solo .stage .sing-btn{top:calc(max(12px,env(safe-area-inset-top,0px)) + 100px);right:max(12px,env(safe-area-inset-right,0px))}
+body.solo .stage .cap{top:calc(max(8px,env(safe-area-inset-top,0px)) + 104px);max-width:calc(100vw - 80px)}
+body.solo .side,body.solo .side-l,body.solo .side-r{top:calc(max(12px,env(safe-area-inset-top,0px)) + 150px)}
+body.solo .side-r{top:calc(max(12px,env(safe-area-inset-top,0px)) + 152px)}
+#fsTransport{display:none}
+body.solo.fs-music:not(.sheet-open) #fsTransport{display:flex;gap:8px;align-items:center;position:absolute;z-index:7;left:50%;transform:translateX(-50%);bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 54px)}
+#fsTransport button{border:0;border-radius:999px;width:46px;height:46px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 1.15rem/1 var(--body);color:#fff;background:rgba(16,28,18,.6);cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#fsTransport button small{font-size:.58rem;margin-top:1px}
+#fsTransport button.shf{width:52px}
+#fsTransport button.play{width:56px;height:56px;font-size:1.4rem}
+#fsTransport button.on{background:var(--green);color:var(--green-ink)}
+body.solo.fs-music:not(.sheet-open) #songSeek{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 116px)}
+body.solo.fs-music:not(.sheet-open) .side{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 176px)}
+@media (max-width:520px){body.solo #songFab{left:max(6px,env(safe-area-inset-left,0px));right:calc(max(6px,env(safe-area-inset-right,0px)) + 46px);transform:none;align-items:flex-start;width:auto;max-width:none;top:max(8px,env(safe-area-inset-top,0px))}#songFab button.tab{min-width:0;flex:1 1 0;padding:4px 3px}#songFab .row.fstabs{width:100%}#songFab button.tab.mini{flex:0 0 20px}}
 </style>
 </head>
 <body>
