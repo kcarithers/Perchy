@@ -154,6 +154,7 @@ label.field{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
 .bgchips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .bgchips button{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
 .bgchips button.on{outline:3px solid var(--accent,#7ccb5c);outline-offset:2px}
+.wearbox{display:grid;gap:10px}.wearbox .bgchips button{width:32px;height:32px}.wearbox .swl{font-size:.8rem;color:var(--muted)}
 .bgpick{display:flex;align-items:center;gap:6px}
 .bgpick input{width:44px;height:38px;padding:2px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer}
 .switch{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
@@ -266,7 +267,7 @@ body.solo.fs-music:not(.sheet-open) .side{bottom:calc(max(10px,env(safe-area-ins
           <button type="button" data-c="#e8dcd0" style="background:#e8dcd0" aria-label="Pale" title="Pale"></button>
           <label class="bgpick" title="Any colour">Other<input type="color" id="cerePick" value="#5b86d8" aria-label="Any cere colour"></label>
         </div>
-        <label class="field" data-topic="bird">Wearing<select id="wearPick"><option value="">Nothing</option><option value="crown">Crown</option><option value="party">Party hat</option><option value="fedora">Mafia fedora</option><option value="gangster">Gangster shades and gold chain</option><option value="shades">Dark shades</option><option value="witch">Halloween witch hat</option></select></label>
+        <div data-topic="bird" id="wearBox" class="wearbox"></div>
         <div data-topic="bird" class="row"><button type="button" class="btn" id="diceBird">🎲 Random bird</button><button type="button" class="btn" id="diceWear">🎲 Random wearables</button><button type="button" class="btn ghost" id="clearWear">Clear wearables</button></div>
         <div data-topic="bird" class="design" id="custom" hidden>
           <div class="swatches">

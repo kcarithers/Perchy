@@ -883,7 +883,7 @@ if ({blue: 1, green: 1, yellow: 1}[st.bird]) st.bird = st.bird === 'blue' ? 'sky
 const allBirds = () => [...Bird.PRESETS, ...st.birds];
 const typeOf = e => ((e.spec && e.spec.type) || (allBirds().find(b => b.id === e.bird) || {}).type || 'budgie');
 const SPEC_KEYS = ['body', 'face', 'marks', 'cheek', 'cere', 'markAmt', 'size', 'build', 'fluff', 'tailLen', 'barStart', 'cap', 'wear'];
-function fillControls(sp) { document.querySelectorAll('#custom [data-k]').forEach(el => { el.value = sp[el.dataset.k]; }); const wp = $('#wearPick'); if (sp.wear && ![...wp.options].some(o => o.value === sp.wear)) { const o = document.createElement('option'); o.value = sp.wear; o.textContent = sp.wear.split('+').map(id => (Bird.WEARS.find(x => x[0] === id) || [0, id])[1]).join(' and '); wp.append(o); } wp.value = sp.wear || ''; }
+function fillControls(sp) { document.querySelectorAll('#custom [data-k]').forEach(el => { el.value = sp[el.dataset.k]; }); renderWear(sp.wear || ''); }
 const CERE0 = '#5b86d8';                                        // the cere is its own choice (blue unless you change it); a variety never changes it
 if (!/^#[0-9a-f]{6}$/i.test(st.cere || '')) { const mine = st.birds.find(b => b.id === st.bird); st.cere = mine && mine.cere ? mine.cere : CERE0; }
 let EB = Bird, es = st;                                         // the bird the designer is changing, and where its settings are kept (the first bird's are in st itself)
@@ -913,8 +913,28 @@ function setCere(c) { es.cere = c; es.spec = Object.assign({}, EB.getSpec(), es.
 document.querySelectorAll('#cereChips button').forEach(b => { b.onclick = () => setCere(b.dataset.c); });
 $('#cerePick').oninput = e => setCere(e.target.value);
 // ----- dice: a random bird, random things to wear, and nothing to wear. They act on the bird being changed -----
-const WEAR_HEAD = ['crown', 'party', 'fedora', 'fedora_grey', 'fedora_black', 'witch', 'beanie', 'cap_red', 'visor_blue', 'tophat', 'minitop', 'helmet_silver', 'helmet_gold', 'afro', 'afro_big', 'afro_green', 'fro_wild', 'bandana', 'flowers', 'bow'],
-  WEAR_NECK = ['chain', 'chain_silver', 'pearls', 'choker', 'collar_purple', 'collar_green', 'collar_plaid', 'scarf', 'scarf_floral', 'scarf_lace', 'tie_silver', 'bowtie', 'bowtie_gold'];
+// Things to wear go in four places (head, eyes and face, neck, chest), one in each; the catalog in bird.js says what is offered where and in which colours.
+// Older wearables still used by some musical acts are kept, and show in the right place as "older" if a saved bird wears one.
+const SOCKS = [['head', 'Head'], ['eyes', 'Eyes and face'], ['neck', 'Neck'], ['chest', 'Chest']];
+const OLD_SOCK = {shades: 'eyes', gangster: 'eyes', chain_silver: 'neck', pearls: 'neck', choker: 'neck', collar_purple: 'neck', collar_green: 'neck', collar_plaid: 'neck', scarf: 'neck', scarf_floral: 'neck', scarf_lace: 'neck', tie_silver: 'neck'};
+const itemOf = id => Bird.CATALOG.find(c => c[2].some(s => s[0] === id)), sockOf = id => { const c = itemOf(id); return c ? c[0] : OLD_SOCK[id] || (Bird.WEARS.some(x => x[0] === id) ? 'head' : ''); };
+const wearName = id => (Bird.WEARS.find(x => x[0] === id) || [0, ''])[1];
+function wearSplit(w) { const out = {head: '', eyes: '', neck: '', chest: ''}, rest = []; for (const id of String(w || '').split('+').filter(Boolean)) { const s = sockOf(id); if (s && !out[s]) out[s] = id; else rest.push(id); } return [out, rest]; }
+function putWear(sock, id) { const [p, rest] = wearSplit((es.spec || EB.getSpec()).wear); p[sock] = id; const w = [p.head, p.eyes, p.neck, p.chest, ...rest].filter(Boolean).join('+');
+  es.spec = Object.assign({}, EB.getSpec(), es.spec || {}, {wear: w}); es.edited = true; EB.setSpec(es.spec); renderWear(w); renderBirds(); save(); }
+function renderWear(w) {
+  const box = $('#wearBox'); if (!box) return; const [p] = wearSplit(w); box.innerHTML = '';
+  for (const [sock, label] of SOCKS) {
+    const cur = p[sock], item = cur && itemOf(cur), lab = document.createElement('label'); lab.className = 'field'; lab.textContent = label; const sel = document.createElement('select'); sel.setAttribute('aria-label', 'Wearing on the ' + label.toLowerCase());
+    const add = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.append(o); }; add('', 'Nothing');
+    for (const c of Bird.CATALOG) if (c[0] === sock) add(c[2][0][0], c[1] + (c[2].length > 1 ? ' (' + c[2].length + ' colours)' : ''));
+    if (cur && !item) add(cur, wearName(cur) + ' (older)');
+    sel.value = item ? item[2][0][0] : cur; sel.onchange = () => putWear(sock, sel.value); lab.append(sel); box.append(lab);
+    if (item && item[2].length > 1) { const row = document.createElement('div'); row.className = 'bgchips';
+      for (const [id, sn, col] of item[2]) { const bt = document.createElement('button'); bt.type = 'button'; bt.style.background = col; bt.title = sn; bt.setAttribute('aria-label', sn); bt.classList.toggle('on', id === cur); bt.onclick = () => putWear(sock, id); row.append(bt); }
+      const nm = document.createElement('span'); nm.className = 'swl'; nm.textContent = (item[2].find(s => s[0] === cur) || [])[1] || ''; row.append(nm); box.append(row); }
+  }
+}
 const pickOf = l => l[Math.floor(Math.random() * l.length)], hx2 = v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0');
 function hsl(h, sa, l) { const f = n => { const k = (n + h / 30) % 12, a = sa * Math.min(l, 1 - l); return 255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))); }; return '#' + hx2(f(0)) + hx2(f(8)) + hx2(f(4)); }
 function diceBusy() { if (song || staging) { toast('Wait until the song is over'); return true; } return false; }
@@ -922,8 +942,10 @@ function setWear(w) { if (diceBusy()) return; es.spec = Object.assign({}, EB.get
 function randomWear() {
   if (diceBusy()) return; const have = new Set(Bird.WEARS.map(x => x[0])), cur = (es.spec || EB.getSpec()).wear || ''; let w = cur;
   for (let i = 0; i < 8 && w === cur; i++) {                   // a hat most times, sometimes shades, sometimes something round the neck, never nothing and never the same again
-    const parts = [], head = Math.random() < 0.78 ? pickOf(WEAR_HEAD) : ''; if (head) parts.push(head);
-    if (!/^helmet/.test(head) && Math.random() < 0.3) parts.push('shades'); if (Math.random() < (parts.length ? 0.45 : 1)) parts.push(pickOf(WEAR_NECK));
+    const pick = sock => { const c = pickOf(Bird.CATALOG.filter(x => x[0] === sock)); return pickOf(c[2])[0]; }, parts = [];   // a hat most times, sometimes glasses, something round the neck or on the chest
+    const head = Math.random() < 0.75 ? pick('head') : ''; if (head) parts.push(head);
+    if (!/^(helmet|pilot)/.test(head) && Math.random() < 0.35) { let e = pick('eyes'); if (head && e === 'steam_up') e = 'steam'; parts.push(e); }
+    if (Math.random() < 0.45) parts.push(pick('neck')); if (Math.random() < 0.22 || !parts.length) parts.push(pick('chest'));
     w = parts.filter(x => have.has(x)).join('+');
   }
   setWear(w); toast('Wearing: ' + (w.split('+').map(id => (Bird.WEARS.find(x => x[0] === id) || [])[1]).filter(Boolean).join(', ').toLowerCase() || 'nothing'));
@@ -947,7 +969,7 @@ function randomBird() {
 }
 $('#diceBird').onclick = randomBird; $('#diceWear').onclick = randomWear; $('#clearWear').onclick = () => setWear('');
 let specT;
-$('#wearPick').onchange = e => { es.spec = Object.assign({}, EB.getSpec(), es.spec || {}, {wear: e.target.value}); es.edited = true; EB.setSpec(es.spec); renderBirds(); save(); };
+
 document.querySelectorAll('#custom [data-k]').forEach(el => { el.oninput = () => {
   const k = el.dataset.k; es.spec = Object.assign({}, EB.getSpec(), es.spec || {}, {[k]: el.type === 'range' ? +el.value : el.value}); if (k === 'body' || k === 'face') es.spec.tail = '';
   es.edited = true; clearTimeout(specT); specT = setTimeout(() => { EB.setSpec(es.spec); renderBirds(); save(); }, 40);
@@ -1145,7 +1167,8 @@ const MESH_WORDS = [['grey', 'budgie_grey'], ['gray', 'budgie_grey'], ['silver',
 const PREFAB = {hat_fedora_grey: 'fedora_grey', hat_fedora_black: 'fedora_black', hat_fedora: 'fedora', neck_gold_chain: 'chain', eyes_sunglasses_gold: 'shades', eyes_sunglasses: 'shades', hat_crown: 'crown', hat_party: 'party', hat_witch: 'witch',
   hat_visor_blue: 'visor_blue', hat_beanie_grunge: 'beanie', hat_beanie: 'beanie', neck_choker: 'choker', hat_cap_red: 'cap_red', neck_silver_chain: 'chain_silver', hat_flower_crown: 'flowers', neck_scarf: 'scarf', hat_bandana: 'bandana', hat_top_velvet: 'tophat',
   neck_lace_scarf: 'scarf_lace', hat_mini_top_crooked: 'minitop', neck_plaid_collar: 'collar_plaid', neck_collar_plaid: 'collar_plaid', neck_scarf_floral: 'scarf_floral', neck_pearls: 'pearls', neck_disco_purple: 'collar_purple', neck_disco_green: 'collar_green',
-  hat_afro_small_dark: 'afro', hat_afro_large: 'afro_big', hat_afro_small_green: 'afro_green', neck_bow_tie: 'bowtie', hat_helmet_silver: 'helmet_silver', hat_helmet_gold: 'helmet_gold', neck_tie_silver: 'tie_silver', neck_tie_gold: 'bowtie_gold', hat_fuzz_fro: 'fro_wild', hat_glitter_bow: 'bow'};
+  hat_afro_small_dark: 'afro', hat_afro_large: 'afro_big', hat_afro_small_green: 'afro_green', neck_bow_tie: 'bowtie', hat_helmet_silver: 'helmet_silver', hat_helmet_gold: 'helmet_gold', neck_tie_silver: 'tie_silver', neck_tie_gold: 'bowtie_gold', hat_fuzz_fro: 'fro_wild', hat_glitter_bow: 'bow',
+  chest_guitar: 'gstrap', chest_guitar_small: 'gstrap', chest_guitar_acoustic: 'gstrap', chest_vest: 'vest', chest_vest_tweed: 'vest', chest_jacket: 'denim', chest_jacket_leather: 'denim', eyes_glasses_wire: 'wire_amber'};   // catalog v2 items stand in for the act sheets' guitars, vests, jackets and wire glasses
 const PROFILES = {
   steady_rhythm_keeper: {amp: 0.8, sway: 0.6}, hype_frontman: {amp: 1.25, bob: 1.4, lean: 5, puff: 0.2, jaw: 1.15}, animated_wingman: {amp: 1.15, bob: 1.2, hop: 0.6},
   heartthrob_smooth: {amp: 0.9, sway: 1.5, bob: 0.6, wing: 0.18}, soulful_bad_boy: {amp: 0.9, rate: 0.5, lag: 0.3, sway: 1.3, lids: 0.65}, energetic_pop: {amp: 1.3, sway: 1.4, wing: 0.3, jaw: 1.2},
@@ -1840,5 +1863,4 @@ $('#actFile').onchange = e => { const f = e.target.files && e.target.files[0]; e
     const m = new Map(st.acts.map(a => [a.act_id, a])); for (const a of acts) m.set(a.act_id, a); st.acts = [...m.values()].slice(-60); save(); renderActs(); const miss = missingWear(acts);
     toast(acts.length + (acts.length > 1 ? ' acts' : ' act') + ' imported' + (miss.length ? '. Wearables not made yet: ' + miss.length : '')); }).catch(() => toast('That file could not be read as acts')); };
 // the Wearing list comes from the bird model, so new items show up by themselves
-{ const box = $('#wearPick'), have = new Set([...box.options].map(o => o.value)); for (const [id, name] of Bird.WEARS) if (!have.has(id)) { const o = document.createElement('option'); o.value = id; o.textContent = name; box.append(o); } }
 window.__perchy = {playRadio, stopRadio, radio: () => radio, STATIONS, startShuffle, shuf: () => shuf, st, allActs, loadAct, actSpecs, cleanActs, missingWear, S, Mic, LIB, Bird, playSong, stopSong, songEl: () => song && song.el, FL, setFlock, editBird, warble, sing, hush, songs: () => SONGS, addSong, chirpRun, reply, callOut, loadSounds, budgify, sayPhrase, phrases: () => PHRASES, out: () => voice, ctx: () => ctx, state: () => ({awake, streak, heard: S.n, answered: S.answered, lastCall: $('#lastCall').textContent, lastReply: $('#lastReply').textContent})};

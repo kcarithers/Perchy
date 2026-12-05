@@ -154,6 +154,7 @@ label.field{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
 .bgchips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .bgchips button{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
 .bgchips button.on{outline:3px solid var(--accent,#7ccb5c);outline-offset:2px}
+.wearbox{display:grid;gap:10px}.wearbox .bgchips button{width:32px;height:32px}.wearbox .swl{font-size:.8rem;color:var(--muted)}
 .bgpick{display:flex;align-items:center;gap:6px}
 .bgpick input{width:44px;height:38px;padding:2px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer}
 .switch{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
@@ -266,7 +267,7 @@ body.solo.fs-music:not(.sheet-open) .side{bottom:calc(max(10px,env(safe-area-ins
           <button type="button" data-c="#e8dcd0" style="background:#e8dcd0" aria-label="Pale" title="Pale"></button>
           <label class="bgpick" title="Any colour">Other<input type="color" id="cerePick" value="#5b86d8" aria-label="Any cere colour"></label>
         </div>
-        <label class="field" data-topic="bird">Wearing<select id="wearPick"><option value="">Nothing</option><option value="crown">Crown</option><option value="party">Party hat</option><option value="fedora">Mafia fedora</option><option value="gangster">Gangster shades and gold chain</option><option value="shades">Dark shades</option><option value="witch">Halloween witch hat</option></select></label>
+        <div data-topic="bird" id="wearBox" class="wearbox"></div>
         <div data-topic="bird" class="row"><button type="button" class="btn" id="diceBird">🎲 Random bird</button><button type="button" class="btn" id="diceWear">🎲 Random wearables</button><button type="button" class="btn ghost" id="clearWear">Clear wearables</button></div>
         <div data-topic="bird" class="design" id="custom" hidden>
           <div class="swatches">
@@ -723,8 +724,10 @@ const makeBird = () => {
   }
   const BONE = {body: 0, head: 1, jaw: 2, neck: 3, tail: 4, wingR: 5, wingL: 6};
   function build() {
-    const r = rng(20261126), B = clamp(spec.build, 0, 1), list = [], TL = clamp(spec.tailLen, 0.6, 1.4); CAP = clamp(spec.cap, 0, 1);
-    const hatCut = (wearOf(spec.wear) || []).some(q => q.under), add = (bone, f, w, l, mat, o) => { const it = Object.assign({bone, x: f.p[0], y: f.p[1], z: f.p[2], nx: f.n[0], ny: f.n[1], nz: f.n[2], tx: f.t[0], ty: f.t[1], tz: f.t[2], w, l, m: MATS[mat] || MATS.body, v: Math.floor(r() * V), kind: 0, anchor: 0.22, lift: 0.14, fl: 1, br: 0, ph: r() * 6.283, ao: 1, bias: 0, fan: 0, two: 0, a: 1}, o || {}); if (hatCut && bone === 1 && it.kind < 2) { const dy = it.y - 12.4 - 3 * CAP, dz = it.z + 1.6 - 1.3 * CAP, ly = dy * 0.9877 - dz * 0.1564, lz = dy * 0.1564 + dz * 0.9877; if (ly > 0.3 && Math.hypot(it.x / 0.93, lz / 1.04) < 9.6 * (1 + 0.12 * CAP)) return; } list.push(it); };   // under a hat the top of the skull is left bare, so no feather can show through the hat
+    const r = rng(20261126), B = clamp(spec.build, 0, 1), list = [], TL = clamp(spec.tailLen, 0.6, 1.4); CAP = clamp(spec.cap, 0, 1); wearRefit();
+    const hatCut = (wearOf(spec.wear) || []).some(q => q.under), cuts = (wearOf(spec.wear) || []).filter(q => q.cut).map(q => q.cut), add = (bone, f, w, l, mat, o) => { const it = Object.assign({bone, x: f.p[0], y: f.p[1], z: f.p[2], nx: f.n[0], ny: f.n[1], nz: f.n[2], tx: f.t[0], ty: f.t[1], tz: f.t[2], w, l, m: MATS[mat] || MATS.body, v: Math.floor(r() * V), kind: 0, anchor: 0.22, lift: 0.14, fl: 1, br: 0, ph: r() * 6.283, ao: 1, bias: 0, fan: 0, two: 0, a: 1}, o || {}); if (hatCut && bone === 1 && it.kind < 2) { const dy = (it.y - 12.4 - HT.dy - 3 * CAP) / HT.k, dz = (it.z + 1.6 - 1.3 * CAP) / HT.k, ly = dy * 0.9877 - dz * 0.1564, lz = dy * 0.1564 + dz * 0.9877; if (ly > 0.3 && Math.hypot(it.x / HT.k / 0.93, lz / 1.04) < 9.6 * (1 + 0.12 * CAP)) return; }
+      if (cuts.length && bone === 1 && it.kind < 2) { const d = norm([it.x, it.y, it.z]), th = Math.acos(clamp(d[1] * -0.12 + d[2] * 0.9928, -1, 1)) / RAD, ps = Math.atan2(d[0], d[1] * 0.9928 + d[2] * 0.12) / RAD; if (cuts.some(f => f(th, ps))) return; }
+      list.push(it); };   // under a hat the top of the skull is left bare, so no feather can show through the hat
     // body: rows of feathers from the neck down to the rump
     const shoulderF = [];
     for (let t = 1.03; t > -0.035;) {
@@ -1390,9 +1393,18 @@ const makeBird = () => {
     return out;
   })();
   // Things the bird can wear. Each is a small smooth mesh fixed to the skull, so it rides every bob, tilt and yawn with the head.
-  const WEAR = (() => {
-    const TI = 9 * RAD, ct = Math.cos(TI), st = Math.sin(TI), C = [0, 13.6, -1.6];
-    const place = (x, y, z, nx, ny, nz) => [C[0] + x, C[1] + y * ct + z * st, C[2] - y * st + z * ct, ...norm([nx, ny * ct + nz * st, -ny * st + nz * ct])];   // set on the crown of the head, tipped a little back
+  // Everything worn is built again for each kind of bird (and body build), so a hat sits on that bird's crown and glasses wrap round its own eyes.
+  let WEAR = {}, WEARKEY = '', HT = {dy: 0, k: 1}, REF0 = null;
+  const headRef = () => { const sv = CAP; CAP = 0; let top = -99; for (let d = 60; d <= 130; d += 5) top = Math.max(top, headPt(d * RAD, 0, 0)[1]); const wid = headPt(95 * RAD, 90 * RAD, 0)[0]; CAP = sv; return {top, wid}; };
+  function wearRefit() {
+    if (!spec.wear) return;                                     // built only when something is worn (it takes a moment), and again only for another kind of bird or a clearly different build
+    const key = [spec.type || '', Math.round(clamp(spec.build, 0, 1) * 4)].join(); if (key === WEARKEY) return; WEARKEY = key;
+    if (!REF0) { const sv = [G, TOO, JAY, TIEL]; G = null; TOO = JAY = TIEL = false; REF0 = headRef(); [G, TOO, JAY, TIEL] = sv; }
+    const r = headRef(); HT = {dy: r.top - REF0.top, k: r.wid / REF0.wid}; const sv = CAP; CAP = 0; WEAR = makeWear(); CAP = sv;
+  }
+  function makeWear() {
+    const TI = 9 * RAD, ct = Math.cos(TI), st = Math.sin(TI), C = [0, 13.6, -1.6], hk = HT.k;
+    const place = (x, y, z, nx, ny, nz) => [C[0] + x * hk, C[1] + HT.dy + (y * ct + z * st) * hk, C[2] + (-y * st + z * ct) * hk, ...norm([nx, ny * ct + nz * st, -ny * st + nz * ct])];   // set on the crown of the head, tipped a little back
     const mk = (nu, nv, fn, col, extra) => { const v = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) v.push(fn(i / nu, j / nv)); return Object.assign({nu, nv, v, w: new Float32Array(v.length * 4), col}, extra); };
     const NP = 5, peak = u => Math.pow(1 - Math.abs(2 * ((u * NP + 0.5) % 1) - 1), 1.25), crownH = u => 3.1 + 5.4 * peak(u);
     const ring = (u, h) => { const a = u * 2 * PI, fl = 1 + 0.05 * h; return [Math.sin(a) * 8.9 * fl, h, Math.cos(a) * 9.7 * fl, a]; };
@@ -1469,40 +1481,373 @@ const makeBird = () => {
       collar_purple: collar([150, 70, 200], [226, 190, 250]), collar_green: collar([60, 170, 90], [200, 240, 190]), collar_plaid: collar([176, 50, 44], [40, 60, 50]),
       scarf: scarf([210, 120, 80], [240, 214, 170]), scarf_floral: scarf([226, 110, 150], [120, 190, 150]), scarf_lace: scarf([36, 30, 44], [86, 70, 100]),
       tie_silver: tie([196, 200, 212], [236, 240, 248]), bowtie: tie([30, 30, 38], [70, 70, 84], 1), bowtie_gold: tie([226, 178, 62], [252, 226, 130], 1)};
-    return Object.assign({crown, party, fedora, witch, shades, gangster: shades.concat([chain])}, MORE);
-  })();
+    // ===== the wardrobe, catalog v2 (2026-12-05): four places to wear things (head, eyes and face, neck, chest), each item built on the bird's own head or body =====
+    const BLD = Math.round(clamp(spec.build, 0, 1) * 4) / 4, hf = (th, ps, off) => headFrame(th * RAD, ps * RAD, off), bf = (t, phi, off) => bodyFrame(t, phi, off, BLD);
+    const add3 = (a, b, k) => [a[0] + b[0] * (k ?? 1), a[1] + b[1] * (k ?? 1), a[2] + b[2] * (k ?? 1)], scl = (a, k) => [a[0] * k, a[1] * k, a[2] * k], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const basis = (n, up) => { let t = cross(up || [0, 1, 0], n); if (Math.hypot(t[0], t[1], t[2]) < 0.1) t = cross([0, 0, 1], n); t = norm(t); return [t, cross(n, t)]; };
+    const hsh2 = (a, b) => Math.abs(Math.sin(a * 127.1 + b * 311.7) * 43758.5453) % 1;
+    const sw = (m, f) => { for (let i = 0; i <= m.nu; i++) for (let j = 0; j <= m.nv; j++) m.v[i * (m.nv + 1) + j].sw = f(i / m.nu, j / m.nv); return m; };   // how much each part swings with the bird
+    // a small flat piece lying on a surface: an outline r(a) round a centre, domed a little (badges, petals, bow loops, knots)
+    const patch = (c, n, R, shp, col, o = {}) => { const [t0, b0] = basis(n, o.up), ra = o.rot || 0, t = add3(scl(t0, Math.cos(ra)), b0, Math.sin(ra)), b = cross(n, t), sx = o.sx || 1, dome = o.dome || 0, lift = o.lift || 0;
+      const at = (u, v) => { const a = u * 2 * PI, r = shp(a) * v; return [Math.cos(a) * r * sx, Math.sin(a) * r]; };
+      return mk(o.nu || 40, o.nv || 5, (u, v) => { const [x, y] = at(u, v), h = lift + dome * (1 - v * v); const p = add3(add3(add3(c, n, h), t, x * R), b, y * R), a = u * 2 * PI;
+        return [...p, ...norm(add3(n, add3(scl(t, Math.cos(a)), b, Math.sin(a)), (dome * 2 * v / R + (o.tilt || 0) * v)))]; }, (u, v) => { const [x, y] = at(u, v); return col(x, y, u, v); }, Object.assign({gems: [], spec: o.spec ?? 0.3, flat: 1, two: o.two, zb: o.zb || 0}, o.extra)); };
+    // a band laid along a path on the head or body: straps, cords, chains, ties, scarf tails. path(u) gives {p, n}; w(u) its width
+    const strip = (nu, path, wf, col, o = {}) => mk(nu, o.nv || 3, (u, v) => { const f = path(u), tg = norm(sub(path(Math.min(1, u + 0.01)).p, path(Math.max(0, u - 0.01)).p)), sd = norm(cross(tg, f.n)), s = (v - 0.5) * wf(u), k = 2 * v - 1, h = (o.lift || 0) + (o.bulge || 0) * (1 - k * k);
+      return [...add3(add3(f.p, sd, s), f.n, h), ...norm(add3(f.n, sd, k * (o.round || 0)))]; }, col, Object.assign({gems: [], spec: o.spec ?? 0.2, flat: 1, two: o.two, zb: o.zb || 0}, o.extra));
+    // a short cylinder standing on a surface (goggle cups, ear cups, slides): its side and its face
+    const puck = (c, n, R, depth, shp, side, face, o = {}) => { const [t, b] = basis(n, o.up), sx = o.sx || 1;
+      const wall = mk(o.nu || 36, 2, (u, v) => { const a = u * 2 * PI, r = shp(a) * R, d = add3(scl(t, Math.cos(a) * sx), b, Math.sin(a)); return [...add3(add3(c, n, depth * v), d, r), ...norm(d)]; }, side, {gems: [], spec: o.spec ?? 0.5, zb: o.zb || 0});
+      return [wall, patch(add3(c, n, depth), n, R, shp, face, Object.assign({}, o, {lift: 0, zb: (o.zb || 0) + 0.2}))]; };
+    // a cone (spikes, horn tips)
+    const spike = (c, n, r, h, col, o = {}) => { const [t, b] = basis(n); return mk(14, 4, (u, v) => { const a = u * 2 * PI, d = add3(scl(t, Math.cos(a)), b, Math.sin(a)); return [...add3(add3(c, n, h * v), d, r * (1 - v)), ...norm(add3(scl(d, h), n, r))]; }, col, Object.assign({gems: [], spec: o.spec ?? 0.3, zb: o.zb || 0})); };
+    // a tube along a path (horns, cords): radius r(u)
+    const tube = (nu, path, rf, col, o = {}) => mk(nu, 12, (u, v) => { const p = path(u), tg = norm(sub(path(Math.min(1, u + 0.01)), path(Math.max(0, u - 0.01)))), [t, b] = basis(tg, o.up || [0, 0, 1]), a = v * 2 * PI, d = add3(scl(t, Math.cos(a)), b, Math.sin(a)); return [...add3(p, d, rf(u)), ...d]; }, col, {gems: [], spec: o.spec ?? 0.3, zb: o.zb || 0});
+    const bez = (a, b, c) => u => [0, 1, 2].map(i => (1 - u) * (1 - u) * a[i] + 2 * u * (1 - u) * b[i] + u * u * c[i]);
+    const headN = p => norm(p);                                                   // near enough, the way out of the head at a point
+    const RIM = (w, c) => ({w, c});
+    // a cut: the head's feathers under something worn close to it are left out, so none show through
+    const dirOf = p => { const d = norm(p), th = Math.acos(clamp(d[1] * -0.12 + d[2] * 0.9928, -1, 1)) / RAD, ps = Math.atan2(d[0], d[1] * 0.9928 + d[2] * 0.12) / RAD; return [th, ps]; };
+
+    // ---------- headwear ----------
+    const fedT = (felt, band, stripe, s, tf, dn) => lathe(64, 30, (u, v) => { const q = fed(u, v), x = q[0] * s, y = q[1] * s, z = q[2] * s, c = Math.cos(tf), sn = Math.sin(tf); return [x, y * c - z * sn - dn, y * sn + z * c]; },
+      (u, v) => v < 0.04 ? [12, 12, 15] : v < 0.135 ? mixc(felt, [0, 0, 0], 0.5) : v >= 0.305 && v < 0.42 ? band : (v >= 0.42 && v < 0.74 && stripe && Math.floor(u * 64) % 4 === 0 ? stripe : felt), {gems: [], spec: 0.1, under: 0.3});
+    const FED = (felt, band, stripe) => fedT(felt, band, stripe, 1.2, 10 * RAD, 1.6);       // a size bigger than before, tipped forward over the brow
+    const WP2 = [[0, 0.01, 1.4], [0.04, 9.0, 0.5], [0.12, 20.5, 0.1], [0.14, 20.7, 0.6], [0.3, 9.6, 1.2], [0.4, 8.6, 4.2], [1, 0.05, WH]];
+    const wit2 = (u, v) => { const a = u * 2 * PI, q = seg(v, WP2), k = clamp((q[1] - 4) / (WH - 4), 0, 1), out = clamp((q[0] - 9.6) / 10.9, 0, 1); return [Math.sin(a) * q[0] * 0.93 + 5.5 * k * k, q[1] - 2.5 * k * k * k + out * out * (0.6 + 1.4 * Math.sin(a * 3 + 1)), Math.cos(a) * q[0] * 1.04 - 7 * k * k * k]; };
+    const witch2 = lathe(60, 30, wit2, (u, v) => v < 0.04 ? [10, 8, 14] : v < 0.135 ? [22, 18, 30] : v >= 0.305 && v < 0.4 ? [236, 122, 32] : [44, 36, 58], {gems: [{p: placeH(0, 2.7, 9.9, 0, 0.2, 1), r: 1.9, c: [240, 196, 70]}, {p: placeH(0, 2.7, 10.3, 0, 0.2, 1), r: 0.95, c: [236, 122, 32], soft: 1}], spec: 0.12, under: 0.3});
+    const tophat2 = mkHat({h: 17.2, brim: 5, up: -1.8, crown: [[0.46, 9.3, 4], [0.8, 9.8, 17], [0.86, 8.6, 17.2]], col: (u, v) => band(v, [150, 110, 190], hsh(u, v) < 0.5 ? [64, 28, 84] : [74, 34, 96]), spec: 0.2,
+      gems: [0, 1, 2, 3].map(i => ({p: placeH(9.2 + i * 0.9, 4.2 + i * 3.2, 2 - i * 0.4, 1, 0.3, 0.2), r: 2.4 - i * 0.35, c: i % 2 ? [88, 196, 150] : [60, 150, 190], soft: 1}))});
+    // the robot helmet, now open below the visor so the beak shows and every word can be seen
+    const HP = [[0, 13, -31], [0.08, 17.5, -27], [0.3, 19.6, -17], [0.55, 19.6, -7], [0.75, 16.5, 1], [0.9, 9.5, 6], [1, 0.01, 7.5]];
+    const helmet2 = (c, hi) => { const yOf = v => seg(v, HP)[1], hole = (u, v) => { const a = Math.atan2(Math.sin(u * 2 * PI), Math.cos(u * 2 * PI)), y = yOf(v); return Math.pow(a / 0.42, 2) + Math.pow((y + 18.6) / 8.8, 2) < 1; }, edge = (u, v) => !hole(u, v) && (hole(u + 2 / 110, v) || hole(u - 2 / 110, v) || hole(u, v + 2 / 64) || hole(u, v - 2 / 64));
+      return lathe(110, 64, (u, v) => { const a = u * 2 * PI, q = seg(v, HP); return [Math.sin(a) * q[0] * 0.93, q[1], Math.cos(a) * q[0] * 1.1 + 2]; },
+        (u, v) => { const fr = Math.cos(u * 2 * PI); if (edge(u, v)) return hi; return v > 0.17 && v < 0.56 && fr > 0.05 ? mixc([10, 12, 20], [70, 80, 110], Math.pow(Math.max(0, Math.sin(u * 2 * PI * 1.5 + v * 7)), 6) * 0.5) : (v > 0.6 && v < 0.64) || (fr < -0.1 && fr > -0.2) ? hi : mixc(c, hi, 0.5 + 0.5 * Math.sin(u * 2 * PI * 2 + v * 5)); }, {gems: [], spec: 0.85, under: 0.3, hole}); };
+    // the bandana: thicker cloth with a rolled edge, and the two ends of its knot hanging at the back
+    const bandana2 = c => { const c2 = mixc(c, [0, 0, 0], 0.35), dots = (u, v) => hsh(Math.floor(u * 18), Math.floor(v * 14)) < 0.16 ? [244, 240, 232] : c;
+      const cap = mkHat({h: 7.2, brim: 1.1, crown: [[0.7, 9.6, 6], [0.88, 6.2, 6.9]], col: (u, v) => v < 0.3 ? c2 : dots(u, v), gems: [{p: placeH(-6.4, 2.4, -8.8, -0.5, 0, -1), r: 2.3, c}]});
+      const knot = placeH(-6.4, 2.4, -8.8, 0, 0, 0), tail = (dx, dz, L) => strip(14, u => ({p: add3(add3(knot.slice(0, 3), [-0.55, 0.1, -1], 1.2 + 1.4 * u), [dx * u - 0.6 * Math.sin(u * 4), -L * u, dz * u]), n: norm([-0.55, 0.1, -1])}), u => lerp(2.6, 1.0, u), (u, v) => v < 0.12 || v > 0.88 ? c2 : dots(u * 0.6, v), {two: 1, bulge: 0.3, round: 0.4, zb: -0.5});
+      return [cap, sw(tail(-2.4, -3, 8.5), u => u * 0.6), sw(tail(-0.6, -4.4, 10), u => u * 0.7)]; };
+    // the glitter bow: two puffed loops and a knot, sparkling
+    const bow2 = c => { const k = 1.15, out = [], n0 = norm([0, 0.75, 0.66]), glit = (x, y, u, v) => { const h = hsh2(Math.floor(x * 9), Math.floor(y * 9)); return h > 0.9 ? mixc(c, [255, 255, 255], 0.75) : h < 0.15 ? mixc(c, [0, 0, 0], 0.2) : c; };
+      for (const sg of [1, -1]) { const ctr = place(sg * 3.8 * k, 6.6, 3.2, 0, 0, 0).slice(0, 3), n = norm([sg * 0.28, 0.72, 0.62]);
+        out.push(patch(ctr, n, 3.4 * k, a => { const o = Math.cos(a) * sg; return 0.5 + 0.5 * Math.pow((1 + o) / 2, 0.7) - 0.12 * Math.abs(Math.sin(a)) * (o < 0 ? 1 : 0); }, (x, y, u, v) => mixc(glit(x, y, u, v), [0, 0, 0], 0.25 * (1 - v)), {dome: 1.6, nu: 40, nv: 6, spec: 0.6, two: 1}));
+        out.push(sw(strip(10, u => ({p: add3(place(sg * 1.2, 5.4, 4.6, 0, 0, 0).slice(0, 3), [sg * 2.4 * u, -3.2 * u, 0.6 * u]), n: norm([0, 0.3, 1])}), u => lerp(1.8, 1.4, u), (u, v) => c, {two: 1, zb: -0.6}), u => 0));
+      }
+      out.push(patch(place(0, 6.4, 3.9, 0, 0, 0).slice(0, 3), n0, 1.5 * k, a => 1, (x, y) => mixc(c, [0, 0, 0], 0.15), {dome: 1.0, zb: 0.8, spec: 0.6}));
+      return out; };
+    // DJ headphones: a padded band over the crown and a cup over each ear
+    const phones = (() => { const out = [], TH = 92, BLK = [30, 30, 36], ACC = [214, 40, 60];
+      out.push(strip(40, u => { const f = hf(TH, lerp(-98, 98, u), 2.0); return {p: f.p, n: f.n}; }, u => 3.0, (u, v) => v < 0.18 || v > 0.82 ? [150, 154, 166] : (Math.abs(u - 0.5) < 0.25 ? mixc(BLK, [70, 70, 80], 0.3) : BLK), {bulge: 0.8, round: 0.6, spec: 0.5}));
+      for (const sg of [1, -1]) { const f = hf(TH + 2, sg * 102, 0.6), n = f.n, oval = a => 1 / Math.sqrt(Math.pow(Math.cos(a) / 1.0, 2) + Math.pow(Math.sin(a) / 1.18, 2));
+        out.push(...puck(f.p, n, 5.6, 1.4, oval, () => [56, 50, 52], (x, y, u, v) => [46, 42, 44], {spec: 0.1}));                                 // the cushion
+        out.push(...puck(add3(f.p, n, 1.4), n, 5.0, 2.4, oval, (u, v) => v > 0.5 ? [70, 72, 82] : BLK, (x, y, u, v) => v > 0.84 ? [160, 164, 176] : v > 0.55 ? BLK : v > 0.4 ? ACC : [24, 24, 28], {spec: 0.7, zb: 0.3}));
+        out.push(strip(8, u => { const q = hf(lerp(TH, TH + 2, u), sg * lerp(96, 102, u), lerp(2.0, 4.4, u)); return {p: q.p, n: norm([0, 0, 1])}; }, u => 1.3, () => [176, 180, 190], {two: 1, spec: 0.8}));   // the slider down to each cup
+      }
+      out[0].cut = (th, ps) => Math.abs(th - TH) < 7 && Math.abs(ps) < 100; return out; })();
+    // a rocker's mohawk: spikes in a row from just above the cere back to the nape
+    const mohawk = (() => { const out = [], N = 9; for (let i = 0; i < N; i++) { const u = i / (N - 1), f = hf(lerp(32, 168, u), 0, -0.4), n = norm(add3(f.n, f.t, 0.35)), h = lerp(5, 9.5, Math.sin(PI * lerp(0.12, 0.92, u))), r = lerp(2.4, 3.2, Math.sin(PI * u));
+      out.push(spike(f.p, n, r, h, (uu, v) => mixc([236, 46, 148], [255, 176, 222], v * 0.9), {spec: 0.35})); } out[0].cut = (th, ps) => th > 30 && th < 172 && Math.abs(ps) < 26; return out; })();
+    // a beret, tipped across one side of the brow
+    const beret = c => mkHat({h: 6.6, r: 11.8, tilt: -0.32, dx: 2.6, up: -0.6, crown: [[0.6, 12.8, 4.8], [0.8, 10.2, 6.1], [0.95, 3, 6.5]], col: (u, v) => v < 0.3 ? mixc(c, [0, 0, 0], 0.3) : mixc(c, [255, 255, 255], 0.06 * hsh(u * 5, v * 5)), spec: 0.05,
+      gems: [{p: placeH(-1.3, 7.6, 0, 0, 1, 0), r: 0.9, c: mixc(c, [0, 0, 0], 0.2)}]});
+    // a ten-gallon cowboy hat: a wide brim curled up at the sides, a tall crown pinched at the front
+    const CBP = [[0, 0.01, 1.4], [0.04, 9.2, 0.5], [0.12, 18.5, 0.2], [0.14, 18.7, 0.9], [0.3, 9.8, 1.2], [0.42, 9.8, 3.8], [0.72, 9.2, 11], [0.82, 7.8, 12.2], [1, 0.01, 11.6]];
+    const cowboy = lathe(64, 30, (u, v) => { const a = u * 2 * PI, q = seg(v, CBP), r = q[0], out = clamp((r - 9.8) / 8.9, 0, 1), side = Math.pow(Math.sin(a), 2), top = sstep(0.6, 1, v); let x = Math.sin(a) * r * 0.93, z = Math.cos(a) * r * 1.04;
+      const fr = sstep(-2, 7, z); x *= 1 - 0.3 * top * fr; const y = q[1] + out * out * (5.2 * side - 1.2 * (1 - side)) - top * 2.4 * Math.exp(-x * x / 9) * sstep(-9, 2, z); return [x, y, z]; },
+      (u, v) => v < 0.04 ? [40, 26, 16] : v < 0.135 ? [150, 112, 72] : v >= 0.305 && v < 0.4 ? [70, 40, 24] : mixc([196, 156, 104], [168, 128, 82], hsh(u * 3, v * 3) * 0.5), {gems: [{p: placeH(0, 2.5, 10.6, 0, 0.1, 1), r: 1.0, c: [210, 210, 220]}], spec: 0.08, under: 0.3});
+    // a leather pilot's cap that hugs the head, with ear flaps, and goggles pushed up on the forehead
+    const pilot = (() => { const keep = (th, ps) => { const a = Math.abs(ps); return th > 40 + 38 * sstep(18, 82, a) && th < 178 && (a < 92 || (th > 74 && th < 126 && a < 126 - 30 * Math.pow(Math.abs(th - 100) / 26, 2))); };
+      const shell = mk(96, 60, (u, v) => { const ps = lerp(-128, 128, u), th = lerp(36, 179, v), f = hf(th, ps, 1.5 + 0.4 * Math.sin(PI * v)); return [...f.p, ...f.n]; }, (u, v) => { const ps = lerp(-128, 128, u), th = lerp(36, 179, v), edge = !keep(th - 4, ps) || !keep(th, ps * 1.06 + Math.sign(ps) * 3);
+          return edge ? [236, 222, 196] : Math.abs(ps) < 1.6 || (Math.abs(Math.abs(ps) - 60) < 1.2 && th < 150) ? [82, 50, 28] : mixc([132, 84, 46], [104, 64, 34], hsh(u * 4, v * 4) * 0.6); },
+        {gems: [], spec: 0.35, flat: 1, hug: 1, hole: (u, v) => !keep(lerp(36, 179, v), lerp(-128, 128, u))});
+      const out = [shell]; for (const sg of [1, -1]) { const f = hf(34, sg * 34, 2.6), n = norm(add3(f.n, [0, 0.4, 0])); out.push(...puck(f.p, n, 3.3, 2.0, () => 1, (u, v) => v > 0.6 ? [206, 160, 72] : [150, 104, 44], (x, y, u, v) => v > 0.78 ? [214, 170, 80] : [226, 150, 60, 0.82], {spec: 0.9, zb: 0.6, hug: 1})); }
+      out.push(strip(8, u => { const p = hf(36, lerp(-22, 22, u), 3.6); return {p: p.p, n: p.n}; }, () => 1.1, () => [176, 130, 56], {zb: 0.4}));
+      out.forEach(m => { m.hug = 1; }); out[0].cut = (th, ps) => keep(th + 3, ps); return out; })();
+    // a pirate's tricorne: the brim turned up on three sides, trimmed in gold
+    const tricorne = lathe(72, 30, (u, v) => { const a = u * 2 * PI, q = seg(v, [[0, 0.01, 1.4], [0.04, 9.4, 0.5], [0.12, 16, 0.2], [0.14, 16.2, 0.8], [0.3, 9.8, 1.2], [0.42, 9.8, 3.6], [0.75, 9.2, 8], [0.88, 6, 9.8], [1, 0.01, 10]]), out = clamp((q[0] - 9.8) / 6.4, 0, 1), cor = Math.pow((1 + Math.cos(3 * a)) / 2, 3);
+      const r = q[0] > 9.8 ? 9.8 + (q[0] - 9.8) * (0.45 + 0.75 * cor) * (1 - 0.35 * out * (1 - cor)) : q[0], y = q[1] + out * (6.6 - 5.2 * cor) * (0.4 + 0.6 * out); return [Math.sin(a) * r * 0.93, y, Math.cos(a) * r * 1.04]; },
+      (u, v) => v < 0.04 ? [12, 12, 16] : v >= 0.105 && v < 0.17 ? [232, 186, 64] : v < 0.105 ? [22, 20, 26] : [32, 30, 36], {gems: [{p: placeH(0, 7.4, 13.4, 0, 0.2, 1), r: 1.4, c: [244, 240, 232]}], spec: 0.15, under: 0.3, open: 1, inner: [20, 18, 24]});
+    // a sea captain's hat: white top, navy band with gold braid, a shiny black peak and an anchor badge
+    const captain = mkHat({h: 7.6, brim: 6.5, bill: 0, r: 10, crown: [[0.5, 10.2, 3.9], [0.6, 10.4, 4.3], [0.66, 12.6, 6.6], [0.8, 12.4, 7.5], [0.92, 6, 7.7]], spec: 0.35,
+      col: (u, v) => v < 0.3 ? [14, 14, 18] : v < 0.47 ? (Math.abs(v - 0.43) < 0.02 ? [232, 186, 64] : [26, 34, 70]) : v < 0.62 ? [26, 34, 70] : [246, 246, 242], gems: [{p: placeH(0, 2.6, 11.0, 0, 0.1, 1), r: 1.3, c: [236, 192, 72], ol: 1}]});
+    // a Viking helmet: a riveted metal dome with two curved horns
+    const viking = (() => { const dome = mkHat({h: 11.4, brim: 0.6, crown: [[0.7, 9.8, 8.4], [0.88, 6.6, 10.8]], spec: 0.75, col: (u, v) => v < 0.3 || (v > 0.3 && v < 0.4) ? [150, 116, 62] : Math.floor(u * 8 + 0.5) !== Math.floor(u * 8 + 0.47) ? [126, 128, 134] : mixc([170, 172, 180], [140, 142, 150], hsh(u, v)),
+        gems: Array.from({length: 12}, (_, i) => { const a = i / 12 * 2 * PI; return {p: placeH(Math.sin(a) * 10.2 * 0.93, 2.3, Math.cos(a) * 10.2 * 1.04, Math.sin(a), 0, Math.cos(a)), r: 0.6, c: [196, 160, 90]}; })});
+      const out = [dome]; for (const sg of [1, -1]) { const b0 = placeH(sg * 9.4, 6.2, -0.5, 0, 0, 0).slice(0, 3), path = bez(b0, add3(b0, [sg * 8, 1.5, 0.8]), add3(b0, [sg * 10.5, 10.5, -0.6]));
+        out.push(tube(16, path, u => 2.4 * (1 - u) + 0.15, (u, v) => mixc([240, 230, 206], [120, 96, 70], sstep(0.65, 1, u)), {up: [0, 0, 1], spec: 0.4})); }
+      return out; })();
+    // a chef's toque: a tall pleated white hat with a puffed top
+    const toque = lathe(72, 30, (u, v) => { const a = u * 2 * PI, q = seg(v, [[0, 0.01, 1.4], [0.04, 9.6, 0.4], [0.1, 10, 0.2], [0.14, 10, 3.6], [0.55, 10.6, 12.5], [0.7, 13.4, 15.8], [0.85, 11.6, 19.6], [1, 0.01, 20.6]]), pl = v > 0.14 ? 1 + 0.045 * Math.sin(a * 18) * sstep(0.14, 0.2, v) : 1, pf = v > 0.55 ? 1 + 0.08 * Math.sin(a * 7) * Math.sin(PI * sstep(0.55, 1, v)) : 1, r = q[0] * pl * pf;
+      return [Math.sin(a) * r * 0.93, q[1], Math.cos(a) * r * 1.04]; }, (u, v) => v < 0.04 ? [200, 200, 196] : v < 0.14 ? [236, 236, 232] : mixc([250, 250, 246], [214, 214, 210], 0.5 + 0.5 * Math.sin(u * 2 * PI * 18) * sstep(0.14, 0.2, v) * (1 - sstep(0.5, 0.6, v))), {gems: [], spec: 0.05, under: 0.3});
+    // a graduation cap: a black skullcap under a flat square board, with a gold tassel hanging over the edge
+    const mortar = (() => { const skull = mkHat({h: 6.2, brim: 0.2, crown: [[0.7, 9.6, 5.4], [0.88, 7, 6]], col: () => [26, 26, 32], spec: 0.2}), H = 6.6, S = 13.5, rot = 45 * RAD, k = (x, z) => [x * Math.cos(rot) - z * Math.sin(rot), x * Math.sin(rot) + z * Math.cos(rot)];
+      const board = (dy, up) => mk(12, 12, (u, v) => { const [x, z] = k((2 * u - 1) * S, (2 * v - 1) * S); return placeH(x, H + dy, z, 0, up, 0); }, () => [22, 22, 28], {gems: [], spec: 0.35, flat: 1, two: 1});
+      const edge = (i) => { const c0 = k(...[[-S, -S], [S, -S], [S, S], [-S, S]][i]), c1 = k(...[[S, -S], [S, S], [-S, S], [-S, -S]][i]), mid = [(c0[0] + c1[0]) / 2, (c0[1] + c1[1]) / 2], nl = Math.hypot(mid[0], mid[1]);
+        return mk(8, 1, (u, v) => placeH(lerp(c0[0], c1[0], u), H - 0.8 + v * 0.8, lerp(c0[1], c1[1], u), mid[0] / nl, 0, mid[1] / nl), () => [36, 36, 44], {gems: [], spec: 0.2, flat: 1}); };
+      const top = placeH(0, H + 0.3, 0, 0, 0, 0).slice(0, 3), cor = k(S, 0), endP = placeH(cor[0] * 0.95, H + 0.2, cor[1] * 0.95, 0, 0, 0).slice(0, 3), low = add3(endP, [0, -9, 0.6]);
+      const cord = sw(strip(16, u => ({p: u < 0.5 ? add3(top, sub(endP, top), u * 2) : add3(endP, sub(low, endP), (u - 0.5) * 2), n: u < 0.5 ? [0, 1, 0] : norm([cor[0], 0, cor[1]])}), () => 0.7, () => [236, 190, 70], {two: 1, spec: 0.5, zb: 0.5}), u => Math.max(0, u - 0.5) * 1.6);
+      const tassel = sw(strip(6, u => ({p: add3(low, [0, -4 * u, 0]), n: norm([cor[0], 0, cor[1]])}), u => lerp(1.2, 2.6, u), (u, v) => Math.floor(v * 7) % 2 ? [244, 200, 80] : [208, 160, 50], {two: 1, spec: 0.4, zb: 0.6}), u => 1.6 + u);
+      return [skull, board(0, 1), board(-0.8, -1), edge(0), edge(1), edge(2), edge(3), cord, tassel, Object.assign(none({gems: [{p: placeH(0, H + 0.5, 0, 0, 1, 0), r: 1.0, c: [236, 190, 70]}]}))]; })();
+    // a propeller beanie: coloured panels, a button, and a little propeller that spins
+    const prop = (() => { const C4 = [[220, 40, 44], [250, 206, 60], [40, 110, 210], [60, 170, 80]], cap = mkHat({h: 10.5, brim: 0.4, crown: DOME, spec: 0.25, col: (u, v) => v < 0.3 ? [236, 236, 236] : C4[Math.floor(u * 8) % 4]}), axis = place(0, 10.5 + 2.6, 0, 0, 1, 0);
+      const stalk = tube(4, u => placeH(0, 9.8 + 3.2 * u, 0, 0, 0, 0).slice(0, 3), () => 0.45, () => [200, 200, 210], {up: [0, 0, 1]});
+      const blades = [0, 1].map(i => { const a0 = i * PI; return mk(14, 4, (u, v) => { const r = 0.6 + 7 * u, a = a0 + (v - 0.5) * 0.38 * (1 - 0.6 * u) + 0.1 * Math.sin(PI * u); return placeH(Math.cos(a) * r, 13.1 + 1.8 * (v - 0.5) * (1 - 0.4 * u), Math.sin(a) * r, 0, 1, 0); }, () => [238, 64, 60], {gems: [], spec: 0.5, flat: 1, two: 1, spin: {c: axis.slice(0, 3), k: axis.slice(3), w: 7}}); });
+      return [cap, stalk, ...blades, none({gems: [{p: placeH(0, 13.2, 0, 0, 1, 0), r: 0.9, c: [250, 206, 60]}]})]; })();
+    // a flower or a feather plume tucked behind one cheek, like a flower behind an ear
+    const tuck = kind => { const f = hf(96, -108, 1.4), n = kind === 'flower' ? norm(add3(f.n, [0, 0.3, 0.9])) : norm(add3(f.n, [0, 0.2, -0.3])), out = [];
+      if (kind === 'flower') { const R = 7, pet = a => 0.45 + 0.55 * Math.pow(Math.abs(Math.cos(2.5 * a)), 0.6);
+        out.push(patch(f.p, n, R, pet, (x, y, u, v) => mixc([255, 224, 120], mixc([236, 40, 80], [255, 120, 150], hsh2(Math.floor(u * 5), 3) * 0.5), sstep(0.12, 0.4, v)), {dome: 0.8, nv: 8, spec: 0.25, two: 1, zb: 0.3}));
+        out.push(strip(8, u => ({p: add3(add3(f.p, n, 0.8 + 3.4 * u), f.t, 2 * u), n: norm([0, 0, 1])}), () => 0.5, () => [250, 210, 80], {two: 1, zb: 0.8}));
+        out.push(none({gems: [{p: [...add3(add3(f.p, n, 4.3), f.t, 2.5), ...n], r: 0.8, c: [250, 196, 50]}]}));
+      } else for (let i = 0; i < 3; i++) { const b = add3(add3(f.p, n, 1.2), f.t, 1.2 * i), path = u => { const p = add3(add3(add3(b, [0, 1, 0], 19 * u + 2 * i * u), f.t, (6 + 3 * i) * u * u), n, 3 * u); return {p, n}; };
+        out.push(strip(18, path, u => 4.4 * Math.sin(PI * Math.pow(u, 0.7)) + 0.3, (u, v) => { const eye = Math.hypot((u - 0.8) * 7, (v - 0.5) * 2); return eye < 0.35 ? [20, 30, 90] : eye < 0.6 ? [40, 150, 140] : eye < 0.8 ? [210, 170, 60] : Math.abs(v - 0.5) < 0.04 ? [220, 220, 200] : mixc([30, 120, 100], [90, 170, 90], hsh2(Math.floor(u * 40), Math.floor(v * 3)) * 0.6); }, {two: 1, spec: 0.4, zb: 0.2 - i * 0.1})); }
+      return out; };
+    // a floating gold halo, glowing, hovering above the crown
+    const halo = (() => { const c = place(0, 13.5, -0.8, 0, 0, 0).slice(0, 3), n = norm([0, 1, -0.25]), [t, b] = basis(n, [0, 0, 1]), R = 8.4, rr2 = 0.7;
+      const ring = mk(48, 8, (u, v) => { const a = u * 2 * PI, d = add3(scl(t, Math.cos(a)), b, Math.sin(a)), q = v * 2 * PI, e = add3(scl(d, Math.cos(q)), n, Math.sin(q)); return [...add3(add3(c, d, R), e, rr2), ...e]; }, () => [255, 214, 90], {gems: [], spec: 0.9, emit: 0.6, open: 1, bob: 1});
+      ring.gems = Array.from({length: 12}, (_, i) => { const a = i / 12 * 2 * PI, p = add3(add3(c, t, Math.cos(a) * R), b, Math.sin(a) * R); return {p: [...p, ...n], r: 3.2, c: [255, 220, 120], glow: 1, top: 1}; });
+      return [ring]; })();
+
+    // ---------- eyewear and face: frames that wrap round eyes set on the sides of the head, about 120 degrees between the lenses ----------
+    // o.shape(a): the lens outline (radius in head units; a = 0 points to the back of the head), o.inside(x, y) a custom outline, o.lens(x, y, sg) its colour [r, g, b, alpha],
+    // o.rim {w, c(u)}: the frame round each lens; o.bridge: 'one', 'two' or 'none'; o.arms; o.only: one side only (a monocle)
+    const glasses = o => { const out = [], ends = {};
+      for (const sg of (o.only ? [o.only] : [1, -1])) {
+        const e = hf(55, sg * 70, 1.5), n = norm([sg * 0.866, e.n[1] * 0.5 + 0.05 + (o.ny || 0), 0.5]), [t, b] = basis(n), c0 = add3(add3(e.p, e.n, 2.6 + (o.out || 0)), [0, 0.2 + (o.dy || 0), 0.8]);
+        const shp = a => o.shape(sg > 0 ? a : PI - a), M = 1.15 * Math.max(...Array.from({length: 24}, (_, i) => shp(i / 24 * 2 * PI))), ins = o.inside ? (x, y) => o.inside(x * sg, y) : (x, y) => Math.hypot(x, y) <= shp(Math.atan2(y, x));
+        const curve = (x, y) => -0.025 * (x * x + y * y);                                             // lenses bow out a little
+        const at = (x, y, h) => add3(add3(add3(c0, t, x), b, y), n, curve(x, y) + (h || 0));
+        if (o.lens) out.push(mk(28, 20, (u, v) => { const x = (2 * u - 1) * M, y = (1 - 2 * v) * M; return [...at(x, y, 0.15), ...norm(add3(n, add3(scl(t, x), b, y), 0.04))]; }, (u, v) => o.lens((2 * u - 1) * M * sg, (1 - 2 * v) * M, sg), {gems: [], spec: o.lspec ?? 0.8, flat: 1, two: 1, face: 1, hole: (u, v) => !ins((2 * u - 1) * M, (1 - 2 * v) * M), zb: 0.1}));
+        if (o.rim) out.push(mk(64, 2, (u, v) => { const a = u * 2 * PI, r = shp(a) + (v - 0.5) * o.rim.w, x = Math.cos(a) * r, y = Math.sin(a) * r; return [...at(x, y, 0.25 + 0.25 * Math.sin(PI * v) * o.rim.w), ...norm(add3(n, add3(scl(t, Math.cos(a)), b, Math.sin(a)), (v - 0.5) * 1.2))]; }, (u, v) => o.rim.c(sg > 0 ? u : (1.5 - u) % 1, v, sg), {gems: [], spec: o.rspec ?? 0.5, flat: 1, two: 1, face: 1, zb: 0.5}));
+        const io = a => { const r = shp(a) + (o.rim ? o.rim.w * 0.3 : 0); return at(Math.cos(a) * r, Math.sin(a) * r, 0.3); };
+        ends[sg] = {inner: io(sg > 0 ? PI : 0), outer: io(sg > 0 ? 0 : PI), top: io(PI / 2), c0, n, t, b, at, shp};
+        if (o.arms !== false) { const p0 = ends[sg].outer, p1 = hf(84, sg * 84, 1.8).p, p2 = hf(104, sg * 90, 1.0).p, path = bez(p0, p1, p2);
+          out.push(strip(16, u => ({p: path(u), n: headN(path(u))}), () => o.armW || 0.9, (u, v) => (o.armC || o.rim.c)(u, 0.5, sg), {two: 1, face: 1, spec: 0.5, zb: 0.2})); }
+        if (o.gems) out.push(none({face: 1, gems: o.gems(ends[sg], sg)}));
+      }
+      if (!o.only && o.bridge !== 'none') { const mid = hf(36, 0, 2.6 + (o.bout || 0)).p;
+        for (const dy of o.bridge === 'two' ? [0, 1.7] : [0]) { const a = add3(ends[-1].inner, [0, dy, 0]), c = add3(ends[1].inner, [0, dy, 0]), path = bez(a, add3(mid, [0, dy + (o.bdy || 0), 0]), c);
+          out.push(strip(14, u => ({p: path(u), n: norm(add3(headN(path(u)), [0, 0, 1]))}), () => o.bridgeW || 0.8, (u, v) => (o.bridgeC || o.rim.c)(u, v, 1), {two: 1, face: 1, spec: 0.5, zb: 0.4})); } }
+      out.forEach(m => { m.face = 1; m.hug = 1; }); return out; };
+    const polyR = (a, n, ri) => { const s = 2 * PI / n, b0 = ((a - PI / 2) % s + s) % s, h = s / 2, x = b0 < h ? b0 : s - b0, p1 = [1, 0], p2 = [ri * Math.cos(h), ri * Math.sin(h)], d = [Math.cos(x), Math.sin(x)], e = [p2[0] - p1[0], p2[1] - p1[1]], den = d[0] * e[1] - d[1] * e[0]; return (p1[0] * e[1] - p1[1] * e[0]) / den; };   // a star's outline: n points, inner radius ri
+    const supE = (A, B2, p) => a => 1 / Math.pow(Math.pow(Math.abs(Math.cos(a)) / A, p) + Math.pow(Math.abs(Math.sin(a)) / B2, p), 1 / p);
+    const solid = c => () => c, grad = (top, bot, al) => (x, y) => [...mixc(top, bot, clamp(0.5 - y / 8, 0, 1)), al];
+    const glint = (L, al) => (x, y, sg) => { const s = Math.abs(x * 0.6 * sg + y - 0.6) < 0.35 && Math.abs(x) < 3 ? 1 : 0; return s ? [...mixc(L, [255, 255, 255], 0.7), Math.max(al, 0.55)] : [...L, al]; };
+    // gold-rimmed aviators: teardrop lenses that dip toward the beak, a double bar over the cere
+    const aviator = (top, bot, al, mirror) => glasses({shape: a => { const c = Math.cos(a), s = Math.sin(a); return supE(5.8, s > 0 ? 3.6 : 4.4 + 1.3 * Math.max(0, -c), 2.4)(a); }, rim: RIM(0.55, solid([228, 182, 70])), bridge: 'two', armW: 0.7,
+      lens: (x, y, sg) => { const L = mixc(top, bot, clamp(0.5 - y / 9, 0, 1)), st = mirror ? 0.35 * Math.pow(Math.max(0, Math.sin(x * 0.9 + y * 1.4)), 4) : 0; return [...mixc(L, [255, 250, 220], st), al]; }});
+    // tortoiseshell cat-eye frames: thick rims sweeping up at the outer corners, clear lenses so every blink shows
+    const tort = (u, v, sg) => mixc([70, 36, 18], [196, 120, 48], clamp(0.5 + 0.9 * noise(u * 40, 3) * noise(u * 17 + v * 3, 7), 0, 1));
+    const cateye = glasses({shape: a => { const c = Math.cos(a), s = Math.sin(a); return supE(5.3, 3.7, 2.4)(a) + 2.3 * Math.pow(Math.max(0, c), 3) * Math.pow(Math.max(0, s), 1.4); }, rim: RIM(1.4, tort), lens: (x, y) => glint([210, 225, 240], 0.08)(x, y, 1), armC: tort, bridgeC: tort, bridgeW: 1.1});
+    // round wire specs with tinted lenses
+    const wire = tint => glasses({shape: () => 4.0, rim: RIM(0.36, solid([214, 186, 108])), lens: (x, y, sg) => glint(tint, 0.45)(x, y, sg), armW: 0.45, bridgeW: 0.45, bdy: 0.8, rspec: 0.9});
+    // horn-rims: bold black square frames, clear lenses, silver rivets at the corners
+    const horn = glasses({shape: supE(5.5, 4.2, 4.5), rim: RIM(1.5, solid([20, 20, 24])), lens: (x, y) => glint([220, 230, 240], 0.08)(x, y, 1), bridgeW: 1.2, rspec: 0.7,
+      gems: (e, sg) => [0.18, -0.18].map(da => { const a = (sg > 0 ? 0 : PI) + da + (sg > 0 ? 0.5 : -0.5), r = e.shp(a); return {p: [...e.at(Math.cos(a) * r, Math.sin(a) * r, 0.9), ...e.n], r: 0.42, c: [220, 224, 232]}; }).slice(0, 1)});
+    // 90s oval clout goggles: thick coloured oval frames, dark lenses
+    const clout = c => glasses({shape: supE(5.8, 3.3, 2), rim: RIM(1.6, solid(c)), lens: (x, y, sg) => glint([18, 18, 24], 0.95)(x, y, sg), bridgeW: 1.2, rspec: 0.4});
+    // Elton-style rhinestone frames: big butterfly lenses, a pink-to-purple fade, stones all round
+    const eltonShape = a => { const c = Math.cos(a), s = Math.sin(a); return supE(6.4, 5.0, 2.2)(a) * (1 + 0.22 * Math.max(0, c) * Math.max(0, s) - 0.12 * Math.max(0, -c) * Math.max(0, -s)); };
+    const elton = glasses({shape: eltonShape, out: 0.6, rim: RIM(1.2, (u, v) => mixc([236, 120, 196], [255, 220, 240], 0.3 * Math.sin(u * 60))), lens: grad([110, 40, 150], [250, 110, 170], 0.78), bridgeW: 1.1,
+      gems: (e, sg) => Array.from({length: 22}, (_, i) => { const a = i / 22 * 2 * PI, r = e.shp(a); return {p: [...e.at(Math.cos(a) * r, Math.sin(a) * r, 1.0), ...e.n], r: 0.48, c: i % 3 ? [236, 240, 255] : [160, 220, 255]}; })});
+    // 80s shutter shades: slats across, see-through between them
+    const shutter = c => glasses({shape: supE(5.9, 3.9, 6), rim: RIM(0.9, solid(c)), lens: (x, y) => (((y + 8) % 1.3) < 0.62 ? [...c, 1] : [0, 0, 0, 0]), lspec: 0.4, bridgeW: 1.0});
+    // pixel "deal with it" shades: chunky blocks, white pixel glints
+    const PX = 1.15, pixIn = (x, y) => { const cx2 = Math.floor((x + 5.2) / PX), ry = Math.floor((2.4 - y) / PX); if (cx2 < 0 || cx2 > 8 || ry < 0) return false; return ry < 2 || (ry === 2 && cx2 >= 1 && cx2 <= 7) || (ry === 3 && cx2 >= 2 && cx2 <= 5); };
+    const pixel = glasses({shape: supE(5.4, 3.0, 8), inside: pixIn, lens: (x, y) => { const cx2 = Math.floor((x + 5.2) / PX), ry = Math.floor((2.4 - y) / PX); return (ry === 1 && (cx2 === 2 || cx2 === 3)) || (ry === 2 && cx2 === 3) ? [250, 250, 250, 1] : [10, 10, 12, 1]; }, lspec: 0.1, bridge: 'one', bridgeW: 1.2, bridgeC: solid([10, 10, 12]), armC: solid([10, 10, 12]), armW: 1.0});
+    // red and cyan 3D glasses with a white card frame
+    const paper = glasses({shape: supE(5.4, 3.6, 8), rim: RIM(1.7, solid([244, 242, 236])), lens: (x, y, sg) => sg > 0 ? [40, 210, 226, 0.6] : [228, 40, 44, 0.6], lspec: 0.2, rspec: 0.02, bridgeW: 1.6, armW: 1.2});
+    // steampunk brass goggles, over the eyes or pushed up on the forehead, on a leather strap
+    const brass = (u, v) => Math.floor(u * 36) % 2 ? [196, 146, 60] : [160, 110, 44];
+    const steam = up => { const out = []; for (const sg of [1, -1]) { const e = up ? hf(33, sg * 30, 2.2) : hf(55, sg * 70, 1.6), n = up ? norm(add3(e.n, [0, 0.35, 0])) : norm([sg * 0.866, 0.05, 0.5]), c0 = add3(e.p, e.n, up ? 0.3 : 0.9);
+        out.push(...puck(c0, n, 3.9, 2.9, () => 1, brass, (x, y, u, v) => v > 0.8 ? [214, 170, 80] : [...mixc([150, 80, 30], [230, 150, 70], clamp(0.5 + y / 6, 0, 1)), 0.72], {spec: 0.9, zb: 0.5}));
+        const s0 = up ? 30 : 72, path = u => hf(lerp(up ? 40 : 66, 178, u), sg * lerp(s0, 60, u), 1.2); out.push(strip(18, u => { const f = path(u); return {p: f.p, n: f.n}; }, () => 2.0, (u, v) => v < 0.15 || v > 0.85 ? [60, 36, 20] : [96, 60, 34], {two: 1, spec: 0.3})); }
+      const a = up ? hf(33, -14, 3.2).p : hf(50, -54, 3.4).p, c = up ? hf(33, 14, 3.2).p : hf(50, 54, 3.4).p, mid = up ? hf(33, 0, 3.8).p : hf(37, 0, 3.6).p; out.push(strip(10, u => { const p = bez(a, mid, c)(u); return {p, n: norm(add3(headN(p), [0, 0, 1]))}; }, () => 1.2, brass, {two: 1, spec: 0.8}));
+      out.forEach(m => { m.face = 1; m.hug = 1; }); return out; };
+    // a one-piece visor right round the face, covering both eyes
+    const visorC = (() => { const ctr = ps => lerp(40, 57, sstep(0, 72, Math.abs(ps))) + 6 * sstep(72, 125, Math.abs(ps)), HW = 9;
+      const m = mk(60, 10, (u, v) => { const ps = lerp(-122, 122, u), th = ctr(ps) + (v - 0.5) * 2 * HW, f = hf(th, ps, 3.2 + 0.6 * Math.cos(PI * (u - 0.5))); return [...f.p, ...f.n]; }, (u, v) => { if (v < 0.1 || v > 0.9) return [210, 214, 226]; const L = mixc([20, 40, 90], [120, 180, 255], clamp(1 - v * 1.3 + 0.3 * Math.sin(u * 9), 0, 1)); return [...mixc(L, [255, 255, 255], Math.abs(v - 0.35 - 0.1 * Math.sin(u * 6)) < 0.05 ? 0.7 : 0), 0.8]; }, {gems: [], spec: 0.95, flat: 1, two: 1});
+      return [Object.assign(m, {face: 1, hug: 1})]; })();
+    // a monocle on a fine chain, and a handlebar moustache over the beak
+    const monocle = (() => { const out = glasses({only: 1, shape: () => 3.8, rim: RIM(0.6, solid([226, 184, 72])), lens: (x, y, sg) => glint([220, 230, 240], 0.1)(x, y, sg), arms: false, rspec: 0.9});
+      const e = out.length; const lo = hf(66, 108, 3.0).p, path = bez(lo, hf(100, 140, 3.0).p, hf(126, 166, 2.0).p);
+      out.push(strip(18, u => ({p: path(u), n: headN(path(u))}), () => 0.5, (u, v) => Math.floor(u * 30) % 2 ? [226, 184, 72] : [170, 130, 40], {two: 1, face: 1, spec: 0.8}));
+      const mus = strip(40, u => { const s = 2 * u - 1, a = Math.abs(s), curl = sstep(0.72, 1, a), x = s * (9 - 1.6 * curl), y = -0.6 + 1.0 * a * a + 3.4 * curl * curl, z = 20.4 - 5.8 * a * a - 0.6 * curl; return {p: [x, y, z], n: norm([s * 0.7, 0.05, 1])}; }, u => { const a = Math.abs(2 * u - 1); return 0.45 + 1.9 * Math.pow(1 - a, 0.8); },
+        (u, v) => mixc([66, 44, 30], [30, 20, 14], 0.5 + 0.5 * Math.sin((v * 9 + u * 30))), {two: 1, bulge: 0.5, round: 0.8, spec: 0.3});
+      out.push(mus); out.forEach(m => { m.face = 1; m.hug = 1; }); return out; })();
+    // big novelty frames: hearts or stars
+    const heartTab = (() => { const tab = new Float32Array(73); tab.fill(0); for (let i = 0; i < 2000; i++) { const t = i / 2000 * 2 * PI, x = 16 * Math.pow(Math.sin(t), 3), y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t) + 3, a = (Math.atan2(y, x) + 2 * PI) % (2 * PI), k = Math.round(a / (2 * PI) * 72); tab[k] = Math.max(tab[k], Math.hypot(x, y) / 16); } for (let k = 0; k < 73; k++) if (!tab[k]) tab[k] = tab[(k + 72) % 73] || 0.6; tab[72] = tab[0]; return tab; })();
+    const heartS = a => { const k = ((a % (2 * PI)) + 2 * PI) % (2 * PI) / (2 * PI) * 72, i = Math.floor(k); return 6.4 * lerp(heartTab[i], heartTab[Math.min(72, i + 1)], k - i); }, starS = a => 6.8 * polyR(a, 5, 0.47);
+    const novelty = kind => glasses({shape: kind === 'heart' ? heartS : starS, out: 0.6, rim: RIM(1.1, (u, v) => { const c = kind === 'heart' ? [236, 60, 140] : [240, 196, 60]; return hsh2(Math.floor(u * 90), Math.floor(v * 3)) > 0.82 ? mixc(c, [255, 255, 255], 0.7) : c; }), lens: kind === 'heart' ? grad([200, 40, 110], [250, 140, 190], 0.6) : grad([200, 110, 20], [250, 200, 90], 0.6), bridgeW: 1.0, rspec: 0.7});
+
+    // ---------- neck and throat ----------
+    const neckPath = (lo, hi, out, lim) => u => { const ph = lerp(-lim, lim, u), c = 0.5 + 0.5 * Math.cos(ph), f = bf(lerp(hi, lo, c * c), ph, 2.4 + 2.8 * c + (out || 0)); return {p: f.p, n: f.n}; };
+    const swF = lim => u => { const c = 0.5 + 0.5 * Math.cos(lerp(-lim, lim, u)); return c * c * c; };
+    // the bow tie, bigger, made of cloth: two loops and a knot
+    const bowtie2 = (c, pat) => { const f = bf(0.9, 0, 5.6), [t] = basis(f.n), out = [], k = 1.25, cl = (x, y, u, v) => { let q = c; if (pat === 'polka') q = Math.hypot(((x + 20) % 1.3) - 0.65, ((y + 20) % 1.3) - 0.65) < 0.33 ? [246, 246, 240] : c; return mixc(q, [0, 0, 0], 0.3 * (1 - v) + 0.08 * Math.sin(y * 3)); };
+      for (const sg of [1, -1]) out.push(patch(add3(f.p, t, sg * 2.9 * k), f.n, 1, a => { const o = Math.cos(a) * sg; return 1 / Math.pow(Math.pow(Math.abs(Math.cos(a)) / (3.0 * k), 3) + Math.pow(Math.abs(Math.sin(a)) / (lerp(1.2, 3.1, (1 + o) / 2) * k), 3), 1 / 3); }, cl, {dome: 0.8, nv: 6, spec: pat === 'gold' ? 0.8 : 0.25, lift: 0.3}));
+      out.push(patch(f.p, f.n, 1.25 * k, supE(1, 1.2, 3), (x, y, u, v) => mixc(pat === 'polka' ? c : c, [0, 0, 0], 0.2), {dome: 0.9, lift: 0.6, zb: 0.6, spec: 0.3}));
+      out.forEach(m => { m.bone = 0; sw(m, () => 0.15); }); return out; };
+    // the gold chain: flat Cuban links lying on the chest, with a soft shadow under it, and the dollar medallion
+    const cuban = (() => { const lo = 0.74, path = neckPath(lo, 1.0, 0.2, 1.45), sh = strip(54, neckPath(lo, 1.0, -0.4, 1.45), () => 4.2, () => [20, 30, 40, 0.22], {zb: -1});
+      const ch2 = strip(108, path, () => 2.7, (u, v) => { const k = (u * 54) % 1, gap = k < 0.08 ? 0.45 : 1, tilt = 0.75 + 0.25 * Math.sin(PI * ((k + (v - 0.5) * 0.6) % 1)); return mixc([120, 84, 14], [250, 206, 70], clamp(gap * tilt * (0.75 + 0.35 * (1 - Math.abs(2 * v - 1))), 0, 1)); }, {bulge: 0.7, round: 0.7, spec: 0.9});
+      const f = bf(0.69, 0, 6.5, 0.5), q1 = [...f.p, ...f.n], q2 = [f.p[0], f.p[1], f.p[2] + 0.6, ...f.n], q0 = [f.p[0], f.p[1] - 0.6, f.p[2] - 0.8, ...f.n]; q0.sw = q1.sw = q2.sw = 1.3;
+      const med = none({bone: 0, gems: [{p: q0, r: 6.4, c: [20, 30, 40], shadow: 1, top: 1}, {p: q1, r: 5.6, c: [246, 198, 56], ol: 1, top: 1}, {p: q2, r: 4.3, c: [226, 166, 34], top: 1, txt: '$'}]});
+      [sh, ch2].forEach(m => { m.bone = 0; sw(m, swF(1.45)); }); return [sh, ch2, med]; })();
+    // a draped scarf: a soft band round the neck and a fringed tail down one side of the chest
+    const drape = (a, b) => { const stripe = (u, v, L) => Math.floor(u * L) % 3 === 0 ? b : a, band = strip(48, neckPath(0.9, 1.0, 0.4, 1.5), () => 4.4, (u, v) => mixc(stripe(u, v, 24), [0, 0, 0], 0.12 * Math.abs(2 * v - 1)), {bulge: 1.2, round: 0.6, spec: 0.08});
+      const tail = strip(24, u => { const f = bf(lerp(0.9, 0.5, u), lerp(0.42, 0.55, u), lerp(5.6, 4.6, u)); return {p: f.p, n: f.n}; }, u => lerp(3.4, 3.8, u), (u, v) => u > 0.9 && Math.floor(v * 14) % 2 ? [0, 0, 0, 0] : mixc(stripe(u, v, 10), [0, 0, 0], 0.15 * Math.abs(2 * v - 1)), {bulge: 0.5, round: 0.4, spec: 0.08, zb: 0.5});
+      band.bone = tail.bone = 0; sw(band, swF(1.5)); sw(tail, u => 0.4 + 1.6 * u); return [band, tail]; };
+    // a Hawaiian lei: flat flowers overlapping all round the neck
+    const lei = (() => { const out = [], N = 26, LC = [[240, 90, 150], [252, 214, 70], [250, 248, 240], [246, 140, 60], [170, 110, 220], [230, 50, 70]];
+      for (let i = 0; i < N; i++) { const ph = lerp(-1.4, 1.4, i / (N - 1)), c = 0.5 + 0.5 * Math.cos(ph), f = bf(lerp(1.0, 0.76, c * c), ph, 2.6 + 3.2 * c), col = LC[(i * 7) % LC.length];
+        const m = patch(f.p, f.n, 2.5, a => 0.5 + 0.5 * Math.pow(Math.abs(Math.cos(2.5 * a)), 0.7), (x, y, u, v) => v < 0.22 ? [250, 210, 70] : mixc(col, [255, 255, 255], 0.25 * v), {rot: i * 1.7, dome: 0.5, nv: 5, nu: 30, spec: 0.2, zb: (i % 2) * 0.3});
+        m.bone = 0; sw(m, () => c * c * c); out.push(m); } return out; })();
+    // a proper necktie: a knot at the throat and a flat blade lying down the chest
+    const necktie = (c, s) => { const f = bf(0.92, 0, 5.8), knot = patch(f.p, f.n, 1.4, a => supE(1.5, 1.4, 2.5)(a) * (Math.sin(a) > 0 ? 1.15 : 0.85), () => mixc(c, [0, 0, 0], 0.15), {dome: 0.8, lift: 0.5, zb: 0.6});
+      const blade = strip(26, u => { const q = bf(lerp(0.9, 0.55, u), 0, lerp(5.6, 4.4, u)); return {p: q.p, n: q.n}; }, u => u < 0.86 ? lerp(3.2, 5.8, u / 0.86) : 5.8 * (1 - (u - 0.86) / 0.14) + 0.05, (u, v) => (Math.floor((u * 30 + v * 3) % 3) === 0 ? s : c), {bulge: 0.3, round: 0.3, spec: 0.3});
+      knot.bone = blade.bone = 0; sw(knot, () => 0.2); sw(blade, u => 0.3 + 1.8 * u); return [blade, knot]; };
+    // a western bolo tie: braided leather cord, a silver slide with a turquoise stone, metal tips
+    const bolo = (() => { const out = [], braid = (u, v) => (Math.floor(u * 60 + v * 2) % 2 ? [92, 56, 30] : [130, 84, 46]);
+      for (const sg of [1, -1]) { const up = strip(24, u => { const f = bf(lerp(1.0, 0.86, Math.pow(u, 1.5)), sg * lerp(1.45, 0.16, u), lerp(2.6, 5.4, u)); return {p: f.p, n: f.n}; }, () => 0.8, braid, {bulge: 0.3, round: 0.8});
+        const dn = strip(14, u => { const f = bf(lerp(0.85, 0.66, u), sg * lerp(0.16, 0.2, u), lerp(5.4, 4.8, u)); return {p: f.p, n: f.n}; }, () => 0.8, braid, {bulge: 0.3, round: 0.8});
+        const tip = bf(0.645, sg * 0.2, 4.8); out.push(sw(up, swF(1.45)), sw(dn, u => 0.5 + u), sw(spike(add3(tip.p, tip.t, -0.2), norm(scl(tip.t, -1)), 0.6, 2.2, () => [214, 218, 228], {spec: 0.9}), () => 1.6)); }
+      const s = bf(0.85, 0, 5.6); out.push(...puck(s.p, s.n, 2.4, 0.9, supE(1, 1.3, 2), () => [190, 194, 204], (x, y, u, v) => v < 0.62 ? mixc([40, 180, 170], [120, 220, 210], clamp(0.5 + y / 3, 0, 1)) : (Math.floor(u * 24) % 2 ? [226, 230, 238] : [176, 180, 192]), {spec: 0.9, zb: 0.4}).map(m => sw(m, () => 0.4)));
+      out.forEach(m => { m.bone = 0; }); return out; })();
+    // a triangular bandana bib pointing down the front of the chest
+    const bib = c => { const m = mk(44, 40, (u, v) => { const t = lerp(0.9, 0.6, v), hw = 1.05 * Math.pow(1 - v, 0.95) + 0.002, f = bf(t, (2 * u - 1) * hw, lerp(5.6, 4.6, v) + 0.4 * Math.sin(PI * u) * (1 - v)); return [...f.p, ...f.n]; },
+      (u, v) => { const hem = v > 0.95 || (v < 0.06) || Math.abs(2 * u - 1) > 0.93; const x = (2 * u - 1) * (1 - v) * 9, y = v * 9, d = Math.hypot(((x + 30) % 1.6) - 0.8, (y % 1.6) - 0.8); return hem ? mixc(c, [0, 0, 0], 0.3) : d < 0.26 ? [246, 240, 230] : Math.abs(d - 0.6) < 0.07 ? [236, 200, 170] : c; }, {gems: [], spec: 0.1, flat: 1, bone: 0});
+      const knot = strip(36, neckPath(0.9, 1.0, 0.3, 1.5), () => 2.2, () => mixc(c, [0, 0, 0], 0.15), {bulge: 0.6, round: 0.6}); knot.bone = 0; sw(m, (u, v) => 0.3 + v * 1.2); sw(knot, swF(1.5)); return [knot, m]; };
+    // a scout or sailor neckerchief: rolled cloth round the neck, tied in a square knot below the throat spots
+    const kerchief = (() => { const NV = [28, 44, 104], WH2 = [240, 240, 236], roll = strip(48, neckPath(0.88, 1.0, 0.5, 1.5), () => 2.6, (u, v) => Math.abs(v - 0.5) < 0.1 ? WH2 : NV, {bulge: 1.3, round: 0.9, spec: 0.15});
+      const k = bf(0.8, 0, 6.2), knot = patch(k.p, k.n, 2.6, supE(1, 0.9, 3), (x, y, u, v) => mixc(NV, [0, 0, 0], 0.3 * (1 - v)), {dome: 1.2, zb: 0.6, nv: 6});
+      const tails = [1, -1].map(sg => strip(12, u => { const f = bf(lerp(0.81, 0.68, u), sg * lerp(0.1, 0.32, u), lerp(6, 5, u)); return {p: f.p, n: f.n}; }, u => lerp(3.4, 0.3, u * u), (u, v) => Math.abs(v - 0.5) > 0.34 ? WH2 : NV, {bulge: 0.3, round: 0.3, zb: 0.3}));
+      const out = [roll, knot, ...tails]; out.forEach(m => { m.bone = 0; sw(m, () => 0.5); }); sw(roll, swF(1.5)); return out; })();
+    // a fluffy white ruff: a pleated collar sitting round the base of the neck
+    const ruff = (() => { const N = 30, m = mk(120, 4, (u, v) => { const ph = lerp(-PI, PI, u), c = 0.5 + 0.5 * Math.cos(ph), f = bf(lerp(1.0, 0.9, c * c), ph, 2.4 + 2.0 * c + v * 5.6), pl = Math.sin(u * N * 2 * PI) * v * 1.6, p = add3(add3(f.p, f.t, -pl - v * 1.6), f.n, 0); return [...p, ...norm(add3(f.n, f.t, -0.5 - Math.cos(u * N * 2 * PI) * 0.5))]; },
+      (u, v) => mixc([252, 252, 250], [196, 196, 206], 0.5 * (0.5 + 0.5 * Math.cos(u * N * 2 * PI)) + 0.15 * (1 - v)), {gems: [], spec: 0.1, flat: 1, two: 1, bone: 0}); sw(m, (u, v) => 0.3 * v); return [m]; })();
+
+    // ---------- chest and body ----------
+    // a guitar strap running across the body from one shoulder
+    const gstrap = (() => { const m = strip(40, u => { const f = bf(lerp(0.97, 0.32, u), lerp(1.6, -1.5, u), 4.2 + 1.2 * Math.sin(PI * u)); return {p: f.p, n: f.n}; }, () => 4.4, (u, v) => { if (v < 0.12 || v > 0.88) return [34, 24, 18]; const z = (u * 26 + Math.abs(v - 0.5) * 3) % 1; return z < 0.4 ? [196, 40, 44] : z < 0.6 ? [236, 222, 190] : [26, 26, 30]; }, {bulge: 0.3, round: 0.3, spec: 0.15});
+      m.bone = 0; return [m]; })();
+    // a VIP backstage pass on a lanyard, its card lying on the lower chest
+    const lanyard = (() => { const out = [], cf = bf(0.6, 0, 4.9), [t, b] = basis(cf.n, cf.t.map(x => -x)), W = 4.6, H = 5.8, top = add3(cf.p, b, H + 0.4);
+      for (const sg of [1, -1]) out.push(sw(strip(24, u => { const f = bf(lerp(1.0, 0.66, Math.pow(u, 1.3)), sg * lerp(1.45, 0.18, u), lerp(2.8, 5.3, u)); return {p: f.p, n: f.n}; }, () => 0.9, () => [120, 40, 160], {bulge: 0.1}), u => u));
+      const card = mk(10, 12, (u, v) => [...add3(add3(add3(cf.p, t, (2 * u - 1) * W), b, (1 - 2 * v) * H), cf.n, 0.4), ...cf.n], (u, v) => v < 0.25 ? [120, 40, 160] : [246, 246, 242], {gems: [], spec: 0.8, flat: 1, zb: 0.2,
+        cards: [{c: add3(cf.p, cf.n, 0.5), t, b, w: W, h: H, lines: [['BACKSTAGE', '#ffffff', 0.68, -0.73, 1.2], ['FLOCK', '#222', 0.0, 0.15, 2.0], ['ALL ACCESS', '#7a2aa0', 0.5, 0.62, 0.95]]}]});
+      out.push(sw(card, () => 1.2), sw(patch(top, cf.n, 0.9, supE(1, 0.6, 3), () => [200, 204, 214], {lift: 0.5, spec: 0.9, zb: 0.4}), () => 1.1));
+      out.forEach(m => { m.bone = 0; }); card.cards[0].sw = 1.2; return out; })();
+    // a sheriff's tin star pinned on the breast
+    const star = (() => { const f = bf(0.72, 0.42, 4.9), R = 6, shp = a => polyR(a, 6, 0.58);
+      const m = patch(f.p, f.n, R, shp, (x, y, u, v) => { const r = Math.hypot(x, y); return Math.abs(r - 0.38) < 0.05 ? [140, 144, 152] : mixc([224, 228, 236], [160, 164, 174], clamp(0.5 - (x + y) * 0.4, 0, 1)); }, {dome: 0.6, nv: 6, nu: 72, spec: 0.9});
+      const [t, b] = basis(f.n); m.gems = Array.from({length: 6}, (_, i) => { const a = PI / 2 + i * PI / 3, p = add3(add3(add3(f.p, t, Math.cos(a) * R * 1.02), b, Math.sin(a) * R * 1.02), f.n, 0.4); return {p: [...p, ...f.n], r: 0.62, c: [226, 230, 238]}; });
+      m.bone = 0; return [m]; })();
+    // fitted garments over the upper body: an open denim jacket, a tweed vest
+    const garment = (o) => { const out = []; for (const sg of [1, -1]) { const m = mk(22, 20, (u, v) => { const t = lerp(o.t1, o.t0, v), inner = o.inner(v), ph = sg * lerp(inner, o.outer, u), f = bf(t, ph, o.off + 0.4 * Math.sin(PI * u)); return [...f.p, ...f.n]; },
+        (u, v) => { const e = u < 0.07 || v > 0.94 || v < 0.05; if (e) return o.edge; return o.col(u, v, sg); }, {gems: [], spec: o.spec ?? 0.1, flat: 1, bone: 0}); out.push(m); }
+      if (o.collar) for (const sg of [1, -1]) out.push(Object.assign(strip(14, u => { const f = bf(lerp(o.t1 - 0.01, 0.99, u), sg * lerp(o.inner(0), 1.6, u), o.off + 1.2); return {p: f.p, n: f.n}; }, u => lerp(3.0, 2.2, u), (u, v) => v > 0.82 ? o.edge : mixc(o.col(u, v, sg), [0, 0, 0], 0.12), {bulge: 0.6, round: 0.5, zb: 0.4}), {bone: 0}));
+      if (o.buttons) out.push(none({bone: 0, gems: o.buttons.map(([t, ph]) => { const f = bf(t, ph, o.off + 0.8); return {p: [...f.p, ...f.n], r: 0.62, c: o.btn}; })}));
+      return out; };
+    const denim = garment({t0: 0.5, t1: 0.95, outer: 2.0, off: 3.4, inner: v => lerp(0.42, 0.62, v), edge: [214, 150, 70], collar: 1, col: (u, v) => mixc([66, 98, 150], [96, 130, 182], 0.4 * (0.5 + 0.5 * Math.sin((u * 40 + v * 40) * PI)) + 0.2 * hsh2(u * 9, v * 9)), btn: [200, 204, 214], buttons: [[0.66, 0.6], [0.78, 0.56], [0.88, 0.5]]});
+    const vest = garment({t0: 0.52, t1: 0.92, outer: 1.35, off: 3.0, inner: v => lerp(0.62, 0.06, Math.pow(v, 0.8)), edge: [60, 44, 32], col: (u, v) => { const hb = ((u * 26 + (Math.floor(v * 30) % 2 ? v : -v) * 26) % 2) < 1; return hb ? [120, 98, 74] : [98, 80, 60]; }, btn: [44, 30, 22], buttons: [[0.58, 0.07], [0.66, 0.08], [0.74, 0.12]]});
+    // a pink feather boa draped round the neck, its ends down the chest
+    const boa = (() => { const g2 = [], r = rng(77); for (const sg of [1, -1]) for (let i = 0; i < 240; i++) { const u = r(), f = bf(lerp(1.0, 0.46, u), sg * lerp(1.5, 0.5, Math.pow(u, 0.7)), 5.4 + 2 * (r() - 0.5)), j = [r() - 0.5, r() - 0.5, r() - 0.5], p = add3(f.p, j, 3.4), q = [...p, ...f.n]; q.sw = 0.4 + u * 1.4;
+        g2.push({p: q, r: 0.7 + r() * 1.1, c: mixc([236, 96, 168], [255, 214, 234], r()), soft: 1}); }
+      g2.sort((a, b) => a.p[2] - b.p[2]);
+      return [none({bone: 0, gems: g2})]; })();
+
+    const NEW = {fedora: FED([66, 66, 76], [16, 16, 20], [104, 104, 114]), fedora_grey: FED([150, 152, 162], [16, 16, 20], [176, 178, 188]), fedora_black: FED([30, 30, 36], [84, 84, 96], [46, 46, 54]), fedora_tan: FED([182, 146, 102], [70, 44, 28], null),
+      witch: witch2, tophat: tophat2, helmet_silver: helmet2([150, 156, 168], [236, 240, 248]), helmet_gold: helmet2([190, 140, 40], [252, 226, 130]),
+      bandana: bandana2([196, 44, 50]), bandana_blue: bandana2([44, 84, 170]), bandana_black: bandana2([30, 30, 34]), bow: bow2([206, 30, 48]), bow_pink: bow2([240, 110, 170]), bow_gold: bow2([232, 186, 64]),
+      phones, mohawk, beret: beret([30, 30, 34]), beret_red: beret([170, 30, 40]), cowboy, pilot, tricorne, captain, viking, toque, mortar, prop, flower_side: tuck('flower'), plume_side: tuck('plume'), halo,
+      aviator_amber: aviator([176, 96, 24], [240, 184, 90], 0.86), aviator_green: aviator([36, 48, 38], [92, 104, 84], 0.93), aviator_gold: aviator([196, 146, 40], [252, 226, 130], 1, 1),
+      cateye, wire_blue: wire([90, 150, 236]), wire_rose: wire([240, 120, 150]), wire_amber: wire([240, 170, 60]), horn, clout_white: clout([244, 244, 240]), clout_red: clout([214, 40, 44]), clout_yellow: clout([250, 214, 50]),
+      elton, shutter_pink: shutter([255, 60, 170]), shutter_white: shutter([246, 246, 246]), shutter_gold: shutter([230, 185, 60]), pixel, paper3d: paper, steam: steam(0), steam_up: steam(1), visor_cyc: visorC, monocle, heart: novelty('heart'), star_glasses: novelty('star'),
+      bowtie: bowtie2([30, 30, 38]), bowtie_gold: bowtie2([226, 178, 62], 'gold'), bowtie_red: bowtie2([196, 30, 44]), bowtie_white: bowtie2([244, 244, 240]), bowtie_polka: bowtie2([30, 44, 110], 'polka'), chain: cuban,
+      scarf_drape: drape([206, 64, 52], [246, 226, 190]), lei, necktie: necktie([176, 30, 40], [30, 40, 90]), bolo, bib: bib([196, 44, 50]), bib_blue: bib([44, 84, 170]), kerchief, ruff,
+      gstrap, lanyard, star, denim, vest, boa};
+    return Object.assign({crown, party, fedora, witch, shades, gangster: shades.concat([chain])}, MORE, NEW, {gangster: shades.concat(NEW.chain)});
+  }
   // what a bird is wearing may be several things at once, joined with '+'
   const wearOf = k => { const out = []; for (const id of String(k || '').split('+')) if (WEAR[id]) out.push(...[].concat(WEAR[id])); return out.length ? out : null; };
-  const WEARS = [['crown', 'Crown'], ['party', 'Party hat'], ['fedora', 'Mafia fedora'], ['fedora_grey', 'Grey fedora'], ['fedora_black', 'Black fedora'], ['gangster', 'Gangster shades and gold chain'], ['shades', 'Dark shades'], ['chain', 'Gold chain'], ['witch', 'Halloween witch hat'], ['beanie', 'Beanie'], ['cap_red', 'Red cap'], ['visor_blue', 'Backwards blue visor'], ['tophat', 'Velvet top hat'], ['minitop', 'Crooked mini top hat'], ['helmet_silver', 'Silver robot helmet'], ['helmet_gold', 'Gold robot helmet'], ['afro', 'Afro'], ['afro_big', 'Big afro'], ['afro_green', 'Green afro'], ['fro_wild', 'Wild fuzzy hair'], ['bandana', 'Bandana'], ['flowers', 'Flower crown'], ['bow', 'Glitter bow'], ['chain_silver', 'Silver chain'], ['pearls', 'Pearls'], ['choker', 'Beaded choker'], ['collar_purple', 'Purple disco collar'], ['collar_green', 'Green disco collar'], ['collar_plaid', 'Plaid collar'], ['scarf', 'Silk scarf'], ['scarf_floral', 'Floral scarf'], ['scarf_lace', 'Dark lace scarf'], ['tie_silver', 'Silver tie'], ['bowtie', 'Bow tie'], ['bowtie_gold', 'Gold bow tie']];
-  const wq = [];
+  const WEARS_OLD = [['crown', 'Crown'], ['party', 'Party hat'], ['fedora', 'Mafia fedora'], ['fedora_grey', 'Grey fedora'], ['fedora_black', 'Black fedora'], ['gangster', 'Gangster shades and gold chain'], ['shades', 'Dark shades'], ['chain', 'Gold chain'], ['witch', 'Halloween witch hat'], ['beanie', 'Beanie'], ['cap_red', 'Red cap'], ['visor_blue', 'Backwards blue visor'], ['tophat', 'Velvet top hat'], ['minitop', 'Crooked mini top hat'], ['helmet_silver', 'Silver robot helmet'], ['helmet_gold', 'Gold robot helmet'], ['afro', 'Afro'], ['afro_big', 'Big afro'], ['afro_green', 'Green afro'], ['fro_wild', 'Wild fuzzy hair'], ['bandana', 'Bandana'], ['flowers', 'Flower crown'], ['bow', 'Glitter bow'], ['chain_silver', 'Silver chain'], ['pearls', 'Pearls'], ['choker', 'Beaded choker'], ['collar_purple', 'Purple disco collar'], ['collar_green', 'Green disco collar'], ['collar_plaid', 'Plaid collar'], ['scarf', 'Silk scarf'], ['scarf_floral', 'Floral scarf'], ['scarf_lace', 'Dark lace scarf'], ['tie_silver', 'Silver tie'], ['bowtie', 'Bow tie'], ['bowtie_gold', 'Gold bow tie']];
+  // The catalog (v2, 2026-12-05): what is offered in the four places something can be worn. Each item: [place, name, [[id, colour name, colour]...]]
+  const CATALOG = [
+    ['head', 'Gold crown', [['crown']]], ['head', 'Party hat', [['party']]], ['head', 'Flower crown', [['flowers']]],
+    ['head', 'Classic fedora', [['fedora_black', 'Black', '#24242a'], ['fedora', 'Charcoal', '#4a4a56'], ['fedora_grey', 'Grey', '#9a9ca6'], ['fedora_tan', 'Tan', '#b6926a']]],
+    ['head', 'Halloween witch hat', [['witch']]], ['head', 'Velvet top hat', [['tophat']]], ['head', 'Robot helmet', [['helmet_silver', 'Silver', '#c8ccd6'], ['helmet_gold', 'Gold', '#e0b040']]],
+    ['head', 'Brow bandana', [['bandana', 'Red', '#c42c32'], ['bandana_blue', 'Blue', '#2c54aa'], ['bandana_black', 'Black', '#1e1e22']]], ['head', 'Glitter bow', [['bow', 'Red', '#ce1e30'], ['bow_pink', 'Pink', '#f06eaa'], ['bow_gold', 'Gold', '#e8ba40']]],
+    ['head', 'DJ headphones', [['phones']]], ['head', 'Rocker mohawk', [['mohawk']]], ['head', 'Artist beret', [['beret', 'Black', '#1e1e22'], ['beret_red', 'Red', '#aa1e28']]], ['head', 'Ten-gallon cowboy hat', [['cowboy']]],
+    ['head', 'Pilot cap and goggles', [['pilot']]], ['head', 'Pirate tricorne', [['tricorne']]], ['head', "Captain's hat", [['captain']]], ['head', 'Viking helmet', [['viking']]], ['head', "Chef's hat", [['toque']]],
+    ['head', 'Graduation cap', [['mortar']]], ['head', 'Propeller beanie', [['prop']]], ['head', 'Flower or plume by the cheek', [['flower_side', 'Flower', '#ec3c64'], ['plume_side', 'Plume', '#2a9a8a']]], ['head', 'Gold halo', [['halo']]],
+    ['eyes', 'Gold aviators', [['aviator_amber', 'Amber', '#e0a040'], ['aviator_green', 'Green-grey', '#4a5a48'], ['aviator_gold', 'Mirror gold', '#f0cc60']]], ['eyes', 'Tortoiseshell cat-eyes', [['cateye']]],
+    ['eyes', 'Round wire specs', [['wire_blue', 'Blue', '#5a96ec'], ['wire_rose', 'Rose', '#f07896'], ['wire_amber', 'Amber', '#f0aa3c']]], ['eyes', 'Horn-rimmed glasses', [['horn']]],
+    ['eyes', '90s oval goggles', [['clout_white', 'White', '#f4f4f0'], ['clout_red', 'Red', '#d6282c'], ['clout_yellow', 'Yellow', '#fad632']]], ['eyes', 'Rhinestone stage frames', [['elton']]],
+    ['eyes', '80s shutter shades', [['shutter_pink', 'Pink', '#ff3caa'], ['shutter_white', 'White', '#f6f6f6'], ['shutter_gold', 'Gold', '#e6b93c']]], ['eyes', 'Pixel shades', [['pixel']]], ['eyes', '3D glasses', [['paper3d']]],
+    ['eyes', 'Steampunk goggles', [['steam', 'Over the eyes', '#c4923c'], ['steam_up', 'On the forehead', '#9c6e2c']]], ['eyes', 'Visor', [['visor_cyc']]], ['eyes', 'Monocle and moustache', [['monocle']]],
+    ['eyes', 'Heart or star glasses', [['heart', 'Hearts', '#ec3c8c'], ['star_glasses', 'Stars', '#f0c43c']]],
+    ['neck', 'Bow tie', [['bowtie_gold', 'Gold', '#e2b23e'], ['bowtie_red', 'Red', '#c41e2c'], ['bowtie_white', 'White', '#f4f4f0'], ['bowtie_polka', 'Polka dot', '#1e2c6e'], ['bowtie', 'Black', '#1e1e26']]],
+    ['neck', 'Gold chain and medallion', [['chain']]], ['neck', 'Draped scarf', [['scarf_drape']]], ['neck', 'Flower lei', [['lei']]], ['neck', 'Necktie', [['necktie']]], ['neck', 'Bolo tie', [['bolo']]],
+    ['neck', 'Bandana bib', [['bib', 'Red', '#c42c32'], ['bib_blue', 'Blue', '#2c54aa']]], ['neck', 'Sailor neckerchief', [['kerchief']]], ['neck', 'Feather ruff', [['ruff']]],
+    ['chest', 'Guitar strap', [['gstrap']]], ['chest', 'Backstage pass', [['lanyard']]], ['chest', "Sheriff's star", [['star']]], ['chest', 'Denim jacket', [['denim']]], ['chest', 'Tweed vest', [['vest']]], ['chest', 'Feather boa', [['boa']]]];
+  const WEARS = []; for (const [, nm, sws] of CATALOG) for (const [id, sn] of sws) WEARS.push([id, nm + (sn && sws.length > 1 ? ' (' + sn.toLowerCase() + ')' : '')]);
+  for (const x of WEARS_OLD) if (!WEARS.some(y => y[0] === x[0])) WEARS.push(x);
+  const wq = [], lq = []; let LYR = null; const add3w = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+  // a propeller turns, a halo floats: both moved here, each frame, before they are drawn
+  function wearMove(ms) {
+    if (!ms.mv) ms.mv = ms.v.map(v => { const q = v.slice(); q.sw = v.sw; return q; });
+    if (ms.spin) { const {c, k, w} = ms.spin, a = T * w, ca = Math.cos(a), sa = Math.sin(a), rot = (x, y, z) => { const d = x * k[0] + y * k[1] + z * k[2], cx2 = k[1] * z - k[2] * y, cy2 = k[2] * x - k[0] * z, cz2 = k[0] * y - k[1] * x; return [x * ca + cx2 * sa + k[0] * d * (1 - ca), y * ca + cy2 * sa + k[1] * d * (1 - ca), z * ca + cz2 * sa + k[2] * d * (1 - ca)]; };
+      ms.v.forEach((v, i) => { const p = rot(v[0] - c[0], v[1] - c[1], v[2] - c[2]), n = rot(v[3], v[4], v[5]), q = ms.mv[i]; q[0] = p[0] + c[0]; q[1] = p[1] + c[1]; q[2] = p[2] + c[2]; q[3] = n[0]; q[4] = n[1]; q[5] = n[2]; }); }
+    if (ms.bob) { const dy = 0.7 * Math.sin(T * 1.6); ms.v.forEach((v, i) => { ms.mv[i][1] = v[1] + dy; }); ms.gems.forEach(jm => { if (jm.p0 == null) jm.p0 = jm.p[1]; jm.p[1] = jm.p0 + dy; }); }
+    return ms.mv;
+  }
   function drawWear(front, bone) {
     const parts = wearOf(spec.wear); if (!parts) return;
     const s = spec.size, ss = s * sc * pz1(M[bone].t[2]), b = M[bone], m = b.m, HX = LX, HY = LY, HZ = LZ + 1, hl = Math.hypot(HX, HY, HZ);
     const P = v => { const x = v[0] * HS, y = v[1] * HS, z = v[2] * HS; const zr = m[6] * x + m[7] * y + m[8] * z, Z = b.t[2] + s * zr; return [SX(b.t[0] + s * (m[0] * x + m[1] * y + m[2] * z), Z), SY(b.t[1] + s * (m[3] * x + m[4] * y + m[5] * z), Z), zr]; };
     const N = v => [m[0] * v[3] + m[1] * v[4] + m[2] * v[5], m[3] * v[3] + m[4] * v[4] + m[5] * v[5], m[6] * v[3] + m[7] * v[4] + m[8] * v[5]];
     // a bigger forehead lifts and widens whatever sits on it, so a hat always rests on the head and never sinks in or floats
-    let fy = 0, fz = 0, fk = 1; const fit = ms => { ja = jh = 0; if (bone !== 1) { fy = fz = 0; fk = 1; } else if (ms.face) { fy = 0.6 * CAP; fz = 1.1 * CAP; fk = 1; ja = JIG.a * 0.25 * RAD; } else { fy = 3.0 * CAP + 0.9 * ch.fore.x; fz = 1.3 * CAP; fk = 1 + 0.12 * CAP; ja = JIG.a * RAD; jh = JIG.h; } };
+    let fy = 0, fz = 0, fk = 1; const fit = ms => { ja = jh = 0; if (bone !== 1) { fy = fz = 0; fk = 1; } else if (ms.face || ms.hug) { fy = 0.6 * CAP; fz = 1.1 * CAP; fk = 1; ja = JIG.a * 0.25 * RAD; } else { fy = 3.0 * CAP + 0.9 * ch.fore.x; fz = 1.3 * CAP; fk = 1 + 0.12 * CAP; ja = JIG.a * RAD; jh = JIG.h; } };
     let ja = 0, jh = 0; const PF = v => { const x = v[0] * fk, y = (v[1] - 12) * fk, c = Math.cos(ja), s2 = Math.sin(ja), sw = v.sw || 0; return P([x * c - y * s2 + JIG.x * sw, x * s2 + y * c + 12 + fy + jh + JIG.y * sw * 0.7, (v[2] + 1.6) * fk - 1.6 + fz + JIG.z * sw]); };
     wq.length = 0; const zc = bone === 1 ? P([0, 13.6 + 3 * CAP, -1.6])[2] : 0;
     for (const ms of [].concat(parts)) {
-      if ((ms.bone ?? 1) !== bone) continue; const w = ms.w; fit(ms);
-      for (let i = 0; i < ms.v.length; i++) { const v = ms.v[i], q = PF(v), n = N(v); w[i * 4] = q[0]; w[i * 4 + 1] = q[1]; w[i * 4 + 2] = q[2]; w[i * 4 + 3] = n[2]; }
+      if ((ms.bone ?? 1) !== bone) continue; const w = ms.w; fit(ms); const vs = ms.spin || ms.bob ? wearMove(ms) : ms.v; ms.vs = vs;
+      for (let i = 0; i < vs.length; i++) { const v = vs[i], q = PF(v), n = N(v); w[i * 4] = q[0]; w[i * 4 + 1] = q[1]; w[i * 4 + 2] = q[2]; w[i * 4 + 3] = n[2]; }
       const W = ms.nv + 1;
       for (let i = 0; i < ms.nu; i++) for (let j = 0; j < ms.nv; j++) {
-        const a = i * W + j, bq = a + 1, c = a + W + 1, d = a + W, nz = (w[a * 4 + 3] + w[c * 4 + 3]) / 2, near = nz >= 0, z = (w[a * 4 + 2] + w[c * 4 + 2]) / 2;
+        if (ms.hole && ms.hole((i + 0.5) / ms.nu, (j + 0.5) / ms.nv)) continue;
+        const a = i * W + j, bq = a + 1, c = a + W + 1, d = a + W, nz = (w[a * 4 + 3] + w[c * 4 + 3]) / 2, near = nz >= 0, z = (w[a * 4 + 2] + w[c * 4 + 2]) / 2 + (ms.zb || 0) * HS;
         let fr = near; if (ms.flat) { if (!near && !ms.two) continue; } else if (ms.under) { if (!near) continue; const vv = (j + 0.5) / ms.nv; fr = !(vv < 0.04 || (vv < ms.under && z < zc)); }   // the dark inside of the hat also sits behind the head   // the underside of a brim on the far side belongs behind the head
         if (fr !== !!front) continue; if (!near && !ms.open && !ms.flat) continue;
-        const v = ms.v[a], n = N(v), sg = near ? 1 : -1, lit = Math.pow(0.5 + 0.5 * sg * (n[0] * LX + n[1] * LY + n[2] * LZ), 0.9), sp = near ? Math.pow(Math.max(0, (n[0] * HX + n[1] * HY + n[2] * HZ) / hl), 18) : 0;
-        const base = near || !ms.inner ? ms.col(i / ms.nu, j / ms.nv) : ms.inner, cc = mixc(shade(base, (0.3 + 0.75 * lit) * (near ? 1 : 0.8)), [255, 250, 226], sp * ms.spec);
-        wq.push({z, w, a, b: bq, c, d, col: css(cc)});
+        const v = ms.vs[a], n = N(v), sg = near ? 1 : -1, lit = Math.pow(0.5 + 0.5 * sg * (n[0] * LX + n[1] * LY + n[2] * LZ), 0.9), sp = near ? Math.pow(Math.max(0, (n[0] * HX + n[1] * HY + n[2] * HZ) / hl), 18) : 0;
+        const base = near || !ms.inner ? ms.col(i / ms.nu, j / ms.nv) : ms.inner, al = base.length > 3 ? base[3] : 1; if (al <= 0.01) continue;
+        const cc = mixc(ms.emit ? mixc(shade(base, 0.3 + 0.75 * lit), base, ms.emit) : shade(base, (0.3 + 0.75 * lit) * (near ? 1 : 0.8)), [255, 250, 226], sp * ms.spec);
+        if (al < 1) { lq.push({ms, w, a, b: bq, c, d, col: css(cc), al}); continue; }
+        wq.push({z, w, a, b: bq, c, d, col: css(cc, al), al});
       }
     }
     wq.sort((p, q) => p.z - q.z);
     g.setTransform(1, 0, 0, 1, 0, 0); g.lineJoin = 'round'; g.lineWidth = Math.max(0.5, 0.1 * ss);
-    for (const q of wq) { const w = q.w; g.fillStyle = g.strokeStyle = q.col; g.beginPath(); g.moveTo(w[q.a * 4], w[q.a * 4 + 1]); g.lineTo(w[q.b * 4], w[q.b * 4 + 1]); g.lineTo(w[q.c * 4], w[q.c * 4 + 1]); g.lineTo(w[q.d * 4], w[q.d * 4 + 1]); g.closePath(); g.fill(); g.stroke(); }
+    if (lq.length) {                                             // see-through lenses and visors: each painted solid on a layer of its own, then laid down see-through in one go, so no seams show between its pieces
+      if (!LYR || LYR.width !== cv.width || LYR.height !== cv.height) { LYR = document.createElement('canvas'); LYR.width = cv.width; LYR.height = cv.height; }
+      const lg = LYR.getContext('2d'); lg.lineJoin = 'round'; lg.lineWidth = g.lineWidth;
+      for (const ms of new Set(lq.map(q => q.ms))) { const qs = lq.filter(q => q.ms === ms); lg.clearRect(0, 0, LYR.width, LYR.height); let sa = 0;
+        for (const q of qs) { const w = q.w; lg.fillStyle = lg.strokeStyle = q.col; lg.beginPath(); lg.moveTo(w[q.a * 4], w[q.a * 4 + 1]); lg.lineTo(w[q.b * 4], w[q.b * 4 + 1]); lg.lineTo(w[q.c * 4], w[q.c * 4 + 1]); lg.lineTo(w[q.d * 4], w[q.d * 4 + 1]); lg.closePath(); lg.fill(); lg.stroke(); sa += q.al; }
+        g.globalAlpha = sa / qs.length; g.drawImage(LYR, 0, 0); g.globalAlpha = 1; }
+      lq.length = 0; }
+    for (const q of wq) { const w = q.w; g.fillStyle = g.strokeStyle = q.col; g.beginPath(); g.moveTo(w[q.a * 4], w[q.a * 4 + 1]); g.lineTo(w[q.b * 4], w[q.b * 4 + 1]); g.lineTo(w[q.c * 4], w[q.c * 4 + 1]); g.lineTo(w[q.d * 4], w[q.d * 4 + 1]); g.closePath(); g.fill(); if (q.al >= 1) g.stroke(); }
+    for (const ms of [].concat(parts)) { if ((ms.bone ?? 1) !== bone || !ms.cards || !front) continue; fit(ms); for (const cd of ms.cards) {           // printed words on a card or badge, laid on its face
+      const sw0 = cd.sw || 0, at = p => { const q = p.slice(0, 3); q.sw = sw0; return PF(q); }, o = at(cd.c), ex = at(add3w(cd.c, cd.t, 1)), ey = at(add3w(cd.c, cd.b, -1)), nz = N([0, 0, 0, ...cross(cd.t, cd.b)])[2]; if (nz < 0) continue;
+      g.setTransform((ex[0] - o[0]) / 10, (ex[1] - o[1]) / 10, (ey[0] - o[0]) / 10, (ey[1] - o[1]) / 10, o[0], o[1]); g.textAlign = 'center'; g.textBaseline = 'middle';
+      for (const [txt, col, x, y, sz] of cd.lines) { g.fillStyle = col; g.font = '800 ' + (sz * 10) + 'px Arial, sans-serif'; g.fillText(txt, 0, y * cd.h * 10, cd.w * 18); }
+      g.setTransform(1, 0, 0, 1, 0, 0); } }
     for (const ms of [].concat(parts)) { if ((ms.bone ?? 1) !== bone) continue; fit(ms); for (const jm of ms.gems) {                                   // pearls, stones, chain links and the like: little shaded beads
       const n = N(jm.p), near = jm.top ? n[2] >= -0.5 || bone === 1 : n[2] >= (bone === 1 ? 0 : -0.25); if (near !== !!front) continue; if (!near && bone !== 1) continue;
-      const q = PF(jm.p), r = jm.r * HS * ss * fk, gr = g.createRadialGradient(q[0] - r * 0.3, q[1] - r * 0.35, r * 0.05, q[0], q[1], r);
+      const q = PF(jm.p), r = jm.r * HS * ss * fk;
+      if (jm.glow || jm.shadow) { const gg = g.createRadialGradient(q[0], q[1], 0, q[0], q[1], r); gg.addColorStop(0, css(jm.c, jm.glow ? 0.3 + 0.08 * Math.sin(T * 2.4 + q[0]) : 0.26)); gg.addColorStop(1, css(jm.c, 0)); g.fillStyle = gg; g.beginPath(); g.arc(q[0], q[1], r, 0, 7); g.fill(); continue; }
+      const gr = g.createRadialGradient(q[0] - r * 0.3, q[1] - r * 0.35, r * 0.05, q[0], q[1], r);
       gr.addColorStop(0, css(mixc(jm.c, [255, 255, 255], jm.soft ? 0.3 : 0.75), 1)); gr.addColorStop(0.35, css(jm.c, 1)); gr.addColorStop(1, css(shade(jm.c, near ? 0.55 : 0.4), 1));
       g.fillStyle = gr; g.beginPath(); g.arc(q[0], q[1], r, 0, 7); g.fill();
       if (jm.ol) { g.strokeStyle = 'rgba(70,40,6,0.85)'; g.lineWidth = Math.max(0.6, 0.32 * ss); g.stroke(); }
@@ -2379,7 +2724,7 @@ const makeBird = () => {
     spec.size = clamp(+s.size || spec.size, 0.8, TOO || (G && G.big) ? 1.3 : 1.2); buildAtlas(); if (!NS || old.type !== spec.type || old.build !== spec.build || old.tailLen !== spec.tailLen || old.markAmt !== spec.markAmt || old.barStart !== spec.barStart || old.cap !== spec.cap || old.wear !== spec.wear) build();
   }
   return {
-    PRESETS, DEFAULT, WEARS,
+    PRESETS, DEFAULT, WEARS, CATALOG,
     get mood() { return mood; },
     init(canvas, opts) { cv = canvas; g = cv.getContext('2d'); getEnv = opts.getEnv; overlay = !!opts.overlay; if (!overlay) { paintBg(); paintBranch(); } setSpec(opts.spec || spec); branchAngle = opts.angle || 0; ch.angle.x = ch.angle.t = branchAngle; lively = opts.lively || 1; near = zoomT = ch.zoom.x = clamp(+opts.near || 0, 0, 1); drift = !!opts.drift; ch.hyaw.x = 124; ch.hpitch.x = 16; ch.hy.x = -5; },
     setSpec, getSpec: () => Object.assign({}, spec),
@@ -3310,7 +3655,7 @@ if ({blue: 1, green: 1, yellow: 1}[st.bird]) st.bird = st.bird === 'blue' ? 'sky
 const allBirds = () => [...Bird.PRESETS, ...st.birds];
 const typeOf = e => ((e.spec && e.spec.type) || (allBirds().find(b => b.id === e.bird) || {}).type || 'budgie');
 const SPEC_KEYS = ['body', 'face', 'marks', 'cheek', 'cere', 'markAmt', 'size', 'build', 'fluff', 'tailLen', 'barStart', 'cap', 'wear'];
-function fillControls(sp) { document.querySelectorAll('#custom [data-k]').forEach(el => { el.value = sp[el.dataset.k]; }); const wp = $('#wearPick'); if (sp.wear && ![...wp.options].some(o => o.value === sp.wear)) { const o = document.createElement('option'); o.value = sp.wear; o.textContent = sp.wear.split('+').map(id => (Bird.WEARS.find(x => x[0] === id) || [0, id])[1]).join(' and '); wp.append(o); } wp.value = sp.wear || ''; }
+function fillControls(sp) { document.querySelectorAll('#custom [data-k]').forEach(el => { el.value = sp[el.dataset.k]; }); renderWear(sp.wear || ''); }
 const CERE0 = '#5b86d8';                                        // the cere is its own choice (blue unless you change it); a variety never changes it
 if (!/^#[0-9a-f]{6}$/i.test(st.cere || '')) { const mine = st.birds.find(b => b.id === st.bird); st.cere = mine && mine.cere ? mine.cere : CERE0; }
 let EB = Bird, es = st;                                         // the bird the designer is changing, and where its settings are kept (the first bird's are in st itself)
@@ -3340,8 +3685,28 @@ function setCere(c) { es.cere = c; es.spec = Object.assign({}, EB.getSpec(), es.
 document.querySelectorAll('#cereChips button').forEach(b => { b.onclick = () => setCere(b.dataset.c); });
 $('#cerePick').oninput = e => setCere(e.target.value);
 // ----- dice: a random bird, random things to wear, and nothing to wear. They act on the bird being changed -----
-const WEAR_HEAD = ['crown', 'party', 'fedora', 'fedora_grey', 'fedora_black', 'witch', 'beanie', 'cap_red', 'visor_blue', 'tophat', 'minitop', 'helmet_silver', 'helmet_gold', 'afro', 'afro_big', 'afro_green', 'fro_wild', 'bandana', 'flowers', 'bow'],
-  WEAR_NECK = ['chain', 'chain_silver', 'pearls', 'choker', 'collar_purple', 'collar_green', 'collar_plaid', 'scarf', 'scarf_floral', 'scarf_lace', 'tie_silver', 'bowtie', 'bowtie_gold'];
+// Things to wear go in four places (head, eyes and face, neck, chest), one in each; the catalog in bird.js says what is offered where and in which colours.
+// Older wearables still used by some musical acts are kept, and show in the right place as "older" if a saved bird wears one.
+const SOCKS = [['head', 'Head'], ['eyes', 'Eyes and face'], ['neck', 'Neck'], ['chest', 'Chest']];
+const OLD_SOCK = {shades: 'eyes', gangster: 'eyes', chain_silver: 'neck', pearls: 'neck', choker: 'neck', collar_purple: 'neck', collar_green: 'neck', collar_plaid: 'neck', scarf: 'neck', scarf_floral: 'neck', scarf_lace: 'neck', tie_silver: 'neck'};
+const itemOf = id => Bird.CATALOG.find(c => c[2].some(s => s[0] === id)), sockOf = id => { const c = itemOf(id); return c ? c[0] : OLD_SOCK[id] || (Bird.WEARS.some(x => x[0] === id) ? 'head' : ''); };
+const wearName = id => (Bird.WEARS.find(x => x[0] === id) || [0, ''])[1];
+function wearSplit(w) { const out = {head: '', eyes: '', neck: '', chest: ''}, rest = []; for (const id of String(w || '').split('+').filter(Boolean)) { const s = sockOf(id); if (s && !out[s]) out[s] = id; else rest.push(id); } return [out, rest]; }
+function putWear(sock, id) { const [p, rest] = wearSplit((es.spec || EB.getSpec()).wear); p[sock] = id; const w = [p.head, p.eyes, p.neck, p.chest, ...rest].filter(Boolean).join('+');
+  es.spec = Object.assign({}, EB.getSpec(), es.spec || {}, {wear: w}); es.edited = true; EB.setSpec(es.spec); renderWear(w); renderBirds(); save(); }
+function renderWear(w) {
+  const box = $('#wearBox'); if (!box) return; const [p] = wearSplit(w); box.innerHTML = '';
+  for (const [sock, label] of SOCKS) {
+    const cur = p[sock], item = cur && itemOf(cur), lab = document.createElement('label'); lab.className = 'field'; lab.textContent = label; const sel = document.createElement('select'); sel.setAttribute('aria-label', 'Wearing on the ' + label.toLowerCase());
+    const add = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.append(o); }; add('', 'Nothing');
+    for (const c of Bird.CATALOG) if (c[0] === sock) add(c[2][0][0], c[1] + (c[2].length > 1 ? ' (' + c[2].length + ' colours)' : ''));
+    if (cur && !item) add(cur, wearName(cur) + ' (older)');
+    sel.value = item ? item[2][0][0] : cur; sel.onchange = () => putWear(sock, sel.value); lab.append(sel); box.append(lab);
+    if (item && item[2].length > 1) { const row = document.createElement('div'); row.className = 'bgchips';
+      for (const [id, sn, col] of item[2]) { const bt = document.createElement('button'); bt.type = 'button'; bt.style.background = col; bt.title = sn; bt.setAttribute('aria-label', sn); bt.classList.toggle('on', id === cur); bt.onclick = () => putWear(sock, id); row.append(bt); }
+      const nm = document.createElement('span'); nm.className = 'swl'; nm.textContent = (item[2].find(s => s[0] === cur) || [])[1] || ''; row.append(nm); box.append(row); }
+  }
+}
 const pickOf = l => l[Math.floor(Math.random() * l.length)], hx2 = v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0');
 function hsl(h, sa, l) { const f = n => { const k = (n + h / 30) % 12, a = sa * Math.min(l, 1 - l); return 255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))); }; return '#' + hx2(f(0)) + hx2(f(8)) + hx2(f(4)); }
 function diceBusy() { if (song || staging) { toast('Wait until the song is over'); return true; } return false; }
@@ -3349,8 +3714,10 @@ function setWear(w) { if (diceBusy()) return; es.spec = Object.assign({}, EB.get
 function randomWear() {
   if (diceBusy()) return; const have = new Set(Bird.WEARS.map(x => x[0])), cur = (es.spec || EB.getSpec()).wear || ''; let w = cur;
   for (let i = 0; i < 8 && w === cur; i++) {                   // a hat most times, sometimes shades, sometimes something round the neck, never nothing and never the same again
-    const parts = [], head = Math.random() < 0.78 ? pickOf(WEAR_HEAD) : ''; if (head) parts.push(head);
-    if (!/^helmet/.test(head) && Math.random() < 0.3) parts.push('shades'); if (Math.random() < (parts.length ? 0.45 : 1)) parts.push(pickOf(WEAR_NECK));
+    const pick = sock => { const c = pickOf(Bird.CATALOG.filter(x => x[0] === sock)); return pickOf(c[2])[0]; }, parts = [];   // a hat most times, sometimes glasses, something round the neck or on the chest
+    const head = Math.random() < 0.75 ? pick('head') : ''; if (head) parts.push(head);
+    if (!/^(helmet|pilot)/.test(head) && Math.random() < 0.35) { let e = pick('eyes'); if (head && e === 'steam_up') e = 'steam'; parts.push(e); }
+    if (Math.random() < 0.45) parts.push(pick('neck')); if (Math.random() < 0.22 || !parts.length) parts.push(pick('chest'));
     w = parts.filter(x => have.has(x)).join('+');
   }
   setWear(w); toast('Wearing: ' + (w.split('+').map(id => (Bird.WEARS.find(x => x[0] === id) || [])[1]).filter(Boolean).join(', ').toLowerCase() || 'nothing'));
@@ -3374,7 +3741,7 @@ function randomBird() {
 }
 $('#diceBird').onclick = randomBird; $('#diceWear').onclick = randomWear; $('#clearWear').onclick = () => setWear('');
 let specT;
-$('#wearPick').onchange = e => { es.spec = Object.assign({}, EB.getSpec(), es.spec || {}, {wear: e.target.value}); es.edited = true; EB.setSpec(es.spec); renderBirds(); save(); };
+
 document.querySelectorAll('#custom [data-k]').forEach(el => { el.oninput = () => {
   const k = el.dataset.k; es.spec = Object.assign({}, EB.getSpec(), es.spec || {}, {[k]: el.type === 'range' ? +el.value : el.value}); if (k === 'body' || k === 'face') es.spec.tail = '';
   es.edited = true; clearTimeout(specT); specT = setTimeout(() => { EB.setSpec(es.spec); renderBirds(); save(); }, 40);
@@ -3572,7 +3939,8 @@ const MESH_WORDS = [['grey', 'budgie_grey'], ['gray', 'budgie_grey'], ['silver',
 const PREFAB = {hat_fedora_grey: 'fedora_grey', hat_fedora_black: 'fedora_black', hat_fedora: 'fedora', neck_gold_chain: 'chain', eyes_sunglasses_gold: 'shades', eyes_sunglasses: 'shades', hat_crown: 'crown', hat_party: 'party', hat_witch: 'witch',
   hat_visor_blue: 'visor_blue', hat_beanie_grunge: 'beanie', hat_beanie: 'beanie', neck_choker: 'choker', hat_cap_red: 'cap_red', neck_silver_chain: 'chain_silver', hat_flower_crown: 'flowers', neck_scarf: 'scarf', hat_bandana: 'bandana', hat_top_velvet: 'tophat',
   neck_lace_scarf: 'scarf_lace', hat_mini_top_crooked: 'minitop', neck_plaid_collar: 'collar_plaid', neck_collar_plaid: 'collar_plaid', neck_scarf_floral: 'scarf_floral', neck_pearls: 'pearls', neck_disco_purple: 'collar_purple', neck_disco_green: 'collar_green',
-  hat_afro_small_dark: 'afro', hat_afro_large: 'afro_big', hat_afro_small_green: 'afro_green', neck_bow_tie: 'bowtie', hat_helmet_silver: 'helmet_silver', hat_helmet_gold: 'helmet_gold', neck_tie_silver: 'tie_silver', neck_tie_gold: 'bowtie_gold', hat_fuzz_fro: 'fro_wild', hat_glitter_bow: 'bow'};
+  hat_afro_small_dark: 'afro', hat_afro_large: 'afro_big', hat_afro_small_green: 'afro_green', neck_bow_tie: 'bowtie', hat_helmet_silver: 'helmet_silver', hat_helmet_gold: 'helmet_gold', neck_tie_silver: 'tie_silver', neck_tie_gold: 'bowtie_gold', hat_fuzz_fro: 'fro_wild', hat_glitter_bow: 'bow',
+  chest_guitar: 'gstrap', chest_guitar_small: 'gstrap', chest_guitar_acoustic: 'gstrap', chest_vest: 'vest', chest_vest_tweed: 'vest', chest_jacket: 'denim', chest_jacket_leather: 'denim', eyes_glasses_wire: 'wire_amber'};   // catalog v2 items stand in for the act sheets' guitars, vests, jackets and wire glasses
 const PROFILES = {
   steady_rhythm_keeper: {amp: 0.8, sway: 0.6}, hype_frontman: {amp: 1.25, bob: 1.4, lean: 5, puff: 0.2, jaw: 1.15}, animated_wingman: {amp: 1.15, bob: 1.2, hop: 0.6},
   heartthrob_smooth: {amp: 0.9, sway: 1.5, bob: 0.6, wing: 0.18}, soulful_bad_boy: {amp: 0.9, rate: 0.5, lag: 0.3, sway: 1.3, lids: 0.65}, energetic_pop: {amp: 1.3, sway: 1.4, wing: 0.3, jaw: 1.2},
@@ -4267,7 +4635,6 @@ $('#actFile').onchange = e => { const f = e.target.files && e.target.files[0]; e
     const m = new Map(st.acts.map(a => [a.act_id, a])); for (const a of acts) m.set(a.act_id, a); st.acts = [...m.values()].slice(-60); save(); renderActs(); const miss = missingWear(acts);
     toast(acts.length + (acts.length > 1 ? ' acts' : ' act') + ' imported' + (miss.length ? '. Wearables not made yet: ' + miss.length : '')); }).catch(() => toast('That file could not be read as acts')); };
 // the Wearing list comes from the bird model, so new items show up by themselves
-{ const box = $('#wearPick'), have = new Set([...box.options].map(o => o.value)); for (const [id, name] of Bird.WEARS) if (!have.has(id)) { const o = document.createElement('option'); o.value = id; o.textContent = name; box.append(o); } }
 window.__perchy = {playRadio, stopRadio, radio: () => radio, STATIONS, startShuffle, shuf: () => shuf, st, allActs, loadAct, actSpecs, cleanActs, missingWear, S, Mic, LIB, Bird, playSong, stopSong, songEl: () => song && song.el, FL, setFlock, editBird, warble, sing, hush, songs: () => SONGS, addSong, chirpRun, reply, callOut, loadSounds, budgify, sayPhrase, phrases: () => PHRASES, out: () => voice, ctx: () => ctx, state: () => ({awake, streak, heard: S.n, answered: S.answered, lastCall: $('#lastCall').textContent, lastReply: $('#lastReply').textContent})};
 
 })();
