@@ -531,7 +531,7 @@ const makeBird = () => {
     const gdk = mixc(body, [40, 42, 50], 0.3), cyel = mixc(face, [246, 226, 90], 0.3);
     let gdefs = null;
     if (G) { const C = G.cols(body, face, yel), BL = G.blades(body, face); for (const k of ['belly', 'mantle', 'face', 'cheek', 'bar', 'hbar', 'scallop']) if (!C[k]) C[k] = C[k === 'belly' || k === 'face' || k === 'cheek' ? 'body' : 'mantle'] || C.body;
-      gdefs = []; for (const k in C) { const v = Array.isArray(C[k]) ? {c: C[k]} : C[k]; gdefs.push([k, v.p || 'feather', 40, 50, v.c, v.dark ? {dark: v.dark} : v.soft ? {soft: 1} : {}], [k + 'U', 'disc', 24, 24, mixc(v.dark ? mixc(v.c, v.dark, 0.3) : v.c, [0, 0, 0], 0.03), {hard: 0.25}]); }
+      gdefs = []; for (const k in C) { const v = Array.isArray(C[k]) ? {c: C[k]} : C[k]; gdefs.push([k, v.p || 'feather', 40, 50, v.c, v.dark ? {dark: v.dark} : v.plush ? {plush: 1} : v.soft ? {soft: 1} : {}], [k + 'U', 'disc', 24, 24, mixc(v.dark ? mixc(v.c, v.dark, 0.3) : v.c, [0, 0, 0], 0.03), {hard: 0.25}]); }
       const bl = Array.isArray(C.belly) ? C.belly : C.belly.c;
       gdefs.push(['down', 'disc', 24, 24, mixc(bl, [250, 252, 255], 0.55), {hard: 0.12}], ['spot', 'disc', 20, 20, [40, 40, 46], {hard: 0.5}], ['cere', 'disc', 20, 20, G.cere, {hard: 0.5}], ['beak', 'disc', 20, 20, G.beakU, {hard: 0.35}], ['beak2', 'disc', 20, 20, G.beakL, {hard: 0.35}],
         ['mouth', 'disc', 20, 20, [58, 30, 30], {hard: 0.5}], ['nostril', 'disc', 12, 12, [60, 56, 58], {hard: 0.3}],
@@ -679,13 +679,13 @@ const makeBird = () => {
       head: (p, r) => { const x = r() + 0.2 * noise(p[0] * 0.6, p[2] * 0.6); return x < 0.14 ? 'dk' : x < 0.48 ? 'mott' : x < 0.9 ? 'face' : 'pale'; },
       wing: (k, u, r) => { const x = r(); return x < 0.22 ? 'dk' : x < 0.62 ? 'mantle' : x < 0.9 ? 'mott' : 'pale'; }}    ,
     // a toco toucan: black, with a white bib, bare orange skin round a blue-ringed eye, a white rump, red under the tail, a short square tail, and the bill
-    toucan: {tou: 1, lean: 16, prof: pr(8, 16, 20.4, 22.6, 23.2, 22, 20.4, 18.6, 17), HS: 1.06, BK: 1, BKX: 1, NKW: 1.08, hx: 0.9, hy: 0.66, hz: 1.16, hd: 0.8, eyeR: 2.3, skin: [70, 140, 214], skinD: [36, 84, 150], iris: IRD, foot: ['#5a7a9a', '#8aa6c0', '#3c566e', '#1a1a1e'],
+    toucan: {tou: 1, lean: 16, prof: pr(8, 16, 20.4, 22.6, 23.2, 22, 20.4, 18.6, 17), HS: 1, BK: 1, BKX: 1, NKW: 1.1, hx: 0.9, hy: 0.84, hz: 1.16, hd: 0.8, eyeR: 3.3, skin: [70, 140, 214], skinD: [36, 84, 150], iris: IRD, foot: ['#5a7a9a', '#8aa6c0', '#3c566e', '#1a1a1e'],
       beakU: [244, 150, 34], beakT: [244, 150, 34], beakL: [232, 104, 30], cere: [30, 28, 30], tail: tails(64, 63, 61, 58, 7), tailW: 12,
-      cols: (b, f) => ({body: b, belly: mixc(b, [40, 40, 52], 0.25), mantle: mixc(b, [36, 40, 70], 0.3), face: f, lemon: {c: mixc(f, [250, 226, 120], 0.45), soft: 1}, eye: [244, 152, 44], white: [244, 242, 236], red: [206, 40, 36]}),
-      blades: b => ({tail: [b, mixc(b, [50, 54, 80], 0.3)], prim: [mixc(b, [10, 10, 14], 0.4), mixc(b, [50, 54, 80], 0.3)], second: [b, mixc(b, [60, 64, 96], 0.3)]}),
-      body: (t, cs, back, r) => back ? 'mantle' : t < 0.15 ? (cs < 0.1 ? 'white' : 'red') : cs > 0.2 ? 'belly' : 'body',
-      neck: (y, cl, r) => cl > 0.15 && y > 73 ? 'face' : 'body',
-      head: (p, r) => Math.hypot(Math.abs(p[0]) - TEX, p[1] - TEY, (p[2] - TEZ) * 0.85) < 5.7 ? 'eye' : p[1] < TEY - 2.6 && p[2] > 1 ? 'face' : 'body',
+      cols: (b, f) => ({body: mixc(b, [0, 0, 0], 0.5), belly: mixc(b, [0, 0, 0], 0.4), mantle: mixc(b, [8, 8, 16], 0.5), face: {c: mixc(f, [255, 255, 255], 0.6), plush: 1}, lemon: {c: mixc(f, [250, 226, 120], 0.45), soft: 1}, eye: [248, 138, 28], white: [244, 242, 236], red: [206, 40, 36]}),
+      blades: b => ({tail: [mixc(b, [0, 0, 0], 0.5), mixc(b, [30, 32, 44], 0.3)], prim: [mixc(b, [0, 0, 0], 0.6), mixc(b, [30, 32, 44], 0.3)], second: [mixc(b, [0, 0, 0], 0.5), mixc(b, [36, 38, 52], 0.3)]}),
+      body: (t, cs, back, r) => back ? 'mantle' : t < 0.15 ? (cs < 0.1 ? 'white' : 'red') : t > 0.8 && cs > 0.5 ? 'face' : cs > 0.2 ? 'belly' : 'body',
+      neck: (y, cl, r) => cl > 0.1 && y > 64 ? 'face' : 'body',
+      head: (p, r) => Math.hypot(Math.abs(p[0]) - TEX, p[1] - TEY, (p[2] - TEZ - 1.5) * 0.7) < 8.2 ? 'eye' : p[1] < TEY - 2.6 && p[2] > 1 ? 'face' : 'body',
       wing: (k, u, r) => r() < 0.4 ? 'body' : 'mantle'}
   };
   let TEX = 10.7, TEY = 3.4, TEZ = 9.7;   // where a toucan's eye sits, so the bare orange skin is centred on it
@@ -814,7 +814,7 @@ const makeBird = () => {
         const lim = barLim(cp, ps);
         const f = headFrame(tj, ps, 0); if (f.p[1] < -18.5 && f.p[2] < 3) continue;              // buried in the neck
         if (G && G.wide) { const hd = headDir(tj, ps); if (hd[2] > 0.1 && hd[1] < YR + 0.02 && hd[1] > YR - 0.24) continue; }
-        else if (G && G.tou) { if (Math.abs(f.p[0]) < 6 && f.p[1] > -10.6 && f.p[1] < 8.6 && f.p[2] > 7) continue; }
+        else if (G && G.tou) { if (Math.abs(f.p[0]) < 6.6 && f.p[1] > -13.4 && f.p[1] < 12.6 && f.p[2] > 7) continue; }
         else if (Math.abs(f.p[0]) < 4.4 * BKX && f.p[1] > BCY - (G && G.cone ? 5.2 : 9.6) * BK && f.p[1] < BCY + 0.5 * BK && f.p[2] > 8) continue;      // the beak's own ground: no feathers across it or in the mouth
         let mat = 'face', l = l0, w = l0 * 0.86;
         if (deg > lim) { if (cp < -0.8) { mat = 'face'; l = 6; w = 5; } else mat = 'bar'; }
@@ -1311,7 +1311,7 @@ const makeBird = () => {
     let gr = g.createRadialGradient(0, 0.34, 0.7, 0, 0.34, 1.6); gr.addColorStop(0, 'rgba(60,62,84,.42)'); gr.addColorStop(1, 'rgba(60,62,84,0)');
     g.fillStyle = gr; g.beginPath(); g.arc(0, 0.34, 1.6, 0, 7); g.fill();
     // the lid ring
-    const LR = BUD ? 1.08 : 1.22; gr = g.createRadialGradient(0, 0, 0.78, 0, 0, LR); gr.addColorStop(0, css(skinD, 0.95)); gr.addColorStop(0.45, css(SKIN, BUD ? 0.7 : 0.9)); gr.addColorStop(0.8, css(SKIN, BUD ? 0.35 : 0.55)); gr.addColorStop(1, css(SKIN, 0));
+    const LR = BUD ? 1.08 : G && G.tou ? 1.5 : 1.22; gr = g.createRadialGradient(0, 0, 0.78, 0, 0, LR); gr.addColorStop(0, css(skinD, 0.95)); gr.addColorStop(0.45, css(SKIN, BUD ? 0.7 : 0.9)); gr.addColorStop(0.8, css(SKIN, BUD ? 0.35 : 0.55)); gr.addColorStop(1, css(SKIN, 0));
     g.fillStyle = gr; g.beginPath(); g.arc(0, 0, LR, 0, 7); g.fill();
     // the eyeball: black pupil, a narrow grey iris, dark at the rim where it curves away under the lids
     gr = g.createRadialGradient(0, 0.02, 0, 0, 0, 0.94); const pk = BUD ? 0.62 : 0.4; gr.addColorStop(0, '#050404'); gr.addColorStop(pk, '#0a0808'); gr.addColorStop(pk + 0.07, IR[0]); gr.addColorStop(pk + 0.12, IR[1]); gr.addColorStop(BUD ? 0.82 : 0.8, IR[2]); gr.addColorStop(0.9, IR[3]); gr.addColorStop(0.97, '#2c2828'); gr.addColorStop(1, 'rgba(34,30,32,.9)');
@@ -1386,21 +1386,21 @@ const makeBird = () => {
   // A toucan's bill: far longer than its head, deep and narrow like a blade, gently curving down to a blunt tip. Orange, redder along the ridge and on the lower half,
   // with a black band where it meets the face and a black oval at the tip.
   function toucanMesh() {
-    const out = [], c = hex(spec.cheek), yel = mixc(c, [252, 204, 64], 0.6), red = mixc(c, [224, 66, 22], 0.65), blk = [24, 22, 24], LEN = 66, Z0 = 11;
+    const out = [], c = hex(spec.cheek), yel = mixc(c, [252, 204, 64], 0.6), red = mixc(c, [224, 66, 22], 0.65), blk = [8, 8, 10], LEN = 86, Z0 = 11;
     const grid = (bone, nu, nv, fn, cf, extra) => { const v = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) v.push(fn(i / nu, j / nv)); out.push(Object.assign({bone, col: [1, 1, 1], nu, nv, v, w: new Float32Array(v.length * 4), cf}, extra)); };
     // the line where the two halves meet runs almost straight out from the face and dips only near the tip; the top ridge is a long, even arch above it
-    const cy = u => -3.4 - 3.5 * u - 9.5 * Math.pow(u, 2.6), dU = u => 12.6 * Math.pow(1 - Math.pow(u, 3.4), 0.52) * (1 - 0.12 * u) + 0.05, wU = u => 6.4 * Math.pow(1 - Math.pow(u, 3), 0.55) * (1 - 0.3 * u) + 0.05;
-    grid(1, 6, 6, (u, q) => [wU(0) * 0.9 * (2 * u - 1), cy(0) + 3 - 13 * q, Z0 + 0.8, 0, 0, 1], (u, q) => mixc([120, 40, 34], [40, 14, 16], clamp(0.3 + 0.9 * Math.abs(q - 0.35), 0, 1)), {inner: 1});   // the back of the mouth, so an open bill shows a throat and not the face feathers behind it
-    for (const sd of [1, -1]) grid(1, 6, 3, (u, q) => [sd * (wU(0) * (1 - 0.08 * u) + 0.25), cy(0) - 0.2 + (q - 0.5) * 1.5 * (1 - u) - 0.5 * u, Z0 + 0.6 - 4.6 * u, sd, 0, 0.2], () => [22, 18, 20]);
-    const dL = u => 7.8 * Math.pow(1 - Math.pow(u, 3), 0.55) * (1 - 0.3 * u) + 0.05, wL = u => 5.8 * Math.pow(1 - Math.pow(u, 3), 0.55) * (1 - 0.3 * u) + 0.05, LK = 0.95;
+    const cy = u => -3.4 + 7 * u * (1 - u) - 9 * u * u * u, dU = u => 17 * Math.pow(1 - Math.pow(u, 3.4), 0.52) * (1 - 0.12 * u) + 0.05, wU = u => 6.8 * Math.pow(1 - Math.pow(u, 3), 0.55) * (1 - 0.3 * u) + 0.05;
+    grid(1, 6, 6, (u, q) => [wU(0) * 0.9 * (2 * u - 1), cy(0) + 3 - 13 * q, Z0 + 0.8, 0, 0, 1], (u, q) => mixc([40, 12, 14], [16, 6, 8], clamp(0.3 + 0.9 * Math.abs(q - 0.35), 0, 1)), {inner: 1});   // the back of the mouth, so an open bill shows a throat and not the face feathers behind it
+    for (const sd of [1, -1]) grid(1, 6, 3, (u, q) => [sd * (wU(0) * (1 - 0.08 * u) + 0.25), cy(0) - 0.2 + (q - 0.5) * 1.5 * (1 - u) - 0.5 * u, Z0 + 0.6 - 4.6 * u, sd, 0, 0.2], () => [14, 12, 14]);
+    const dL = u => 10.2 * Math.pow(1 - Math.pow(u, 3), 0.55) * (1 - 0.3 * u) + 0.05, wL = u => 6.2 * Math.pow(1 - Math.pow(u, 3), 0.55) * (1 - 0.3 * u) + 0.05, LK = 0.95;
     // the roof and floor of the mouth, seen only when the bill opens
     grid(1, 30, 4, (u, q) => [wU(u) * 0.92 * (2 * q - 1), cy(u) + 1.2 * (1 - Math.pow(2 * q - 1, 2)), Z0 + LEN * u, 0, -1, 0.1], u => mixc([150, 70, 30], [60, 30, 20], 0.3 + 0.5 * (1 - u)), {inner: 1});
     grid(2, 30, 4, (u, q) => [wL(u) * 0.92 * (2 * q - 1), cy(u * LK) - 0.4 - 1.0 * (1 - Math.pow(2 * q - 1, 2)), Z0 + LEN * LK * u, 0, 1, 0.1], u => mixc([226, 120, 50], [120, 50, 30], 0.2 + 0.6 * (1 - u)), {inner: 1});
-    grid(2, 40, 22, (u, q) => { const al = (-94 + 188 * q) * RAD, sa = Math.sin(al), ca = Math.cos(al), w = wL(u), d = dL(u); return [w * sa, cy(u * LK) - 0.3 - d * ca, Z0 + LEN * LK * u, ...norm([sa / w, -ca / d, 0.08 + 0.4 * u * u])]; },
-      (u, q) => { const side = Math.abs(2 * q - 1); return mixc(mixc(mixc(mixc(c, red, 0.62 + 0.3 * (1 - side)), yel, 0.15 * sstep(0.6, 1, u)), [70, 26, 14], 0.85 * sstep(0.9, 0.985, side)), blk, 1 - sstep(0.07, 0.09, u + 0.02 * side)); });
-    grid(1, 48, 28, (u, q) => { const al = (-97 + 194 * q) * RAD, sa = Math.sin(al), ca = Math.cos(al), w = wU(u), d = dU(u); return [w * sa, cy(u) + d * ca, Z0 + LEN * u, ...norm([sa / w, ca / d, 0.08 + 0.5 * u * u])]; },
-      (u, q) => { const side = Math.abs(2 * q - 1), tip = sstep(0.8, 0.85, u + 0.07 * side * side), base = 1 - sstep(0.065, 0.085, u + 0.02 * side), ridge = (1 - sstep(0.0, 0.42, side)) * sstep(0.04, 0.3, u) * (1 - 0.5 * sstep(0.5, 0.8, u)), edge = sstep(0.82, 1, side) * 0.25, cut = sstep(0.93, 0.99, side);
-        return mixc(mixc(mixc(mixc(mixc(yel, c, sstep(0.05, 0.6, u) * 0.8), red, 0.8 * ridge), [200, 90, 30], edge), [60, 22, 12], 0.9 * cut), blk, Math.max(tip, base)); });
+    grid(2, 70, 22, (u, q) => { const al = (-94 + 188 * q) * RAD, sa = Math.sin(al), ca = Math.cos(al), w = wL(u), d = dL(u); return [w * sa, cy(u * LK) - 0.3 - d * ca, Z0 + LEN * LK * u, ...norm([sa / w, -ca / d, 0.08 + 0.4 * u * u])]; },
+      (u, q) => { const side = Math.abs(2 * q - 1); return mixc(mixc(mixc(mixc(c, red, 0.8 + 0.2 * (1 - side)), yel, 0.15 * sstep(0.6, 1, u)), [70, 26, 14], 0.85 * sstep(0.9, 0.985, side)), blk, 1 - sstep(0.045, 0.055, u + 0.012 * side)); }, {glow: 1});
+    grid(1, 80, 28, (u, q) => { const al = (-97 + 194 * q) * RAD, sa = Math.sin(al), ca = Math.cos(al), w = wU(u), d = dU(u); return [w * sa, cy(u) + d * ca, Z0 + LEN * u, ...norm([sa / w, ca / d, 0.08 + 0.5 * u * u])]; },
+      (u, q) => { const side = Math.abs(2 * q - 1), tip = sstep(0.76, 0.79, u + 0.07 * side * side), base = 1 - sstep(0.04, 0.05, u + 0.012 * side), ridge = (1 - sstep(0.0, 0.42, side)) * sstep(0.04, 0.3, u) * (1 - 0.5 * sstep(0.5, 0.8, u)), edge = sstep(0.45, 0.95, side) * 0.7, cut = sstep(0.93, 0.99, side);
+        return mixc(mixc(mixc(mixc(mixc(yel, c, sstep(0.05, 0.6, u) * 0.45), red, 0.8 * ridge), [232, 84, 24], edge), [60, 22, 12], 0.9 * cut), blk, Math.max(tip, base)); }, {glow: 1});
     return out;
   }
   const MESHJ = (() => {                                        // a jay's bill: straight, stout and black, the upper half overlapping the lower
@@ -1898,7 +1898,7 @@ const makeBird = () => {
           const v = ms.v[a], dx = Math.abs(v[0]) - 1.9, dy = v[1] - 2.2, nr = Math.exp(-(dx * dx + dy * dy) / 1.6) * (v[2] > 15.8 ? 1 : 0);
           base = mixc(mixc(col, [255, 250, 244], 0.12 * nr), [40, 30, 40], 0.07 * Math.exp(-v[0] * v[0] / 0.4) + 0.07 * noise(v[0] * 2.6 + 7, v[1] * 2.6)); if (BUD) base = mixc(base, BEAKV ? [196, 180, 104] : [196, 184, 136], (BEAKV ? 0.45 : 0.4) * sstep(BEAKV ? 1.6 : 1.2, -0.8, v[1]));   // a budgie's cere fades into the horn of the beak rather than ending on a line occ = lerp(0.86, 1, sstep(-1, 1.2, v[1]));
         } else occ = 0.8;
-        const cc = mixc(shade(base, (0.06 + 0.8 * lit) * occ), [255, 252, 236], spc * (ms.col ? 0.5 : 0.22));
+        const cc = mixc(shade(base, (0.06 + 0.8 * (ms.glow ? 0.55 + 0.45 * lit : lit)) * occ), [255, 252, 236], spc * (ms.col ? 0.5 : 0.22));
         quads.push({z: (w[a * 4 + 2] + w[c * 4 + 2]) / 2 + (BUD && !ms.col && !ms.cf ? 50 : 0), a, b: bq, c, d, w, col: css(cc)});   // a budgie's cere always lies over the root of its beak
       }
     }
