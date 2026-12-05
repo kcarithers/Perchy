@@ -679,15 +679,16 @@ const makeBird = () => {
       head: (p, r) => { const x = r() + 0.2 * noise(p[0] * 0.6, p[2] * 0.6); return x < 0.14 ? 'dk' : x < 0.48 ? 'mott' : x < 0.9 ? 'face' : 'pale'; },
       wing: (k, u, r) => { const x = r(); return x < 0.22 ? 'dk' : x < 0.62 ? 'mantle' : x < 0.9 ? 'mott' : 'pale'; }}    ,
     // a toco toucan: black, with a white bib, bare orange skin round a blue-ringed eye, a white rump, red under the tail, a short square tail, and the bill
-    toucan: {tou: 1, lean: 16, prof: pr(8.5, 17.5, 22.6, 25.4, 26.2, 24.6, 22.4, 20, 18), HS: 1.06, BK: 1, BKX: 1, NKW: 1.12, hx: 0.94, hy: 0.84, hz: 1.08, eyeR: 2.3, skin: [70, 140, 214], skinD: [36, 84, 150], iris: IRD, foot: ['#5a7a9a', '#8aa6c0', '#3c566e', '#1a1a1e'],
+    toucan: {tou: 1, lean: 16, prof: pr(8, 16, 20.4, 22.6, 23.2, 22, 20.4, 18.6, 17), HS: 1.06, BK: 1, BKX: 1, NKW: 1.08, hx: 0.9, hy: 0.66, hz: 1.16, hd: 0.8, eyeR: 2.3, skin: [70, 140, 214], skinD: [36, 84, 150], iris: IRD, foot: ['#5a7a9a', '#8aa6c0', '#3c566e', '#1a1a1e'],
       beakU: [244, 150, 34], beakT: [244, 150, 34], beakL: [232, 104, 30], cere: [30, 28, 30], tail: tails(64, 63, 61, 58, 7), tailW: 12,
       cols: (b, f) => ({body: b, belly: mixc(b, [40, 40, 52], 0.25), mantle: mixc(b, [36, 40, 70], 0.3), face: {c: f, soft: 1}, lemon: {c: mixc(f, [250, 226, 120], 0.45), soft: 1}, eye: {c: [244, 152, 44], soft: 1}, white: [244, 242, 236], red: [206, 40, 36]}),
       blades: b => ({tail: [b, mixc(b, [50, 54, 80], 0.3)], prim: [mixc(b, [10, 10, 14], 0.4), mixc(b, [50, 54, 80], 0.3)], second: [b, mixc(b, [60, 64, 96], 0.3)]}),
-      body: (t, cs, back, r) => back ? 'mantle' : t < 0.15 ? (cs < 0.1 ? 'white' : 'red') : t > 0.8 + 0.03 * (r() - 0.5) && cs > 0.35 ? (t < 0.83 ? 'red' : 'face') : cs > 0.2 ? 'belly' : 'body',
-      neck: (y, cl, r) => cl > 0.05 + 0.2 * (r() - 0.5) && y > 73 ? 'face' : 'body',
-      head: (p, r) => Math.hypot(Math.abs(p[0]) - 10.7, p[1] - 3.4, (p[2] - 9.7) * 0.8) < 5.4 + 0.5 * noise(p[1], p[2]) ? 'eye' : p[1] < 1.6 + 0.5 * noise(p[0], p[2]) && p[2] > -1 + 0.6 * noise(p[1], p[0]) ? 'face' : 'body',
+      body: (t, cs, back, r) => back ? 'mantle' : t < 0.15 ? (cs < 0.1 ? 'white' : 'red') : t > 0.9 && cs > 0.5 ? 'face' : cs > 0.2 ? 'belly' : 'body',
+      neck: (y, cl, r) => cl > 0.15 + 0.15 * (r() - 0.5) && y > 73 ? 'face' : 'body',
+      head: (p, r) => Math.hypot(Math.abs(p[0]) - TEX, p[1] - TEY, (p[2] - TEZ) * 0.85) < 5.7 + 0.4 * noise(p[1], p[2]) ? 'eye' : p[1] < TEY - 2.6 + 0.5 * noise(p[0], p[2]) && p[2] > 1 + 0.6 * noise(p[1], p[0]) ? 'face' : 'body',
       wing: (k, u, r) => r() < 0.4 ? 'body' : 'mantle'}
   };
+  let TEX = 10.7, TEY = 3.4, TEZ = 9.7;   // where a toucan's eye sits, so the bare orange skin is centred on it
   function prof(t, build) {
     let i = 0; while (i < PROF.length - 2 && t > PROF[i + 1][0]) i++;
     const a = PROF[i], b = PROF[i + 1], u = clamp((t - a[0]) / (b[0] - a[0]), 0, 1), r = lerp(a[1], b[1], ease(u) * 0.5 + u * 0.5);
@@ -720,7 +721,7 @@ const makeBird = () => {
     const d = headDir(th, ps), up = Math.max(0, d[1]), dn = Math.max(0, -d[1]);
     const fr = sstep(-0.25, 0.45, d[2]);
     const cw = CAP * capW(d);                                     // a show bird's forehead: the front of the crown swells up, out and forward over the cere
-    const rx = 13.4 * (G ? G.hx : TOO ? 1.08 + 0.1 * dn : JAY ? 0.95 : TIEL ? 0.98 : 0.96 + 0.04 * up) * (1 + 0.06 * dn - 0.06 * up) * (1 + 0.12 * cw) + off, ry = (d[1] > 0 ? 16.8 * (G ? G.hy : TOO ? 1.1 : JAY ? 0.9 : 1) * (1 + 0.26 * cw) : 21 + 7.2 * fr) + off, rz = (d[2] > 0 ? 17 * (G ? G.hz : JAY ? 1.1 : 1) * (1 - 0.04 * up - 0.24 * dn) * (1 + 0.3 * cw) : 19.5 * (1 + 0.1 * dn - 0.08 * up)) + off;
+    const rx = 13.4 * (G ? G.hx : TOO ? 1.08 + 0.1 * dn : JAY ? 0.95 : TIEL ? 0.98 : 0.96 + 0.04 * up) * (1 + 0.06 * dn - 0.06 * up) * (1 + 0.12 * cw) + off, ry = (d[1] > 0 ? 16.8 * (G ? G.hy : TOO ? 1.1 : JAY ? 0.9 : 1) * (1 + 0.26 * cw) : (21 + 7.2 * fr) * (G && G.hd || 1)) + off, rz = (d[2] > 0 ? 17 * (G ? G.hz : JAY ? 1.1 : 1) * (1 - 0.04 * up - 0.24 * dn) * (1 + 0.3 * cw) : 19.5 * (1 + 0.1 * dn - 0.08 * up)) + off;
     const h = Math.max(1e-4, 1 - d[1] * d[1]), box = Math.pow(h, d[1] > 0 ? -0.16 : -0.3 * fr - 0.05);       // squares the dome's shoulders, and keeps the bib nearly as wide as the face
     return [d[0] * rx * box, d[1] * ry, d[2] * rz * (d[2] > 0 ? box : 1)];
   }
@@ -731,7 +732,7 @@ const makeBird = () => {
   }
   const BONE = {body: 0, head: 1, jaw: 2, neck: 3, tail: 4, wingR: 5, wingL: 6};
   function build() {
-    const r = rng(20261126), B = clamp(spec.build, 0, 1), list = [], TL = clamp(spec.tailLen, 0.6, 1.4); CAP = clamp(spec.cap, 0, 1); wearRefit();
+    const r = rng(20261126), B = clamp(spec.build, 0, 1), list = [], TL = clamp(spec.tailLen, 0.6, 1.4); CAP = clamp(spec.cap, 0, 1); wearRefit(); { const e = headPt(57 * RAD, 72 * RAD, 0); TEX = e[0]; TEY = e[1]; TEZ = e[2]; }
     const hatCut = (wearOf(spec.wear) || []).some(q => q.under), cuts = (wearOf(spec.wear) || []).filter(q => q.cut).map(q => q.cut), add = (bone, f, w, l, mat, o) => { const it = Object.assign({bone, x: f.p[0], y: f.p[1], z: f.p[2], nx: f.n[0], ny: f.n[1], nz: f.n[2], tx: f.t[0], ty: f.t[1], tz: f.t[2], w, l, m: MATS[mat] || MATS.body, v: Math.floor(r() * V), kind: 0, anchor: 0.22, lift: 0.14, fl: 1, br: 0, ph: r() * 6.283, ao: 1, bias: 0, fan: 0, two: 0, a: 1}, o || {}); if (hatCut && bone === 1 && it.kind < 2) { const dy = (it.y - 12.4 - HT.dy - 3 * CAP) / HT.k, dz = (it.z + 1.6 - 1.3 * CAP) / HT.k, ly = dy * 0.9877 - dz * 0.1564, lz = dy * 0.1564 + dz * 0.9877; if (ly > 0.3 && Math.hypot(it.x / HT.k / 0.93, lz / 1.04) < 9.6 * (1 + 0.12 * CAP)) return; }
       if (cuts.length && bone === 1 && it.kind < 2) { const d = norm([it.x, it.y, it.z]), th = Math.acos(clamp(d[1] * -0.12 + d[2] * 0.9928, -1, 1)) / RAD, ps = Math.atan2(d[0], d[1] * 0.9928 + d[2] * 0.12) / RAD; if (cuts.some(f => f(th, ps))) return; }
       list.push(it); };   // under a hat the top of the skull is left bare, so no feather can show through the hat
@@ -1342,7 +1343,7 @@ const makeBird = () => {
   }
   // a budgie's beak is mostly hidden in its face feathers: the hook is short and curls back under, and the lower mandible sits up inside it (Kyle, 2026-12-05)
   const BEAKV = 1;   // 0: the short pale beak of PR 77; 1: the full-size yellow beak of before, but rooted under the cere
-  const budU = (y, z) => { if (BEAKV) { const r = 1 - sstep(-6, -0.5, y); return [y, z - 2.2 * (1 - r) * (1 - r)]; } const r = 1 - sstep(-7.5, -1.2, y); if (y >= BCY) return [y, z - 2.4]; const k = sstep(-4, -12.5, y); return [BCY + (y - BCY) * 0.84, z - 1.1 * k * k - 2.4 * (1 - r) * (1 - r)]; }, budW = y => lerp(BEAKV ? 0.84 : 0.72, 1, sstep(-1.2, -6.5, y)), budL = (y, z) => BEAKV ? [y, z] : [y + 2, z - 2.6];
+  const budU = (y, z) => { if (BEAKV) { const r = 1 - sstep(-6, -0.5, y); return [y, z - 2.2 * (1 - r) * (1 - r)]; } const r = 1 - sstep(-7.5, -1.2, y); if (y >= BCY) return [y, z - 2.4]; const k = sstep(-4, -12.5, y); return [BCY + (y - BCY) * 0.84, z - 1.1 * k * k - 2.4 * (1 - r) * (1 - r)]; }, budW = y => lerp(BEAKV ? 0.95 : 0.72, 1, sstep(-1.2, -6.5, y)), budL = (y, z) => BEAKV ? [y, z] : [y + 2, z - 2.6];
   // The beak, cere and lower mandible are small smooth meshes rather than feathers, so they keep a clean edge and a soft shine.
   const MESH = (() => {
     const out = [], bz = (u, a, b, c) => (1 - u) * (1 - u) * a + 2 * u * (1 - u) * b + u * u * c;
@@ -1385,7 +1386,7 @@ const makeBird = () => {
   // A toucan's bill: far longer than its head, deep and narrow like a blade, gently curving down to a blunt tip. Orange, redder along the ridge and on the lower half,
   // with a black band where it meets the face and a black oval at the tip.
   function toucanMesh() {
-    const out = [], c = hex(spec.cheek), yel = mixc(c, [252, 204, 64], 0.6), red = mixc(c, [224, 66, 22], 0.65), blk = [24, 22, 24], LEN = 58, Z0 = 11;
+    const out = [], c = hex(spec.cheek), yel = mixc(c, [252, 204, 64], 0.6), red = mixc(c, [224, 66, 22], 0.65), blk = [24, 22, 24], LEN = 66, Z0 = 11;
     const grid = (bone, nu, nv, fn, cf, extra) => { const v = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) v.push(fn(i / nu, j / nv)); out.push(Object.assign({bone, col: [1, 1, 1], nu, nv, v, w: new Float32Array(v.length * 4), cf}, extra)); };
     // the line where the two halves meet runs almost straight out from the face and dips only near the tip; the top ridge is a long, even arch above it
     const cy = u => -3.4 - 3.5 * u - 9.5 * Math.pow(u, 2.6), dU = u => 12.6 * Math.pow(1 - Math.pow(u, 3.4), 0.52) * (1 - 0.12 * u) + 0.05, wU = u => 6.4 * Math.pow(1 - Math.pow(u, 3), 0.55) * (1 - 0.3 * u) + 0.05;
@@ -1396,7 +1397,7 @@ const makeBird = () => {
     grid(1, 30, 4, (u, q) => [wU(u) * 0.92 * (2 * q - 1), cy(u) + 1.2 * (1 - Math.pow(2 * q - 1, 2)), Z0 + LEN * u, 0, -1, 0.1], u => mixc([150, 70, 30], [60, 30, 20], 0.3 + 0.5 * (1 - u)), {inner: 1});
     grid(2, 30, 4, (u, q) => [wL(u) * 0.92 * (2 * q - 1), cy(u * LK) - 0.4 - 1.0 * (1 - Math.pow(2 * q - 1, 2)), Z0 + LEN * LK * u, 0, 1, 0.1], u => mixc([226, 120, 50], [120, 50, 30], 0.2 + 0.6 * (1 - u)), {inner: 1});
     grid(2, 40, 22, (u, q) => { const al = (-94 + 188 * q) * RAD, sa = Math.sin(al), ca = Math.cos(al), w = wL(u), d = dL(u); return [w * sa, cy(u * LK) - 0.3 - d * ca, Z0 + LEN * LK * u, ...norm([sa / w, -ca / d, 0.08 + 0.4 * u * u])]; },
-      (u, q) => { const side = Math.abs(2 * q - 1); return mixc(mixc(mixc(mixc(c, red, 0.35 + 0.35 * (1 - side)), yel, 0.25 * sstep(0.5, 1, u)), [70, 26, 14], 0.85 * sstep(0.9, 0.985, side)), blk, 1 - sstep(0.07, 0.09, u + 0.02 * side)); });
+      (u, q) => { const side = Math.abs(2 * q - 1); return mixc(mixc(mixc(mixc(c, red, 0.62 + 0.3 * (1 - side)), yel, 0.15 * sstep(0.6, 1, u)), [70, 26, 14], 0.85 * sstep(0.9, 0.985, side)), blk, 1 - sstep(0.07, 0.09, u + 0.02 * side)); });
     grid(1, 48, 28, (u, q) => { const al = (-97 + 194 * q) * RAD, sa = Math.sin(al), ca = Math.cos(al), w = wU(u), d = dU(u); return [w * sa, cy(u) + d * ca, Z0 + LEN * u, ...norm([sa / w, ca / d, 0.08 + 0.5 * u * u])]; },
       (u, q) => { const side = Math.abs(2 * q - 1), tip = sstep(0.8, 0.85, u + 0.07 * side * side), base = 1 - sstep(0.065, 0.085, u + 0.02 * side), ridge = (1 - sstep(0.0, 0.42, side)) * sstep(0.04, 0.3, u) * (1 - 0.5 * sstep(0.5, 0.8, u)), edge = sstep(0.82, 1, side) * 0.25, cut = sstep(0.93, 0.99, side);
         return mixc(mixc(mixc(mixc(mixc(yel, c, sstep(0.05, 0.6, u) * 0.8), red, 0.8 * ridge), [200, 90, 30], edge), [60, 22, 12], 0.9 * cut), blk, Math.max(tip, base)); });
@@ -1879,7 +1880,7 @@ const makeBird = () => {
     for (const ms of OWN ? MESHP : STR ? MESHJ : MESH) { if (ms.inner && ch.jaw.x < 0.03) continue;
       const b = M[ms.bone], m = b.m, w = ms.w, col = ms.col || cere, up1 = ms.bone === 1;       // the cere is part of the upper beak: both swing up and out together on a hinge at the forehead when the beak opens
       for (let i = 0; i < ms.v.length; i++) { let v = ms.v[i]; if (BUD && ms.col) { const q = up1 ? budU(v[1], v[2]) : budL(v[1], v[2]); v = [v[0] * (up1 ? budW(v[1]) : BEAKV ? 1 : 0.85), q[0], q[1], v[3], v[4], v[5]]; }
-        else if (BUD && !ms.col && !ms.cf && !ms.jay) { const ax = Math.abs(v[0]), lo = sstep(2.2, -1.2, v[1]); v = [v[0] * 1.08, v[1] - 1.1 * sstep(1.5, 5, ax) * lo, 15.7 + (v[2] - 15.7) * 0.62 - 0.5 * sstep(2.5, 5.2, ax), v[3], v[4], v[5]]; }   // a budgie's cere: a smooth flat saddle whose sides wrap down round the root of the beak   // a budgie's hook is short and curls back under the face (Kyle)
+        else if (BUD && !ms.col && !ms.cf && !ms.jay) { const ax = Math.abs(v[0]), lo = sstep(2.2, -1.2, v[1]), sd = sstep(1.5, 5, ax); v = BEAKV ? [v[0] * lerp(0.95, 0.88, lo), v[1] < 1.5 ? 1.5 + (v[1] - 1.5) * (1 - 0.32 * sd) : v[1], 15.7 + (v[2] - 15.7) * 0.62 - 0.5 * sstep(2.5, 5.2, ax), v[3], v[4], v[5]] : [v[0] * 1.08, v[1] - 1.1 * sd * lo, 15.7 + (v[2] - 15.7) * 0.62 - 0.5 * sstep(2.5, 5.2, ax), v[3], v[4], v[5]]; }   // one piece with the beak (Kyle): the cere is barely wider than the beak's root and its lower edge runs straight into it   // a budgie's cere: a smooth flat saddle whose sides wrap down round the root of the beak   // a budgie's hook is short and curls back under the face (Kyle)
         if (up1 && UA) { const q = upr(v[1], v[2]), n = [v[4] * UC + v[5] * US, -v[4] * US + v[5] * UC]; v = [v[0], q[0], q[1], v[3], n[0], n[1]]; } const x = v[0] * BKX * HS, y = (BCY + (v[1] - BCY) * BK) * HS, z = (BCZ + (v[2] - BCZ) * (ms.jay ? BKZ : BK)) * HS;
         { const zr = m[6] * x + m[7] * y + m[8] * z, Z = b.t[2] + s * zr; w[i * 4] = SX(b.t[0] + s * (m[0] * x + m[1] * y + m[2] * z), Z); w[i * 4 + 1] = SY(b.t[1] + s * (m[3] * x + m[4] * y + m[5] * z), Z); w[i * 4 + 2] = zr; }
         const nx = m[0] * v[3] + m[1] * v[4] + m[2] * v[5], ny = m[3] * v[3] + m[4] * v[4] + m[5] * v[5], nz = m[6] * v[3] + m[7] * v[4] + m[8] * v[5];
@@ -1892,10 +1893,10 @@ const makeBird = () => {
         let base = col, occ = 1;
         if (ms.cf) { base = ms.cf(i / ms.nu, j / ms.nv); occ = ms.inner ? 0.9 : 1; } else if (ms.jay) { occ = 1; if (G) base = ms.bone === 1 ? mixc(G.beakU, G.beakT, sstep(0.3, 1, i / ms.nu)) : G.beakL; } else if (G && ms.col) { base = ms.bone === 1 ? mixc(G.beakU, G.beakT, 0.6 * sstep(0.45, 1, i / ms.nu)) : G.beakL; occ = ms.bone === 1 ? lerp(0.75, 1, sstep(0, 0.18, i / ms.nu)) : 0.85; } else if ((TOO || TIEL) && ms.col) { base = TIEL ? (ms.bone === 1 ? mixc([128, 128, 134], [84, 84, 92], 0.6 * sstep(0.45, 1, i / ms.nu)) : [112, 112, 118]) : ms.bone === 1 ? mixc([56, 56, 62], [96, 96, 104], 0.5 * sstep(0.5, 1, i / ms.nu)) : [50, 50, 56]; occ = ms.bone === 1 ? lerp(0.75, 1, sstep(0, 0.18, i / ms.nu)) : 0.85; } else if (ms.bone === 1 && ms.col) {                             // horn: a touch olive and shaded under the cere, paler and faintly grey toward the tip, with fine streaks running its length
           const u = i / ms.nu, st = 0.5 + 0.5 * Math.sin(j * 2.7 + 1.3 * Math.sin(j * 0.9));
-          const rq = (j / ms.nv - 0.5) / 0.11; if (BEAKV) base = mixc(mixc(mixc(col, [156, 150, 92], 0.5 * (1 - sstep(0, 0.2, u))), [232, 222, 160], 0.7 * sstep(0.4, 1, u)), cere, 0.3 * (1 - sstep(0.02, 0.22, u))); else base = mixc(mixc(mixc([214, 204, 160], mixc(cere, [236, 232, 226], 0.45), 0.85 * (1 - sstep(0.02, 0.3, u))), [242, 238, 214], 0.6 * sstep(0.45, 1, u)), [150, 144, 120], 0.12 * (1 - sstep(0, 0.12, u))); base = mixc(mixc(base, [176, 156, 70], 0.06 * st * (1 - 0.6 * u)), [236, 224, 150], 0.22 * Math.exp(-rq * rq)); occ = lerp(0.88, 1, sstep(0, 0.18, u));
+          const rq = (j / ms.nv - 0.5) / 0.11; if (BEAKV) base = mixc(mixc(mixc(col, [156, 150, 92], 0.5 * (1 - sstep(0, 0.2, u))), [232, 222, 160], 0.7 * sstep(0.4, 1, u)), cere, 0.42 * (1 - sstep(0.0, 0.26, u))); else base = mixc(mixc(mixc([214, 204, 160], mixc(cere, [236, 232, 226], 0.45), 0.85 * (1 - sstep(0.02, 0.3, u))), [242, 238, 214], 0.6 * sstep(0.45, 1, u)), [150, 144, 120], 0.12 * (1 - sstep(0, 0.12, u))); base = mixc(mixc(base, [176, 156, 70], 0.06 * st * (1 - 0.6 * u)), [236, 224, 150], 0.22 * Math.exp(-rq * rq)); occ = lerp(0.88, 1, sstep(0, 0.18, u));
         } else if (!ms.col) {                                      // cere: waxy, paler round each nostril, a darker crease between the two lobes
           const v = ms.v[a], dx = Math.abs(v[0]) - 1.9, dy = v[1] - 2.2, nr = Math.exp(-(dx * dx + dy * dy) / 1.6) * (v[2] > 15.8 ? 1 : 0);
-          base = mixc(mixc(col, [255, 250, 244], 0.12 * nr), [40, 30, 40], 0.07 * Math.exp(-v[0] * v[0] / 0.4) + 0.07 * noise(v[0] * 2.6 + 7, v[1] * 2.6)); if (BUD) base = mixc(base, BEAKV ? [196, 180, 104] : [196, 184, 136], (BEAKV ? 0.3 : 0.4) * sstep(1.2, -0.8, v[1]));   // a budgie's cere fades into the horn of the beak rather than ending on a line occ = lerp(0.86, 1, sstep(-1, 1.2, v[1]));
+          base = mixc(mixc(col, [255, 250, 244], 0.12 * nr), [40, 30, 40], 0.07 * Math.exp(-v[0] * v[0] / 0.4) + 0.07 * noise(v[0] * 2.6 + 7, v[1] * 2.6)); if (BUD) base = mixc(base, BEAKV ? [196, 180, 104] : [196, 184, 136], (BEAKV ? 0.45 : 0.4) * sstep(BEAKV ? 1.6 : 1.2, -0.8, v[1]));   // a budgie's cere fades into the horn of the beak rather than ending on a line occ = lerp(0.86, 1, sstep(-1, 1.2, v[1]));
         } else occ = 0.8;
         const cc = mixc(shade(base, (0.06 + 0.8 * lit) * occ), [255, 252, 236], spc * (ms.col ? 0.5 : 0.22));
         quads.push({z: (w[a * 4 + 2] + w[c * 4 + 2]) / 2 + (BUD && !ms.col && !ms.cf ? 50 : 0), a, b: bq, c, d, w, col: css(cc)});   // a budgie's cere always lies over the root of its beak
