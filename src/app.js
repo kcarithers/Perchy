@@ -6,6 +6,7 @@ const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 const kHz = f => (f / 1000).toFixed(1) + ' kHz';
 const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 let toastT;
+var UI = null, lifeDraw = true, MODES_READY = false;   // modes.js: the full screen controls, whether the birds are being drawn, and whether modes.js has started
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3200); }
 
 // ---------- saved state (this device only) ----------
@@ -48,7 +49,7 @@ function ensureAudio() {
 const outGain = () => S.set.muteAll ? 0 : Math.pow(S.set.vol / 100, 1.6) * 1.5;
 function radioVol() { return Math.max(0, Math.min(1, 0.6 * outGain() * mixG('radio'))); }
 // the act songs play from the phone's music player too, on the same Music slider as the radio, a little louder as they always were
-function songVol() { return Math.max(0, Math.min(1, 0.9 * outGain() * mixG('radio'))); }
+function songVol() { const m = st.mix || {}; return Math.max(0, Math.min(1, 0.9 * outGain() * mixG(m.acts != null || m.actsMute ? 'acts' : 'radio'))); }
 const VOX = (() => { try { return JSON.parse($('#voxData').textContent) || {}; } catch (e) { return {}; } })();
 function voxOf(src) { const d = VOX[src]; if (!d) return null; if (!d.V) { const un = t => { const b = atob(t), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }; d.V = {rate: d.rate, v: un(d.v), c: un(d.c)}; } return d.V; }
 function applyVolume() { try { if (radio) radio.el.volume = radioVol(); if (song && song.el) song.el.volume = songVol(); } catch (e) {} if (!master) return; const g = outGain(); master.gain.value = g; if (bg) bg.gain.value = g; }
@@ -671,7 +672,7 @@ function playFlock() {
 // Once a second: the gentle things Perchy does unprompted.
 function tick() {
   setStatus();
-  if (!awake || quietNow() || !bufs.size) return;
+  if (!awake || quietNow() || !bufs.size || lifeQuiet()) return;
   const now = Date.now(), busy = performance.now() < outputUntil + 1500 || Mic.cur || now - lastHeardAt < 5000;
   if (busy) return;
   if (S.set.flock && now > nextFlock && !song) { playFlock(); nextFlock = now + rand(150, 300) * 1000; nextCallOut = Math.max(nextCallOut, now + 25000); return; }
@@ -709,12 +710,12 @@ async function wake() {
   $('#wakeBtn').textContent = 'Put Perchy to sleep'; setCap('Waking up'); setStatus();
   await loadSounds();
   if (!awake) return;
-  if (!quietNow()) { const c = choose('phrase', S.pitch); if (c) say(c, {level: 0.8}); }
+  if (!quietNow() && !moOn()) { const c = choose('phrase', S.pitch); if (c) say(c, {level: 0.8}); }
   nextFlock = Date.now() + rand(45, 75) * 1000; missedCallOuts = 0; scheduleCallOut();
-  if (!st.micOff && !radio && !song) await startListening();
+  if (!st.micOff && !radio && !song && !moOn()) await startListening();
   requestWakeLock(); setStatus(); setCap(quietNow() ? 'Quiet hours' : (Mic.on ? 'Listening' : 'Awake'));
 }
-async function requestWakeLock() { try { if (navigator.wakeLock && awake) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {} }
+async function requestWakeLock() { try { if (navigator.wakeLock && awake && !moOn() && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch (e) {} }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && awake) { requestWakeLock(); if (ctx && ctx.state === 'suspended') ctx.resume(); } });
 
 const st = S.set;
@@ -801,9 +802,11 @@ async function fsSound(k) {
 }
 const FS_SOUNDS = [['Chirp', 'chirp'], ['Chatter', 'chatter'], ['Scratch', 'scratch'], ['Warble', 'warble'], ['Talk', 'talk'], ['Long talk', 'long'], ['Sing', 'sing']];
 const FS_MOVES = [['Wing', 'spread'], ['Stretch', 'stretch'], ['Shuffle', 'shuffle'], ['Preen', 'preen'], ['Yawn', 'yawn'], ['Shake', 'shake'], ['Tail wag', 'tailwag'], ['Peer', 'peer'], ['Turn', 'turn'], ['Head bob', 'bob'], ['Grind', 'grind'], ['Forehead', 'puff'], ['Fly', 'fly'], ['Look', 'notice']];
+const SIDE_SHOW = [];   // re-checks each column's folded state when the mode changes
 for (const [box, list, run] of [['#sideL', FS_SOUNDS, fsSound], ['#sideR', FS_MOVES, doMove]]) {
-  { const m = document.createElement('button'), L = box === '#sideL', key = L ? 'minL' : 'minR', name = L ? 'Sounds' : 'Moves', show = () => { $(box).classList.toggle('min', !!st[key]); m.textContent = (st[key] ? '+ ' : '− ') + name; m.setAttribute('aria-expanded', String(!st[key])); m.title = st[key] ? 'Show the ' + name.toLowerCase() + ' buttons' : 'Hide the ' + name.toLowerCase() + ' buttons'; };
-    m.type = 'button'; m.className = 'side-min'; m.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); st[key] = !st[key]; show(); save(); }); $(box).append(m); show();   // each column folds away to this one small button
+  { const m = document.createElement('button'), L = box === '#sideL', name = L ? 'Sounds' : 'Moves', key = () => (st.fsMode === 'radio' ? 'r' : '') + (L ? 'minL' : 'minR'), isMin = () => { const v = st[key()]; return v == null ? st.fsMode === 'radio' : !!v; },
+      show = () => { const mn = isMin(); $(box).classList.toggle('min', mn); m.textContent = (mn ? '+ ' : '− ') + name; m.setAttribute('aria-expanded', String(!mn)); m.title = mn ? 'Show the ' + name.toLowerCase() + ' buttons' : 'Hide the ' + name.toLowerCase() + ' buttons'; };
+    m.type = 'button'; m.className = 'side-min'; m.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); st[key()] = !isMin(); show(); save(); }); $(box).append(m); show(); SIDE_SHOW.push(show);   // each column folds away to this one small button
     if (!L) { const w = document.createElement('div'); w.className = 'who'; w.id = 'whoSide'; w.hidden = true; $(box).append(w); } }
   for (const [label, k] of list) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (k === 'sing') b.id = 'singSideBtn';
@@ -1022,7 +1025,7 @@ function ambientBus() {
 }
 setInterval(() => { if (ambient && ctx) ambientBus(); }, 150);
 function rainSound() {
-  const want = ((st.room === 'rain' && (st.homeWx || 'rain') === 'rain') || st.room === 'rainforest') && st.rainSnd !== false && ctx && ctx.state === 'running' && RAIN_SND, amt = sceneAmt(st.room);
+  const want = !moOn() && ((st.room === 'rain' && (st.homeWx || 'rain') === 'rain') || st.room === 'rainforest') && st.rainSnd !== false && ctx && ctx.state === 'running' && RAIN_SND, amt = sceneAmt(st.room);
   if (!want) { if (rainSnd) { const r = rainSnd; rainSnd = null; r.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.2); setTimeout(() => { try { for (const l of Object.values(r.layers)) l.src.stop(); r.bus.disconnect(); } catch (e) {} }, 1500); } return; }
   if (!rainBufs) {                                             // decode the three loops once; the next tick starts them
     rainBufs = {}; const b64 = t => { const bin = atob(t), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
@@ -1229,7 +1232,7 @@ function flyAll(finale) {                                     // finale: the end
   FL.forEach((b, i) => { const dir = n < 2 || i === mid ? (Math.random() < 0.5 ? -1 : 1) : i < mid ? -1 : 1; setTimeout(() => b.flyOff({dir, back: dir, away: finale ? 3 + Math.random() * 0.5 : n < 2 ? 1.6 : 0.35 + Math.random() * 0.6, rise: 0.75 + Math.random() * 0.55, xk: 0.65 + Math.random() * 0.6}), i * 380 + Math.random() * 140); });
 }
 // Company: now and then one bird turns to look at a neighbour.
-setInterval(() => { const n = FL.length; if (n < 2 || !awake || song || Math.random() < 0.45) return; const i = Math.floor(Math.random() * n), j = i === 0 ? 1 : i === n - 1 ? n - 2 : i + (Math.random() < 0.5 ? -1 : 1); FL[i].glance((j > i ? 1 : -1) * (48 + Math.random() * 24)); if (Math.random() < 0.4) setTimeout(() => FL[j].glance((i > j ? 1 : -1) * (40 + Math.random() * 24)), 500 + Math.random() * 700); }, 4200);
+setInterval(() => { const n = FL.length; if (n < 2 || !awake || song || !lifeDraw || Math.random() < 0.45) return; const i = Math.floor(Math.random() * n), j = i === 0 ? 1 : i === n - 1 ? n - 2 : i + (Math.random() < 0.5 ? -1 : 1); FL[i].glance((j > i ? 1 : -1) * (48 + Math.random() * 24)); if (Math.random() < 0.4) setTimeout(() => FL[j].glance((i > j ? 1 : -1) * (40 + Math.random() * 24)), 500 + Math.random() * 700); }, 4200);
 // ---------- the song: a short groove the birds dance to ----------
 // An original slow-jam instrumental made here from plain tones (drums, bass, electric piano, a small lead line); no bird voice is involved.
 // The birds read the beat from the same clock the music is scheduled on, so the dancing stays in time. At the last chord they all fly off.
@@ -1512,7 +1515,8 @@ function applyMix() {
 function mixBtns() {
   const mb = $('#mixBtn'); if (!mb) return; const off = ['bird', 'radio', 'rain'].filter(mixMuted), ma = $('#muteAll');
   mb.textContent = (st.muteAll ? '🔇 Muted' : off.length ? '🔉 Volume' : '🔊 Volume') + ' ▾'; mb.classList.toggle('mut', !!st.muteAll); ma.textContent = st.muteAll ? '🔇 All muted' : '🔇 Mute all'; ma.classList.toggle('on', !!st.muteAll); ma.setAttribute('aria-pressed', !!st.muteAll); const mc = $('#micBtn'); mc.textContent = st.micOff ? '🎤 Mic off' : (radio || song) ? '🎤 Mic paused' : '🎤 Mic on'; mc.classList.toggle('on', !!st.micOff); mc.setAttribute('aria-pressed', !!st.micOff);
-  for (const k of ['bird', 'radio', 'rain']) { const b = $('#mixMute-' + k), r = $('#mixVol-' + k), m = mixMuted(k); if (!b) continue; b.textContent = (m ? '🔇 ' : {bird: '🐦 ', radio: '🎵 ', rain: '🌧 '}[k]) + {bird: 'Bird', radio: 'Music', rain: 'Scene'}[k]; b.classList.toggle('cur', m); b.setAttribute('aria-pressed', m); r.value = (st.mix || {})[k] == null ? 100 : st.mix[k]; r.style.opacity = m ? 0.45 : 1; }
+  for (const k of ['bird', 'radio', 'rain', 'acts']) { const b = $('#mixMute-' + k), r = $('#mixVol-' + k), m = mixMuted(k); if (!b) continue; b.textContent = (m ? '🔇 ' : {bird: '🐦 ', radio: '🎵 ', rain: '🌧 ', acts: '🎤 '}[k]) + {bird: 'Bird', radio: 'Radio', rain: 'Scene', acts: 'Acts'}[k]; b.classList.toggle('cur', m); b.setAttribute('aria-pressed', m); const sm = st.mix || {}; r.value = k === 'acts' && sm.acts == null ? (sm.radio == null ? 100 : sm.radio) : sm[k] == null ? 100 : sm[k]; r.style.opacity = m ? 0.45 : 1; }
+  const mv = $('#mixVol-all'); if (mv) mv.value = st.vol;
 }
 // the microphone switch: off lets go of the microphone altogether (the app stops listening and never answers), on picks it up again
 // While music plays (the radio or an act's song) the microphone is let go. On Android an open microphone puts the whole phone into call mode,
@@ -1529,7 +1533,7 @@ function freshAudio() {
   ensureAudio(); rainSound();
 }
 function musicMic() {
-  const music = !!radio || !!song, want = awake && !st.micOff && !music;
+  const music = !!radio || !!song, want = awake && !st.micOff && !music && !moOn();
   if (Mic.on) micUsed = true;
   if (!want && Mic.on) { stopListening(); if (music && (radio || song.el)) freshAudio(); mixBtns(); setStatus(); if (awake && !song) setCap(quietNow() ? 'Quiet hours' : 'Enjoying the music'); }
   else if (want && !Mic.on && !micBusy) { micBusy = true; micUsed = true; Promise.resolve(startListening()).finally(() => { micBusy = false; mixBtns(); setStatus(); if (awake && !song && !radio) setCap(quietNow() ? 'Quiet hours' : (Mic.on ? 'Listening' : 'Awake')); }); }
@@ -1538,23 +1542,22 @@ function musicMic() {
 }
 setInterval(musicMic, 700);
 // the phone's own media controls (lock screen, notification) show what is playing and can skip
-function mediaInfo(title, artist) { try { if (!('mediaSession' in navigator)) return; navigator.mediaSession.metadata = new MediaMetadata({title, artist, album: 'Perchy'});
-  navigator.mediaSession.setActionHandler('nexttrack', () => { if (radio) radioNext(); else if (song) stepSong(1); }); navigator.mediaSession.setActionHandler('previoustrack', () => { if (!radio && song) stepSong(-1); }); } catch (e) {} }
-async function setMic(on) { st.micOff = !on; save(); if (!on) stopListening(); else if (awake && !Mic.on && !radio && !song) await startListening(); mixBtns(); setStatus(); if (awake) setCap(quietNow() ? 'Quiet hours' : (Mic.on ? 'Listening' : 'Awake')); }
+function mediaInfo(title, artist, stId) { mediaSet(title, artist, stId); }   // modes.js: lock screen, notification and headset controls
+async function setMic(on) { st.micOff = !on; save(); if (!on) stopListening(); else if (awake && !Mic.on && !radio && !song && !moOn()) await startListening(); mixBtns(); setStatus(); if (awake) setCap(quietNow() ? 'Quiet hours' : (Mic.on ? 'Listening' : 'Awake')); }
 function mixMute(k) { if (k === 'rain') { setRainSnd(st.rainSnd === false); } else { const m = st.mix || (st.mix = {}); m[k + 'Mute'] = !m[k + 'Mute']; save(); } applyMix(); }
 function radioBtns() { const b = $('#radioBtn'), n = $('#radioStn'), k = $('#radioSkip'); if (!b) return; b.classList.toggle('on', !!radio); b.textContent = radio ? '📻 Radio on' : '📻 Radio'; n.textContent = stationOf(st.station).name + ' ▾'; k.hidden = !radio; }
-function stopRadio() { if (!radio) return; const r = radio; radio = null; clearTimeout(r.wt); clearTimeout(r.gt); clearInterval(r.hb); musicMood(null); try { r.el.pause(); } catch (e) {} radioBtns(); }
+function stopRadio() { if (!radio) return; radioRemember(radio); const r = radio; radio = null; sleepOff(); clearTimeout(r.wt); clearTimeout(r.gt); clearInterval(r.hb); musicMood(null); try { r.el.pause(); } catch (e) {} radioBtns(); }
 function radioNext() {
   if (!radio) return; const r = radio, stn = stationOf(st.station); if (r.last) (r.hist || (r.hist = [])).push(r.last);
-  if (!r.queue.length) { const l = (st.radioAll ? [...new Set(STATIONS.flatMap(x => x.songs))] : stn.songs).filter(id => radioTrack(id) && radioTrack(id).src); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (l.length > 1 && l[0] === r.last) l.push(l.shift()); r.queue = l; }
-  const id = r.queue.shift(); if (!id) { stopRadio(); toast('This station has no songs yet'); return; }
+  if (!r.queue.length) { const l = (st.radioAll ? [...new Set(STATIONS.flatMap(x => x.songs))] : stn.songs).filter(id => radioTrack(id) && radioTrack(id).src && vocalOk(id)); noRepeat(l, r); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (l.length > 1 && l[0] === r.last) l.push(l.shift()); r.queue = l; }
+  const id = r.queue.shift(); if (!id) { const any = (st.radioAll ? STATIONS.flatMap(x => x.songs) : stn.songs).length; stopRadio(); vocalEmpty(any); return; }
   radioPlay(r, id);
 }
 // back: to the start of this song, or to the one before if this one has only just begun
 function radioBack() { const r = radio; if (!r) return; if (r.el.currentTime > 4 || !(r.hist && r.hist.length)) { try { r.el.currentTime = 0; } catch (e) {} r.el.play().catch(() => {}); return; } if (r.last) r.queue.unshift(r.last); radioPlay(r, r.hist.pop()); }
 const stationFor = id => st.radioAll ? STATIONS.find(x => x.songs.includes(id)) || stationOf(st.station) : stationOf(st.station);
 function radioPlay(r, id) {
-  const stn = stationFor(id); r.last = id; r.el.src = radioTrack(id).src; musicMood(radioTrack(id).src); mediaInfo(radioTrack(id).title, stn.name); r.el.play().catch(() => { if (radio === r) { stopRadio(); toast('The radio could not start. Tap Radio again'); } }); toast('📻 ' + stn.name + ' · ' + radioTrack(id).title);
+  const stn = stationFor(id); r.last = id; r.el.src = radioTrack(id).src; musicMood(radioTrack(id).src); mediaInfo(radioTrack(id).title, stn.name, stn.id); r.el.play().catch(() => { if (radio === r) { stopRadio(); toast('The radio could not start. Tap Radio again'); } }); if (!moOn()) toast('📻 ' + stn.name + ' · ' + radioTrack(id).title); onRadioTrack(id, stn.id);
 }
 // while the radio plays the bird now and then warbles along with the music by itself: a short soft warble from its usual recordings,
 // never over its own voice, over your bird while it is calling, or in quiet hours
@@ -1569,7 +1572,7 @@ function musicMood(src) {
 function radioWarble(r) {
   clearTimeout(r.wt); r.wt = setTimeout(() => {
     if (radio !== r) return; radioWarble(r);
-    if (!awake || song || staging || Date.now() < (r.busy || 0) || mixG('bird') === 0 || r.el.paused || quietNow() || !bufs.size || Mic.cur || ctx.currentTime < voiceFree + 1.5 || Date.now() < singing) return;
+    if (!awake || song || staging || lifeQuiet() || Date.now() < (r.busy || 0) || mixG('bird') === 0 || r.el.paused || quietNow() || !bufs.size || Mic.cur || ctx.currentTime < voiceFree + 1.5 || Date.now() < singing) return;
     const d = warble({sec: rand(1.6, 4.5), level: rand(0.5, 0.72), words: false}); if (!(d > 0)) return;
     pending = {id: null, t: Date.now() + d * 1000}; $('#lastReply').textContent = 'Warbled along with the radio · ' + d.toFixed(2) + ' s';
     if (Math.random() < 0.5) setTimeout(() => Bird.startAct('bob', performance.now()), rand(200, 700));
@@ -1585,7 +1588,7 @@ function radioGroove(r) {
   clearTimeout(r.gt); r.gt = setTimeout(() => {
     if (radio !== r) return; radioGroove(r);
     const el = r.el, tp = TEMPO[(el.getAttribute('src') || '').replace(/^.*?(songs\/)/, '$1')];
-    if (!awake || song || staging || !tp || el.paused || el.currentTime < 4 || !(el.duration - el.currentTime > 25) || Date.now() < (r.busy || 0)) return;
+    if (!awake || song || staging || lifeQuiet() || !tp || el.paused || el.currentTime < 4 || !(el.duration - el.currentTime > 25) || Date.now() < (r.busy || 0)) return;
     const beat = 60 / tp.bpm, per = beat * (tp.bpm > 96 ? 2 : 1), n = Math.round(rand(10, 20) / per);
     const k = Math.ceil((el.currentTime - tp.off) / per + 0.05), wait = (tp.off + k * per - el.currentTime) * 1000;
     r.busy = Date.now() + wait + n * per * 1000 + 2000;
@@ -1599,7 +1602,7 @@ function radioBang(r) {
   clearInterval(r.hb); r.hb = setInterval(() => {
     if (radio !== r) { clearInterval(r.hb); return; }
     const el = r.el, tp = TEMPO[(el.getAttribute('src') || '').replace(/^.*?(songs\/)/, '$1')];
-    if (!awake || song || staging || !tp || !tp.hot || !tp.hot.length || el.paused || Date.now() < (r.busy || 0)) return;
+    if (!awake || song || staging || lifeQuiet() || !tp || !tp.hot || !tp.hot.length || el.paused || Date.now() < (r.busy || 0)) return;
     const now = el.currentTime, seg = tp.hot.find(s => now >= s[0] - 0.5 && now < s[1] - 6); if (!seg) return;
     const beat = 60 / tp.bpm, per = beat, n = Math.max(8, Math.round(Math.min(seg[1] - now - 1, rand(10, 18)) / per));   // a bang on every beat: 1, 2, 3, 4
     const k = Math.ceil((now - tp.off) / per + 0.05), wait = (tp.off + k * per - now) * 1000, secs = n * per * 1000;
@@ -1616,8 +1619,8 @@ function playRadio() {
   // the radio plays straight from the phone's own music player, not through the app's sound engine, so the songs sound as they do anywhere else
   const el = new Audio(); el.preload = 'auto'; el.volume = radioVol();
   const r = radio = {el, queue: [], last: '', errs: 0};
-  el.addEventListener('ended', () => { if (radio === r) { r.errs = 0; radioNext(); } }); el.addEventListener('error', () => { if (radio !== r) return; if (++r.errs > 3) { stopRadio(); toast('The radio could not load its songs'); } else radioNext(); });
-  radioBtns(); musicMic(); radioNext(); radioWarble(r); radioGroove(r); radioBang(r);
+  el.addEventListener('ended', () => { if (radio === r) { r.errs = 0; if (sleepAtEnd()) return; radioNext(); } }); el.addEventListener('error', () => { if (radio !== r) return; if (!navigator.onLine) { netWait(r); return; } if (++r.errs > 3) { stopRadio(); toast('The radio could not load its songs. Check the internet and tap Play'); } else radioNext(); });
+  radioWire(r); radioBtns(); musicMic(); if (!radioResume(r)) radioNext(); radioWarble(r); radioGroove(r); radioBang(r);
 }
 function setStation(id) { st.station = stationOf(id).id; save(); radioBtns(); if (radio) { radio.queue = []; radioNext(); } }
 const songAct = id => allActs().find(a => a.song === id || (TRACKS[id] && TRACKS[id].act === a.act_id)) || null;
@@ -1706,7 +1709,7 @@ function playTrack(tr, from) {
   FL.forEach((b, i) => b.dance({beat, cue: cueFor(i), pf: profOf(b.getSpec().prof), secs: tr.secs + 3, seed: 5 + i * 23 + Math.floor(Math.random() * 1000), amp: [1, 0.92, 1.08][i], lag: 0.12, intro: 0, last: 1e9}));
   const quiet = () => { markOutput(8000); nextCallOut = Math.max(nextCallOut, Date.now() + 20000); nextFlock = Math.max(nextFlock, Date.now() + 30000); };
   mediaInfo(tr.title, ((allActs().find(a => a.act_id === tr.act) || {}).display_name) || 'Perchy');
-  const s = song = {bus, el, secs: tr.secs, title: tr.title, timer: 0, mvT, capT: setInterval(() => { if (song !== s) return; quiet(); setCap('♪ ' + tr.title); if (el.ended || el.currentTime >= tr.secs) { clearInterval(s.capT); if (shuf) { cutSong(); nextShuffle(); } else { finale(); setTimeout(() => { if (song === s) stopSong(true); }, 8500); } } }, 400)};
+  const s = song = {id: st.song, bus, el, secs: tr.secs, title: tr.title, timer: 0, mvT, capT: setInterval(() => { if (song !== s) return; quiet(); setCap('♪ ' + tr.title); if (el.ended || el.currentTime >= tr.secs) { clearInterval(s.capT); if (shuf) { cutSong(); nextShuffle(); } else { finale(); setTimeout(() => { if (song === s) stopSong(true); }, 8500); } } }, 400)};
   quiet(); setCap('♪ ' + tr.title); songBtns();
   el.addEventListener('error', () => { if (song === s) { stopSong(); toast('The song could not be loaded'); } });
   musicMic();
@@ -1757,7 +1760,10 @@ $('#songBtn').onclick = playSong;
   const mxb = mk('🔊 Volume ▾', '', () => openP(mixP)), mab = mk('🔇 Mute all', '', () => { st.muteAll = !st.muteAll; save(); applyMix(); toast(st.muteAll ? 'Everything is muted' : 'Sound is back on'); });
   const mcb = mk('🎤 Mic on', '', () => { setMic(!!st.micOff); toast(st.micOff ? 'Microphone off: Perchy is not listening' : 'Microphone on: Perchy is listening'); }); mxb.id = 'mixBtn'; mab.id = 'muteAll'; mcb.id = 'micBtn'; mcb.setAttribute('aria-label', 'Microphone on or off');
   mixP.append(mab);
-  for (const k of ['bird', 'radio', 'rain']) { const ln = document.createElement('div'), b = mk('', '', () => mixMute(k)), r = document.createElement('input'); ln.className = 'mixln'; b.id = 'mixMute-' + k; b.setAttribute('aria-label', 'Mute the ' + (k === 'radio' ? 'music' : k)); r.id = 'mixVol-' + k; r.type = 'range'; r.min = 0; r.max = 150; r.step = 5; r.setAttribute('aria-label', (k === 'radio' ? 'music' : k) + ' volume');
+  { const ln = document.createElement('div'), l = document.createElement('span'), r = document.createElement('input'); ln.className = 'mixln'; l.className = 'mixall'; l.textContent = '🔊 All'; r.id = 'mixVol-all'; r.type = 'range'; r.min = 0; r.max = 100; r.step = 2; r.setAttribute('aria-label', 'Overall volume');
+    for (const ev of ['pointerdown', 'touchstart', 'mousedown']) r.addEventListener(ev, e => e.stopPropagation());
+    r.oninput = () => { st.vol = +r.value; const v = $('#vol'); if (v) v.value = st.vol; save(); applyVolume(); }; ln.append(l, r); mixP.append(ln); }   // the overall volume, the same as the Volume slider on the page
+  for (const k of ['bird', 'radio', 'rain', 'acts']) { const ln = document.createElement('div'), b = mk('', '', () => mixMute(k)), r = document.createElement('input'); ln.className = 'mixln'; b.id = 'mixMute-' + k; b.setAttribute('aria-label', 'Mute the ' + (k === 'radio' ? 'radio music' : k === 'acts' ? 'acts music' : k)); r.id = 'mixVol-' + k; r.type = 'range'; r.min = 0; r.max = 150; r.step = 5; r.setAttribute('aria-label', (k === 'radio' ? 'radio music' : k === 'acts' ? 'acts music' : k) + ' volume');
     for (const ev of ['pointerdown', 'touchstart', 'mousedown']) r.addEventListener(ev, e => e.stopPropagation());
     r.oninput = () => { (st.mix || (st.mix = {}))[k] = +r.value; save(); applyMix(); }; ln.append(b, r); mixP.append(ln); }
   // the dice: a random bird, random things to wear, and take everything off (the panel stays open to roll again)
@@ -1771,38 +1777,45 @@ $('#songBtn').onclick = playSong;
   const tab = (ic, lab, fn) => { const t = mk('', 'tab', fn); t.innerHTML = '<span class="ic">' + ic + '</span><span class="lb">' + lab + '</span>'; return t; };
   const closeAll = () => { for (const x of panels) x.hidden = true; menu.hidden = true; actMenu.hidden = true; radioMenu.hidden = true; };
   const tabs = document.createElement('div'); tabs.className = 'row fstabs';
-  const tScene = tab('🏞', 'Scene', () => openP(rainP)), tBird = tab('🐦', 'Bird', () => setMode('bird')), tRadio = tab('📻', 'Radio', () => setMode('radio')), tActs = tab('🎤', 'Acts', () => setMode('acts'));
+  // the three experiences are one control of their own above the tools (Kyle's spec, 2026-12-06): Bird, Radio, Acts
+  const xp = document.createElement('div'); xp.className = 'xpsel'; xp.setAttribute('role', 'tablist'); xp.setAttribute('aria-label', 'What Perchy is doing');
+  const seg = (ic, lab, sub, m) => { const t = mk('', 'xp', () => setMode(m)); t.setAttribute('role', 'tab'); t.dataset.m = m; t.innerHTML = '<span class="ic">' + ic + '</span><span class="tx"><b>' + lab + '</b><small>' + sub + '</small></span>'; xp.append(t); return t; };
+  const tBird = seg('🐦', 'Bird', 'Companion', 'bird'), tRadio = seg('📻', 'Radio', 'Music', 'radio'), tActs = seg('🎤', 'Acts', 'Shows', 'acts');
+  const tScene = tab('🏞', 'Scene', () => openP(rainP)), tHide = tab('🙈', 'Hide', () => setImmersive(true));
   const tMute = tab('🔊', 'Mute', () => { st.muteAll = !st.muteAll; save(); applyMix(); fsBtns(); toast(st.muteAll ? 'Everything is muted' : 'Sound is back on'); }), tVol = mk('▾', 'tab mini', () => openP(mixP));
   const tMic = tab('🎙', 'Mic', () => { setMic(!!st.micOff); setTimeout(fsBtns, 50); toast(st.micOff ? 'Microphone off: Perchy is not listening' : 'Microphone on: Perchy is listening'); });
-  tScene.id = 'tabScene'; tBird.id = 'tabBird'; tRadio.id = 'tabRadio'; tActs.id = 'tabActs'; tMute.id = 'tabMute'; tVol.id = 'tabVol'; tMic.id = 'tabMic'; tVol.setAttribute('aria-label', 'Volume sliders');
-  tabs.append(tScene, tBird, tRadio, tActs, tMute, tVol, tMic); wrap.insertBefore(tabs, wrap.firstChild);
+  tScene.id = 'tabScene'; tBird.id = 'tabBird'; tRadio.id = 'tabRadio'; tActs.id = 'tabActs'; tMute.id = 'tabMute'; tVol.id = 'tabVol'; tMic.id = 'tabMic'; tHide.id = 'tabHide'; tVol.setAttribute('aria-label', 'Volume sliders'); tHide.setAttribute('aria-label', 'Hide the buttons');
+  tabs.append(tScene, tMute, tVol, tMic, tHide); wrap.insertBefore(tabs, wrap.firstChild); wrap.insertBefore(xp, tabs);
   const modeRow = document.createElement('div'); modeRow.className = 'row fsmode';
   const lbl = t => { const d = document.createElement('div'); d.className = 'lbl'; d.textContent = t; return d; };
   const modeBtn = mk('', 'act', () => {
     const m = st.fsMode || 'bird';
     if (m === 'bird') { openP(diceP); return; }
-    if (m === 'radio') { const was = !radioMenu.hidden; closeAll(); if (was) return; radioMenu.innerHTML = ''; radioMenu.append(mk('🔀 All genres', st.radioAll ? 'cur' : '', () => { radioMenu.hidden = true; shuffleMode(true); }));
+    if (m === 'radio') { closeAll(); openBrowser(); return; }
+    if (m === 'radio-list') { const was = !radioMenu.hidden; closeAll(); if (was) return; radioMenu.innerHTML = ''; radioMenu.append(mk('🔀 All genres', st.radioAll ? 'cur' : '', () => { radioMenu.hidden = true; shuffleMode(true); }));
       for (const x of STATIONS) radioMenu.append(mk(x.name, !st.radioAll && x.id === stationOf(st.station).id ? 'cur' : '', () => { radioMenu.hidden = true; st.radioAll = false; setStation(x.id); if (!radio) playRadio(); fsBtns(); })); radioMenu.hidden = false; return; }
     const was = !actMenu.hidden; closeAll(); if (was) return; actMenu.innerHTML = ''; actMenu.append(lbl('Performers'));
-    for (const [v, t] of [['', 'All performers']].concat(songActs().map(a => [a.act_id, a.display_name]))) actMenu.append(mk(t, v === (st.act || '') ? 'cur' : '', () => { pickAct(v); fsBtns(); }));
-    actMenu.append(lbl('Songs')); for (const [id, name] of shownSongs()) actMenu.append(mk(name, id === st.song ? 'cur' : '', () => { actMenu.hidden = true; shuf = null; if (song) cutSong(); st.song = id; $('#songPick').value = id; save(); playSong(0); fsBtns(); }));
-    actMenu.hidden = false; });
+    for (const [v, t] of [['', 'All performers']].concat(songActs().map(a => [a.act_id, a.display_name]))) { const x = mk(t, v === (st.act || '') ? 'cur' : '', () => { pickAct(v); fsBtns(); }); if (v) x.dataset.fa = v; actMenu.append(x); }
+    actMenu.append(lbl('Songs')); for (const [id, name] of shownSongs()) { const x = mk(name, id === st.song ? 'cur' : '', () => { actMenu.hidden = true; shuf = null; if (song) cutSong(); st.song = id; $('#songPick').value = id; save(); playSong(0); fsBtns(); }); if (id !== 'jam') x.dataset.fs = id; actMenu.append(x); }
+    favMarks(actMenu); actMenu.hidden = false; });
   modeBtn.id = 'fsModeBtn'; modeRow.append(modeBtn); wrap.insertBefore(modeRow, tabs.nextSibling);
+  const radioRow = document.createElement('div'); radioRow.className = 'row fsradio'; radioRow.id = 'fsRadioRow'; wrap.insertBefore(radioRow, modeRow.nextSibling);
   const tp = document.createElement('div'); tp.id = 'fsTransport';
   const tAll = mk('', 'shf', () => shuffleMode(true)), tPrev = mk('⏮', '', () => stepMode(-1)), tPlay = mk('▶', 'play', () => playPause()), tNext = mk('⏭', '', () => stepMode(1)), tThis = mk('', 'shf', () => shuffleMode(false));
   tAll.id = 'tpAll'; tPrev.id = 'tpPrev'; tPlay.id = 'tpPlay'; tNext.id = 'tpNext'; tThis.id = 'tpThis'; tPrev.setAttribute('aria-label', 'Back'); tNext.setAttribute('aria-label', 'Forward'); tPlay.setAttribute('aria-label', 'Play or pause');
   for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) tp.addEventListener(ev, e => e.stopPropagation());
   tp.append(tAll, tPrev, tPlay, tNext, tThis); $('.stage').append(tp);
   function setMode(m) {
-    closeAll(); st.fsMode = m; save();
-    if (m === 'bird') { if (radio) stopRadio(); if (song) { shuf = null; stopSong(); }
+    closeAll(); const was = st.fsMode || 'bird'; st.fsMode = m; save();
+    if (m !== 'radio' && radio) stopRadio();                     // the radio keeps its station and the place in the song for next time
+    if (m === 'bird') { if (song) { shuf = null; stopSong(); }
       else if (staging) { const t0 = Date.now(), w = setInterval(() => { if (st.fsMode !== 'bird' || Date.now() - t0 > 15000) { clearInterval(w); return; } if (song) { clearInterval(w); shuf = null; stopSong(); } }, 250); } }
     else if (m === 'radio') { if (!radio) playRadio(); }
     else if (m === 'acts') { if (!song && !staging) playSong(); }
-    fsBtns();
+    fsBtns(); modeChanged(was, m);
   }
   function playPause() {
-    if ((st.fsMode || 'bird') === 'radio') { if (!radio) playRadio(); else if (radio.el.paused) radio.el.play().catch(() => {}); else radio.el.pause(); }
+    if ((st.fsMode || 'bird') === 'radio') { if (!radio) playRadio(); else if (radio.el.paused) radio.el.play().catch(() => {}); else { radio.userPaused = true; radio.el.pause(); } }
     else if (!song) { if (!staging) playSong(); } else if (song.el) { if (song.el.paused) song.el.play().catch(() => {}); else song.el.pause(); }
     setTimeout(fsBtns, 60);
   }
@@ -1820,7 +1833,10 @@ $('#songBtn').onclick = playSong;
     tMute.querySelector('.ic').textContent = st.muteAll ? '🔇' : '🔊'; tMute.querySelector('.lb').textContent = st.muteAll ? 'Muted' : 'Mute'; tMute.classList.toggle('red', !!st.muteAll);
     tMic.querySelector('.lb').textContent = st.micOff ? 'Mic off' : 'Mic'; tMic.classList.toggle('red', !!st.micOff);
     modeBtn.textContent = m === 'bird' ? '🎲 Random bird ▾' : m === 'radio' ? (st.radioAll ? '🔀 All genres' : stationOf(st.station).name) + ' ▾' : ((allActs().find(x => x.act_id === st.act) || {}).display_name || 'All performers') + ' ▾';
-    document.body.classList.toggle('fs-music', m !== 'bird');
+    document.body.classList.toggle('fs-music', m !== 'bird'); for (const k of ['bird', 'radio', 'acts']) document.body.classList.toggle('mode-' + k, m === k);
+    for (const t of [tBird, tRadio, tActs]) { const on = t.dataset.m === m; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; }
+    modeBtn.setAttribute('aria-label', m === 'bird' ? 'Random bird and wearables' : m === 'radio' ? 'Radio stations: ' + modeBtn.textContent : 'Performers and songs'); if (m === 'radio') modeBtn.textContent = '📻 ' + modeBtn.textContent;
+    uiTick();
     const el = m === 'radio' ? radio && radio.el : song && song.el, playing = m === 'radio' ? !!radio && !radio.el.paused : !!song && !!song.el && !song.el.paused;
     tPlay.textContent = playing ? '⏸' : '▶'; tPlay.classList.toggle('on', playing);
     tAll.innerHTML = '🔀<small>All</small>'; tThis.innerHTML = '🔀<small>' + (m === 'radio' ? 'Genre' : 'Act') + '</small>';
@@ -1828,6 +1844,7 @@ $('#songBtn').onclick = playSong;
     tAll.classList.toggle('on', m === 'radio' ? !!radio && !!st.radioAll : !!shuf && !shuf.act); tThis.classList.toggle('on', m === 'radio' ? !!radio && !st.radioAll : !!shuf && !!shuf.act);
     void el;
   }
+  UI = {setMode, fsBtns, closeAll, openP, radioRow, playPause, stepMode, shuffleMode, mixP, actMenu};
   setInterval(fsBtns, 500); fsBtns();
   mixBtns(); setRoom(st.room || '');
   function fillMenu() { menu.innerHTML = ''; for (const [id, name] of shownSongs()) menu.append(mk(name, id === st.song ? 'cur' : '', () => { menu.hidden = true; shuf = null; if (song) cutSong(); st.song = id; $('#songPick').value = id; save(); playSong(0); })); }

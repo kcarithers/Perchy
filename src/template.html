@@ -202,6 +202,109 @@ body.solo.fs-music:not(.sheet-open) #fsTransport{display:flex;gap:8px;align-item
 body.solo.fs-music:not(.sheet-open) #songSeek{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 116px)}
 body.solo.fs-music:not(.sheet-open) .side{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 176px)}
 @media (max-width:520px){body.solo #songFab{left:max(6px,env(safe-area-inset-left,0px));right:calc(max(6px,env(safe-area-inset-right,0px)) + 46px);transform:none;align-items:flex-start;width:auto;max-width:none;top:max(8px,env(safe-area-inset-top,0px))}#songFab button.tab{min-width:0;flex:1 1 0;padding:4px 3px}#songFab .row.fstabs{width:100%}#songFab button.tab.mini{flex:0 0 20px}}
+/* Bird, Radio, Acts (2026-12-06): the experience selector, the radio row, Music Only, the station browser, hiding the buttons */
+#songFab .xpsel{display:flex;gap:3px;width:100%;padding:3px;border-radius:18px;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.32);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.xpsel button.xp{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:50px;padding:4px 6px;border:0;border-radius:15px;background:transparent;color:#fff;font:700 .9rem/1.1 var(--display);cursor:pointer;-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:0 1px 2px rgba(0,0,0,.45);touch-action:manipulation}
+#songFab .xpsel button.xp{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;padding:4px 6px;min-height:50px;border-radius:15px}
+.xpsel .xp .ic{font-size:1.3rem;line-height:1}.xpsel .xp .tx{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.xpsel .xp small{font:700 .6rem/1.1 var(--body);opacity:.8;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.xpsel .xp.on,#songFab .xpsel button.xp.on{background:#fff;color:#1b281d;text-shadow:none;box-shadow:0 2px 8px rgba(0,0,0,.3),inset 0 -3px 0 var(--green)}
+.xpsel .xp.on small{opacity:.75}
+#songFab button.tab{min-height:42px;min-width:44px}
+#songFab .row.fstabs{gap:4px}
+#songFab .row.fsradio{flex-wrap:wrap;gap:5px}
+.pbseg{display:flex;padding:2px;border-radius:999px;background:rgba(16,28,18,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#songFab .pbseg button{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;min-height:40px;padding:6px 11px;font-size:.78rem}
+#songFab .pbseg button.on{background:var(--green);color:var(--green-ink)}
+#songFab button.sleepbtn,#songFab button.vocbtn{min-height:44px;padding:6px 12px;font-size:.78rem}
+#songFab button.sleepbtn.on,#songFab button.vocbtn.on,#mo button.sleepbtn.on,#mo button.vocbtn.on,#stb .vocbtn.on{background:var(--yellow);color:#2b2205}
+body.solo.mode-acts .side,body.solo.mode-acts .say-btn{display:none}
+.pop{position:fixed;z-index:90;display:flex;flex-direction:column;gap:3px;min-width:200px;max-width:calc(100vw - 12px);padding:6px;border-radius:14px;background:rgba(16,28,18,.95);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.pop button{border:0;border-radius:10px;min-height:44px;padding:8px 14px;text-align:left;font:700 .9rem var(--body);color:#fff;background:transparent;cursor:pointer}
+.pop button.cur{background:var(--green);color:var(--green-ink)}
+/* hiding the buttons: only the bird and scene stay, and one small button brings everything back */
+body.solo.immersive #songFab,body.solo.immersive .side,body.solo.immersive .tbar,body.solo.immersive #fsTransport,body.solo.immersive #songSeek,body.solo.immersive .say-btn,body.solo.immersive .solo-btn,body.solo.immersive .cap{display:none!important}
+#showUi{display:none}
+body.solo.immersive #showUi{display:block;position:absolute;z-index:8;right:max(10px,env(safe-area-inset-right,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));max-width:calc(100vw - 20px);min-height:44px;padding:8px 14px;border:0;border-radius:999px;background:rgba(16,28,18,.42);color:rgba(255,255,255,.9);font:700 .8rem var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+#songSeek .seekfav{flex:0 0 auto;margin-right:-8px;border:0;background:transparent;color:#fff;font-size:1.1rem;min-width:36px;min-height:32px;cursor:pointer;padding:0}
+#songSeek .seekfav.on{color:var(--yellow)}#songSeek:has(.seekfav:not([hidden])) .now{flex:1 1 calc(100% - 50px);min-width:0}
+/* Music Only: a still player in place of the bird and scene */
+#mo{position:fixed;inset:0;z-index:65;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:#121a14;color:#eef3ea;font-family:var(--body);text-align:center}
+#mo[hidden]{display:none}
+body.music-only{overflow:hidden}
+body.music-only .stage canvas{visibility:hidden}
+#mo>*{width:100%;max-width:440px}
+#mo .motop{display:flex;justify-content:center}
+#mo .xpsel{display:flex;gap:3px;padding:3px;border-radius:18px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);width:100%}
+#mo .xpsel button.xp{min-height:44px;background:transparent}#mo .xpsel button.xp.on{background:#fff;color:#1b281d;text-shadow:none;box-shadow:inset 0 -3px 0 var(--green)}
+#mo .moart{width:min(62vw,230px);aspect-ratio:1/1;border-radius:22px;display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.45);margin-top:6px}
+#mo .moart .ic{font-size:min(28vw,104px);line-height:1}
+#mo button{border:0;border-radius:999px;min-height:44px;padding:8px 16px;font:700 .9rem var(--body);color:#fff;background:rgba(255,255,255,.1);cursor:pointer;touch-action:manipulation}
+#mo .mostn{background:transparent;font:800 1.25rem var(--display);padding:4px 10px;width:auto;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mo .motl{display:flex;align-items:center;justify-content:center;gap:6px}
+#mo .motitle{font:700 1.05rem var(--body);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mo .mofav{background:transparent;font-size:1.3rem;padding:4px 10px;flex:0 0 auto}#mo .mofav.on,#mo .mofavs.on{color:var(--yellow)}
+#mo .mosub{font-size:.8rem;opacity:.7;margin-top:-6px}
+#mo .mobar{display:flex;align-items:center;gap:8px;font-size:.78rem;font-variant-numeric:tabular-nums}#mo .mobar input{flex:1;height:30px;accent-color:var(--green)}
+#mo .moctl{display:flex;justify-content:center;align-items:center;gap:22px}
+#mo .moctl button{width:56px;height:56px;padding:0;font-size:1.4rem}#mo .moctl button.play{width:72px;height:72px;font-size:1.8rem;background:var(--green);color:var(--green-ink)}
+#mo .morow{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+#mo .movol{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}#mo .movol input{flex:1;min-width:140px;height:30px;accent-color:var(--green)}
+#mo .mostat{min-height:1.2em;font-size:.84rem;color:var(--yellow)}
+#mo .moback{background:#fff;color:#1b281d;font-size:1rem;min-height:50px}
+#mo .monote{font-size:.74rem;opacity:.55}
+@media (max-height:700px){#mo{gap:6px}#mo .moart{width:min(40vh,180px)}#mo .monote{display:none}}
+/* the station browser */
+#stb{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+#stb[hidden]{display:none}
+.stbsheet{width:100%;max-width:640px;height:min(88dvh,820px);display:flex;flex-direction:column;background:#141d16;color:#eef3ea;border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.45);padding:12px max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));font-family:var(--body)}
+.stbhd{display:flex;align-items:center;gap:8px}.stbhd h2{flex:1;margin:0;font:800 1.2rem var(--display)}
+#stb button{border:0;border-radius:999px;min-height:44px;padding:6px 14px;font:700 .84rem var(--body);color:#fff;background:rgba(255,255,255,.1);cursor:pointer;touch-action:manipulation}
+#stb .stbx{width:44px;padding:0;font-size:1.1rem}
+.stbq{margin:10px 0 8px;width:100%;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;padding:8px 12px;font:1rem var(--body)}
+.stbtabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}.stbtabs::-webkit-scrollbar{display:none}
+#stb .stbtabs button{flex:0 0 auto;background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+#stb .stbtabs button.on{background:#fff;color:#1b281d;box-shadow:none}
+.stbbody{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.stbbody h3{margin:14px 2px 6px;font:800 .95rem var(--display)}
+.stbnote{margin:6px 2px;padding:8px 10px;border-radius:10px;background:rgba(233,185,35,.16);font-size:.82rem}
+.stbempty{margin:24px 8px;text-align:center;opacity:.75}
+.shrow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px;scrollbar-width:thin}
+.shrow .stc{flex:0 0 152px;scroll-snap-align:start}
+.stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.stc{position:relative;content-visibility:auto;contain-intrinsic-size:auto 200px}
+#stb .stcmain{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:100%;padding:0;border-radius:14px;background:transparent;text-align:left;min-height:0}
+.stcart{position:relative;aspect-ratio:1/1;border-radius:14px;display:grid;place-items:center}
+.stcart .ic{font-size:3rem;line-height:1}
+.stcart .live{position:absolute;left:6px;bottom:6px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.6);font-size:.7rem}
+.stc.cur .stcart{box-shadow:0 0 0 3px var(--green)}
+.stc.nofit{opacity:.5}
+.stcmeta{display:flex;flex-direction:column;gap:1px;padding:0 2px 4px}
+.stcmeta b{font-size:.92rem;line-height:1.2}.stcmeta .g{font-size:.76rem;opacity:.85}.stcmeta .d{font-size:.74rem;opacity:.7;font-weight:400}.stcmeta .t{font-size:.68rem;opacity:.6;font-weight:400}
+#stb .stcfav{position:absolute;right:4px;top:4px;width:40px;min-height:40px;padding:0;background:rgba(0,0,0,.45);font-size:1.15rem}
+#stb .stcfav.on{color:var(--yellow)}
+.stt{position:relative;display:flex;align-items:center;gap:6px;margin:4px 0}
+#stb .sttmain{flex:1;display:flex;align-items:center;gap:10px;padding:6px;border-radius:12px;background:rgba(255,255,255,.05);text-align:left;min-width:0}
+.sttart{flex:0 0 40px;height:40px;border-radius:8px;display:grid;place-items:center;font-size:1.3rem}
+.stttx{display:flex;flex-direction:column;min-width:0}.stttx b{font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stttx small{font-size:.72rem;opacity:.65;font-weight:400}
+.stt .stcfav{position:static!important;background:transparent!important}
+/* favorite performers and songs in the Acts list */
+.favrow{display:flex;gap:4px;align-items:stretch}.favrow>button:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#songFab .favrow button.favstar{flex:0 0 40px;padding:0;background:transparent;font-size:1.05rem}#songFab .favrow button.favstar.on{color:var(--yellow)}
+/* the first look */
+#intro,#mo,#stb,.pop{line-height:1.35;letter-spacing:normal}#intro,#stb,.pop{text-align:left}
+#intro{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.55)}
+.introbox{width:100%;max-width:420px;display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:20px;background:#141d16;color:#eef3ea;font-family:var(--body)}
+.introbox h2{margin:0 0 4px;font:800 1.25rem var(--display);text-align:center}
+.introbox button{border:0;cursor:pointer;color:inherit;font:inherit}
+.introcard{display:flex;gap:12px;align-items:center;text-align:left;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.07)}
+.introcard .ic{font-size:2rem}.introcard b{display:block;font:800 .98rem var(--display)}.introcard small{display:block;font-size:.8rem;opacity:.8}
+.introok{min-height:46px;border-radius:999px!important;background:#fff!important;color:#1b281d!important;font-weight:700!important;margin-top:4px}
+body.solo .stage .cap{top:calc(var(--fabB,150px) + 8px)}body.solo .side,body.solo .side-l,body.solo .side-r{top:calc(var(--fabB,150px) + 46px)}
+#songFab .xpsel{max-width:560px}
+@media (orientation:landscape) and (max-height:560px){#mo{display:grid;grid-template-columns:auto minmax(0,440px);justify-content:center;align-content:start;column-gap:24px;row-gap:6px}#mo>*{grid-column:2}#mo .motop{grid-column:1/-1;justify-self:center;max-width:440px}#mo .moart{grid-column:1;grid-row:2/span 9;width:min(52vh,220px);align-self:start}#mo .monote{display:none}}
+@media (prefers-reduced-motion: reduce){.xpsel button.xp,#mo *,#stb *{transition:none!important;animation:none!important}}
+@media (max-width:380px){.xpsel .xp small{display:none}.xpsel .xp .ic{font-size:1.1rem}}
 </style>
 </head>
 <body>
