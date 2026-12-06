@@ -1482,7 +1482,27 @@ const RADIO_TRACKS = {
   focus_north_of_the_morning: {title: 'North Of The Morning', src: 'songs/focus-north-of-the-morning.mp3'},
   focus_the_weightless_horizon: {title: 'The Weightless Horizon', src: 'songs/focus-the-weightless-horizon.mp3'},
   focus_the_weightless_hour: {title: 'The Weightless Hour', src: 'songs/focus-the-weightless-hour.mp3'},
-  focus_thermal_currents: {title: 'Thermal Currents', src: 'songs/focus-thermal-currents.mp3'}
+  focus_thermal_currents: {title: 'Thermal Currents', src: 'songs/focus-thermal-currents.mp3'},
+  bolly_above_the_minarets: {title: 'Above the Minarets', src: 'songs/bolly-above-the-minarets.mp3'},
+  bolly_bandits_of_the_green_wings: {title: 'Bandits of the Green Wings', src: 'songs/bolly-bandits-of-the-green-wings.mp3'},
+  bolly_beyond_the_lantern_glow: {title: 'Beyond the Lantern Glow', src: 'songs/bolly-beyond-the-lantern-glow.mp3'},
+  bolly_chand_ke_neeche: {title: 'Chand Ke Neeche', src: 'songs/bolly-chand-ke-neeche.mp3'},
+  bolly_chatton_pe_mulaqat: {title: 'Chatton Pe Mulaqat', src: 'songs/bolly-chatton-pe-mulaqat.mp3'},
+  bolly_dil_ka_ameer: {title: 'Dil Ka Ameer', src: 'songs/bolly-dil-ka-ameer.mp3'},
+  bolly_dil_ki_udaan: {title: 'Dil Ki Udaan', src: 'songs/bolly-dil-ki-udaan.mp3'},
+  bolly_dil_mein_baji_re_shehnai: {title: 'Dil Mein Baji Re Shehnai', src: 'songs/bolly-dil-mein-baji-re-shehnai.mp3'},
+  bolly_indigo_wings: {title: 'Indigo Wings', src: 'songs/bolly-indigo-wings.mp3'},
+  bolly_jheel_ki_pukaar: {title: 'Jheel Ki Pukaar', src: 'songs/bolly-jheel-ki-pukaar.mp3'},
+  bolly_mor_da_natch: {title: 'Mōr Dā Natch', src: 'songs/bolly-mor-da-natch.mp3'},
+  bolly_nachle_dil_khul_ke: {title: 'Nachle Dil Khul Ke', src: 'songs/bolly-nachle-dil-khul-ke.mp3'},
+  bolly_pankh_khule: {title: 'Pankh Khule', src: 'songs/bolly-pankh-khule.mp3'},
+  bolly_pankhon_mein_aasmaan: {title: 'Pankhon Mein Aasmaan', src: 'songs/bolly-pankhon-mein-aasmaan.mp3'},
+  bolly_petrichor_on_my_wings: {title: 'Petrichor on My Wings', src: 'songs/bolly-petrichor-on-my-wings.mp3'},
+  bolly_samundar_ke_paar: {title: 'Samundar Ke Paar', src: 'songs/bolly-samundar-ke-paar.mp3'},
+  bolly_snowmelt_at_dawn: {title: 'Snowmelt at Dawn', src: 'songs/bolly-snowmelt-at-dawn.mp3'},
+  bolly_under_the_monsoon_bough: {title: 'Under the Monsoon Bough', src: 'songs/bolly-under-the-monsoon-bough.mp3'},
+  bolly_where_rhododendrons_bloom: {title: 'Where Rhododendrons Bloom', src: 'songs/bolly-where-rhododendrons-bloom.mp3'},
+  bolly_wings_above_the_concrete: {title: 'Wings Above the Concrete', src: 'songs/bolly-wings-above-the-concrete.mp3'}
 };
 const radioTrack = id => RADIO_TRACKS[id] || TRACKS[id];
 const STATIONS = [
@@ -1498,7 +1518,8 @@ const STATIONS = [
   {id: 'rock', name: 'Flock & Roll', songs: ['rock_a_bird_without_a_name', 'rock_beyond_the_wire', 'rock_burning_in_the_undertow', 'rock_concrete_cage', 'rock_gravity_unbound', 'rock_lightning_breaks_the_rain', 'rock_overdrive_at_dawn', 'rock_shadow_on_the_swell', 'rock_the_whole_damn_sky', 'rock_three_chords_and_a_tail_feather']},
   {id: 'tropic', name: 'Tropical Rhythms', songs: ['tropic_canopy_call', 'tropic_flock_of_only_two', 'tropic_harmony_by_the_sea', 'tropic_heart_on_the_trade_wind', 'tropic_home_beyond_the_silver_sea', 'tropic_palms_against_the_sky', 'tropic_quiet_wing', 'tropic_sea_of_indigo', 'tropic_trade_wind_soliloquy', 'tropic_underneath_the_vine']},
   {id: 'edm', name: 'Electronic Dance Migration', songs: ['edm_above_the_obsidian_ridge', 'edm_ascent_to_the_divine', 'edm_crossing_the_silver_mirror', 'edm_currents_of_the_open_air', 'edm_midnight_migration', 'edm_pure_kinetic_grace', 'edm_riding_the_light', 'edm_sliver_of_gold', 'edm_thermal_rise', 'edm_where_we_rise']},
-  {id: 'focus', name: 'Deep Focus', songs: ['focus_above_the_cloud_bank', 'focus_above_the_cloud_line', 'focus_clear_air_ascent', 'focus_effortless_ascent', 'focus_glass_and_oak', 'focus_high_branch_view', 'focus_north_of_the_morning', 'focus_the_weightless_horizon', 'focus_the_weightless_hour', 'focus_thermal_currents']}
+  {id: 'focus', name: 'Deep Focus', songs: ['focus_above_the_cloud_bank', 'focus_above_the_cloud_line', 'focus_clear_air_ascent', 'focus_effortless_ascent', 'focus_glass_and_oak', 'focus_high_branch_view', 'focus_north_of_the_morning', 'focus_the_weightless_horizon', 'focus_the_weightless_hour', 'focus_thermal_currents']},
+  {id: 'bolly', name: 'Birds of Bollywood', songs: ['bolly_above_the_minarets', 'bolly_bandits_of_the_green_wings', 'bolly_beyond_the_lantern_glow', 'bolly_chand_ke_neeche', 'bolly_chatton_pe_mulaqat', 'bolly_dil_ka_ameer', 'bolly_dil_ki_udaan', 'bolly_dil_mein_baji_re_shehnai', 'bolly_indigo_wings', 'bolly_jheel_ki_pukaar', 'bolly_mor_da_natch', 'bolly_nachle_dil_khul_ke', 'bolly_pankh_khule', 'bolly_pankhon_mein_aasmaan', 'bolly_petrichor_on_my_wings', 'bolly_samundar_ke_paar', 'bolly_snowmelt_at_dawn', 'bolly_under_the_monsoon_bough', 'bolly_where_rhododendrons_bloom', 'bolly_wings_above_the_concrete']}
 ];
 let radio = null;
 const stationOf = id => STATIONS.find(x => x.id === id) || STATIONS[0];
