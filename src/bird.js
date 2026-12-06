@@ -285,13 +285,13 @@ const makeBird = () => {
       head: (p, r) => { const x = r() + 0.2 * noise(p[0] * 0.6, p[2] * 0.6); return x < 0.14 ? 'dk' : x < 0.48 ? 'mott' : x < 0.9 ? 'face' : 'pale'; },
       wing: (k, u, r) => { const x = r(); return x < 0.22 ? 'dk' : x < 0.62 ? 'mantle' : x < 0.9 ? 'mott' : 'pale'; }}    ,
     // a toco toucan: black, with a white bib, bare orange skin round a blue-ringed eye, a white rump, red under the tail, a short square tail, and the bill
-    toucan: {tou: 1, lean: 16, prof: pr(8, 16, 20.4, 22.6, 23.2, 22, 20.4, 18.6, 17), HS: 1, BK: 1, BKX: 1, NKW: 1.1, hx: 0.9, hy: 0.84, hz: 1.16, hd: 0.8, eyeR: 3.3, skin: [70, 140, 214], skinD: [36, 84, 150], iris: IRD, foot: ['#5a7a9a', '#8aa6c0', '#3c566e', '#1a1a1e'],
+    toucan: {tou: 1, lean: 16, prof: pr(8, 16, 20.4, 22.6, 23.2, 22, 20.4, 18.6, 17), HS: 1, BK: 1, BKX: 1, NKW: 1.1, hx: 0.9, hy: 0.84, hz: 1.16, hd: 0.8, hzb: 1.02, eyeR: 3.3, skin: [70, 140, 214], skinD: [36, 84, 150], iris: IRD, foot: ['#5a7a9a', '#8aa6c0', '#3c566e', '#1a1a1e'],
       beakU: [244, 150, 34], beakT: [244, 150, 34], beakL: [232, 104, 30], cere: [30, 28, 30], tail: tails(78, 77, 75, 72, 7.6), tailW: 15, footS: 1.25,
       cols: (b, f) => ({body: mixc(b, [0, 0, 0], 0.5), belly: mixc(b, [0, 0, 0], 0.4), mantle: mixc(b, [8, 8, 16], 0.5), face: {c: mixc(f, [255, 255, 255], 0.6), plush: 1}, edgeK: {c: mixc(b, [0, 0, 0], 0.5), p: 'disc', hard: 0.94}, edgeW: {c: mixc(f, [255, 255, 255], 0.6), p: 'disc', hard: 0.2}, lemon: {c: mixc(f, [250, 226, 120], 0.45), soft: 1}, eye: [248, 138, 28], white: [244, 242, 236], red: [206, 40, 36]}),
       blades: b => ({tail: [mixc(b, [0, 0, 0], 0.5), mixc(b, [30, 32, 44], 0.3)], prim: [mixc(b, [0, 0, 0], 0.6), mixc(b, [30, 32, 44], 0.3)], second: [mixc(b, [0, 0, 0], 0.5), mixc(b, [36, 38, 52], 0.3)]}),
       body: (t, cs, back, r) => back ? 'mantle' : t < 0.15 ? (cs < 0.1 ? 'white' : 'red') : cs > 0.2 ? 'belly' : 'body',
       neck: (y, cl, r) => cl > 0.1 && y > 64 ? 'face' : 'body',
-      head: (p, r) => Math.hypot(Math.abs(p[0]) - TEX, p[1] - TEY, (p[2] - TEZ - 1.5) * 0.7) < 8.2 ? 'eye' : p[1] < TEY - 2.6 && TBIB([p[0], p[1] + 97.5, p[2] + 14]) > 0 ? 'face' : 'body',
+      head: (p, r) => Math.hypot(Math.abs(p[0]) - TEX, p[1] - TEY, (p[2] - TEZ - 2.2) * 0.62) < 8.2 ? 'eye' : p[1] < TEY - 2.6 && TBIB([p[0], p[1] + 97.5, p[2] + 14]) > 0 ? 'face' : 'body',
       wing: (k, u, r) => r() < 0.4 ? 'body' : 'mantle'}
   };
   // A toucan's white bib is bounded by one clean curve (Kyle): seen from the side it runs from behind the eye down the neck and sweeps forward to the chest.
@@ -332,8 +332,8 @@ const makeBird = () => {
     const d = headDir(th, ps), up = Math.max(0, d[1]), dn = Math.max(0, -d[1]);
     const fr = sstep(-0.25, 0.45, d[2]);
     const cw = CAP * capW(d);                                     // a show bird's forehead: the front of the crown swells up, out and forward over the cere
-    const rx = 13.4 * (G ? G.hx : TOO ? 1.08 + 0.1 * dn : JAY ? 0.95 : TIEL ? 0.98 : 0.96 + 0.04 * up) * (1 + 0.06 * dn - 0.06 * up) * (1 + 0.12 * cw) + off, ry = (d[1] > 0 ? 16.8 * (G ? G.hy : TOO ? 1.1 : JAY ? 0.9 : 1) * (1 + 0.26 * cw) : (21 + 7.2 * fr) * (G && G.hd || 1)) + off, rz = (d[2] > 0 ? 17 * (G ? G.hz : JAY ? 1.1 : 1) * (1 - 0.04 * up - 0.24 * dn) * (1 + 0.3 * cw) : 19.5 * (1 + 0.1 * dn - 0.08 * up)) + off;
-    const h = Math.max(1e-4, 1 - d[1] * d[1]), box = Math.pow(h, d[1] > 0 ? -0.16 : -0.3 * fr - 0.05);       // squares the dome's shoulders, and keeps the bib nearly as wide as the face
+    const rx = 13.4 * (G ? G.hx : TOO ? 1.08 + 0.1 * dn : JAY ? 0.95 : TIEL ? 0.98 : 0.96 + 0.04 * up) * (1 + 0.06 * dn - 0.06 * up) * (1 + 0.12 * cw) + off, ry = (d[1] > 0 ? 16.8 * (G ? G.hy : TOO ? 1.1 : JAY ? 0.9 : 1) * (1 + 0.26 * cw) : (21 + 7.2 * fr) * (G && G.hd || 1)) + off, rz = (d[2] > 0 ? 17 * (G ? G.hz : JAY ? 1.1 : 1) * (1 - 0.04 * up - 0.24 * dn) * (1 + 0.3 * cw) : 19.5 * (G && G.hzb || 1) * (1 + 0.1 * dn - 0.08 * up)) + off;
+    const h = Math.max(1e-4, 1 - d[1] * d[1]), box = Math.pow(h, d[1] > 0 ? (G && G.tou ? -0.16 * sstep(-0.5, 0.3, d[2]) : -0.16) : -0.3 * fr - 0.05);       // squares the dome's shoulders, and keeps the bib nearly as wide as the face
     return [d[0] * rx * box, d[1] * ry, d[2] * rz * (d[2] > 0 ? box : 1)];
   }
   function headFrame(th, ps, off) {
@@ -343,7 +343,7 @@ const makeBird = () => {
   }
   const BONE = {body: 0, head: 1, jaw: 2, neck: 3, tail: 4, wingR: 5, wingL: 6};
   function build() {
-    const r = rng(20261126), B = clamp(spec.build, 0, 1), list = [], TL = clamp(spec.tailLen, 0.6, 1.4); CAP = clamp(spec.cap, 0, 1); wearRefit(); { const e = headPt(57 * RAD, 72 * RAD, 0); TEX = e[0]; TEY = e[1]; TEZ = e[2]; }
+    const r = rng(20261126), B = clamp(spec.build, 0, 1), list = [], TL = clamp(spec.tailLen, 0.6, 1.4); CAP = clamp(spec.cap, 0, 1); wearRefit(); { const e = headPt((G && G.tou ? 72 : 57) * RAD, 72 * RAD, 0); TEX = e[0]; TEY = e[1]; TEZ = e[2]; }
     const hatCut = (wearOf(spec.wear) || []).some(q => q.under), cuts = (wearOf(spec.wear) || []).filter(q => q.cut).map(q => q.cut), add = (bone, f, w, l, mat, o) => { const it = Object.assign({bone, x: f.p[0], y: f.p[1], z: f.p[2], nx: f.n[0], ny: f.n[1], nz: f.n[2], tx: f.t[0], ty: f.t[1], tz: f.t[2], w, l, m: MATS[mat] || MATS.body, v: Math.floor(r() * V), kind: 0, anchor: 0.22, lift: 0.14, fl: 1, br: 0, ph: r() * 6.283, ao: 1, bias: 0, fan: 0, two: 0, a: 1}, o || {}); if (hatCut && bone === 1 && it.kind < 2) { const dy = (it.y - 12.4 - HT.dy - 3 * CAP) / HT.k, dz = (it.z + 1.6 - 1.3 * CAP) / HT.k, ly = dy * 0.9877 - dz * 0.1564, lz = dy * 0.1564 + dz * 0.9877; if (ly > 0.3 && Math.hypot(it.x / HT.k / 0.93, lz / 1.04) < 9.6 * (1 + 0.12 * CAP)) return; }
       if (cuts.length && bone === 1 && it.kind < 2) { const d = norm([it.x, it.y, it.z]), th = Math.acos(clamp(d[1] * -0.12 + d[2] * 0.9928, -1, 1)) / RAD, ps = Math.atan2(d[0], d[1] * 0.9928 + d[2] * 0.12) / RAD; if (cuts.some(f => f(th, ps))) return; }
       list.push(it); };   // under a hat the top of the skull is left bare, so no feather can show through the hat
@@ -403,7 +403,7 @@ const makeBird = () => {
     for (let y = 106, row = 0; y > 65.5; row++) {
       const q0 = (106 - y) / 36, small = q0 < 0.5, l = lerp(4.2, 5.4, Math.min(1, q0 * 2)) + (small ? 0 : 6 * (q0 - 0.5)), w = lerp(6, 6.8, Math.min(1, q0 * 2)) + (small ? 0 : 3 * (q0 - 0.5)), n = Math.round(2 * PI * lerp(17, 22, q0) / (w * 0.46)), o0 = r() * 6.28;
       for (let i = 0; i < n; i++) {
-        const TZ = G && G.tou ? zone(i, n, bsolve(a => TBIB(SP(y, a))), r() - 0.5) : null, lo = TZ ? TZ[0] : o0 + (i + (r() - 0.5) * 0.3) * 2 * PI / n, cl = Math.cos(lo), y0 = y + (r() - 0.5) * (0.2 + 3.2 * sstep(0.7, 1, q0)), P0 = SP(y0, lo), yy = P0[1]; if (yy > 108) continue;
+        const TZ = G && G.tou ? zone(i, n, bsolve(a => TBIB(SP(y, a))), r() - 0.5) : null, lo = TZ ? TZ[0] : o0 + (i + (r() - 0.5) * 0.3) * 2 * PI / n, cl = Math.cos(lo), y0 = y + (r() - 0.5) * (0.2 + 3.2 * sstep(0.7, 1, q0)), P0 = SP(y0, lo), yy = P0[1]; if (yy > 108 || (G && G.tou && yy > 99.5 && cl < 0.4)) continue;   // a toucan's low crown must not have the neck's top standing up behind it: the head curves over into the nape in one long arc (Kyle)
         if (y < 70 && (cl < 0.1 || r() < 0.45)) { r(); continue; }      // the last of the neck feathers thin out raggedly over the top of the breast, so no line shows where one ends and the other begins
         const q = clamp((106 - yy) / 36, 0, 1), rw = norm(sub(SP(y0, lo + 0.04), P0)), dn = sub(SP(y0 - 1, lo), P0), dr = dn[0] * rw[0] + dn[1] * rw[1] + dn[2] * rw[2], t = norm([dn[0] - dr * rw[0], dn[1] - dr * rw[1], dn[2] - dr * rw[2]]);
         let nn = norm(cross(rw, t)); if (nn[0] * P0[0] + nn[2] * (P0[2] - 8) < 0) nn = [-nn[0], -nn[1], -nn[2]];
@@ -497,7 +497,7 @@ const makeBird = () => {
     for (const sgn of [1, -1]) for (const [dp, dth] of BUD ? [[12, 52], [35, 54], [57, 59]] : [[12, 56], [35, 58], [56, 62]]) {       // the six throat spots
       const f = headFrame(dth * RAD, PI + sgn * dp * RAD, 1.2); add(1, f, 5.6 * (1 + 0.5 * CAP), 6 * (1 + 0.5 * CAP), 'spot', {kind: 1, anchor: 0.5, lift: 0, fl: 0.6, bias: 1.2, a: JAY || TOO || TIEL || G ? 0 : clamp(spec.markAmt * 4, 0, 1), th: 1});
     }
-    for (const sgn of [1, -1]) { const e = BUD ? headFrame(72 * RAD, sgn * 76 * RAD, 0.8) : headFrame(57 * RAD, sgn * 72 * RAD, 1.5); add(1, e, 1, 1, 'spot', {kind: 2, bias: 2.5, lift: 0, fl: 0.4, side: sgn}); }
+    for (const sgn of [1, -1]) { const e = BUD ? headFrame(72 * RAD, sgn * 76 * RAD, 0.8) : headFrame((G && G.tou ? 72 : 57) * RAD, sgn * 72 * RAD, 1.5); add(1, e, 1, 1, 'spot', {kind: 2, bias: 2.5, lift: 0, fl: 0.4, side: sgn}); }
     if (BUD && !BEAKV) for (const sd of [1, -1]) for (let k = 0; k < 9; k++) { const u = k / 8, f = headFrame((15 + 15 * u + 3 * r()) * RAD, sd * (112 + 40 * u + 10 * (r() - 0.5)) * RAD, 0.9 - 0.4 * u); f.t = norm([sd * 0.25, -1, 0.15]); add(1, f, 4.6 + r(), 5.2 + r(), 'face', {lift: 0.05, fl: 0.4, thin: 1, anchor: 0.3, bias: 9.5}); }   // the face feathers puff over the sides of a budgie's beak (Kyle)
     add(1, {p: [0, -5, 16.5], n: [0, 0, 1], t: [0, -1, 0]}, 1, 1, 'spot', {kind: 3, bias: G && G.tou ? 15 : 7, lift: 0, fl: 0, two: 1});
     if (wearOf(spec.wear)) { const bs = new Set(wearOf(spec.wear).map(q => q.bone ?? 1)); for (const wb of bs) for (const fr of [0, 1]) add(wb, wb === 1 ? {p: [0, 14, -1], n: [0, 1, 0], t: [0, 0, 1]} : bodyFrame(0.86, 0, 2, 0.5), 1, 1, 'spot', {kind: 4, bias: fr ? (wb === 1 ? 30 : 60) : -22, lift: 0, fl: 0, two: 1, wf: fr, wb}); }   // something worn on the head: its far side is drawn before the head's feathers and its near side after them     // the beak, drawn as one smooth piece
