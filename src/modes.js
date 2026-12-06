@@ -1,0 +1,404 @@
+// ================= Bird, Radio and Acts (Kyle's spec, 2026-12-06) =================
+// Perchy has three experiences: Bird (the companion), Radio (music while the bird goes about its day) and Acts (bird bands performing).
+// This part adds: the station browser (collections, search, favorites, recently played, the lyrics choice), Music Only (a light player
+// that stops drawing the birds and stops every bird sound, timer and the microphone), the lock screen and headset controls, the sleep timer,
+// hiding the buttons, and a short introduction. The music itself still plays from a plain audio element, never through Web Audio.
+
+// ---------- what each station is like ----------
+// Energy is measured, not guessed: the average beat of the station's songs (tools/tempo.py) and how much of them is loud and driving.
+const STN_INFO = {
+  lowfly: {ic: '🎧', c: ['#3d2f6b', '#c9765c'], genre: 'Lo-fi hip hop', desc: 'Dusty beats and soft keys for slow afternoons.', tags: 'lofi lo-fi hip hop beats chill mellow study work reading homework vinyl keys'},
+  easy: {ic: '🪺', c: ['#6b4a2b', '#e0b36a'], genre: 'Easy listening', desc: 'Warm, gentle tunes for a slow morning or a quiet evening.', tags: 'easy listening soft gentle cozy warm relax morning evening acoustic'},
+  jazz: {ic: '🎷', c: ['#1f2d4d', '#c8973e'], genre: 'Café jazz', desc: 'Smooth jazz with a light swing, for coffee and work.', tags: 'jazz cafe café coffee lounge swing smooth saxophone piano work reading'},
+  samba: {ic: '🥁', c: ['#0d5c4a', '#f2b13c'], genre: 'Samba and bossa nova', desc: 'Sunny Brazilian rhythms and breezy bossa nova.', tags: 'samba bossa nova brazil brazilian latin world sunny summer guitar percussion dance cafe'},
+  folk: {ic: '🪕', c: ['#4a3a22', '#a9b06a'], genre: 'Folk', desc: 'Acoustic stories from the trail, the valley and the open road.', tags: 'folk acoustic guitar americana singer songwriter autumn travel road'},
+  neural: {ic: '🧠', c: ['#10223d', '#4fc3c9'], genre: 'Electronic focus', desc: 'Hypnotic electronic patterns for an active mind.', tags: 'electronic minimal focus programming coding study work concentration synth hypnotic'},
+  clear: {ic: '☀️', c: ['#2f6fa8', '#f4d36b'], genre: 'Bright and uplifting', desc: 'Open, sunny music for a fresh start to the day.', tags: 'uplifting bright happy positive morning motivation fresh piano acoustic'},
+  cloud: {ic: '☁️', c: ['#4b6a8c', '#d7e3ef'], genre: 'Ambient', desc: 'Floating, airy sounds high above the weather.', tags: 'ambient dreamy airy calm relax sleep focus float pads synth'},
+  spirit: {ic: '🏜️', c: ['#7a3420', '#e8a25e'], genre: 'Desert ambient', desc: 'Wide desert skies, canyons and red rock at dawn.', tags: 'desert canyon southwest ambient meditative calm world nature spiritual'},
+  rock: {ic: '🎸', c: ['#2a1414', '#d2432f'], genre: 'Rock', desc: 'Loud guitars and driving drums.', tags: 'rock guitar drums loud energy workout exercise driving band'},
+  tropic: {ic: '🏝️', c: ['#0b5f73', '#ffb26b'], genre: 'Tropical', desc: 'Island grooves, trade winds and warm seas.', tags: 'tropical island beach sea summer sunny world relax caribbean'},
+  edm: {ic: '🎛️', c: ['#2b0f4d', '#e04fd0'], genre: 'Electronic dance', desc: 'Big builds, bright synths and dance floor energy.', tags: 'edm electronic dance club synth energy workout exercise party'},
+  focus: {ic: '🎯', c: ['#1d3b34', '#7fb59a'], genre: 'Deep focus', desc: 'Calm, steady music to help you concentrate.', tags: 'focus concentration study work deep calm steady ambient piano reading'}
+};
+// collections only point at stations; a station can be in several. Kyle's spec named more stations than exist yet (Tokyo Treetops,
+// Parisian Perch, Power Flight, Flockadelic, Flamenco Sol, Celtic Wings, Birds of Bollywood): add their ids here when their songs arrive
+const COLLECTIONS = [
+  {id: 'focus', name: 'Focus & Productivity', ic: '💡', tags: 'work study programming reading concentration', st: ['focus', 'neural', 'lowfly', 'clear', 'cloud', 'spirit', 'jazz']},
+  {id: 'relax', name: 'Relax & Unwind', ic: '🛋️', tags: 'relax calm peaceful', st: ['easy', 'cloud', 'spirit', 'focus', 'jazz', 'tropic']},
+  {id: 'cafe', name: 'Café & Lounge', ic: '☕', tags: 'cafe coffee lounge', st: ['jazz', 'easy', 'samba', 'lowfly', 'folk']},
+  {id: 'world', name: 'Around the World', ic: '🌍', tags: 'world travel culture', st: ['samba', 'tropic', 'spirit']},
+  {id: 'popular', name: 'Popular & Contemporary', ic: '🎶', tags: 'popular pop contemporary', st: ['folk', 'rock', 'edm', 'clear']},
+  {id: 'energy', name: 'Energy & Motivation', ic: '⚡', tags: 'energy exercise workout motivation', st: ['rock', 'edm', 'clear', 'samba']}
+];
+// ---------- singing or not ----------
+// Each song is 'instr' (no voice at all), 'wordless' (humming, oohs, no words), 'lyrics' (words you can follow) or unknown.
+// Nothing is guessed: a song stays unknown until Kyle says what it is, and No lyrics / Instrumental only never play an unknown song.
+// VOCAL_ST marks a whole station at once; VOCAL marks one song (and wins over its station).
+const VOCAL_ST = {};
+const VOCAL = {};
+const stnOfTrack = id => (STATIONS.find(x => x.songs.includes(id)) || {}).id || '';
+const vocalOf = id => VOCAL[id] || VOCAL_ST[stnOfTrack(id)] || 'unknown';
+function vocalOk(id) { const v = vocalOf(id), want = st.vocal || 'all'; return want === 'all' || (want === 'instr' ? v === 'instr' : v === 'instr' || v === 'wordless'); }
+const VOC_NAME = {all: 'All music', nolyrics: 'No lyrics', instr: 'Instrumental only'};
+const VOC_SHORT = {instr: 'Instrumental', wordless: 'Wordless voices', lyrics: 'Has lyrics', unknown: 'Lyrics not marked yet'};
+function stnVocal(id) { const s = STATIONS.find(x => x.id === id); if (!s) return {fit: 0, n: 0, kinds: {}}; const kinds = {}; let fit = 0; for (const t of s.songs) { const v = vocalOf(t); kinds[v] = (kinds[v] || 0) + 1; if (vocalOk(t)) fit++; } return {fit, n: s.songs.length, kinds}; }
+function vocalEmpty(any) {
+  const msg = !any ? 'This station has no songs yet' : 'No song on ' + (st.radioAll ? 'any station' : stationOf(st.station).name) + ' is marked “' + VOC_NAME[st.vocal || 'all'] + '” yet. Pick another station, or choose All music';
+  toast(msg); moStatus(msg);
+}
+// ---------- energy, from the measured beat ----------
+const ENERGY = {};
+function energyOf(id) {
+  if (ENERGY[id]) return ENERGY[id]; const s = STATIONS.find(x => x.id === id); if (!s) return 0;
+  let n = 0, bpm = 0, hot = 0; for (const t of s.songs) { const tr = radioTrack(t); const tp = tr && TEMPO[(tr.src || '').replace(/^.*?(songs\/)/, '$1')]; if (!tp) continue; n++; bpm += tp.bpm; if (tp.hot && tp.hot.length) hot++; }
+  if (!n) return (ENERGY[id] = 0); bpm /= n; let e = bpm < 85 ? 1 : bpm < 100 ? 2 : bpm < 115 ? 3 : bpm < 130 ? 4 : 5; if (hot / n > 0.3) e = Math.min(5, e + 1); if (HARD_ST.includes(id)) e = Math.max(e, 4); if (CALM_ST.includes(id)) e = Math.min(e, 3);
+  return (ENERGY[id] = e);
+}
+const dots = e => e ? '●'.repeat(e) + '○'.repeat(5 - e) : '';
+// ---------- station pictures: drawn once, kept, never downloaded ----------
+const ART = {};
+const artCss = id => { const i = STN_INFO[id] || {c: ['#33443a', '#88a08a']}; return 'linear-gradient(135deg,' + i.c[0] + ',' + i.c[1] + ')'; };
+const artIc = id => (STN_INFO[id] || {}).ic || (id === 'all' ? '🔀' : '📻');
+function artPng(id) {
+  if (ART[id]) return ART[id];
+  try { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), i = STN_INFO[id] || {c: id === 'acts' ? ['#3b1d4a', '#e0884f'] : ['#33443a', '#88a08a']};
+    const gr = g.createLinearGradient(0, 0, 256, 256); gr.addColorStop(0, i.c[0]); gr.addColorStop(1, i.c[1]); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+    g.font = '120px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(id === 'acts' ? '🎤' : artIc(id), 128, 136); ART[id] = c.toDataURL('image/png'); } catch (e) { ART[id] = ''; }
+  return ART[id];
+}
+// ---------- favorites and recently played (kept on this phone) ----------
+const favs = k => st[k] || (st[k] = []);
+function favToggle(k, id) { const a = favs(k), i = a.indexOf(id); if (i < 0) a.unshift(id); else a.splice(i, 1); if (a.length > 200) a.length = 200; save(); return i < 0; }
+const isFav = (k, id) => favs(k).includes(id);
+function onRadioTrack(id, stId) {
+  if (radio) { radio.userPaused = false; radio.at = Date.now(); }
+  const rs = favs('recentSt'), i = rs.indexOf(stId); if (i) { if (i > 0) rs.splice(i, 1); rs.unshift(stId); if (rs.length > 20) rs.length = 20; }   // repeated mode changes never pile up copies
+  const rt = favs('recentTr'), j = rt.findIndex(x => x.id === id); if (j >= 0) rt.splice(j, 1); rt.unshift({id, s: stId, at: Date.now()}); if (rt.length > 40) rt.length = 40;
+  save(); if (stb && !stb.hidden) stbRender(); moTick(true);
+}
+// the next few songs avoid the ones heard most recently, as long as the station has enough others
+function noRepeat(l, r) { if (l.length < 6) return; const recent = new Set(favs('recentTr').slice(0, Math.min(8, Math.floor(l.length / 2))).map(x => x.id)); if (r && r.last) recent.add(r.last); const a = l.filter(x => !recent.has(x)), b = l.filter(x => recent.has(x)); l.splice(0, l.length, ...a, ...b); }
+// ---------- picking up where the radio stopped ----------
+function radioRemember(r) { if (!r || !r.last) return; st.radioResume = {id: r.last, pos: Math.max(0, (r.el.currentTime || 0) - 1), station: stationOf(st.station).id, all: !!st.radioAll}; save(); }
+function radioResume(r) {
+  const x = st.radioResume; st.radioResume = null;
+  if (!x || !radioTrack(x.id) || x.station !== stationOf(st.station).id || !!x.all !== !!st.radioAll || !vocalOk(x.id)) return false;
+  radioPlay(r, x.id); const el = r.el, pos = +x.pos || 0;
+  if (pos > 2) el.addEventListener('loadedmetadata', () => { if (radio === r && r.last === x.id && (!isFinite(el.duration) || pos < el.duration - 5)) try { el.currentTime = pos; } catch (e) {} }, {once: true});
+  return true;
+}
+// play one song from a station (from Favorites or Recently played)
+function playRadioTrack(id, stId) {
+  if (!radioTrack(id)) return; st.radioAll = false; if (stId) st.station = stationOf(stId).id; save(); radioBtns();
+  if (st.fsMode !== 'radio' && UI) { st.radioResume = {id, pos: 0, station: st.station, all: false}; UI.setMode('radio'); return; }
+  if (!radio) { st.radioResume = {id, pos: 0, station: st.station, all: false}; playRadio(); } else { radio.queue = []; radioPlay(radio, id); }
+}
+function pickStation(id) {
+  st.radioAll = id === 'all'; if (id !== 'all') st.station = stationOf(id).id; save(); radioBtns();
+  if (st.fsMode !== 'radio' && UI) UI.setMode('radio'); else if (radio) { radio.queue = []; radioNext(); } else playRadio();
+  if (UI) UI.fsBtns();
+}
+// ---------- the audio element's own events: lock screen state, and the internet dropping out ----------
+function radioWire(r) {
+  const el = r.el;
+  el.addEventListener('play', () => { mediaState(); moTick(true); }); el.addEventListener('pause', () => { mediaState(); moTick(true); });
+  el.addEventListener('waiting', () => { if (radio === r) moStatus('Loading the song…'); }); el.addEventListener('playing', () => { if (radio === r) { moStatus(''); r.errs = 0; } });
+}
+function netWait(r) {
+  if (r.net) return; r.net = {id: r.last, pos: r.el.currentTime || 0}; const m = 'The internet dropped out. The radio carries on by itself when it is back'; toast(m); moStatus(m);
+  addEventListener('online', function on() { removeEventListener('online', on); const w = r.net; r.net = null; if (radio !== r || r.userPaused) return; moStatus('');
+    radioPlay(r, w.id); r.el.addEventListener('loadedmetadata', () => { try { if (w.pos > 2) r.el.currentTime = w.pos; } catch (e) {} }, {once: true}); });
+}
+// ---------- the lock screen, the notification and headset buttons ----------
+let mediaWired = false, posAt = 0;
+const curMedia = () => radio ? radio.el : song && song.el ? song.el : null;
+function mediaSet(title, artist, stId) {
+  try { if (!('mediaSession' in navigator)) return; const ms = navigator.mediaSession, art = artPng(stId || 'acts');
+    ms.metadata = new MediaMetadata({title, artist, album: stId ? 'Perchy Radio' : 'Perchy Acts', artwork: art ? [{src: art, sizes: '256x256', type: 'image/png'}] : []});
+    if (mediaWired) return; mediaWired = true;
+    const h = (a, f) => { try { ms.setActionHandler(a, f); } catch (e) {} };
+    h('play', () => { if (radio) { radio.userPaused = false; radio.el.play().catch(() => {}); } else if (song && song.el) song.el.play().catch(() => {}); else if (st.fsMode === 'radio') playRadio(); });
+    h('pause', () => { if (radio) { radio.userPaused = true; radio.el.pause(); } else if (song && song.el) song.el.pause(); });
+    h('stop', () => { if (radio) { radio.userPaused = true; radio.el.pause(); } else if (song && song.el) song.el.pause(); });
+    h('nexttrack', () => { if (radio) radioNext(); else if (song) stepSong(1); });
+    h('previoustrack', () => { if (radio) radioBack(); else if (song) stepSong(-1); });
+    h('seekto', e => { const el = curMedia(); if (el && e && isFinite(e.seekTime)) try { el.currentTime = e.seekTime; } catch (x) {} mediaPos(true); });
+  } catch (e) {}
+}
+function mediaState() { try { if (!('mediaSession' in navigator)) return; const el = curMedia(); navigator.mediaSession.playbackState = el ? (el.paused ? 'paused' : 'playing') : 'none'; mediaPos(true); } catch (e) {} }
+function mediaPos(now) { try { const el = curMedia(); if (!el || !('mediaSession' in navigator) || !navigator.mediaSession.setPositionState) return; if (!now && Date.now() - posAt < 4000) return; posAt = Date.now();
+  const d = song && song.el ? Math.min(song.secs || 1e9, el.duration || 0) : el.duration; if (isFinite(d) && d > 0) navigator.mediaSession.setPositionState({duration: d, playbackRate: 1, position: Math.min(d, el.currentTime || 0)}); } catch (e) {} }
+
+// ---------- sleep timer ----------
+const SLEEP = {end: 0, atEnd: false, fade: 0};
+function sleepSet(v) {
+  sleepOff(); if (v === 'end') { SLEEP.atEnd = true; toast('⏾ The music stops at the end of this song'); }
+  else if (v) { SLEEP.end = Date.now() + v * 60000; toast('⏾ The music stops in ' + v + ' minutes'); }
+  sleepUi();
+}
+function sleepOff() { if (SLEEP.fade) { clearInterval(SLEEP.fade); SLEEP.fade = 0; applyVolume(); } SLEEP.end = 0; SLEEP.atEnd = false; sleepUi(); }
+function sleepAtEnd() { if (!SLEEP.atEnd || !radio) return false; radio.userPaused = true; sleepOff(); toast('⏾ Sleep timer: the music has stopped'); moTick(true); return true; }
+function sleepCheck() {
+  if (!SLEEP.end || SLEEP.fade || Date.now() < SLEEP.end) return; const el = radio && radio.el; if (!el) { sleepOff(); return; }
+  const v0 = el.volume; let k = 0; SLEEP.fade = setInterval(() => { k++; try { el.volume = Math.max(0, v0 * (1 - k / 40)); } catch (e) {} if (k >= 40) { clearInterval(SLEEP.fade); SLEEP.fade = 0; if (radio) { radio.userPaused = true; el.pause(); } SLEEP.end = 0; applyVolume(); sleepUi(); toast('⏾ Sleep timer: the music has stopped'); moTick(true); } }, 200);   // a gentle 8 second fade
+}
+const sleepLabel = () => SLEEP.atEnd ? 'End of song' : SLEEP.end ? Math.max(1, Math.ceil((SLEEP.end - Date.now()) / 60000)) + ' min' : '';
+function sleepUi() { for (const b of document.querySelectorAll('.sleepbtn')) { const l = sleepLabel(); b.textContent = '⏾ ' + (l || 'Sleep'); b.classList.toggle('on', !!l); b.setAttribute('aria-label', l ? 'Sleep timer: ' + l + ' left' : 'Sleep timer'); } }
+
+// ---------- what is running: drawing, bird sounds, the microphone, the screen ----------
+// Music Only and a hidden page stop the drawing loop of every bird (no requestAnimationFrame at all), the bird's sounds, its call-outs,
+// the passing flock, the rain, the sound engine (suspended), the microphone (let go) and the screen wake lock. The song plays on.
+function moOn() { return MODES_READY && (st.fsMode || 'bird') === 'radio' && !!st.musicOnly; }
+function lifeQuiet() { return moOn() || (document.hidden && (st.fsMode || 'bird') === 'radio'); }
+function applyLife() {
+  if (!MODES_READY) return;
+  const draw = st.show !== false && !moOn() && !document.hidden;
+  if (draw !== lifeDraw) { lifeDraw = draw; Bird.setVisible(draw); }
+  document.body.classList.toggle('music-only', moOn());
+  if (ctx) { if (lifeQuiet()) { if (ctx.state === 'running') ctx.suspend().catch(() => {}); } else if (ctx.state === 'suspended' && !document.hidden && awake) ctx.resume().catch(() => {}); }
+  if (moOn()) { if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; } if (Mic.on) { stopListening(); setStatus(); } }
+  else if (awake && !wakeLock && !document.hidden) requestWakeLock();
+  rainSound();
+}
+document.addEventListener('visibilitychange', () => { applyLife(); if (!document.hidden) { moTick(true); mediaState(); } });
+
+// ---------- hiding the buttons ----------
+function setImmersive(on) { st.immersive = !!on; save(); document.body.classList.toggle('immersive', !!on); if (UI) UI.closeAll(); showUi.hidden = !on; uiTick(); }
+const showUi = document.createElement('button'); showUi.type = 'button'; showUi.id = 'showUi'; showUi.hidden = true; showUi.setAttribute('aria-label', 'Show the buttons');
+for (const ev of ['pointerdown', 'touchstart', 'mousedown']) showUi.addEventListener(ev, e => e.stopPropagation());
+showUi.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); setImmersive(false); });
+$('.stage').append(showUi);
+
+// ---------- small helpers ----------
+// in true full screen (phones) only the full screen part of the page shows, so the overlays move into it, and back out when it ends
+function host(n) { const h = document.fullscreenElement || document.body; if (n.parentNode !== h) h.append(n); }
+document.addEventListener('fullscreenchange', () => { for (const n of [mo, stb, document.getElementById('intro')]) if (n) host(n); });
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const btn = (txt, cls, fn, aria) => { const b = el('button', cls, txt); b.type = 'button'; if (aria) b.setAttribute('aria-label', aria); b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); fn(e); }); for (const ev of ['pointerdown', 'touchstart', 'mousedown']) b.addEventListener(ev, e => e.stopPropagation()); return b; };
+const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
+function popMenu(anchor, items, cur) {   // a small list under a button; a tap anywhere else closes it
+  document.querySelectorAll('.pop').forEach(p => p.remove()); const p = el('div', 'pop'); p.setAttribute('role', 'menu');
+  for (const [v, t] of items) { const b = btn(t, v === cur ? 'cur' : '', () => { p.remove(); anchor._pick(v); }); b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', String(v === cur)); p.append(b); }
+  for (const ev of ['pointerdown', 'touchstart', 'mousedown']) p.addEventListener(ev, e => e.stopPropagation());
+  const r = anchor.getBoundingClientRect(); p.style.left = Math.max(6, Math.min(innerWidth - 230, r.left)) + 'px'; p.style.top = (r.bottom + 6) + 'px'; host(p);
+  setTimeout(() => document.addEventListener('pointerdown', function off(e) { if (!p.contains(e.target)) { p.remove(); document.removeEventListener('pointerdown', off, true); } }, true), 0);
+}
+const SLEEP_OPTS = [[15, '15 minutes'], [30, '30 minutes'], [45, '45 minutes'], [60, '1 hour'], [90, '1½ hours'], [120, '2 hours'], ['end', 'End of this song'], [0, 'Off']];
+function sleepBtn() { const b = btn('⏾', 'sleepbtn', () => popMenu(b, SLEEP_OPTS, SLEEP.atEnd ? 'end' : SLEEP.end ? -1 : 0), 'Sleep timer'); b._pick = sleepSet; return b; }
+function vocalBtn(cls) { const b = btn('', 'vocbtn ' + (cls || ''), () => popMenu(b, Object.entries(VOC_NAME), st.vocal || 'all'), 'Lyrics: ' + VOC_NAME[st.vocal || 'all']); b._pick = setVocal; return b; }
+function setVocal(v) {
+  st.vocal = v; save(); vocUi(); moStatus(''); toast('🗣 ' + VOC_NAME[v] + (v === 'all' ? '' : ': only songs marked that way play'));
+  if (radio && radio.last && !vocalOk(radio.last)) { radio.queue = []; radioNext(); }   // a song that no longer fits ends, and the next one that fits plays (or a note says none fit)
+  else if (radio) radio.queue = radio.queue.filter(vocalOk);
+  if (stb && !stb.hidden) stbRender();
+}
+function vocUi() { for (const b of document.querySelectorAll('.vocbtn')) { const v = st.vocal || 'all'; b.textContent = '🗣 ' + VOC_NAME[v] + ' ▾'; b.classList.toggle('on', v !== 'all'); b.setAttribute('aria-label', 'Lyrics: ' + VOC_NAME[v]); } }
+
+// ---------- Bird and Radio are switches (Kyle, 2026-12-06) ----------
+// Bird alone: the companion. Tap Radio: music starts and the bird stays. Tap Bird then: the bird and scene switch off (Music Only).
+// Tap Bird again: the bird comes back. Tap Radio off: back to the bird alone. One of the two is always on, so turning both off is not possible:
+// Bird cannot be switched off without the radio. Acts is a show of its own: it turns both off, and Bird or Radio leaves it.
+function xpOn(k) { const m = st.fsMode || 'bird'; return k === 'bird' ? m === 'bird' || (m === 'radio' && !st.musicOnly) : k === 'radio' ? m === 'radio' : m === 'acts'; }
+function xpTap(k) {
+  const m = st.fsMode || 'bird';
+  if (k === 'acts') { if (m !== 'acts') goMode('acts'); return; }
+  if (m === 'acts') { if (k === 'radio') st.musicOnly = false; goMode(k); return; }
+  if (k === 'radio') { if (m === 'radio') { st.musicOnly = false; save(); goMode('bird'); } else { st.musicOnly = false; save(); goMode('radio'); } return; }
+  if (m === 'bird') { toast('The bird stays on unless the radio is playing. Tap Radio, then Bird, for music without the bird'); return; }
+  setMusicOnly(!st.musicOnly);
+}
+// ---------- the radio row in full screen: the sleep timer (and the lyrics choice beside the station) ----------
+let pbSeg = null, modeVoc = null;
+function buildRadioRow() {
+  const row = UI.radioRow; row.innerHTML = '';
+  pbSeg = el('div', 'pbseg'); pbSeg.setAttribute('role', 'radiogroup'); pbSeg.setAttribute('aria-label', 'How to play the radio');
+  const a = btn('🐦 Bird + Music', '', () => setMusicOnly(false)), b = btn('🎧 Music Only', '', () => setMusicOnly(true)); a.dataset.v = '0'; b.dataset.v = '1';
+  for (const x of [a, b]) x.setAttribute('role', 'radio');
+  pbSeg.append(a, b); pbSeg.hidden = true; row.append(sleepBtn()); modeVoc = vocalBtn(); row.previousElementSibling.append(modeVoc); vocUi(); sleepUi();
+}
+function setMusicOnly(on) {
+  st.musicOnly = !!on; save(); applyLife(); musicMic(); uiTick(); moTick(true);
+  if (on && !radio && (st.fsMode === 'radio')) moStatus('Tap ▶ to play ' + (st.radioAll ? 'every station' : stationOf(st.station).name));
+  if (!on) { SIDE_SHOW.forEach(f => f()); if (UI) UI.fsBtns(); }
+}
+
+// ---------- Music Only: a light player, still pictures, no drawing loop ----------
+const mo = el('div'); mo.id = 'mo'; mo.hidden = true; mo.setAttribute('role', 'region'); mo.setAttribute('aria-label', 'Music Only player');
+for (const ev of ['pointerdown', 'touchstart', 'mousedown']) mo.addEventListener(ev, e => e.stopPropagation());
+let moEl = {};
+function buildMo() {
+  const top = el('div', 'motop'), xs = el('div', 'xpsel'); xs.setAttribute('role', 'tablist'); xs.setAttribute('aria-label', 'What Perchy is doing');
+  for (const [m, ic, lab, sub] of [['bird', '🐦', 'Bird', 'Companion'], ['radio', '📻', 'Radio', 'Music'], ['acts', '🎤', 'Acts', 'Shows']]) { const t = btn('', 'xp', () => xpTap(m)); t.dataset.m = m; t.setAttribute('aria-pressed', 'false'); t.innerHTML = '<span class="ic">' + ic + '</span><span class="tx"><b>' + lab + '</b><small>' + sub + '</small></span>'; xs.append(t); }
+  top.append(xs);
+  const art = el('div', 'moart'), artI = el('span', 'ic'); art.append(artI);
+  const stn = btn('', 'mostn', () => openBrowser(), 'Choose a station'), title = el('div', 'motitle'), sub = el('div', 'mosub');
+  const favT = btn('☆', 'mofav', () => { if (radio && radio.last) { const on = favToggle('favTr', radio.last); toast(on ? '★ Song added to your favorites' : 'Song taken out of your favorites'); moTick(true); } }, 'Favorite this song');
+  const tl = el('div', 'motl'); tl.append(title, favT);
+  const bar = el('div', 'mobar'), t0 = el('span', '', '0:00'), rg = el('input'), t1 = el('span', '', '0:00'); rg.type = 'range'; rg.min = 0; rg.max = 1000; rg.value = 0; rg.setAttribute('aria-label', 'Position in the song'); bar.append(t0, rg, t1);
+  let drag = false; rg.addEventListener('pointerdown', () => { drag = true; }); rg.addEventListener('input', () => { drag = true; });
+  rg.addEventListener('change', () => { const e = radio && radio.el; if (e && isFinite(e.duration)) try { e.currentTime = Math.min(e.duration - 0.5, rg.value / 1000 * e.duration); } catch (x) {} drag = false; mediaPos(true); });
+  const ctl = el('div', 'moctl'), prev = btn('⏮', '', () => { if (radio) radioBack(); }, 'Back'), play = btn('▶', 'play', () => { if (!radio) playRadio(); else if (radio.el.paused) { radio.userPaused = false; radio.el.play().catch(() => {}); } else { radio.userPaused = true; radio.el.pause(); } setTimeout(() => moTick(true), 80); }, 'Play or pause'), next = btn('⏭', '', () => { if (radio) radioNext(); else playRadio(); }, 'Next song');
+  ctl.append(prev, play, next);
+  const row = el('div', 'morow'), favS = btn('', 'mofavs', () => { const on = favToggle('favSt', st.radioAll ? 'all' : st.station); moTick(true); toast(on ? '★ Station added to your favorites' : 'Station taken out of your favorites'); }, 'Favorite this station');
+  row.append(favS, btn('📻 Stations', '', () => openBrowser()), sleepBtn());
+  const vol = el('div', 'movol'), vl = el('span', '', '🎵'), vr = el('input'); vr.type = 'range'; vr.min = 0; vr.max = 150; vr.step = 5; vr.setAttribute('aria-label', 'Music volume');
+  vr.oninput = () => { (st.mix || (st.mix = {})).radio = +vr.value; st.mix.radioMute = false; save(); applyMix(); }; vol.append(vl, vr, vocalBtn('wide'));
+  const msg = el('div', 'mostat'); msg.setAttribute('role', 'status');
+  const back = btn('🐦 Turn the bird back on', 'moback', () => setMusicOnly(false));
+  const note = el('div', 'monote', 'Bird is off, so the bird and scene are switched off to save battery. The screen may turn off; the music keeps playing.');
+  mo.append(top, art, stn, tl, sub, bar, ctl, row, vol, msg, back, note); document.body.append(mo);
+  moEl = {art, artI, stn, title, sub, favT, rg, t0, t1, play, favS, vr, msg, xs, drag: () => drag};
+}
+const mmss2 = v => { v = Math.max(0, Math.floor(v || 0)); return Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0'); };
+let moMsg = '';
+function moStatus(m) { moMsg = m || ''; if (moEl.msg) moEl.msg.textContent = moMsg; }
+let moLastKey = '';
+function moTick(force) {
+  if (!MODES_READY) return; const on = moOn(); if (mo.hidden === on) { if (on) host(mo); mo.hidden = !on; } if (!on || document.hidden) return;
+  const id = radio && radio.last, sid = id ? stationFor(id).id : st.radioAll ? 'all' : st.station, tr = id && radioTrack(id), key = id + '|' + sid + '|' + st.radioAll;
+  if (force || key !== moLastKey) { moLastKey = key;
+    moEl.art.style.background = artCss(sid); moEl.artI.textContent = artIc(sid);
+    moEl.stn.textContent = (st.radioAll ? '🔀 Every station' : stationOf(st.station).name) + ' ▾';
+    moEl.title.textContent = tr ? tr.title : 'Not playing'; moEl.sub.textContent = tr ? (st.radioAll ? stationOf(sid).name + ' · ' : '') + ((STN_INFO[sid] || {}).genre || '') + ' · ' + VOC_SHORT[vocalOf(id)] : (STN_INFO[st.station] || {}).desc || '';
+    const ft = id && isFav('favTr', id); moEl.favT.textContent = ft ? '★' : '☆'; moEl.favT.classList.toggle('on', !!ft); moEl.favT.hidden = !id;
+    const fs = isFav('favSt', st.radioAll ? 'all' : st.station); moEl.favS.textContent = (fs ? '★' : '☆') + ' Station'; moEl.favS.classList.toggle('on', fs);
+    moEl.vr.value = (st.mix || {}).radio == null ? 100 : st.mix.radio;
+    for (const t of moEl.xs.children) { const s = xpOn(t.dataset.m); t.classList.toggle('on', s); t.setAttribute('aria-pressed', String(s)); }
+    vocUi(); sleepUi(); }
+  const e = radio && radio.el, playing = !!e && !e.paused; moEl.play.textContent = playing ? '⏸' : '▶'; moEl.play.classList.toggle('on', playing);
+  if (e && isFinite(e.duration) && !moEl.drag()) { moEl.rg.value = Math.round(e.currentTime / e.duration * 1000); moEl.t0.textContent = mmss2(e.currentTime); moEl.t1.textContent = mmss2(e.duration); }
+  else if (!e) { moEl.rg.value = 0; moEl.t0.textContent = '0:00'; moEl.t1.textContent = '0:00'; }
+}
+function goMode(m) { if (UI) UI.setMode(m); else { st.fsMode = m; save(); } applyLife(); moTick(true); }
+
+// ---------- the station browser ----------
+const stb = el('div'); stb.id = 'stb'; stb.hidden = true; stb.setAttribute('role', 'dialog'); stb.setAttribute('aria-modal', 'true'); stb.setAttribute('aria-label', 'Radio stations');
+for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) stb.addEventListener(ev, e => e.stopPropagation());
+let stbTab = 'discover', stbQ = '', stbBody = null, stbTabs = null, stbSearch = null;
+function buildStb() {
+  const sh = el('div', 'stbsheet'), hd = el('div', 'stbhd'), h = el('h2', '', 'Radio stations'), x = btn('✕', 'stbx', closeBrowser, 'Close');
+  hd.append(h, vocalBtn(), x);
+  stbSearch = el('input', 'stbq'); stbSearch.type = 'search'; stbSearch.placeholder = 'Search: jazz, focus, workout, calm…'; stbSearch.setAttribute('aria-label', 'Search stations');
+  stbSearch.addEventListener('input', () => { stbQ = stbSearch.value.trim().toLowerCase(); stbRender(); });
+  stbTabs = el('div', 'stbtabs'); stbTabs.setAttribute('role', 'tablist');
+  for (const [k, t] of [['discover', 'Discover'], ['all', 'All'], ['fav', '★ Favorites'], ['recent', 'Recent']]) { const b = btn(t, '', () => { stbTab = k; stbQ = ''; stbSearch.value = ''; stbRender(); stbBody.scrollTop = 0; }); b.dataset.k = k; b.setAttribute('role', 'tab'); stbTabs.append(b); }
+  stbBody = el('div', 'stbbody');
+  sh.append(hd, stbSearch, stbTabs, stbBody); stb.append(sh); document.body.append(stb);
+  stb.addEventListener('pointerdown', e => { if (e.target === stb) closeBrowser(); });
+}
+function openBrowser() { if (UI) UI.closeAll(); host(stb); stb.hidden = false; stbRender(); document.body.classList.add('stb-open'); history.pushState({stb: 1}, ''); setTimeout(() => { const c = stbBody.querySelector('.stc.cur') || stbTabs.querySelector('button'); if (c) c.focus({preventScroll: true}); }, 30); }
+function closeBrowser() { if (stb.hidden) return; stb.hidden = true; document.body.classList.remove('stb-open'); if (history.state && history.state.stb) history.back(); }
+addEventListener('popstate', () => { if (!stb.hidden) { stb.hidden = true; document.body.classList.remove('stb-open'); } });   // the phone's back button closes the browser
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !stb.hidden) { e.stopPropagation(); closeBrowser(); } }, true);
+const playingStn = () => radio && radio.last ? (st.radioAll ? 'all' : st.station) : '';
+function card(id, big) {
+  const all = id === 'all', s = all ? {name: 'Every station', songs: STATIONS.flatMap(x => x.songs)} : STATIONS.find(x => x.id === id); if (!s) return null;
+  const inf = STN_INFO[id] || {}, c = el('div', 'stc' + (big ? ' big' : '')), cur = playingStn() === id;
+  const main = btn('', 'stcmain', () => { closeBrowser(); pickStation(id); }, s.name + (cur ? ', playing now' : ''));
+  const art = el('div', 'stcart'); art.style.background = artCss(id); art.append(el('span', 'ic', artIc(id))); if (cur) art.append(el('span', 'live', radio && !radio.el.paused ? '▶ Playing' : '⏸ Paused'));
+  const v = all ? null : stnVocal(id), e = all ? 0 : energyOf(id);
+  const meta = el('div', 'stcmeta'); meta.append(el('b', '', s.name), el('span', 'g', all ? 'Shuffle every song on every station' : inf.genre || ''));
+  if (big && inf.desc) meta.append(el('span', 'd', inf.desc));
+  const tags = el('span', 't'); tags.textContent = (e ? 'Energy ' + dots(e) + ' · ' : '') + (all ? s.songs.length + ' songs' : v.n + ' songs') + (v && (st.vocal || 'all') !== 'all' ? ' · ' + v.fit + ' fit “' + VOC_NAME[st.vocal] + '”' : v ? ' · ' + (v.kinds.unknown === v.n ? 'lyrics not marked yet' : Object.entries(v.kinds).map(([k, n]) => n + ' ' + VOC_SHORT[k].toLowerCase()).join(', ')) : '');
+  meta.append(tags); main.append(art, meta);
+  if (v && (st.vocal || 'all') !== 'all' && !v.fit) c.classList.add('nofit');
+  if (cur) c.classList.add('cur');
+  const f = isFav('favSt', id), star = btn(f ? '★' : '☆', 'stcfav' + (f ? ' on' : ''), () => { favToggle('favSt', id); stbRender(); moTick(true); }, (f ? 'Take ' : 'Add ') + s.name + (f ? ' out of' : ' to') + ' your favorites');
+  c.append(main, star); return c;
+}
+function trackRow(id, sid, extra) {
+  const tr = radioTrack(id); if (!tr) return null; const r = el('div', 'stt'), cur = radio && radio.last === id;
+  const m = btn('', 'sttmain', () => { closeBrowser(); playRadioTrack(id, sid); }, 'Play ' + tr.title);
+  const art = el('span', 'sttart'); art.style.background = artCss(sid); art.textContent = artIc(sid);
+  const tx = el('span', 'stttx'); tx.append(el('b', '', (cur ? '▶ ' : '') + tr.title), el('small', '', stationOf(sid).name + (extra ? ' · ' + extra : '') + (vocalOk(id) ? '' : ' · does not fit “' + VOC_NAME[st.vocal] + '”')));
+  m.append(art, tx); const f = isFav('favTr', id), star = btn(f ? '★' : '☆', 'stcfav' + (f ? ' on' : ''), () => { favToggle('favTr', id); stbRender(); moTick(true); }, (f ? 'Take ' : 'Add ') + tr.title + (f ? ' out of' : ' to') + ' your favorites');
+  r.append(m, star); return r;
+}
+const shelf = (title, nodes, ic) => { const s = el('section', 'shelf'), h = el('h3', '', (ic ? ic + ' ' : '') + title), row = el('div', 'shrow'); nodes.filter(Boolean).forEach(n => row.append(n)); s.append(h, row); return s; };
+const hay = id => { const s = STATIONS.find(x => x.id === id), i = STN_INFO[id] || {}; return [s.name, i.genre, i.desc, i.tags, ...COLLECTIONS.filter(c => c.st.includes(id)).map(c => c.name + ' ' + c.tags)].join(' ').toLowerCase(); };
+function stbRender() {
+  if (!stbBody) return; const B = stbBody; B.innerHTML = '';
+  for (const b of stbTabs.children) { const on = !stbQ && b.dataset.k === stbTab; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); }
+  const vb = (st.vocal || 'all') !== 'all';
+  if (vb) { const n = el('p', 'stbnote'); n.textContent = '🗣 ' + VOC_NAME[st.vocal] + ' is on: only songs marked that way play. ' + (STATIONS.some(x => stnVocal(x.id).fit) ? '' : 'No songs are marked yet, so nothing can play until they are. Choose All music to hear everything.'); B.append(n); }
+  if (stbQ) {   // search: stations by name, kind of music, mood, activity or instrument, and songs by title
+    const words = stbQ.split(/\s+/).filter(Boolean), hit = STATIONS.filter(x => words.every(w => hay(x.id).includes(w)));
+    const songs = []; for (const x of STATIONS) for (const t of x.songs) { const tr = radioTrack(t); if (tr && words.every(w => tr.title.toLowerCase().includes(w))) songs.push([t, x.id]); }
+    if (!hit.length && !songs.length) { B.append(el('p', 'stbempty', 'Nothing matches “' + stbQ + '”. Try a kind of music (jazz, rock), a mood (calm, happy) or something you are doing (study, workout).')); return; }
+    if (hit.length) { const g = el('div', 'stgrid'); hit.forEach(x => g.append(card(x.id))); B.append(el('h3', '', 'Stations'), g); }
+    if (songs.length) { B.append(el('h3', '', 'Songs')); songs.slice(0, 30).forEach(([t, s]) => B.append(trackRow(t, s))); }
+    return;
+  }
+  if (stbTab === 'discover') {
+    const cont = st.radioResume && radioTrack(st.radioResume.id) && !radio;
+    if (cont) { const x = st.radioResume, sid = x.all ? stnOfTrack(x.id) : x.station; B.append(el('h3', '', '⏯ Carry on where you stopped')); B.append(trackRow(x.id, sid, 'from ' + mmss2(x.pos))); }
+    const fs = favs('favSt').filter(id => id === 'all' || STATIONS.some(x => x.id === id)); if (fs.length) B.append(shelf('Your favorite stations', fs.map(id => card(id)), '★'));
+    const rs = favs('recentSt').filter(id => STATIONS.some(x => x.id === id)).slice(0, 8); if (rs.length) B.append(shelf('Recently played', rs.map(id => card(id)), '🕘'));
+    { const f = isFav('favSt', 'all'), r = el('div', 'stt'), m = btn('', 'sttmain shufall' + (playingStn() === 'all' ? ' cur' : ''), () => { closeBrowser(); pickStation('all'); }, 'Shuffle every station'); const a = el('span', 'sttart', '🔀'); a.style.background = artCss('all'); const tx = el('span', 'stttx'); tx.append(el('b', '', (playingStn() === 'all' ? '▶ ' : '') + 'Shuffle every station'), el('small', '', STATIONS.flatMap(x => x.songs).length + ' songs, one after another from all ' + STATIONS.length + ' stations')); m.append(a, tx); r.append(m, btn(f ? '★' : '☆', 'stcfav' + (f ? ' on' : ''), () => { favToggle('favSt', 'all'); stbRender(); }, 'Favorite: shuffle every station')); B.append(r); }
+    for (const c of COLLECTIONS) { const ids = c.st.filter(id => STATIONS.some(x => x.id === id)); if (ids.length) B.append(shelf(c.name, ids.map(id => card(id)), c.ic)); }
+    const left = STATIONS.filter(x => !COLLECTIONS.some(c => c.st.includes(x.id))); if (left.length) B.append(shelf('More stations', left.map(x => card(x.id)), '📻'));
+  } else if (stbTab === 'all') {
+    const g = el('div', 'stgrid'); [...STATIONS].sort((a, b) => a.name.localeCompare(b.name)).forEach(x => g.append(card(x.id, true))); B.append(g);
+  } else if (stbTab === 'fav') {
+    const fs = favs('favSt').filter(id => id === 'all' || STATIONS.some(x => x.id === id)), ft = favs('favTr').filter(id => radioTrack(id) && stnOfTrack(id));
+    if (!fs.length && !ft.length) { B.append(el('p', 'stbempty', 'No favorites yet. Tap ☆ on a station or on the song that is playing to keep it here.')); return; }
+    if (fs.length) { const g = el('div', 'stgrid'); fs.forEach(id => g.append(card(id, true))); B.append(el('h3', '', 'Stations'), g); }
+    if (ft.length) { B.append(el('h3', '', 'Songs')); ft.forEach(id => B.append(trackRow(id, stnOfTrack(id)))); }
+  } else {
+    const rs = favs('recentSt').filter(id => STATIONS.some(x => x.id === id)), rt = favs('recentTr').filter(x => radioTrack(x.id));
+    if (!rs.length && !rt.length) { B.append(el('p', 'stbempty', 'Nothing played yet. Stations and songs you play show up here.')); return; }
+    if (rs.length) B.append(shelf('Stations', rs.map(id => card(id)), ''));
+    if (rt.length) { B.append(el('h3', '', 'Songs')); rt.slice(0, 25).forEach(x => B.append(trackRow(x.id, STATIONS.some(y => y.id === x.s) ? x.s : stnOfTrack(x.id), ago(x.at)))); }
+  }
+}
+
+// ---------- Acts: favorite performers and songs, marked and listed first ----------
+function favMarks(menu) {
+  for (const [attr, key] of [['fa', 'favAct'], ['fs', 'favSong']]) {
+    const items = [...menu.querySelectorAll('[data-' + attr + ']')]; if (!items.length) continue; const first = items[0];
+    for (const b of items) { const id = b.dataset[attr], f = isFav(key, id), w = el('div', 'favrow'); b.replaceWith(w);
+      const s = btn(f ? '★' : '☆', 'favstar' + (f ? ' on' : ''), () => { const on = favToggle(key, id); s.textContent = on ? '★' : '☆'; s.classList.toggle('on', on); }, (f ? 'Take out of' : 'Add to') + ' your favorites'); w.append(b, s); w.dataset.id = id; w.dataset.f = f ? 1 : 0; }
+    void first; const rows = [...menu.querySelectorAll('.favrow')].filter(r => items.some(i => i.dataset[attr] === r.dataset.id)); const fav = rows.filter(r => r.dataset.f === '1'); if (!fav.length) continue;
+    const anchor = rows[0]; for (const r of fav) anchor.before(r);
+  }
+}
+
+// ---------- first look: a short introduction to the three experiences ----------
+function showIntro() {
+  if (document.getElementById('intro')) return; const w = el('div'); w.id = 'intro'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Perchy has three experiences');
+  for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) w.addEventListener(ev, e => e.stopPropagation());
+  const box = el('div', 'introbox'); box.append(el('h2', '', 'Three ways to enjoy Perchy'));
+  const done = m => { st.seenModes = 1; save(); w.remove(); if (m && UI) UI.setMode(m); };
+  for (const [m, ic, h, p] of [['bird', '🐦', 'Your feathered companion', 'An interactive bird that chirps, talks, plays and responds to its surroundings.'], ['radio', '📻', 'Find your soundtrack', 'Music stations for focus, relaxing, exercise and everyday listening. Radio plays alongside your bird; tap Bird off to listen without it and save battery.'], ['acts', '🎤', 'Bird bands on stage', 'Watch bird artists and bands perform their songs.']]) {
+    const b = btn('', 'introcard', () => done(m)); b.innerHTML = '<span class="ic">' + ic + '</span><span><b>' + h + '</b><small>' + p + '</small></span>'; box.append(b); }
+  box.append(btn('Got it', 'introok', () => done(''))); w.append(box); host(w);
+}
+
+// ---------- kept in step every half second (called by the full screen controls) ----------
+let lastSave = 0, fabB = 0;
+function uiTick() {
+  if (!MODES_READY) return;
+  const m = st.fsMode || 'bird'; document.body.classList.toggle('immersive', !!st.immersive && document.body.classList.contains('solo')); showUi.hidden = !document.body.classList.contains('immersive');
+  if (!showUi.hidden) { const e = curMedia(), t = radio && radio.last ? radioTrack(radio.last).title : song ? song.title : ''; showUi.textContent = '👁 Show' + (t && m !== 'bird' ? ' · ' + (e && !e.paused ? '♪ ' : '') + t : ''); }
+  if (pbSeg) { pbSeg.hidden = true; for (const b of pbSeg.children) { const on = (b.dataset.v === '1') === !!st.musicOnly; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); } }
+  if (UI) UI.radioRow.hidden = m !== 'radio'; if (modeVoc) modeVoc.hidden = m !== 'radio';
+  if (radio && radio.last && Date.now() - lastSave > 5000 && !radio.el.paused) { lastSave = Date.now(); radioRemember(radio); }   // the place in the song, for next time
+  sleepCheck(); if (SLEEP.end) sleepUi(); mediaPos(false);
+  { const fb = UI && (UI.radioRow.hidden ? UI.radioRow.previousElementSibling : UI.radioRow); if (fb && document.body.classList.contains('solo')) { const b = Math.round(fb.getBoundingClientRect().bottom); if (b > 0 && b !== fabB) { fabB = b; document.body.style.setProperty('--fabB', b + 'px'); } } }   // the caption and side buttons sit just under the top controls
+  if (!st.seenModes && document.body.classList.contains('solo') && !document.getElementById('intro')) showIntro();
+  if (seekFav) { const id = radio && radio.last; seekFav.hidden = !id; if (id) { const f = isFav('favTr', id); seekFav.textContent = f ? '★' : '☆'; seekFav.classList.toggle('on', f); } }
+  moTick(false);
+}
+function modeChanged(was, m) { SIDE_SHOW.forEach(f => f()); applyLife(); musicMic(); moTick(true); if (m !== 'radio') closeBrowser(); }
+
+// a ☆ beside the song name on the bar along the bottom, for the radio song that is playing
+let seekFav = null;
+{ const sk = $('#songSeek'); if (sk) { seekFav = btn('☆', 'seekfav', () => { if (radio && radio.last) { const on = favToggle('favTr', radio.last); toast(on ? '★ Song added to your favorites' : 'Song taken out of your favorites'); uiTick(); } }, 'Favorite this song'); seekFav.hidden = true; const nw = sk.querySelector('.now'); if (nw) nw.before(seekFav); else sk.prepend(seekFav); } }
+
+// ---------- start ----------
+buildStb(); buildMo(); if (UI) buildRadioRow();
+MODES_READY = true;
+if (st.fsMode === 'radio' && st.musicOnly) moStatus('Tap ▶ to play ' + (st.radioAll ? 'every station' : stationOf(st.station).name));   // Music Only comes back as it was, but never starts the music by itself
+applyLife(); setInterval(applyLife, 1000); if (UI) UI.fsBtns(); moTick(true);
+Object.assign(window.__perchy, {xpTap, xpOn, moOn, applyLife, lifeDraw: () => lifeDraw, openBrowser, closeBrowser, setMusicOnly, setVocal, sleepSet, SLEEP, VOCAL, VOCAL_ST, energyOf, pickStation, playRadioTrack, favToggle, setImmersive, UI: () => UI, showIntro});
