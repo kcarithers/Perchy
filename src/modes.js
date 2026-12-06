@@ -255,7 +255,12 @@ let moMsg = '';
 function moStatus(m) { moMsg = m || ''; if (moEl.msg) moEl.msg.textContent = moMsg; }
 let moLastKey = '';
 function moTick(force) {
-  if (!MODES_READY) return; const on = moOn(); if (mo.hidden === on) { if (on) host(mo); mo.hidden = !on; } if (!on || document.hidden) return;
+  if (!MODES_READY) return; const on = moOn(), solo = document.body.classList.contains('solo'), big = on && !solo;
+  if (mo.hidden === big) { if (big) host(mo); mo.hidden = !big; }
+  // in full screen, Music Only keeps every full screen control where it is (Kyle): only the bird and scene give way to a still card
+  if (moCard.hidden === (on && solo)) moCard.hidden = !(on && solo);
+  if (on && solo && !document.hidden) moCardTick(force);
+  if (!big || document.hidden) return;
   const id = radio && radio.last, sid = id ? stationFor(id).id : st.radioAll ? 'all' : st.station, tr = id && radioTrack(id), key = id + '|' + sid + '|' + st.radioAll;
   if (force || key !== moLastKey) { moLastKey = key;
     moEl.art.style.background = artCss(sid); moEl.artI.textContent = artIc(sid);
@@ -269,6 +274,23 @@ function moTick(force) {
   const e = radio && radio.el, playing = !!e && !e.paused; moEl.play.textContent = playing ? '⏸' : '▶'; moEl.play.classList.toggle('on', playing);
   if (e && isFinite(e.duration) && !moEl.drag()) { moEl.rg.value = Math.round(e.currentTime / e.duration * 1000); moEl.t0.textContent = mmss2(e.currentTime); moEl.t1.textContent = mmss2(e.duration); }
   else if (!e) { moEl.rg.value = 0; moEl.t0.textContent = '0:00'; moEl.t1.textContent = '0:00'; }
+}
+// the still card in the middle of the full screen view while the bird is off
+const moCard = el('div'); moCard.id = 'moCard'; moCard.hidden = true; for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) moCard.addEventListener(ev, e => e.stopPropagation());
+const mcArt = el('div', 'mcart'), mcIc = el('span', 'ic'), mcStn = btn('', 'mcstn', () => openBrowser(), 'Choose a station'), mcTl = el('div', 'mctl'), mcTitle = el('span', 'mctitle'), mcSub = el('div', 'mcsub');
+const mcFav = btn('☆', 'mcfav', () => { if (radio && radio.last) { const on = favToggle('favTr', radio.last); toast(on ? '★ Song added to your favorites' : 'Song taken out of your favorites'); moTick(true); } }, 'Favorite this song');
+const mcPlay = btn('▶ Play', 'mcplay', () => { if (!radio) playRadio(); else { radio.userPaused = false; radio.el.play().catch(() => {}); } setTimeout(() => moTick(true), 80); });
+mcArt.append(mcIc); mcTl.append(mcTitle, mcFav);
+moCard.append(mcArt, mcStn, mcTl, mcSub, mcPlay, btn('🐦 Turn the bird back on', 'mcback', () => setMusicOnly(false)), el('div', 'mcnote', 'Bird is off: no bird or scene is drawn, to save battery. The music keeps playing with the screen off.'));
+$('.stage').append(moCard);
+let mcKey = '';
+function moCardTick(force) {
+  const id = radio && radio.last, sid = id ? stationFor(id).id : st.radioAll ? 'all' : st.station, tr = id && radioTrack(id), k = id + '|' + sid + '|' + st.radioAll + '|' + (id && isFav('favTr', id));
+  if (force || k !== mcKey) { mcKey = k; mcArt.style.background = artCss(sid); mcIc.textContent = artIc(sid); mcStn.textContent = (st.radioAll ? '🔀 Every station' : stationOf(st.station).name) + ' ▾';
+    mcTitle.textContent = tr ? tr.title : 'Not playing'; mcSub.textContent = tr ? (st.radioAll ? stationOf(sid).name + ' · ' : '') + ((STN_INFO[sid] || {}).genre || '') + ' · ' + VOC_SHORT[vocalOf(id)] : moMsg || (STN_INFO[st.station] || {}).desc || '';
+    const f = id && isFav('favTr', id); mcFav.textContent = f ? '★' : '☆'; mcFav.classList.toggle('on', !!f); mcFav.hidden = !id;
+    document.querySelector('.stage').style.setProperty('--moBg', artCss(sid)); }
+  mcPlay.hidden = !!radio && !radio.el.paused;
 }
 function goMode(m) { if (UI) UI.setMode(m); else { st.fsMode = m; save(); } applyLife(); moTick(true); }
 
