@@ -195,14 +195,27 @@ function setVocal(v) {
 }
 function vocUi() { for (const b of document.querySelectorAll('.vocbtn')) { const v = st.vocal || 'all'; b.textContent = '🗣 ' + VOC_NAME[v] + ' ▾'; b.classList.toggle('on', v !== 'all'); b.setAttribute('aria-label', 'Lyrics: ' + VOC_NAME[v]); } }
 
-// ---------- the radio row in full screen: Bird + Music or Music Only, the sleep timer, lyrics ----------
+// ---------- Bird and Radio are switches (Kyle, 2026-12-06) ----------
+// Bird alone: the companion. Tap Radio: music starts and the bird stays. Tap Bird then: the bird and scene switch off (Music Only).
+// Tap Bird again: the bird comes back. Tap Radio off: back to the bird alone. One of the two is always on, so turning both off is not possible:
+// Bird cannot be switched off without the radio. Acts is a show of its own: it turns both off, and Bird or Radio leaves it.
+function xpOn(k) { const m = st.fsMode || 'bird'; return k === 'bird' ? m === 'bird' || (m === 'radio' && !st.musicOnly) : k === 'radio' ? m === 'radio' : m === 'acts'; }
+function xpTap(k) {
+  const m = st.fsMode || 'bird';
+  if (k === 'acts') { if (m !== 'acts') goMode('acts'); return; }
+  if (m === 'acts') { if (k === 'radio') st.musicOnly = false; goMode(k); return; }
+  if (k === 'radio') { if (m === 'radio') { st.musicOnly = false; save(); goMode('bird'); } else { st.musicOnly = false; save(); goMode('radio'); } return; }
+  if (m === 'bird') { toast('The bird stays on unless the radio is playing. Tap Radio, then Bird, for music without the bird'); return; }
+  setMusicOnly(!st.musicOnly);
+}
+// ---------- the radio row in full screen: the sleep timer (and the lyrics choice beside the station) ----------
 let pbSeg = null, modeVoc = null;
 function buildRadioRow() {
   const row = UI.radioRow; row.innerHTML = '';
   pbSeg = el('div', 'pbseg'); pbSeg.setAttribute('role', 'radiogroup'); pbSeg.setAttribute('aria-label', 'How to play the radio');
   const a = btn('🐦 Bird + Music', '', () => setMusicOnly(false)), b = btn('🎧 Music Only', '', () => setMusicOnly(true)); a.dataset.v = '0'; b.dataset.v = '1';
   for (const x of [a, b]) x.setAttribute('role', 'radio');
-  pbSeg.append(a, b); row.append(pbSeg, sleepBtn()); modeVoc = vocalBtn(); row.previousElementSibling.append(modeVoc); vocUi(); sleepUi();
+  pbSeg.append(a, b); pbSeg.hidden = true; row.append(sleepBtn()); modeVoc = vocalBtn(); row.previousElementSibling.append(modeVoc); vocUi(); sleepUi();
 }
 function setMusicOnly(on) {
   st.musicOnly = !!on; save(); applyLife(); musicMic(); uiTick(); moTick(true);
@@ -216,7 +229,7 @@ for (const ev of ['pointerdown', 'touchstart', 'mousedown']) mo.addEventListener
 let moEl = {};
 function buildMo() {
   const top = el('div', 'motop'), xs = el('div', 'xpsel mini'); xs.setAttribute('role', 'tablist'); xs.setAttribute('aria-label', 'What Perchy is doing');
-  for (const [m, ic, lab] of [['bird', '🐦', 'Bird'], ['radio', '📻', 'Radio'], ['acts', '🎤', 'Acts']]) { const t = btn('', 'xp', () => { if (m === 'radio') return; goMode(m); }); t.dataset.m = m; t.setAttribute('role', 'tab'); t.innerHTML = '<span class="ic">' + ic + '</span><span class="tx"><b>' + lab + '</b></span>'; xs.append(t); }
+  for (const [m, ic, lab] of [['bird', '🐦', 'Bird'], ['radio', '📻', 'Radio'], ['acts', '🎤', 'Acts']]) { const t = btn('', 'xp', () => xpTap(m)); t.dataset.m = m; t.setAttribute('aria-pressed', 'false'); t.innerHTML = '<span class="ic">' + ic + '</span><span class="tx"><b>' + lab + '</b></span>'; xs.append(t); }
   top.append(xs);
   const art = el('div', 'moart'), artI = el('span', 'ic'); art.append(artI);
   const stn = btn('', 'mostn', () => openBrowser(), 'Choose a station'), title = el('div', 'motitle'), sub = el('div', 'mosub');
@@ -232,8 +245,8 @@ function buildMo() {
   const vol = el('div', 'movol'), vl = el('span', '', '🎵'), vr = el('input'); vr.type = 'range'; vr.min = 0; vr.max = 150; vr.step = 5; vr.setAttribute('aria-label', 'Music volume');
   vr.oninput = () => { (st.mix || (st.mix = {})).radio = +vr.value; st.mix.radioMute = false; save(); applyMix(); }; vol.append(vl, vr, vocalBtn('wide'));
   const msg = el('div', 'mostat'); msg.setAttribute('role', 'status');
-  const back = btn('🐦 Back to Bird + Music', 'moback', () => setMusicOnly(false));
-  const note = el('div', 'monote', 'The bird and scene are switched off to save battery. The screen may turn off; the music keeps playing.');
+  const back = btn('🐦 Turn the bird back on', 'moback', () => setMusicOnly(false));
+  const note = el('div', 'monote', 'Bird is off, so the bird and scene are switched off to save battery. The screen may turn off; the music keeps playing.');
   mo.append(top, art, stn, tl, sub, bar, ctl, row, vol, msg, back, note); document.body.append(mo);
   moEl = {art, artI, stn, title, sub, favT, rg, t0, t1, play, favS, vr, msg, xs, drag: () => drag};
 }
@@ -251,7 +264,7 @@ function moTick(force) {
     const ft = id && isFav('favTr', id); moEl.favT.textContent = ft ? '★' : '☆'; moEl.favT.classList.toggle('on', !!ft); moEl.favT.hidden = !id;
     const fs = isFav('favSt', st.radioAll ? 'all' : st.station); moEl.favS.textContent = (fs ? '★' : '☆') + ' Station'; moEl.favS.classList.toggle('on', fs);
     moEl.vr.value = (st.mix || {}).radio == null ? 100 : st.mix.radio;
-    for (const t of moEl.xs.children) { const s = t.dataset.m === 'radio'; t.classList.toggle('on', s); t.setAttribute('aria-selected', String(s)); }
+    for (const t of moEl.xs.children) { const s = xpOn(t.dataset.m); t.classList.toggle('on', s); t.setAttribute('aria-pressed', String(s)); }
     vocUi(); sleepUi(); }
   const e = radio && radio.el, playing = !!e && !e.paused; moEl.play.textContent = playing ? '⏸' : '▶'; moEl.play.classList.toggle('on', playing);
   if (e && isFinite(e.duration) && !moEl.drag()) { moEl.rg.value = Math.round(e.currentTime / e.duration * 1000); moEl.t0.textContent = mmss2(e.currentTime); moEl.t1.textContent = mmss2(e.duration); }
@@ -357,7 +370,7 @@ function showIntro() {
   for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) w.addEventListener(ev, e => e.stopPropagation());
   const box = el('div', 'introbox'); box.append(el('h2', '', 'Three ways to enjoy Perchy'));
   const done = m => { st.seenModes = 1; save(); w.remove(); if (m && UI) UI.setMode(m); };
-  for (const [m, ic, h, p] of [['bird', '🐦', 'Your feathered companion', 'An interactive bird that chirps, talks, plays and responds to its surroundings.'], ['radio', '📻', 'Find your soundtrack', 'Music stations for focus, relaxing, exercise and everyday listening. Listen with your bird, or switch to Music Only to save battery.'], ['acts', '🎤', 'Bird bands on stage', 'Watch bird artists and bands perform their songs.']]) {
+  for (const [m, ic, h, p] of [['bird', '🐦', 'Your feathered companion', 'An interactive bird that chirps, talks, plays and responds to its surroundings.'], ['radio', '📻', 'Find your soundtrack', 'Music stations for focus, relaxing, exercise and everyday listening. Radio plays alongside your bird; tap Bird off to listen without it and save battery.'], ['acts', '🎤', 'Bird bands on stage', 'Watch bird artists and bands perform their songs.']]) {
     const b = btn('', 'introcard', () => done(m)); b.innerHTML = '<span class="ic">' + ic + '</span><span><b>' + h + '</b><small>' + p + '</small></span>'; box.append(b); }
   box.append(btn('Got it', 'introok', () => done(''))); w.append(box); host(w);
 }
@@ -368,7 +381,7 @@ function uiTick() {
   if (!MODES_READY) return;
   const m = st.fsMode || 'bird'; document.body.classList.toggle('immersive', !!st.immersive && document.body.classList.contains('solo')); showUi.hidden = !document.body.classList.contains('immersive');
   if (!showUi.hidden) { const e = curMedia(), t = radio && radio.last ? radioTrack(radio.last).title : song ? song.title : ''; showUi.textContent = '👁 Show' + (t && m !== 'bird' ? ' · ' + (e && !e.paused ? '♪ ' : '') + t : ''); }
-  if (pbSeg) { pbSeg.hidden = m !== 'radio'; for (const b of pbSeg.children) { const on = (b.dataset.v === '1') === !!st.musicOnly; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); } }
+  if (pbSeg) { pbSeg.hidden = true; for (const b of pbSeg.children) { const on = (b.dataset.v === '1') === !!st.musicOnly; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); } }
   if (UI) UI.radioRow.hidden = m !== 'radio'; if (modeVoc) modeVoc.hidden = m !== 'radio';
   if (radio && radio.last && Date.now() - lastSave > 5000 && !radio.el.paused) { lastSave = Date.now(); radioRemember(radio); }   // the place in the song, for next time
   sleepCheck(); if (SLEEP.end) sleepUi(); mediaPos(false);
@@ -388,4 +401,4 @@ buildStb(); buildMo(); if (UI) buildRadioRow();
 MODES_READY = true;
 if (st.fsMode === 'radio' && st.musicOnly) moStatus('Tap ▶ to play ' + (st.radioAll ? 'every station' : stationOf(st.station).name));   // Music Only comes back as it was, but never starts the music by itself
 applyLife(); setInterval(applyLife, 1000); if (UI) UI.fsBtns(); moTick(true);
-Object.assign(window.__perchy, {moOn, applyLife, lifeDraw: () => lifeDraw, openBrowser, closeBrowser, setMusicOnly, setVocal, sleepSet, SLEEP, VOCAL, VOCAL_ST, energyOf, pickStation, playRadioTrack, favToggle, setImmersive, UI: () => UI, showIntro});
+Object.assign(window.__perchy, {xpTap, xpOn, moOn, applyLife, lifeDraw: () => lifeDraw, openBrowser, closeBrowser, setMusicOnly, setVocal, sleepSet, SLEEP, VOCAL, VOCAL_ST, energyOf, pickStation, playRadioTrack, favToggle, setImmersive, UI: () => UI, showIntro});

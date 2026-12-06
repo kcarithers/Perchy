@@ -1778,8 +1778,8 @@ $('#songBtn').onclick = playSong;
   const closeAll = () => { for (const x of panels) x.hidden = true; menu.hidden = true; actMenu.hidden = true; radioMenu.hidden = true; };
   const tabs = document.createElement('div'); tabs.className = 'row fstabs';
   // the three experiences are one control of their own above the tools (Kyle's spec, 2026-12-06): Bird, Radio, Acts
-  const xp = document.createElement('div'); xp.className = 'xpsel'; xp.setAttribute('role', 'tablist'); xp.setAttribute('aria-label', 'What Perchy is doing');
-  const seg = (ic, lab, sub, m) => { const t = mk('', 'xp', () => setMode(m)); t.setAttribute('role', 'tab'); t.dataset.m = m; t.innerHTML = '<span class="ic">' + ic + '</span><span class="tx"><b>' + lab + '</b><small>' + sub + '</small></span>'; xp.append(t); return t; };
+  const xp = document.createElement('div'); xp.className = 'xpsel'; xp.setAttribute('role', 'group'); xp.setAttribute('aria-label', 'What Perchy is doing');
+  const seg = (ic, lab, sub, m) => { const t = mk('', 'xp', () => xpTap(m)); t.setAttribute('aria-pressed', 'false'); t.dataset.m = m; t.innerHTML = '<span class="ic">' + ic + '</span><span class="tx"><b>' + lab + '</b><small>' + sub + '</small></span>'; xp.append(t); return t; };
   const tBird = seg('🐦', 'Bird', 'Companion', 'bird'), tRadio = seg('📻', 'Radio', 'Music', 'radio'), tActs = seg('🎤', 'Acts', 'Shows', 'acts');
   const tScene = tab('🏞', 'Scene', () => openP(rainP)), tHide = tab('🙈', 'Hide', () => setImmersive(true));
   const tMute = tab('🔊', 'Mute', () => { st.muteAll = !st.muteAll; save(); applyMix(); fsBtns(); toast(st.muteAll ? 'Everything is muted' : 'Sound is back on'); }), tVol = mk('▾', 'tab mini', () => openP(mixP));
@@ -1834,7 +1834,7 @@ $('#songBtn').onclick = playSong;
     tMic.querySelector('.lb').textContent = st.micOff ? 'Mic off' : 'Mic'; tMic.classList.toggle('red', !!st.micOff);
     modeBtn.textContent = m === 'bird' ? '🎲 Random bird ▾' : m === 'radio' ? (st.radioAll ? '🔀 All genres' : stationOf(st.station).name) + ' ▾' : ((allActs().find(x => x.act_id === st.act) || {}).display_name || 'All performers') + ' ▾';
     document.body.classList.toggle('fs-music', m !== 'bird'); for (const k of ['bird', 'radio', 'acts']) document.body.classList.toggle('mode-' + k, m === k);
-    for (const t of [tBird, tRadio, tActs]) { const on = t.dataset.m === m; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; }
+    for (const t of [tBird, tRadio, tActs]) { const on = xpOn(t.dataset.m); t.classList.toggle('on', on); t.setAttribute('aria-pressed', String(on)); }   // Bird and Radio are switches: both on is the bird with music, Radio alone is Music Only
     modeBtn.setAttribute('aria-label', m === 'bird' ? 'Random bird and wearables' : m === 'radio' ? 'Radio stations: ' + modeBtn.textContent : 'Performers and songs'); if (m === 'radio') modeBtn.textContent = '📻 ' + modeBtn.textContent;
     uiTick();
     const el = m === 'radio' ? radio && radio.el : song && song.el, playing = m === 'radio' ? !!radio && !radio.el.paused : !!song && !!song.el && !song.el.paused;
