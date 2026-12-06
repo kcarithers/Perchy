@@ -228,8 +228,8 @@ const mo = el('div'); mo.id = 'mo'; mo.hidden = true; mo.setAttribute('role', 'r
 for (const ev of ['pointerdown', 'touchstart', 'mousedown']) mo.addEventListener(ev, e => e.stopPropagation());
 let moEl = {};
 function buildMo() {
-  const top = el('div', 'motop'), xs = el('div', 'xpsel mini'); xs.setAttribute('role', 'tablist'); xs.setAttribute('aria-label', 'What Perchy is doing');
-  for (const [m, ic, lab] of [['bird', '🐦', 'Bird'], ['radio', '📻', 'Radio'], ['acts', '🎤', 'Acts']]) { const t = btn('', 'xp', () => xpTap(m)); t.dataset.m = m; t.setAttribute('aria-pressed', 'false'); t.innerHTML = '<span class="ic">' + ic + '</span><span class="tx"><b>' + lab + '</b></span>'; xs.append(t); }
+  const top = el('div', 'motop'), xs = el('div', 'xpsel'); xs.setAttribute('role', 'tablist'); xs.setAttribute('aria-label', 'What Perchy is doing');
+  for (const [m, ic, lab, sub] of [['bird', '🐦', 'Bird', 'Companion'], ['radio', '📻', 'Radio', 'Music'], ['acts', '🎤', 'Acts', 'Shows']]) { const t = btn('', 'xp', () => xpTap(m)); t.dataset.m = m; t.setAttribute('aria-pressed', 'false'); t.innerHTML = '<span class="ic">' + ic + '</span><span class="tx"><b>' + lab + '</b><small>' + sub + '</small></span>'; xs.append(t); }
   top.append(xs);
   const art = el('div', 'moart'), artI = el('span', 'ic'); art.append(artI);
   const stn = btn('', 'mostn', () => openBrowser(), 'Choose a station'), title = el('div', 'motitle'), sub = el('div', 'mosub');
