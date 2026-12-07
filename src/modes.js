@@ -20,15 +20,16 @@ const STN_INFO = {
   tropic: {ic: '🏝️', c: ['#0b5f73', '#ffb26b'], genre: 'Tropical', desc: 'Island grooves, trade winds and warm seas.', tags: 'tropical island beach sea summer sunny world relax caribbean'},
   edm: {ic: '🎛️', c: ['#2b0f4d', '#e04fd0'], genre: 'Electronic dance', desc: 'Big builds, bright synths and dance floor energy.', tags: 'edm electronic dance club synth energy workout exercise party'},
   focus: {ic: '🎯', c: ['#1d3b34', '#7fb59a'], genre: 'Deep focus', desc: 'Calm, steady music to help you concentrate.', tags: 'focus concentration study work deep calm steady ambient piano reading'},
-  bolly: {ic: '🪷', c: ['#5a1240', '#f0a531'], genre: 'Bollywood', desc: 'Film-style songs in the spirit of Bollywood, from dance floor to monsoon.', tags: 'bollywood india indian hindi punjabi bhangra film filmi desi world dance party romance monsoon shehnai'}
+  bolly: {ic: '🪷', c: ['#5a1240', '#f0a531'], genre: 'Bollywood', desc: 'Film-style songs in the spirit of Bollywood, from dance floor to monsoon.', tags: 'bollywood india indian hindi punjabi bhangra film filmi desi world dance party romance monsoon shehnai'},
+  paris: {ic: '🥐', c: ['#24304f', '#d98a8f'], genre: 'French café and chanson', desc: 'Parisian streets, rooftops and café tables, morning to moonlight.', tags: 'paris parisian france french chanson cafe café accordion waltz romance romantic evening night relax lounge coffee world'}
 };
 // collections only point at stations; a station can be in several. Kyle's spec named more stations than exist yet (Tokyo Treetops,
-// Parisian Perch, Power Flight, Flockadelic, Flamenco Sol, Celtic Wings): add their ids here when their songs arrive
+// Power Flight, Flockadelic, Flamenco Sol, Celtic Wings): add their ids here when their songs arrive
 const COLLECTIONS = [
   {id: 'focus', name: 'Focus & Productivity', ic: '💡', tags: 'work study programming reading concentration', st: ['focus', 'neural', 'lowfly', 'clear', 'cloud', 'spirit', 'jazz']},
-  {id: 'relax', name: 'Relax & Unwind', ic: '🛋️', tags: 'relax calm peaceful', st: ['easy', 'cloud', 'spirit', 'focus', 'jazz', 'tropic']},
-  {id: 'cafe', name: 'Café & Lounge', ic: '☕', tags: 'cafe coffee lounge', st: ['jazz', 'easy', 'samba', 'lowfly', 'folk']},
-  {id: 'world', name: 'Around the World', ic: '🌍', tags: 'world travel culture', st: ['samba', 'tropic', 'spirit', 'bolly']},
+  {id: 'relax', name: 'Relax & Unwind', ic: '🛋️', tags: 'relax calm peaceful', st: ['easy', 'cloud', 'spirit', 'focus', 'jazz', 'tropic', 'paris']},
+  {id: 'cafe', name: 'Café & Lounge', ic: '☕', tags: 'cafe coffee lounge', st: ['jazz', 'easy', 'paris', 'samba', 'lowfly', 'folk']},
+  {id: 'world', name: 'Around the World', ic: '🌍', tags: 'world travel culture', st: ['samba', 'tropic', 'spirit', 'bolly', 'paris']},
   {id: 'popular', name: 'Popular & Contemporary', ic: '🎶', tags: 'popular pop contemporary', st: ['folk', 'rock', 'edm', 'clear', 'bolly']},
   {id: 'energy', name: 'Energy & Motivation', ic: '⚡', tags: 'energy exercise workout motivation', st: ['rock', 'edm', 'clear', 'samba']}
 ];

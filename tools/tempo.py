@@ -10,7 +10,7 @@ root = pathlib.Path(__file__).resolve().parent.parent
 SR, HOP, N = 22050, 220.5, 1024           # 100 frames a second
 def radio_srcs():
     app = (root / 'src/app.js').read_text()
-    return sorted(set(re.findall(r"songs/(?:easy|lowfly|jazz|samba|folk|neural|clear|cloud|spirit|rock|tropic|edm|focus|bolly)-[\w.-]+\.mp3", app)))
+    return sorted(set(re.findall(r"songs/(?:easy|lowfly|jazz|samba|folk|neural|clear|cloud|spirit|rock|tropic|edm|focus|bolly|paris)-[\w.-]+\.mp3", app)))
 def onset(path):
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(root / path), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
     x = np.frombuffer(raw, np.float32); n = int((len(x) - N) / HOP); w = np.hanning(N)

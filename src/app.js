@@ -1502,7 +1502,19 @@ const RADIO_TRACKS = {
   bolly_snowmelt_at_dawn: {title: 'Snowmelt at Dawn', src: 'songs/bolly-snowmelt-at-dawn.mp3'},
   bolly_under_the_monsoon_bough: {title: 'Under the Monsoon Bough', src: 'songs/bolly-under-the-monsoon-bough.mp3'},
   bolly_where_rhododendrons_bloom: {title: 'Where Rhododendrons Bloom', src: 'songs/bolly-where-rhododendrons-bloom.mp3'},
-  bolly_wings_above_the_concrete: {title: 'Wings Above the Concrete', src: 'songs/bolly-wings-above-the-concrete.mp3'}
+  bolly_wings_above_the_concrete: {title: 'Wings Above the Concrete', src: 'songs/bolly-wings-above-the-concrete.mp3'},
+  paris_a_la_table_deux: {title: "À la table deux", src: 'songs/paris-a-la-table-deux.mp3'},
+  paris_le_reveil_des_paves: {title: "Le réveil des pavés", src: 'songs/paris-le-reveil-des-paves.mp3'},
+  paris_loin_du_tumulte: {title: "Loin du tumulte", src: 'songs/paris-loin-du-tumulte.mp3'},
+  paris_mon_bel_ami_a_plumes_noires: {title: "Mon bel ami à plumes noires", src: 'songs/paris-mon-bel-ami-a-plumes-noires.mp3'},
+  paris_monsieur_le_pigeon: {title: "Monsieur le Pigeon", src: 'songs/paris-monsieur-le-pigeon.mp3'},
+  paris_oiseau_de_paris: {title: "Oiseau de Paris", src: 'songs/paris-oiseau-de-paris.mp3'},
+  paris_sous_le_bleu_de_l_aquarelle: {title: "Sous le bleu de l'aquarelle", src: 'songs/paris-sous-le-bleu-de-l-aquarelle.mp3'},
+  paris_sous_une_lune_souveraine: {title: "Sous une lune souveraine", src: 'songs/paris-sous-une-lune-souveraine.mp3'},
+  paris_sundown_on_rue_lepic: {title: "Sundown on Rue Lepic", src: 'songs/paris-sundown-on-rue-lepic.mp3'},
+  paris_valse_des_toits: {title: "Valse des toits", src: 'songs/paris-valse-des-toits.mp3'},
+  paris_velours_de_nuit: {title: "Velours de nuit", src: 'songs/paris-velours-de-nuit.mp3'},
+  paris_wrought_iron_morning: {title: "Wrought Iron Morning", src: 'songs/paris-wrought-iron-morning.mp3'}
 };
 const radioTrack = id => RADIO_TRACKS[id] || TRACKS[id];
 const STATIONS = [
@@ -1519,7 +1531,8 @@ const STATIONS = [
   {id: 'tropic', name: 'Tropical Rhythms', songs: ['tropic_canopy_call', 'tropic_flock_of_only_two', 'tropic_harmony_by_the_sea', 'tropic_heart_on_the_trade_wind', 'tropic_home_beyond_the_silver_sea', 'tropic_palms_against_the_sky', 'tropic_quiet_wing', 'tropic_sea_of_indigo', 'tropic_trade_wind_soliloquy', 'tropic_underneath_the_vine']},
   {id: 'edm', name: 'Electronic Dance Migration', songs: ['edm_above_the_obsidian_ridge', 'edm_ascent_to_the_divine', 'edm_crossing_the_silver_mirror', 'edm_currents_of_the_open_air', 'edm_midnight_migration', 'edm_pure_kinetic_grace', 'edm_riding_the_light', 'edm_sliver_of_gold', 'edm_thermal_rise', 'edm_where_we_rise']},
   {id: 'focus', name: 'Deep Focus', songs: ['focus_above_the_cloud_bank', 'focus_above_the_cloud_line', 'focus_clear_air_ascent', 'focus_effortless_ascent', 'focus_glass_and_oak', 'focus_high_branch_view', 'focus_north_of_the_morning', 'focus_the_weightless_horizon', 'focus_the_weightless_hour', 'focus_thermal_currents']},
-  {id: 'bolly', name: 'Birds of Bollywood', songs: ['bolly_above_the_minarets', 'bolly_bandits_of_the_green_wings', 'bolly_beyond_the_lantern_glow', 'bolly_chand_ke_neeche', 'bolly_chatton_pe_mulaqat', 'bolly_dil_ka_ameer', 'bolly_dil_ki_udaan', 'bolly_dil_mein_baji_re_shehnai', 'bolly_indigo_wings', 'bolly_jheel_ki_pukaar', 'bolly_mor_da_natch', 'bolly_nachle_dil_khul_ke', 'bolly_pankh_khule', 'bolly_pankhon_mein_aasmaan', 'bolly_petrichor_on_my_wings', 'bolly_samundar_ke_paar', 'bolly_snowmelt_at_dawn', 'bolly_under_the_monsoon_bough', 'bolly_where_rhododendrons_bloom', 'bolly_wings_above_the_concrete']}
+  {id: 'bolly', name: 'Birds of Bollywood', songs: ['bolly_above_the_minarets', 'bolly_bandits_of_the_green_wings', 'bolly_beyond_the_lantern_glow', 'bolly_chand_ke_neeche', 'bolly_chatton_pe_mulaqat', 'bolly_dil_ka_ameer', 'bolly_dil_ki_udaan', 'bolly_dil_mein_baji_re_shehnai', 'bolly_indigo_wings', 'bolly_jheel_ki_pukaar', 'bolly_mor_da_natch', 'bolly_nachle_dil_khul_ke', 'bolly_pankh_khule', 'bolly_pankhon_mein_aasmaan', 'bolly_petrichor_on_my_wings', 'bolly_samundar_ke_paar', 'bolly_snowmelt_at_dawn', 'bolly_under_the_monsoon_bough', 'bolly_where_rhododendrons_bloom', 'bolly_wings_above_the_concrete']},
+  {id: 'paris', name: 'Parisian Perch', songs: ['paris_a_la_table_deux', 'paris_le_reveil_des_paves', 'paris_loin_du_tumulte', 'paris_mon_bel_ami_a_plumes_noires', 'paris_monsieur_le_pigeon', 'paris_oiseau_de_paris', 'paris_sous_le_bleu_de_l_aquarelle', 'paris_sous_une_lune_souveraine', 'paris_sundown_on_rue_lepic', 'paris_valse_des_toits', 'paris_velours_de_nuit', 'paris_wrought_iron_morning']}
 ];
 let radio = null;
 const stationOf = id => STATIONS.find(x => x.id === id) || STATIONS[0];
