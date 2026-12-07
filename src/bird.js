@@ -764,7 +764,7 @@ const makeBird = () => {
     const MD = MOODS[mood], idle = !asleep && !held && T > stillUntil;
     // now and then the bird comes up close to the camera for a look, stays a while, and backs away again, as one does in a real video
     if (!drift || asleep) zoomT = near;
-    if (quick && !asleep && !overlay && slotN <= 1 && zoomT < 0.42) zoomT = Math.max(near, 0.42);   // close up, like the phone video
+    if (quick && !asleep && !overlay && slotN <= 1 && zoomT < 0.3) zoomT = Math.max(near, 0.3);   // close up, like the phone video
     else if (T > nextDrift && !act) { const r0 = rnd(); zoomT = r0 < 0.4 ? near : r0 < 0.75 ? rr(0.25, 0.6) : rr(0.7, 1); nextDrift = T + (zoomT > 0.65 ? rr(7, 16) : rr(14, 38)) / Math.sqrt(lively);
       if (zoomT > c.zoom.x + 0.15) { gq.length = 0; gaze.yaw = rr(-14, 14); gaze.pitch = rr(-4, 6); gaze.roll = rr(-14, 14); gaze.ext = 2; nextLook = T + rr(1.2, 2.4); } }
     while (gq.length && T >= gq[0].t) { const q = gq.shift(); if (!idle && !q.force) continue; if (q.set) { gaze.yaw = q.set.yaw; gaze.pitch = q.set.pitch; gaze.roll = q.set.roll; } else { gaze.yaw = clamp(gaze.yaw + q.d[0], -88, 88); gaze.pitch += q.d[1]; gaze.roll += q.d[2]; } }
@@ -901,16 +901,17 @@ const makeBird = () => {
       if (f.seg) { const L = f.sgl * HS, cu = f.curl * (TOO ? 0.25 + 0.75 * clamp(crest, 0, 1) : 1); for (let j = 0; j < f.seg; j++) { const a = lift + j * cu, ca = Math.cos(a), sa = Math.sin(a); px += (tx * ca + fnx * sa) * L; py += (ty * ca + fny * sa) * L; pz += (tz * ca + fnz * sa) * L; } lift += f.seg * cu; }   // a later length of a crest plume starts where the one before it ends, and bends further
       if (f.two && f.bone !== 4 && w <= 0.002) wid = f.w * (1 + 1.5 * (f.bone === 5 ? wR : wL));     // a lifted wing shows the breadth of its flight feathers
       const cl = Math.cos(lift), sl = Math.sin(lift); tx = tx * cl + fnx * sl; ty = ty * cl + fny * sl; tz = tz * cl + fnz * sl;
-      const nz = m[6] * fnx + m[7] * fny + m[8] * fnz, both = f.two || f.cr || w > 0.15 || (f.bone === 5 ? wR > 0.08 : f.bone === 6 && wL > 0.08);   // a wing held away from the body shows its underside too
-      if (!both && nz < (f.thin ? 0.1 : -0.32)) continue;       // fine barred feathers seen edge-on at the outline are left out, so their bars do not stick out as ticks
-      const nx = m[0] * fnx + m[1] * fny + m[2] * fnz, ny = m[3] * fnx + m[4] * fny + m[5] * fnz;
+      const nx = m[0] * fnx + m[1] * fny + m[2] * fnz, ny = m[3] * fnx + m[4] * fny + m[5] * fnz, both = f.two || f.cr || w > 0.15 || (f.bone === 5 ? wR > 0.08 : f.bone === 6 && wL > 0.08);   // a wing held away from the body shows its underside too
       const X = b.t[0] + s * (m[0] * px + m[1] * py + m[2] * pz), Y = b.t[1] + s * (m[3] * px + m[4] * py + m[5] * pz), Z = b.t[2] + s * (m[6] * px + m[7] * py + m[8] * pz);
+      const nz = m[6] * fnx + m[7] * fny + m[8] * fnz;
+      if (camL > 0.3 && (f.bone === 5 || f.bone === 6) && w < 0.15 && (f.bone === 5 ? wR : wL) < 0.08 && Z < M[0].t[2] - 3 * s) continue;   // from close up a folded wing on the far side is hidden by the body (it would show through the soft breast feathers)
+      if (!both && (f.thin && PK ? nz * (1 - PK * Z) + PK * (nx * (PCX - X) + ny * (PCY - Y)) : nz) < (f.thin ? 0.1 + 0.3 * camL : -0.32)) continue;   // with the camera close, which way a fine barred feather faces it depends on where it is (under the chin they turn away)       // fine barred feathers seen edge-on at the outline are left out, so their bars do not stick out as ticks
       const TX = m[0] * tx + m[1] * ty + m[2] * tz, TY = m[3] * tx + m[4] * ty + m[5] * tz, TZ = m[6] * tx + m[7] * ty + m[8] * tz;
       let BX = ny * TZ - nz * TY, BY = nz * TX - nx * TZ;         // across the feather
       const o8 = i * 8, pzf = PK ? pz1(Z) : 1; scr[o8] = PCX + (X - PCX) * pzf; scr[o8 + 1] = PCY + (Y - PCY) * pzf; pzs[i] = pzf; scr[o8 + 2] = TX; scr[o8 + 3] = TY; scr[o8 + 4] = BX; scr[o8 + 5] = BY;
       let lit = 0.5 + 0.5 * (nx * LX + ny * LY + (both ? Math.abs(nz) : nz) * LZ); lit = Math.pow(lit, 1.25) * f.ao * 1.12 * (1 + 0.1 * Math.min(0, ny));
       scr[o8 + 6] = lit; scr[o8 + 7] = nz; lens[i] = len * pzf; wids[i] = wid * pzf;
-      depth[i] = Z + (f.bias - 16 * w) * s; order[n++] = i;    // an open wing sorts behind the body, so the belly always covers its root
+      depth[i] = Z + ((camL > 0 && (f.bone === 5 || f.bone === 6) && Z < M[0].t[2] ? f.bias * (1 - Math.min(1, 2 * camL)) : f.bias) - 16 * w) * s; order[n++] = i;   // from close up the far wing hides behind the body rather than lying over its chest    // an open wing sorts behind the body, so the belly always covers its root
     }
     const ord = order.subarray(0, n); ord.sort((a, b2) => depth[a] - depth[b2]);
     return n;
@@ -1572,8 +1573,9 @@ const makeBird = () => {
       gr = g.createRadialGradient(0, r * 0.15, 0, 0, 0, r); gr.addColorStop(0, 'rgba(62,34,30,' + (0.85 * nz).toFixed(2) + ')'); gr.addColorStop(0.6, 'rgba(76,44,38,' + (0.6 * nz).toFixed(2) + ')'); gr.addColorStop(1, 'rgba(46,28,24,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.restore();
     }
   }
-  let zoomK = 0, PK = 0, PCX = 0, PCY = 0;                        // close up the camera itself comes nearer: PK is one over its distance, (PCX, PCY) the middle of the view in the bird's own units
-  const pz1 = Z => 1 / (1 - clamp(PK * Z, -1.5, 0.62)), SX = (X, Z) => cx + (PCX + (X - PCX) * pz1(Z)) * sc, SY = (Y, Z) => cy - (PCY + (Y - PCY) * pz1(Z)) * sc;
+  let zoomK = 0, PK = 0, PCX = 0, PCY = 0, PF = 1, ZF = 0, HXs = 0, HYs = 90, camL = 0, lensAt = 0, lensB = 0, VW = 0, VH = 0;   // camL: 0 a far camera (flat), 1 a camera a few centimetres away with a wide view; lensB the setting the scenes were last painted for
+  const bgS = l => 1 - 0.3 * l;                                   // with a wide lens the scene behind looks further off and more of it shows                        // close up the camera itself comes nearer: PK is one over its distance, (PCX, PCY) the middle of the view in the bird's own units
+  const pz1 = Z => PF / (1 - clamp(PK * Z, -1.5, 0.62)), SX = (X, Z) => cx + (PCX + (X - PCX) * pz1(Z)) * sc, SY = (Y, Z) => cy - (PCY + (Y - PCY) * pz1(Z)) * sc;
   let quality = 1, slowAvg = 0.016, slowAt = 0;
   const RB = 7.6;                                               // half the branch's thickness
   function paintBranch() {
@@ -2223,7 +2225,7 @@ const makeBird = () => {
   // draw something live out of focus: onto a half size sheet, then laid down blurred in one go (one blur a frame, not one per stroke)
   let SOFT = null;
   function softly(blur, fn) {
-    const W = cw, H = ch_; if (!SOFT || SOFT.width !== Math.round(W / 2) || SOFT.height !== Math.round(H / 2)) SOFT = vmk(W / 2, H / 2);
+    const W = VW || cw, H = VH || ch_; if (!SOFT || SOFT.width !== Math.round(W / 2) || SOFT.height !== Math.round(H / 2)) SOFT = vmk(W / 2, H / 2);
     const sc2 = SOFT.getContext('2d'); sc2.setTransform(1, 0, 0, 1, 0, 0); sc2.clearRect(0, 0, SOFT.width, SOFT.height); sc2.setTransform(SOFT.width / W, 0, 0, SOFT.height / H, 0, 0);
     const g0 = g, a0 = g.globalAlpha; g = sc2; g.globalAlpha = 1; try { fn(); } finally { g = g0; }
     g.save(); g.globalAlpha = a0; if ('filter' in g) g.filter = 'blur(' + blur.toFixed(1) + 'px)'; g.drawImage(SOFT, 0, 0, W, H); g.restore();
@@ -2254,10 +2256,12 @@ const makeBird = () => {
     if (VIEW.id !== VIEW.want) { VIEW.a = clamp(VIEW.a - dt * 1.4, 0, 1); if (VIEW.a <= 0) { VIEW.id = VIEW.want; VIEW.L = null; VIEW.key = ''; } }   // one place fades out before the next comes in
     else VIEW.a = clamp(VIEW.a + (VIEW.id ? 1 : -1) * dt * 1.1, 0, 1);
     if (!VIEW.id || VIEW.a <= 0 || SCENE.a > 0.985) return;
-    const S = SCN[VIEW.id], u = Math.min(cw, ch_) / 400, key = cw + 'x' + ch_; if (VIEW.key !== key || !VIEW.L) { VIEW.key = key; try { VIEW.L = S.build(cw, ch_, u); } catch (e) { VIEW.id = VIEW.want = ''; VIEW.L = null; return; } }
-    const k = 1 + 0.08 * zoomK, fade = VIEW.a * VIEW.a * (3 - 2 * VIEW.a);
-    g.save(); g.setTransform(k, 0, 0, k, cw / 2 * (1 - k), ch_ * 0.45 * (1 - k)); g.globalAlpha = fade; g.drawImage(VIEW.L.back, 0, 0, cw, ch_);
-    try { S.draw(VIEW.L, now, dt, VIEW.amt, fade, u, cw, ch_); } catch (e) { VIEW.id = VIEW.want = ''; }   // a fault in a scene must never stop the bird
+    if (camL !== lensB && performance.now() - lensAt > 350) lensB = camL;   // repaint the wider scene once the slider has come to rest
+    const S = SCN[VIEW.id], u = Math.min(cw, ch_) / 400, e = bgS(lensB), BW = Math.round(cw / e), BH = ch_, key = BW + 'x' + BH; if (VIEW.key !== key || !VIEW.L) { VIEW.key = key; try { VIEW.L = S.build(BW, BH, u); VIEW.L.W = BW; VIEW.L.H = BH; } catch (e) { VIEW.id = VIEW.want = ''; VIEW.L = null; return; } }
+    const LW = VIEW.L.W || cw, LH = VIEW.L.H || ch_, k = (1 + 0.08 * zoomK) * Math.max(bgS(camL), cw / LW, ch_ / LH), fade = VIEW.a * VIEW.a * (3 - 2 * VIEW.a);   // never smaller than the screen, even before the wider scene is painted
+    const ty = ch_ * 0.45 - k * LH * 0.45; g.save(); g.setTransform(k, 0, 0, k, cw / 2 - k * LW / 2, ty); g.globalAlpha = fade; g.drawImage(VIEW.L.back, 0, 0, LW, LH);
+    if (ty > 0) { const bk = VIEW.L.back, sy = bk.height / LH; g.drawImage(bk, 0, 0, bk.width, Math.max(1, sy), 0, -ty / k - 1, LW, ty / k + 1.5); const b0 = ty + k * LH; g.drawImage(bk, 0, bk.height - Math.max(1, sy), bk.width, Math.max(1, sy), 0, LH - 0.5, LW, (ch_ - b0) / k + 1.5); }   // a wider scene (the scenes are drawn to fit the picture) is taller than it is drawn: its top and bottom edges carry on to the screen's
+    VW = LW; VH = LH; try { S.draw(VIEW.L, now, dt, VIEW.amt, fade, u, LW, LH); } catch (e) { VIEW.id = VIEW.want = ''; } finally { VW = VH = 0; }   // a fault in a scene must never stop the bird
     g.restore();
   }
   function paintBg() {
@@ -2338,7 +2342,7 @@ const makeBird = () => {
   function draw() {
     const an = ch.angle.x * RAD, dpx = SHARED.dip * sc, cyB = cy + dpx; cy += dpx * (1 - clamp(FLY.y / 10, 0, 1));   // a perched bird rides the branch as it gives
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-    if (overlay) g.clearRect(0, 0, cw, ch_); else { const bs = Math.max(cw, ch_) * (1.15 + 0.07 * zoomK); g.drawImage(bgC, (cw - bs) / 2, (ch_ - bs) / 2 + 0.02 * zoomK * ch_, bs, bs);   // the far background hardly changes as the camera comes nearer
+    if (overlay) g.clearRect(0, 0, cw, ch_); else { const bs = Math.max(cw, ch_) * Math.max(1, (1.15 + 0.07 * zoomK) * bgS(camL)); g.drawImage(bgC, (cw - bs) / 2, (ch_ - bs) / 2 + 0.02 * zoomK * ch_, bs, bs);   // the far background hardly changes as the camera comes nearer
       if (RAIN.on || RAIN.a > 0) rainDraw();
       if (VIEW.id || VIEW.want) viewDraw();
       if (SCENE.a > 0.004) {                                   // cover the stage, keeping the skyline and lights in view when the stage is wider than the picture
@@ -2348,7 +2352,7 @@ const makeBird = () => {
     pose(); const n = project();
     let split = 0; while (split < n && depth[order[split]] < -1.5) split++;
     drawItems(0, split);
-    g.setTransform(Math.cos(an) * sc, -Math.sin(an) * sc, Math.sin(an) * sc, Math.cos(an) * sc, cx, cyB);
+    { const e = sc * PF; g.setTransform(Math.cos(an) * e, -Math.sin(an) * e, Math.sin(an) * e, Math.cos(an) * e, cx + PCX * (1 - PF) * sc, cyB - PCY * (1 - PF) * sc); }   // the branch lies at the bird's own depth, so it takes the same camera
     if (!overlay) g.drawImage(branchC.c, -branchC.L / 2 - home, -branchC.H / 2 + RB, branchC.L, branchC.H);
     else if (SHARED.branch) { const B = SHARED.branch; g.globalCompositeOperation = 'source-atop'; g.drawImage(B.c, -B.L / 2 - home, -B.H / 2 + RB, B.L, B.H); g.globalCompositeOperation = 'source-over'; }   // a companion's tail hangs behind the branch: the branch is painted again over just those feathers
     const sh = g.createRadialGradient(ch.perch.x, 2, 0, ch.perch.x, 2, 34 * spec.size); sh.addColorStop(0, 'rgba(24,16,22,' + (0.42 * (1 - clamp(FLY.y / 30, 0, 1))).toFixed(3) + ')'); sh.addColorStop(1, 'rgba(24,16,22,0)');
@@ -2369,7 +2373,9 @@ const makeBird = () => {
     }
     const k = slotN > 1 ? 0 : ease(clamp(ch.zoom.x, 0, 1));                      // close up, the view grows about the head and chest, and follows the bird along the branch
     if (k > 0.001) { const z = 1 + 1.35 * k; sc *= z; cx = cw / 2 - k * ch.perch.x * sc * spec.size; cy = lerp(0.775, 0.5, k) * ch_ + (84 + ({party: 15, witch: 22, shades: 0, gangster: 0}[spec.wear] ?? (wearOf(spec.wear) ? 9 : 0))) * k * spec.size * sc; }   // close up, leave room for whatever is worn on the head
-    zoomK = k; PK = k / 105; PCX = (cw / 2 - cx) / sc; PCY = (cy - ch_ / 2) / sc;
+    zoomK = k; PK = Math.min(1 / 65, k / 105 + camL / 92); PCX = (cw / 2 - cx) / sc; PCY = (cy - ch_ / 2) / sc;
+    ZF += ((M[1].t[2] || 0) * 0.7 - ZF) * 0.08; PF = 1 - clamp(camL / 92 * ZF, -0.3, 0.3);   // the camera stays focused on the face: the face keeps its size while nearer parts grow and further ones shrink
+    { const hx = M[1].t[0] || 0, hy = M[1].t[1] || 0; HXs += (hx - HXs) * 0.06; HYs += (hy - HYs) * 0.06; const w = Math.min(1, camL * 2.5); PCX = lerp(PCX, HXs, w); PCY = lerp(PCY, HYs - 6, w); }   // and level with the face, so the head is not seen from below
   }
   function frame(now) {
     raf = 0; if (!visible || manual) return;
@@ -2395,7 +2401,7 @@ const makeBird = () => {
     setMusic(m) { musicMode = m === 'intense' || m === 'calm' ? m : null; },
     setView(id, amt) { VIEW.want = SCN[id] ? id : ''; if (amt != null) VIEW.amt = clamp(+amt || 0, 0, 1); },
     setRain(on, amt, view, wx) { RAIN.on = !!on; if (amt != null) RAIN.amt = clamp(+amt || 0, 0, 1); if (view) RAIN.view = view; if (wx) RAIN.wx = wx; },
-    setBg(c) { bgCol = /^#[0-9a-f]{6}$/i.test(c || '') ? c : ''; paintBg(); }, setAngle(a) { branchAngle = clamp(+a || 0, -30, 30); }, setLively(l) { lively = clamp(+l || 1, 0.4, 2); }, setNear(n) { near = clamp(+n || 0, 0, 1); zoomT = near; nextDrift = T + 10; }, setDrift(d) { drift = !!d; nextDrift = T + rr(6, 12); }, setQuick(q) { quick = !!q; qk = null; nextLook = Math.min(nextLook, T + 0.2); }, get quick() { return quick; },
+    setBg(c) { bgCol = /^#[0-9a-f]{6}$/i.test(c || '') ? c : ''; paintBg(); }, setAngle(a) { branchAngle = clamp(+a || 0, -30, 30); }, setLively(l) { lively = clamp(+l || 1, 0.4, 2); }, setNear(n) { near = clamp(+n || 0, 0, 1); zoomT = near; nextDrift = T + 10; }, setLens(v) { camL = clamp(+v || 0, 0, 1); lensAt = performance.now(); }, get lens() { return camL; }, setDrift(d) { drift = !!d; nextDrift = T + rr(6, 12); }, setQuick(q) { quick = !!q; qk = null; nextLook = Math.min(nextLook, T + 0.2); }, get quick() { return quick; },
     setVisible(on) { visible = on; if (on && !raf && !manual) { last = 0; raf = requestAnimationFrame(frame); } },
     setAsleep(a) { if (a === asleep) return; asleep = a; act = null; queue = []; gq.length = 0; micro = null; freezeUntil = 0; if (a) { sleepSide = rnd() < 0.5 ? -1 : 1; sleptAt = T; tuckSide = rnd() < 0.5 ? 0 : 1; } else { setMood('relaxed', rr(8, 14)); look(true); gaze.yaw = rr(-10, 10); nextIdle = T + 1.2; queue.push(['shake']); nextBlink = T + 0.6; } },
     // the real bird called: stop, turn to face it, cock the head, pull the feathers in
@@ -2425,7 +2431,7 @@ const makeBird = () => {
       manual(seed) { manual = true; drift = false; rnd = rng(seed || 1); resize(); },
       step(dt) { resize(); update(dt); draw(); },
       get ch() { return ch; }, get act() { return act; }, get T() { return T; }, get mood() { return mood; }, setMood, start, feet, marks() { const m = M[1]; return {head: [m.t[0], m.t[1]], body: [M[0].t[0], M[0].t[1]], beak: [m.t[0] + spec.size * (m.m[2] * 20 - m.m[1] * 8), m.t[1] + spec.size * (m.m[5] * 20 - m.m[4] * 8)], tail: [M[4].t[0] + spec.size * (M[4].m[1] * -60 + M[4].m[2] * -45), M[4].t[1] + spec.size * (M[4].m[4] * -60 + M[4].m[5] * -45)]}; },
-      setGaze(y, p, r) { gq.length = 0; gaze.ext = 0; gaze.yaw = y; gaze.pitch = p; gaze.roll = r; held = true; queue = []; }, setBase(y) { baseYaw = y; }, free() { held = false; nextLook = T; nextIdle = T + 1; }, count: () => NS
+      setGaze(y, p, r) { gq.length = 0; gaze.ext = 0; gaze.yaw = y; gaze.pitch = p; gaze.roll = r; held = true; queue = []; }, setBase(y) { baseYaw = y; }, lensInfo: () => ({built: VIEW.L ? [VIEW.L.W, VIEW.L.H] : null, lensB, camL, cw, ch_, PF, ZF, PK, PCX, PCY, sc, cx, cy}), free() { held = false; nextLook = T; nextIdle = T + 1; }, count: () => NS
     }
   };
 };

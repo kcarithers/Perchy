@@ -312,6 +312,14 @@ body.solo .stage .cap{top:calc(var(--fabB,150px) + 8px)}body.solo .side,body.sol
 @media (orientation:landscape) and (max-height:560px){#mo{display:grid;grid-template-columns:auto minmax(0,440px);justify-content:center;align-content:start;column-gap:24px;row-gap:6px}#mo>*{grid-column:2}#mo .motop{grid-column:1/-1;justify-self:center;max-width:440px}#mo .moart{grid-column:1;grid-row:2/span 9;width:min(52vh,220px);align-self:start}#mo .monote{display:none}}
 @media (prefers-reduced-motion: reduce){.xpsel button.xp,#mo *,#stb *{transition:none!important;animation:none!important}}
 @media (max-width:380px){.xpsel .xp small{display:none}.xpsel .xp .ic{font-size:1.1rem}}
+/* the camera slider: far away (flat) to close up with a wide lens; the bird keeps its size (Kyle) */
+.lensbar{display:none}
+body.solo .lensbar{display:flex;align-items:center;gap:6px;position:absolute;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 54px);width:min(240px,calc(100vw - 196px));padding:2px 10px;border-radius:999px;background:rgba(16,28,18,.45);color:#fff;font:700 .72rem var(--body);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);transition:bottom .5s ease}
+body.solo .lensbar input{flex:1;min-width:0;height:30px;accent-color:var(--green);touch-action:none}
+body.solo .lensbar .lx{white-space:nowrap;opacity:.9}
+body.solo.song-on .lensbar{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 106px)}
+body.solo.mode-acts .lensbar,body.solo.immersive .lensbar,body.solo.sheet-open .lensbar,body.music-only .lensbar{display:none!important}
+@media (min-aspect-ratio:5/4){body.solo .lensbar{left:auto;transform:none;right:max(64px,env(safe-area-inset-right,0px));width:240px}}
 </style>
 </head>
 <body>
@@ -337,6 +345,7 @@ body.solo .stage .cap{top:calc(var(--fabB,150px) + 8px)}body.solo .side,body.sol
           <button type="button" data-t="move" aria-label="Movements (press and hold)" title="Movements"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15c3-7 6-7 8 0s5 7 8 0"/><path d="m17.500 14 2.500 1 .8-2.600"/></svg></button>
           <button type="button" data-t="more" aria-label="More settings (press and hold)" title="More settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></button>
         </div>
+        <label class="lensbar" id="lensBar" title="Camera: far away, or close up with a wide lens"><span class="lx" aria-hidden="true">📷 Far</span><input type="range" id="lens" min="0" max="1" step="0.02" aria-label="Camera: far away, or close up with a wide lens"><span class="lx" aria-hidden="true">Close</span></label>
         <div class="side side-l" id="sideL" role="group" aria-label="Sounds"></div>
         <div class="side side-r" id="sideR" role="group" aria-label="Movements"></div>
         <div class="sheet" id="sheet" role="dialog" aria-label="Settings" aria-hidden="true"><div class="sheet-body" id="sheetBody"></div></div>
@@ -401,6 +410,7 @@ body.solo .stage .cap{top:calc(var(--fabB,150px) + 8px)}body.solo .side,body.sol
           <label data-topic="move" class="field" for="lively">Liveliness: calm to busy<input type="range" id="lively" min="0.5" max="1.8" step="0.05"></label>
           <label data-topic="move" class="switch" for="quick"><input type="checkbox" id="quick"><span><b>Quick moves</b><span>Snappy head turns, ducks and stretches with dead-still pauses, close up, like a real lively budgie. Off is the old smooth style.</span></span></label>
           <label data-topic="move" class="field" for="near">Distance: far to close<input type="range" id="near" min="0" max="1" step="0.05"></label>
+          <label data-topic="move" class="field" for="lens2">Camera: far away to close up (wide lens)<input type="range" id="lens2" min="0" max="1" step="0.02"></label>
           <label data-topic="move" class="switch" for="drift"><input type="checkbox" id="drift"><span><b>Comes closer by itself</b><span>Now and then it comes up to the camera for a look, then backs away again.</span></span></label>
           <label data-topic="bg" class="field" for="angle">Branch angle<input type="range" id="angle" min="-25" max="25" step="1"></label>
         </div>
