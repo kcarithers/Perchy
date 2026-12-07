@@ -22,15 +22,16 @@ const STN_INFO = {
   focus: {ic: '🎯', c: ['#1d3b34', '#7fb59a'], genre: 'Deep focus', desc: 'Calm, steady music to help you concentrate.', tags: 'focus concentration study work deep calm steady ambient piano reading'},
   bolly: {ic: '🪷', c: ['#5a1240', '#f0a531'], genre: 'Bollywood', desc: 'Film-style songs in the spirit of Bollywood, from dance floor to monsoon.', tags: 'bollywood india indian hindi punjabi bhangra film filmi desi world dance party romance monsoon shehnai'},
   paris: {ic: '🥐', c: ['#24304f', '#d98a8f'], genre: 'French café and chanson', desc: 'Parisian streets, rooftops and café tables, morning to moonlight.', tags: 'paris parisian france french chanson cafe café accordion waltz romance romantic evening night relax lounge coffee world'},
-  tokyo: {ic: '🗼', c: ['#1b1f4a', '#ff8fa3'], genre: 'City pop and jazz fusion', desc: 'Japanese city pop, jazz fusion and nostalgic urban grooves.', tags: 'tokyo japan japanese city pop citypop jazz fusion funk retro 80s urban night drive groove focus work cafe'}
+  tokyo: {ic: '🗼', c: ['#1b1f4a', '#ff8fa3'], genre: 'City pop and jazz fusion', desc: 'Japanese city pop, jazz fusion and nostalgic urban grooves.', tags: 'tokyo japan japanese city pop citypop jazz fusion funk retro 80s urban night drive groove focus work cafe'},
+  desert: {ic: '🐪', c: ['#5c2e14', '#f2b45a'], genre: 'Desert journeys', desc: 'Dunes, oases and canyon light, from morning sun to the first star.', tags: 'desert dunes oasis sahara arabia arabian middle east canyon falcon caravan sand sun world travel focus groove'}
 };
 // collections only point at stations; a station can be in several. Kyle's spec named more stations than exist yet (
 // Power Flight, Flockadelic, Flamenco Sol, Celtic Wings): add their ids here when their songs arrive
 const COLLECTIONS = [
-  {id: 'focus', name: 'Focus & Productivity', ic: '💡', tags: 'work study programming reading concentration', st: ['focus', 'neural', 'lowfly', 'clear', 'cloud', 'spirit', 'jazz', 'tokyo']},
+  {id: 'focus', name: 'Focus & Productivity', ic: '💡', tags: 'work study programming reading concentration', st: ['focus', 'neural', 'lowfly', 'clear', 'cloud', 'spirit', 'jazz', 'tokyo', 'desert']},
   {id: 'relax', name: 'Relax & Unwind', ic: '🛋️', tags: 'relax calm peaceful', st: ['easy', 'cloud', 'spirit', 'focus', 'jazz', 'tropic', 'paris']},
   {id: 'cafe', name: 'Café & Lounge', ic: '☕', tags: 'cafe coffee lounge', st: ['jazz', 'easy', 'paris', 'tokyo', 'samba', 'lowfly', 'folk']},
-  {id: 'world', name: 'Around the World', ic: '🌍', tags: 'world travel culture', st: ['samba', 'tropic', 'spirit', 'bolly', 'paris', 'tokyo']},
+  {id: 'world', name: 'Around the World', ic: '🌍', tags: 'world travel culture', st: ['samba', 'tropic', 'spirit', 'bolly', 'paris', 'tokyo', 'desert']},
   {id: 'popular', name: 'Popular & Contemporary', ic: '🎶', tags: 'popular pop contemporary', st: ['folk', 'rock', 'edm', 'clear', 'bolly', 'tokyo']},
   {id: 'energy', name: 'Energy & Motivation', ic: '⚡', tags: 'energy exercise workout motivation', st: ['rock', 'edm', 'clear', 'samba']}
 ];

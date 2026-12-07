@@ -1524,7 +1524,18 @@ const RADIO_TRACKS = {
   tokyo_tokyo_treetops: {title: "Tokyo Treetops", src: 'songs/tokyo-tokyo-treetops.mp3'},
   tokyo_twilight_at_the_terrace: {title: "Twilight at the Terrace", src: 'songs/tokyo-twilight-at-the-terrace.mp3'},
   tokyo_window_facing_east: {title: "Window Facing East", src: 'songs/tokyo-window-facing-east.mp3'},
-  tokyo_windows_over_the_skyline: {title: "Windows Over the Skyline", src: 'songs/tokyo-windows-over-the-skyline.mp3'}
+  tokyo_windows_over_the_skyline: {title: "Windows Over the Skyline", src: 'songs/tokyo-windows-over-the-skyline.mp3'},
+  desert_amber_light_over_the_dunes: {title: "Amber Light Over the Dunes", src: 'songs/desert-amber-light-over-the-dunes.mp3'},
+  desert_before_the_first_star: {title: "Before the First Star", src: 'songs/desert-before-the-first-star.mp3'},
+  desert_beyond_the_golden_dunes: {title: "Beyond the Golden Dunes", src: 'songs/desert-beyond-the-golden-dunes.mp3'},
+  desert_copper_sun_at_the_oasis: {title: "Copper Sun at the Oasis", src: 'songs/desert-copper-sun-at-the-oasis.mp3'},
+  desert_mirage_over_the_canyon: {title: "Mirage Over the Canyon", src: 'songs/desert-mirage-over-the-canyon.mp3'},
+  desert_morning_at_the_oasis: {title: "Morning at the Oasis", src: 'songs/desert-morning-at-the-oasis.mp3'},
+  desert_sunlight_upon_the_dunes: {title: "Sunlight Upon the Dunes", src: 'songs/desert-sunlight-upon-the-dunes.mp3'},
+  desert_the_deserts_last_light: {title: "The Desert's Last Light", src: 'songs/desert-the-deserts-last-light.mp3'},
+  desert_where_the_dunes_bend: {title: "Where the Dunes Bend", src: 'songs/desert-where-the-dunes-bend.mp3'},
+  desert_where_the_falcon_turns: {title: "Where the Falcon Turns", src: 'songs/desert-where-the-falcon-turns.mp3'},
+  desert_where_the_horizon_bends: {title: "Where the Horizon Bends", src: 'songs/desert-where-the-horizon-bends.mp3'}
 };
 const radioTrack = id => RADIO_TRACKS[id] || TRACKS[id];
 const STATIONS = [
@@ -1543,7 +1554,8 @@ const STATIONS = [
   {id: 'focus', name: 'Deep Focus', songs: ['focus_above_the_cloud_bank', 'focus_above_the_cloud_line', 'focus_clear_air_ascent', 'focus_effortless_ascent', 'focus_glass_and_oak', 'focus_high_branch_view', 'focus_north_of_the_morning', 'focus_the_weightless_horizon', 'focus_the_weightless_hour', 'focus_thermal_currents']},
   {id: 'bolly', name: 'Birds of Bollywood', songs: ['bolly_above_the_minarets', 'bolly_bandits_of_the_green_wings', 'bolly_beyond_the_lantern_glow', 'bolly_chand_ke_neeche', 'bolly_chatton_pe_mulaqat', 'bolly_dil_ka_ameer', 'bolly_dil_ki_udaan', 'bolly_dil_mein_baji_re_shehnai', 'bolly_indigo_wings', 'bolly_jheel_ki_pukaar', 'bolly_mor_da_natch', 'bolly_nachle_dil_khul_ke', 'bolly_pankh_khule', 'bolly_pankhon_mein_aasmaan', 'bolly_petrichor_on_my_wings', 'bolly_samundar_ke_paar', 'bolly_snowmelt_at_dawn', 'bolly_under_the_monsoon_bough', 'bolly_where_rhododendrons_bloom', 'bolly_wings_above_the_concrete']},
   {id: 'paris', name: 'Parisian Perch', songs: ['paris_a_la_table_deux', 'paris_le_reveil_des_paves', 'paris_loin_du_tumulte', 'paris_mon_bel_ami_a_plumes_noires', 'paris_monsieur_le_pigeon', 'paris_oiseau_de_paris', 'paris_sous_le_bleu_de_l_aquarelle', 'paris_sous_une_lune_souveraine', 'paris_sundown_on_rue_lepic', 'paris_valse_des_toits', 'paris_velours_de_nuit', 'paris_wrought_iron_morning']},
-  {id: 'tokyo', name: 'Tokyo Treetops', songs: ['tokyo_amber_bay_drive', 'tokyo_beyond_the_wind', 'tokyo_glass_tower_glide', 'tokyo_kaze_no_sanpo', 'tokyo_morning_over_the_treetops', 'tokyo_sunrise_over_minato', 'tokyo_tokyo_treetops', 'tokyo_twilight_at_the_terrace', 'tokyo_window_facing_east', 'tokyo_windows_over_the_skyline']}
+  {id: 'tokyo', name: 'Tokyo Treetops', songs: ['tokyo_amber_bay_drive', 'tokyo_beyond_the_wind', 'tokyo_glass_tower_glide', 'tokyo_kaze_no_sanpo', 'tokyo_morning_over_the_treetops', 'tokyo_sunrise_over_minato', 'tokyo_tokyo_treetops', 'tokyo_twilight_at_the_terrace', 'tokyo_window_facing_east', 'tokyo_windows_over_the_skyline']},
+  {id: 'desert', name: 'Desert Mirage', songs: ['desert_amber_light_over_the_dunes', 'desert_before_the_first_star', 'desert_beyond_the_golden_dunes', 'desert_copper_sun_at_the_oasis', 'desert_mirage_over_the_canyon', 'desert_morning_at_the_oasis', 'desert_sunlight_upon_the_dunes', 'desert_the_deserts_last_light', 'desert_where_the_dunes_bend', 'desert_where_the_falcon_turns', 'desert_where_the_horizon_bends']}
 ];
 let radio = null;
 const stationOf = id => STATIONS.find(x => x.id === id) || STATIONS[0];
