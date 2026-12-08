@@ -51,6 +51,7 @@ def beat(path):
 if __name__ == '__main__':
     f = root / 'src/tempo.json'; old = json.loads(f.read_text()) if f.exists() else {}; out = {}
     for s in radio_srcs():
+        if not (root / s).exists() and s in old: out[s] = old[s]; continue   # songs live in the chirpifi bucket now; only new songs sit in songs/ while they are measured
         key = hashlib.sha1((root / s).read_bytes()).hexdigest()[:16]
         hp = s.split('/')[1].split('-')[0] in HOT
         out[s] = old[s] if s in old and old[s].get('key') == key and (not hp or 'hot' in old[s]) and '--all' not in sys.argv else dict(old[s] if s in old and old[s].get('key') == key else beat(s), key=key)
