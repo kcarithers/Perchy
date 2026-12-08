@@ -285,7 +285,7 @@ const makeBird = () => {
       head: (p, r) => { const x = r() + 0.2 * noise(p[0] * 0.6, p[2] * 0.6); return x < 0.14 ? 'dk' : x < 0.48 ? 'mott' : x < 0.9 ? 'face' : 'pale'; },
       wing: (k, u, r) => { const x = r(); return x < 0.22 ? 'dk' : x < 0.62 ? 'mantle' : x < 0.9 ? 'mott' : 'pale'; }}    ,
     // a toco toucan: black, with a white bib, bare orange skin round a blue-ringed eye, a white rump, red under the tail, a short square tail, and the bill
-    toucan: {tou: 1, lean: 16, prof: pr(8, 16, 20.4, 22.6, 23.2, 22, 20.4, 18.6, 17), HS: 1, BK: 1, BKX: 1, NKW: 1.1, hx: 0.9, hy: 0.84, hz: 1.16, hd: 0.8, hzb: 1.24, eyeR: 3.3, skin: [70, 140, 214], skinD: [36, 84, 150], iris: IRD, foot: ['#5a7a9a', '#8aa6c0', '#3c566e', '#1a1a1e'],
+    toucan: {tou: 1, lean: 16, prof: pr(8, 16, 20.4, 22.6, 23.2, 22, 20.4, 18.6, 17), HS: 1, BK: 1, BKX: 1, NKW: 1.1, hx: 0.9, hy: 0.84, hz: 1.16, hd: 0.8, hzb: 1.5, eyeR: 3.3, skin: [70, 140, 214], skinD: [36, 84, 150], iris: IRD, foot: ['#5a7a9a', '#8aa6c0', '#3c566e', '#1a1a1e'],
       beakU: [244, 150, 34], beakT: [244, 150, 34], beakL: [232, 104, 30], cere: [30, 28, 30], tail: tails(78, 77, 75, 72, 7.6), tailW: 15, footS: 1.25,
       cols: (b, f) => ({body: mixc(b, [0, 0, 0], 0.5), belly: mixc(b, [0, 0, 0], 0.4), mantle: mixc(b, [8, 8, 16], 0.5), face: {c: mixc(f, [255, 255, 255], 0.6), plush: 1}, edgeK: {c: mixc(b, [0, 0, 0], 0.5), p: 'disc', hard: 0.94}, edgeW: {c: mixc(f, [255, 255, 255], 0.6), p: 'disc', hard: 0.2}, lemon: {c: mixc(f, [250, 226, 120], 0.45), soft: 1}, eye: [248, 138, 28], white: [244, 242, 236], red: [206, 40, 36]}),
       blades: b => ({tail: [mixc(b, [0, 0, 0], 0.5), mixc(b, [30, 32, 44], 0.3)], prim: [mixc(b, [0, 0, 0], 0.6), mixc(b, [30, 32, 44], 0.3)], second: [mixc(b, [0, 0, 0], 0.5), mixc(b, [36, 38, 52], 0.3)]}),
@@ -396,7 +396,7 @@ const makeBird = () => {
     }
     // neck: a sleeve of feathers from inside the back of the head down to the shoulders. Its top matches the head and its foot
     // matches the back, so the nape is one line from crown to back; it follows the head part-way when the head moves.
-    const NK = (y, lo) => { const q = clamp((106 - y) / 36, 0, 1), cz = lerp(13.2, 0.8, q), xr = NKW * lerp(11.5, 20.6, Math.pow(q, 0.75)), zb = NKW * lerp(12.5, 19.4, Math.pow(q, 0.75)), zf = NKW * lerp(9, 14, q), cl = Math.cos(lo); return [Math.sin(lo) * xr, y, cz + cl * (cl > 0 ? zf : zb)]; };
+    const NK = (y, lo) => { const q = clamp((106 - y) / 36, 0, 1), cz = lerp(13.2, 0.8, q), xr = NKW * lerp(11.5, 20.6, Math.pow(q, 0.75)), zb = NKW * lerp(12.5, 19.4, Math.pow(q, 0.75)) * (G && G.tou ? 1 + 0.3 * (1 - q) : 1), zf = NKW * lerp(9, 14, q), cl = Math.cos(lo); return [Math.sin(lo) * xr, y, cz + cl * (cl > 0 ? zf : zb)]; };
     // its rows slope: higher at the back than at the sides, steeply near the head and levelling out at the shoulders, so the head's
     // diagonal barring carries on down the neck and turns level only where it meets the back
     const SP = (y0, lo) => { const s = 0.85 * Math.pow(clamp((y0 - 70) / 36, 0, 1), 1.2); return NK(y0 - s * (NK(y0, lo)[2] - 8), lo); };
