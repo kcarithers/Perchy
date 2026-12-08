@@ -2,7 +2,7 @@
 // MUSIC_HOME: the web address of the storage bucket that holds the song files (for example 'https://music.example.com/perchy/').
 // Empty = play from the songs/ folder in this repository. Song names inside the app stay 'songs/name.mp3'; only the address the player loads changes.
 // Files are played by plain audio elements, unchanged, never through Web Audio.
-const MUSIC_HOME = '';
+const MUSIC_HOME = 'https://pub-5dedd3a05ee74ec184bb6425422c59d1.r2.dev/';
 const songUrl = src => (MUSIC_HOME && /^songs\/[^/]+\.mp3$/.test(src) && !/^songs\/rain-/.test(src)) ? MUSIC_HOME + src.slice(6) : src;
 
 // ---------- helpers ----------
