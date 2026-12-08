@@ -31,6 +31,7 @@ if __name__ == '__main__':
     f = root / 'src/vox.json'; old = json.loads(f.read_text()) if f.exists() else {}
     out = {}
     for s in srcs():
+        if not (root / s).exists() and s in old: out[s] = old[s]; continue   # songs live in the chirpifi bucket now; only new songs sit in songs/ while they are measured
         key = hashlib.sha1((root / s).read_bytes()).hexdigest()[:16]
         out[s] = old[s] if s in old and old[s].get('key') == key and '--all' not in sys.argv else dict(measure(s), key=key)
         print(s, 'kept' if out[s] is old.get(s) else 'measured')
