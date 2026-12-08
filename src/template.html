@@ -232,7 +232,7 @@ body.solo.immersive #showUi{display:block;position:absolute;z-index:8;right:max(
 #mo{position:fixed;inset:0;z-index:65;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:#121a14;color:#eef3ea;font-family:var(--body);text-align:center}
 #mo[hidden]{display:none}
 body.music-only{overflow:hidden}
-body.music-only .stage canvas{visibility:hidden}
+body.music-only .stage canvas{visibility:hidden!important}
 #mo>*{width:100%;max-width:440px}
 #mo .motop{display:flex;justify-content:center}
 #mo .xpsel{display:flex;gap:3px;padding:3px;border-radius:18px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);width:100%}
@@ -302,6 +302,21 @@ body.music-only .stage canvas{visibility:hidden}
 .introok{min-height:46px;border-radius:999px!important;background:#fff!important;color:#1b281d!important;font-weight:700!important;margin-top:4px}
 body.solo .stage .cap{top:calc(var(--fabB,150px) + 8px)}body.solo .side,body.solo .side-l,body.solo .side-r{top:calc(var(--fabB,150px) + 46px)}
 #songFab .xpsel{max-width:560px}
+/* Music Only inside full screen: the controls stay, the bird and scene give way to a still card */
+#moCard{display:none}
+body.solo.music-only .stage{background:#121a14}
+body.solo.music-only .stage::before{content:"";position:absolute;inset:0;background:var(--moBg,#1d2a20);opacity:.22}
+body.solo.music-only .side,body.solo.music-only .say-btn,body.solo.music-only .cap{display:none!important}
+body.solo.music-only #moCard:not([hidden]){display:flex;flex-direction:column;align-items:center;gap:8px;position:absolute;z-index:5;left:50%;top:calc(var(--fabB,150px) + 12px);transform:translateX(-50%);width:min(360px,calc(100vw - 24px));padding:14px;border-radius:20px;background:rgba(10,16,12,.55);color:#eef3ea;line-height:1.35;text-align:center;font-family:var(--body);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#moCard .mcart{width:min(22vh,170px);aspect-ratio:1/1;border-radius:18px;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)}#moCard .mcart .ic{font-size:min(11vh,80px);line-height:1}
+#moCard button{border:0;border-radius:999px;min-height:44px;padding:8px 16px;font:700 .9rem var(--body);color:#fff;background:rgba(255,255,255,.12);cursor:pointer}
+#moCard .mcstn{background:transparent;font:800 1.15rem var(--display);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#moCard .mctl{display:flex;align-items:center;gap:4px;max-width:100%}#moCard .mctitle{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#moCard .mcfav{background:transparent;font-size:1.2rem;padding:4px 8px}#moCard .mcfav.on{color:var(--yellow)}
+#moCard .mcsub{font-size:.78rem;opacity:.7}#moCard .mcplay{background:var(--green);color:var(--green-ink)}
+#moCard .mcback{background:#fff;color:#1b281d}#moCard .mcnote{font-size:.72rem;opacity:.55}
+@media (max-height:860px){#moCard .mcnote{display:none}}
+@media (max-height:560px){#moCard .mcnote,#moCard .mcsub{display:none}body.solo.music-only #moCard:not([hidden]){flex-direction:row;flex-wrap:wrap;justify-content:center;width:min(560px,calc(100vw - 24px))}#moCard .mcart{width:80px}#moCard .mcart .ic{font-size:44px}}
 /* the Bird, Radio, Acts selector sits in exactly the same place in Music Only as in full screen (Kyle) */
 #mo{padding-top:calc(max(8px,env(safe-area-inset-top,0px)) + 66px)}
 #mo .motop{position:absolute;top:max(8px,env(safe-area-inset-top,0px));left:max(8px,env(safe-area-inset-left,0px));right:calc(max(8px,env(safe-area-inset-right,0px)) + 50px);width:auto;max-width:560px;display:block}
@@ -312,6 +327,14 @@ body.solo .stage .cap{top:calc(var(--fabB,150px) + 8px)}body.solo .side,body.sol
 @media (orientation:landscape) and (max-height:560px){#mo{display:grid;grid-template-columns:auto minmax(0,440px);justify-content:center;align-content:start;column-gap:24px;row-gap:6px}#mo>*{grid-column:2}#mo .motop{grid-column:1/-1;justify-self:center;max-width:440px}#mo .moart{grid-column:1;grid-row:2/span 9;width:min(52vh,220px);align-self:start}#mo .monote{display:none}}
 @media (prefers-reduced-motion: reduce){.xpsel button.xp,#mo *,#stb *{transition:none!important;animation:none!important}}
 @media (max-width:380px){.xpsel .xp small{display:none}.xpsel .xp .ic{font-size:1.1rem}}
+/* the camera slider: far away (flat) to close up with a wide lens; the bird keeps its size (Kyle) */
+.lensbar{display:none}
+body.solo .lensbar{display:flex;align-items:center;gap:6px;position:absolute;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 54px);width:min(240px,calc(100vw - 196px));padding:2px 10px;border-radius:999px;background:rgba(16,28,18,.45);color:#fff;font:700 .72rem var(--body);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);transition:bottom .5s ease}
+body.solo .lensbar input{flex:1;min-width:0;height:30px;accent-color:var(--green);touch-action:none}
+body.solo .lensbar .lx{white-space:nowrap;opacity:.9}
+body.solo.song-on .lensbar{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 106px)}
+body.solo.mode-acts .lensbar,body.solo.immersive .lensbar,body.solo.sheet-open .lensbar,body.music-only .lensbar{display:none!important}
+@media (min-aspect-ratio:5/4){body.solo .lensbar{left:auto;transform:none;right:max(64px,env(safe-area-inset-right,0px));width:240px}}
 </style>
 </head>
 <body>
@@ -337,6 +360,7 @@ body.solo .stage .cap{top:calc(var(--fabB,150px) + 8px)}body.solo .side,body.sol
           <button type="button" data-t="move" aria-label="Movements (press and hold)" title="Movements"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15c3-7 6-7 8 0s5 7 8 0"/><path d="m17.500 14 2.500 1 .8-2.600"/></svg></button>
           <button type="button" data-t="more" aria-label="More settings (press and hold)" title="More settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></button>
         </div>
+        <label class="lensbar" id="lensBar" title="Camera: far away, or close up with a wide lens"><span class="lx" aria-hidden="true">📷 Far</span><input type="range" id="lens" min="0" max="1" step="0.02" aria-label="Camera: far away, or close up with a wide lens"><span class="lx" aria-hidden="true">Close</span></label>
         <div class="side side-l" id="sideL" role="group" aria-label="Sounds"></div>
         <div class="side side-r" id="sideR" role="group" aria-label="Movements"></div>
         <div class="sheet" id="sheet" role="dialog" aria-label="Settings" aria-hidden="true"><div class="sheet-body" id="sheetBody"></div></div>
@@ -399,7 +423,9 @@ body.solo .stage .cap{top:calc(var(--fabB,150px) + 8px)}body.solo .side,body.sol
         </div>
         <div class="sliders">
           <label data-topic="move" class="field" for="lively">Liveliness: calm to busy<input type="range" id="lively" min="0.5" max="1.8" step="0.05"></label>
+          <label data-topic="move" class="switch" for="quick"><input type="checkbox" id="quick"><span><b>Quick moves</b><span>Snappy head turns, ducks and stretches with dead-still pauses, close up, like a real lively budgie. Off is the old smooth style.</span></span></label>
           <label data-topic="move" class="field" for="near">Distance: far to close<input type="range" id="near" min="0" max="1" step="0.05"></label>
+          <label data-topic="move" class="field" for="lens2">Camera: far away to close up (wide lens)<input type="range" id="lens2" min="0" max="1" step="0.02"></label>
           <label data-topic="move" class="switch" for="drift"><input type="checkbox" id="drift"><span><b>Comes closer by itself</b><span>Now and then it comes up to the camera for a look, then backs away again.</span></span></label>
           <label data-topic="bg" class="field" for="angle">Branch angle<input type="range" id="angle" min="-25" max="25" step="1"></label>
         </div>

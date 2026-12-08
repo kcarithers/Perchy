@@ -10,7 +10,7 @@ var UI = null, lifeDraw = true, MODES_READY = false;   // modes.js: the full scr
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3200); }
 
 // ---------- saved state (this device only) ----------
-const DEFAULTS = {set: {vol: 50, answer: true, callOut: true, flock: true, ownVoice: false, songVoice: true, phraseHigh: 0.15, quiet: false, show: true, sens: 55, bird: 'sky', angle: 8, lively: 1, near: 0, drift: true, bg: '', cere: '', birds: [], longTalk: true, sideBtns: true}, n: 0, pitch: 3100, answered: 0, fav: {}, day: {key: '', count: 0}};
+const DEFAULTS = {set: {vol: 50, answer: true, callOut: true, flock: true, ownVoice: false, songVoice: true, phraseHigh: 0.15, quiet: false, show: true, sens: 55, bird: 'sky', angle: 8, lively: 1, quick: true, near: 0, lens: 0, drift: true, bg: '', cere: '', birds: [], longTalk: true, sideBtns: true}, n: 0, pitch: 3100, answered: 0, fav: {}, day: {key: '', count: 0}};
 let S = JSON.parse(JSON.stringify(DEFAULTS));
 try { const raw = JSON.parse(localStorage.getItem('perchy.v3') || 'null'); if (raw) { Object.assign(S, raw); S.set = Object.assign({}, DEFAULTS.set, raw.set || {}); } } catch (e) {}
 // one bird, one voice: the own-voice warble mixed your room's echo and a second bird into Perchy, so it starts off (it can be turned back on)
@@ -807,7 +807,9 @@ for (const [box, list, run] of [['#sideL', FS_SOUNDS, fsSound], ['#sideR', FS_MO
   { const m = document.createElement('button'), L = box === '#sideL', name = L ? 'Sounds' : 'Moves', key = () => (st.fsMode === 'radio' ? 'r' : '') + (L ? 'minL' : 'minR'), isMin = () => { const v = st[key()]; return v == null ? st.fsMode === 'radio' : !!v; },
       show = () => { const mn = isMin(); $(box).classList.toggle('min', mn); m.textContent = (mn ? '+ ' : '− ') + name; m.setAttribute('aria-expanded', String(!mn)); m.title = mn ? 'Show the ' + name.toLowerCase() + ' buttons' : 'Hide the ' + name.toLowerCase() + ' buttons'; };
     m.type = 'button'; m.className = 'side-min'; m.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); st[key()] = !isMin(); show(); save(); }); $(box).append(m); show(); SIDE_SHOW.push(show);   // each column folds away to this one small button
-    if (!L) { const w = document.createElement('div'); w.className = 'who'; w.id = 'whoSide'; w.hidden = true; $(box).append(w); } }
+    if (!L) { const w = document.createElement('div'); w.className = 'who'; w.id = 'whoSide'; w.hidden = true; $(box).append(w);
+      const q = document.createElement('button'); q.type = 'button'; q.id = 'quickSide'; q.title = 'Quick: snappy head moves like a real budgie. Off: smooth and slow.';
+      q.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); setQuick(!(st.quick !== false)); }); $(box).append(q); } }
   for (const [label, k] of list) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (k === 'sing') b.id = 'singSideBtn';
     b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); ensureAudio(); if (!awake) { toast('Tap Perchy to wake it first'); return; } run(k); });
@@ -987,7 +989,10 @@ $('#lively').value = st.lively; $('#lively').oninput = e => { st.lively = +e.tar
 function setBg(c) { st.bg = c; Bird.setBg(c); save(); document.querySelectorAll('#bgChips button').forEach(b => b.classList.toggle('on', (b.dataset.c || '') === c)); if (c) $('#bgPick').value = c; }
 document.querySelectorAll('#bgChips button').forEach(b => { b.onclick = () => setBg(b.dataset.c || ''); });
 $('#bgPick').oninput = e => setBg(e.target.value);
+for (const id of ['#lens', '#lens2']) { $(id).value = st.lens || 0; $(id).oninput = e => { st.lens = +e.target.value; Bird.setLens(st.lens); $('#lens').value = $('#lens2').value = st.lens; save(); }; }   // the camera: far away, or close up with a wide lens
 $('#near').value = st.near; $('#near').oninput = e => { st.near = +e.target.value; Bird.setNear(st.near); save(); };
+function setQuick(on) { st.quick = !!on; Bird.setQuick(st.quick); $('#quick').checked = st.quick; const q = $('#quickSide'); if (q) { q.textContent = st.quick ? 'Quick ✓' : 'Quick'; q.classList.toggle('on', st.quick); } save(); }
+$('#quick').onchange = e => setQuick(e.target.checked);
 $('#drift').checked = st.drift !== false; $('#drift').onchange = e => { st.drift = e.target.checked; Bird.setDrift(st.drift); save(); };
 $('#angle').value = st.angle; $('#angle').oninput = e => { st.angle = +e.target.value; Bird.setAngle(st.angle); save(); };
 
@@ -1002,7 +1007,7 @@ for (const [label, act] of [['Spread wing', 'spread'], ['Stretch', 'stretch'], [
 
 if (st.spec) st.spec.cere = st.cere;
 Bird.init($('#stage'), {getEnv: voiceEnv, spec: st.spec || Object.assign({}, allBirds().find(b => b.id === st.bird) || Bird.PRESETS[0], {cere: st.cere}), angle: st.angle, lively: st.lively, near: st.near, drift: st.drift !== false});
-setBg(st.bg || '');
+setBg(st.bg || ''); Bird.setLens(st.lens || 0);
 // a window behind the bird with rain outside: on or off, and how hard it rains
 // rain heard from inside the room, made of three real recordings that loop without a seam: light, medium and heavy rain. All three run
 // together on their own rain bus, apart from the music; the slider crossfades between them with equal-power gains and opens a low-pass
@@ -1084,10 +1089,11 @@ fillControls(Bird.getSpec()); renderBirds();
 // Sounds and listening belong to the first bird only.
 const FL = [Bird], FL_DEF = [{bird: 'green', wear: ''}, {bird: 'yellow', wear: ''}];
 if (!Array.isArray(st.slots)) st.slots = [];
-for (const k of ['setAngle', 'setLively', 'setAsleep', 'setVisible', 'listenUp']) { const o = Bird[k]; Bird[k] = (...a) => { o(...a); for (const b of FL.slice(1)) b[k](...a); }; }
+for (const k of ['setAngle', 'setLens', 'setLively', 'setQuick', 'setAsleep', 'setVisible', 'listenUp']) { const o = Bird[k]; Bird[k] = (...a) => { o(...a); for (const b of FL.slice(1)) b[k](...a); }; }
 const noticeOne = Bird.notice;
 { const o = Bird.notice; Bird.notice = () => { o(); for (const b of FL.slice(1)) setTimeout(() => b.notice(), 80 + Math.random() * 500); }; }
 { const o = Bird.setNear; Bird.setNear = v => o(FL.length > 1 ? 0 : v); const d = Bird.setDrift; Bird.setDrift = v => d(FL.length > 1 ? false : v); }
+setQuick(st.quick !== false);
 { const o = Bird.touch; Bird.touch = (x, y) => { const n = FL.length; if (n < 2) return o(x, y); const u = (x + 1) / 2, i = Math.max(0, Math.min(n - 1, Math.floor(u * n))); (i ? FL[i].touch : o)((u * n - i - 0.5) * 2, y); }; }
 function slotFor(i) {
   let sl = st.slots[i - 1];
@@ -1102,7 +1108,7 @@ function setFlock(n, quiet) {
   n = Math.max(1, Math.min(3, n | 0)) || 1; st.count = n;
   while (FL.length < n) {
     const i = FL.length, cv = document.createElement('canvas'), b = Bird.make(); cv.className = 'xbird'; cv.setAttribute('aria-hidden', 'true'); (FL.length > 1 ? FL[FL.length - 1].cv : $('#stage')).after(cv);
-    b.cv = cv; b.init(cv, {getEnv: () => 0, spec: slotFor(i).spec, angle: st.angle, lively: st.lively, near: 0, drift: false, overlay: true}); FL.push(b);
+    b.cv = cv; b.init(cv, {getEnv: () => 0, spec: slotFor(i).spec, angle: st.angle, lively: st.lively, near: 0, drift: false, overlay: true}); FL.push(b); b.setLens(st.lens || 0); b.setQuick(st.quick !== false);
     if (awake) b.setAsleep(false); b.setVisible(st.show !== false && $('#stage').style.visibility !== 'hidden');
   }
   while (FL.length > n) { const b = FL.pop(); b.setVisible(false); b.cv.remove(); }
@@ -1482,7 +1488,60 @@ const RADIO_TRACKS = {
   focus_north_of_the_morning: {title: 'North Of The Morning', src: 'songs/focus-north-of-the-morning.mp3'},
   focus_the_weightless_horizon: {title: 'The Weightless Horizon', src: 'songs/focus-the-weightless-horizon.mp3'},
   focus_the_weightless_hour: {title: 'The Weightless Hour', src: 'songs/focus-the-weightless-hour.mp3'},
-  focus_thermal_currents: {title: 'Thermal Currents', src: 'songs/focus-thermal-currents.mp3'}
+  focus_thermal_currents: {title: 'Thermal Currents', src: 'songs/focus-thermal-currents.mp3'},
+  bolly_above_the_minarets: {title: 'Above the Minarets', src: 'songs/bolly-above-the-minarets.mp3'},
+  bolly_bandits_of_the_green_wings: {title: 'Bandits of the Green Wings', src: 'songs/bolly-bandits-of-the-green-wings.mp3'},
+  bolly_beyond_the_lantern_glow: {title: 'Beyond the Lantern Glow', src: 'songs/bolly-beyond-the-lantern-glow.mp3'},
+  bolly_chand_ke_neeche: {title: 'Chand Ke Neeche', src: 'songs/bolly-chand-ke-neeche.mp3'},
+  bolly_chatton_pe_mulaqat: {title: 'Chatton Pe Mulaqat', src: 'songs/bolly-chatton-pe-mulaqat.mp3'},
+  bolly_dil_ka_ameer: {title: 'Dil Ka Ameer', src: 'songs/bolly-dil-ka-ameer.mp3'},
+  bolly_dil_ki_udaan: {title: 'Dil Ki Udaan', src: 'songs/bolly-dil-ki-udaan.mp3'},
+  bolly_dil_mein_baji_re_shehnai: {title: 'Dil Mein Baji Re Shehnai', src: 'songs/bolly-dil-mein-baji-re-shehnai.mp3'},
+  bolly_indigo_wings: {title: 'Indigo Wings', src: 'songs/bolly-indigo-wings.mp3'},
+  bolly_jheel_ki_pukaar: {title: 'Jheel Ki Pukaar', src: 'songs/bolly-jheel-ki-pukaar.mp3'},
+  bolly_mor_da_natch: {title: 'Mōr Dā Natch', src: 'songs/bolly-mor-da-natch.mp3'},
+  bolly_nachle_dil_khul_ke: {title: 'Nachle Dil Khul Ke', src: 'songs/bolly-nachle-dil-khul-ke.mp3'},
+  bolly_pankh_khule: {title: 'Pankh Khule', src: 'songs/bolly-pankh-khule.mp3'},
+  bolly_pankhon_mein_aasmaan: {title: 'Pankhon Mein Aasmaan', src: 'songs/bolly-pankhon-mein-aasmaan.mp3'},
+  bolly_petrichor_on_my_wings: {title: 'Petrichor on My Wings', src: 'songs/bolly-petrichor-on-my-wings.mp3'},
+  bolly_samundar_ke_paar: {title: 'Samundar Ke Paar', src: 'songs/bolly-samundar-ke-paar.mp3'},
+  bolly_snowmelt_at_dawn: {title: 'Snowmelt at Dawn', src: 'songs/bolly-snowmelt-at-dawn.mp3'},
+  bolly_under_the_monsoon_bough: {title: 'Under the Monsoon Bough', src: 'songs/bolly-under-the-monsoon-bough.mp3'},
+  bolly_where_rhododendrons_bloom: {title: 'Where Rhododendrons Bloom', src: 'songs/bolly-where-rhododendrons-bloom.mp3'},
+  bolly_wings_above_the_concrete: {title: 'Wings Above the Concrete', src: 'songs/bolly-wings-above-the-concrete.mp3'},
+  paris_a_la_table_deux: {title: "À la table deux", src: 'songs/paris-a-la-table-deux.mp3'},
+  paris_le_reveil_des_paves: {title: "Le réveil des pavés", src: 'songs/paris-le-reveil-des-paves.mp3'},
+  paris_loin_du_tumulte: {title: "Loin du tumulte", src: 'songs/paris-loin-du-tumulte.mp3'},
+  paris_mon_bel_ami_a_plumes_noires: {title: "Mon bel ami à plumes noires", src: 'songs/paris-mon-bel-ami-a-plumes-noires.mp3'},
+  paris_monsieur_le_pigeon: {title: "Monsieur le Pigeon", src: 'songs/paris-monsieur-le-pigeon.mp3'},
+  paris_oiseau_de_paris: {title: "Oiseau de Paris", src: 'songs/paris-oiseau-de-paris.mp3'},
+  paris_sous_le_bleu_de_l_aquarelle: {title: "Sous le bleu de l'aquarelle", src: 'songs/paris-sous-le-bleu-de-l-aquarelle.mp3'},
+  paris_sous_une_lune_souveraine: {title: "Sous une lune souveraine", src: 'songs/paris-sous-une-lune-souveraine.mp3'},
+  paris_sundown_on_rue_lepic: {title: "Sundown on Rue Lepic", src: 'songs/paris-sundown-on-rue-lepic.mp3'},
+  paris_valse_des_toits: {title: "Valse des toits", src: 'songs/paris-valse-des-toits.mp3'},
+  paris_velours_de_nuit: {title: "Velours de nuit", src: 'songs/paris-velours-de-nuit.mp3'},
+  paris_wrought_iron_morning: {title: "Wrought Iron Morning", src: 'songs/paris-wrought-iron-morning.mp3'},
+  tokyo_amber_bay_drive: {title: "Amber Bay Drive", src: 'songs/tokyo-amber-bay-drive.mp3'},
+  tokyo_beyond_the_wind: {title: "Beyond the Wind", src: 'songs/tokyo-beyond-the-wind.mp3'},
+  tokyo_glass_tower_glide: {title: "Glass Tower Glide", src: 'songs/tokyo-glass-tower-glide.mp3'},
+  tokyo_kaze_no_sanpo: {title: "風のサンポ", src: 'songs/tokyo-kaze-no-sanpo.mp3'},
+  tokyo_morning_over_the_treetops: {title: "Morning Over the Treetops", src: 'songs/tokyo-morning-over-the-treetops.mp3'},
+  tokyo_sunrise_over_minato: {title: "Sunrise Over Minato", src: 'songs/tokyo-sunrise-over-minato.mp3'},
+  tokyo_tokyo_treetops: {title: "Tokyo Treetops", src: 'songs/tokyo-tokyo-treetops.mp3'},
+  tokyo_twilight_at_the_terrace: {title: "Twilight at the Terrace", src: 'songs/tokyo-twilight-at-the-terrace.mp3'},
+  tokyo_window_facing_east: {title: "Window Facing East", src: 'songs/tokyo-window-facing-east.mp3'},
+  tokyo_windows_over_the_skyline: {title: "Windows Over the Skyline", src: 'songs/tokyo-windows-over-the-skyline.mp3'},
+  desert_amber_light_over_the_dunes: {title: "Amber Light Over the Dunes", src: 'songs/desert-amber-light-over-the-dunes.mp3'},
+  desert_before_the_first_star: {title: "Before the First Star", src: 'songs/desert-before-the-first-star.mp3'},
+  desert_beyond_the_golden_dunes: {title: "Beyond the Golden Dunes", src: 'songs/desert-beyond-the-golden-dunes.mp3'},
+  desert_copper_sun_at_the_oasis: {title: "Copper Sun at the Oasis", src: 'songs/desert-copper-sun-at-the-oasis.mp3'},
+  desert_mirage_over_the_canyon: {title: "Mirage Over the Canyon", src: 'songs/desert-mirage-over-the-canyon.mp3'},
+  desert_morning_at_the_oasis: {title: "Morning at the Oasis", src: 'songs/desert-morning-at-the-oasis.mp3'},
+  desert_sunlight_upon_the_dunes: {title: "Sunlight Upon the Dunes", src: 'songs/desert-sunlight-upon-the-dunes.mp3'},
+  desert_the_deserts_last_light: {title: "The Desert's Last Light", src: 'songs/desert-the-deserts-last-light.mp3'},
+  desert_where_the_dunes_bend: {title: "Where the Dunes Bend", src: 'songs/desert-where-the-dunes-bend.mp3'},
+  desert_where_the_falcon_turns: {title: "Where the Falcon Turns", src: 'songs/desert-where-the-falcon-turns.mp3'},
+  desert_where_the_horizon_bends: {title: "Where the Horizon Bends", src: 'songs/desert-where-the-horizon-bends.mp3'}
 };
 const radioTrack = id => RADIO_TRACKS[id] || TRACKS[id];
 const STATIONS = [
@@ -1498,7 +1557,11 @@ const STATIONS = [
   {id: 'rock', name: 'Flock & Roll', songs: ['rock_a_bird_without_a_name', 'rock_beyond_the_wire', 'rock_burning_in_the_undertow', 'rock_concrete_cage', 'rock_gravity_unbound', 'rock_lightning_breaks_the_rain', 'rock_overdrive_at_dawn', 'rock_shadow_on_the_swell', 'rock_the_whole_damn_sky', 'rock_three_chords_and_a_tail_feather']},
   {id: 'tropic', name: 'Tropical Rhythms', songs: ['tropic_canopy_call', 'tropic_flock_of_only_two', 'tropic_harmony_by_the_sea', 'tropic_heart_on_the_trade_wind', 'tropic_home_beyond_the_silver_sea', 'tropic_palms_against_the_sky', 'tropic_quiet_wing', 'tropic_sea_of_indigo', 'tropic_trade_wind_soliloquy', 'tropic_underneath_the_vine']},
   {id: 'edm', name: 'Electronic Dance Migration', songs: ['edm_above_the_obsidian_ridge', 'edm_ascent_to_the_divine', 'edm_crossing_the_silver_mirror', 'edm_currents_of_the_open_air', 'edm_midnight_migration', 'edm_pure_kinetic_grace', 'edm_riding_the_light', 'edm_sliver_of_gold', 'edm_thermal_rise', 'edm_where_we_rise']},
-  {id: 'focus', name: 'Deep Focus', songs: ['focus_above_the_cloud_bank', 'focus_above_the_cloud_line', 'focus_clear_air_ascent', 'focus_effortless_ascent', 'focus_glass_and_oak', 'focus_high_branch_view', 'focus_north_of_the_morning', 'focus_the_weightless_horizon', 'focus_the_weightless_hour', 'focus_thermal_currents']}
+  {id: 'focus', name: 'Deep Focus', songs: ['focus_above_the_cloud_bank', 'focus_above_the_cloud_line', 'focus_clear_air_ascent', 'focus_effortless_ascent', 'focus_glass_and_oak', 'focus_high_branch_view', 'focus_north_of_the_morning', 'focus_the_weightless_horizon', 'focus_the_weightless_hour', 'focus_thermal_currents']},
+  {id: 'bolly', name: 'Birds of Bollywood', songs: ['bolly_above_the_minarets', 'bolly_bandits_of_the_green_wings', 'bolly_beyond_the_lantern_glow', 'bolly_chand_ke_neeche', 'bolly_chatton_pe_mulaqat', 'bolly_dil_ka_ameer', 'bolly_dil_ki_udaan', 'bolly_dil_mein_baji_re_shehnai', 'bolly_indigo_wings', 'bolly_jheel_ki_pukaar', 'bolly_mor_da_natch', 'bolly_nachle_dil_khul_ke', 'bolly_pankh_khule', 'bolly_pankhon_mein_aasmaan', 'bolly_petrichor_on_my_wings', 'bolly_samundar_ke_paar', 'bolly_snowmelt_at_dawn', 'bolly_under_the_monsoon_bough', 'bolly_where_rhododendrons_bloom', 'bolly_wings_above_the_concrete']},
+  {id: 'paris', name: 'Parisian Perch', songs: ['paris_a_la_table_deux', 'paris_le_reveil_des_paves', 'paris_loin_du_tumulte', 'paris_mon_bel_ami_a_plumes_noires', 'paris_monsieur_le_pigeon', 'paris_oiseau_de_paris', 'paris_sous_le_bleu_de_l_aquarelle', 'paris_sous_une_lune_souveraine', 'paris_sundown_on_rue_lepic', 'paris_valse_des_toits', 'paris_velours_de_nuit', 'paris_wrought_iron_morning']},
+  {id: 'tokyo', name: 'Tokyo Treetops', songs: ['tokyo_amber_bay_drive', 'tokyo_beyond_the_wind', 'tokyo_glass_tower_glide', 'tokyo_kaze_no_sanpo', 'tokyo_morning_over_the_treetops', 'tokyo_sunrise_over_minato', 'tokyo_tokyo_treetops', 'tokyo_twilight_at_the_terrace', 'tokyo_window_facing_east', 'tokyo_windows_over_the_skyline']},
+  {id: 'desert', name: 'Desert Mirage', songs: ['desert_amber_light_over_the_dunes', 'desert_before_the_first_star', 'desert_beyond_the_golden_dunes', 'desert_copper_sun_at_the_oasis', 'desert_mirage_over_the_canyon', 'desert_morning_at_the_oasis', 'desert_sunlight_upon_the_dunes', 'desert_the_deserts_last_light', 'desert_where_the_dunes_bend', 'desert_where_the_falcon_turns', 'desert_where_the_horizon_bends']}
 ];
 let radio = null;
 const stationOf = id => STATIONS.find(x => x.id === id) || STATIONS[0];
