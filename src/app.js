@@ -1,3 +1,10 @@
+// ---------- where songs are stored ----------
+// MUSIC_HOME: the web address of the storage bucket that holds the song files (for example 'https://music.example.com/perchy/').
+// Empty = play from the songs/ folder in this repository. Song names inside the app stay 'songs/name.mp3'; only the address the player loads changes.
+// Files are played by plain audio elements, unchanged, never through Web Audio.
+const MUSIC_HOME = 'https://pub-5dedd3a05ee74ec184bb6425422c59d1.r2.dev/';
+const songUrl = src => (MUSIC_HOME && /^songs\/[^/]+\.mp3$/.test(src) && !/^songs\/rain-/.test(src)) ? MUSIC_HOME + src.slice(6) : src;
+
 // ---------- helpers ----------
 const $ = s => document.querySelector(s);
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -1620,7 +1627,7 @@ function radioNext() {
 function radioBack() { const r = radio; if (!r) return; if (r.el.currentTime > 4 || !(r.hist && r.hist.length)) { try { r.el.currentTime = 0; } catch (e) {} r.el.play().catch(() => {}); return; } if (r.last) r.queue.unshift(r.last); radioPlay(r, r.hist.pop()); }
 const stationFor = id => st.radioAll ? STATIONS.find(x => x.songs.includes(id)) || stationOf(st.station) : stationOf(st.station);
 function radioPlay(r, id) {
-  const stn = stationFor(id); r.last = id; r.el.src = radioTrack(id).src; musicMood(radioTrack(id).src); mediaInfo(radioTrack(id).title, stn.name, stn.id); r.el.play().catch(() => { if (radio === r) { stopRadio(); toast('The radio could not start. Tap Radio again'); } }); if (!moOn()) toast('📻 ' + stn.name + ' · ' + radioTrack(id).title); onRadioTrack(id, stn.id);
+  const stn = stationFor(id); r.last = id; r.el.src = songUrl(radioTrack(id).src); musicMood(radioTrack(id).src); mediaInfo(radioTrack(id).title, stn.name, stn.id); r.el.play().catch(() => { if (radio === r) { stopRadio(); toast('The radio could not start. Tap Radio again'); } }); if (!moOn()) toast('📻 ' + stn.name + ' · ' + radioTrack(id).title); onRadioTrack(id, stn.id);
 }
 // while the radio plays the bird now and then warbles along with the music by itself: a short soft warble from its usual recordings,
 // never over its own voice, over your bird while it is calling, or in quiet hours
@@ -1705,7 +1712,7 @@ function stepSong(d) {
 }
 function playTrack(tr, from) {
   // the song plays straight from the phone's own music player, as the radio does, never through the app's sound engine
-  const el = new Audio(tr.src), n = FL.length, bus = null; el.preload = 'auto'; el.volume = songVol(); if (from > 0) { try { el.currentTime = from; } catch (e) {} el.addEventListener('loadedmetadata', () => { if (el.currentTime < from - 1) el.currentTime = from; }, {once: true}); }
+  const el = new Audio(songUrl(tr.src)), n = FL.length, bus = null; el.preload = 'auto'; el.volume = songVol(); if (from > 0) { try { el.currentTime = from; } catch (e) {} el.addEventListener('loadedmetadata', () => { if (el.currentTime < from - 1) el.currentTime = from; }, {once: true}); }
   const V = voxOf(tr.src);
   if (tr.env && !tr.envA) { const s = atob(tr.env); tr.envA = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) tr.envA[i] = s.charCodeAt(i); }
   // The singing is driven by the song itself as it plays. Only the band a voice lives in (300 Hz to 3.5 kHz) is heard, so a kick drum or a bass note
