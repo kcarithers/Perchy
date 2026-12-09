@@ -171,7 +171,7 @@ document.addEventListener('visibilitychange', () => { applyLife(); if (!document
 // Only the bird and the scene stay. Nothing about the bird changes: it still answers your bird, your voice and a touch.
 // The one control left is a strip along the bottom that ignores taps (so a peck cannot bring the buttons back) and wants a full slide to the right.
 function setImmersive(on) {
-  const was = !!st.immersive; st.immersive = !!on; save(); document.body.classList.toggle('immersive', !!on && document.body.classList.contains('solo')); if (UI) UI.closeAll(); showUi.hidden = !on; slideReset(); uiTick();
+  const was = !!st.immersive; st.immersive = !!on; if (on) { st.minimal = false; setSheet(''); } save(); document.body.classList.toggle('immersive', !!on && document.body.classList.contains('solo')); if (UI) UI.closeAll(); showUi.hidden = !on; slideReset(); uiTick(); viewSync();
   if (on && !was) toast('Bird time. Slide the strip at the bottom to bring the buttons back');
 }
 const showUi = document.createElement('div'); showUi.id = 'showUi'; showUi.hidden = true;
@@ -196,6 +196,35 @@ sKnob.addEventListener('keydown', e => {                       // with a keyboar
   else if (e.key === 'ArrowLeft' || e.key === 'Home') { e.preventDefault(); slideKey = 0; slideAt(0); }
 });
 $('.stage').append(showUi);
+
+// ---------- display: all the buttons, Minimal (one slim bar), or Bird time ----------
+const minBar = $('#minBar'), minT = document.createElement('span'), minPlay = document.createElement('button'), minAll = document.createElement('button');
+minT.className = 't'; minPlay.type = minAll.type = 'button'; minPlay.className = 'play'; minAll.textContent = 'Controls'; minAll.setAttribute('aria-label', 'Show all the buttons'); minBar.append(minT, minPlay, minAll);
+for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) minBar.addEventListener(ev, e => e.stopPropagation());
+minAll.onclick = () => setView('all');
+minPlay.onclick = () => { if (UI) UI.playPause(); setTimeout(minTick, 120); };
+function minTick() {
+  const e = curMedia(), t = radio && radio.last ? radioTrack(radio.last).title : song ? song.title : '', cap = $('#cap').textContent;
+  const txt = cap + (t ? ' · ♪ ' + t : ''); if (minT.textContent !== txt) minT.textContent = txt;
+  minPlay.hidden = !e; if (e) { minPlay.textContent = e.paused ? '▶' : '⏸'; minPlay.setAttribute('aria-label', e.paused ? 'Play the music' : 'Pause the music'); }
+}
+const VIEWS = [['all', 'All the buttons'], ['min', 'Minimal'], ['bird', 'Bird time']];
+const viewNow = () => st.immersive ? 'bird' : st.minimal ? 'min' : 'all';
+function viewSync() { for (const b of document.querySelectorAll('.viewseg button')) b.setAttribute('aria-pressed', String(b.dataset.v === viewNow())); }
+function setView(v) {
+  if (v === 'bird') { setImmersive(true); return; }
+  if (st.immersive) setImmersive(false);
+  st.minimal = v === 'min'; save(); if (st.minimal) { setSheet(''); if (UI) UI.closeAll(); }
+  uiTick(); viewSync();
+}
+// the same three choices inside the Scene sheet
+function viewSeg() {
+  const box = document.createElement('div'), lab = document.createElement('span'), seg = document.createElement('div'); box.className = 'field'; lab.textContent = 'Display'; seg.className = 'viewseg'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Display');
+  for (const [v, t] of VIEWS) { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = v === 'all' ? 'All buttons' : t; b.setAttribute('aria-pressed', String(v === viewNow())); b.onclick = () => setView(v); seg.append(b); }
+  box.append(lab, seg); return box;
+}
+{ const vb = $('#viewBtn'); for (const ev of ['pointerdown', 'touchstart', 'mousedown']) vb.addEventListener(ev, e => e.stopPropagation());
+  vb._pick = setView; vb.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); popMenu(vb, VIEWS, viewNow()); }); }
 
 // ---------- small helpers ----------
 // in true full screen (phones) only the full screen part of the page shows, so the overlays move into it, and back out when it ends
@@ -326,17 +355,26 @@ const stb = el('div'); stb.id = 'stb'; stb.hidden = true; stb.setAttribute('role
 for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) stb.addEventListener(ev, e => e.stopPropagation());
 let stbTab = 'discover', stbQ = '', stbBody = null, stbTabs = null, stbSearch = null;
 function buildStb() {
-  const sh = el('div', 'stbsheet'), hd = el('div', 'stbhd'), h = el('h2', '', 'Radio stations'), x = btn('✕', 'stbx', closeBrowser, 'Close');
-  hd.append(h, vocalBtn(), x);
+  const sh = el('div', 'stbsheet'), hd = el('div', 'stbhd'), h = el('h2', '', 'Radio'), x = btn('✕', 'stbx', closeBrowser, 'Close');
+  hd.append(h, vocalBtn(), sleepBtn(), x);
   stbSearch = el('input', 'stbq'); stbSearch.type = 'search'; stbSearch.placeholder = 'Search: jazz, focus, workout, calm…'; stbSearch.setAttribute('aria-label', 'Search stations');
   stbSearch.addEventListener('input', () => { stbQ = stbSearch.value.trim().toLowerCase(); stbRender(); });
   stbTabs = el('div', 'stbtabs'); stbTabs.setAttribute('role', 'tablist');
   for (const [k, t] of [['discover', 'Discover'], ['all', 'All'], ['fav', '★ Favorites'], ['recent', 'Recent']]) { const b = btn(t, '', () => { stbTab = k; stbQ = ''; stbSearch.value = ''; stbRender(); stbBody.scrollTop = 0; }); b.dataset.k = k; b.setAttribute('role', 'tab'); stbTabs.append(b); }
   stbBody = el('div', 'stbbody');
-  sh.append(hd, stbSearch, stbTabs, stbBody); stb.append(sh); document.body.append(stb);
+  const now = el('div', 'stbnow'), nt = el('div', 't'); stbNowT = el('b'); stbNowS = el('small'); nt.append(stbNowT, stbNowS);
+  stbPlay = btn('▶', 'play', () => { if ((st.fsMode || 'bird') !== 'radio') pickStation(st.radioAll ? 'all' : st.station); else if (UI) UI.playPause(); setTimeout(stbNowTick, 120); }, 'Play or pause the radio');
+  now.append(nt, btn('⏮', '', () => { if (radio) radioBack(); }, 'Previous song'), stbPlay, btn('⏭', '', () => { if (radio) radioNext(); }, 'Next song'));
+  sh.append(hd, stbSearch, stbTabs, stbBody, now); stb.append(sh); document.body.append(stb);
   stb.addEventListener('pointerdown', e => { if (e.target === stb) closeBrowser(); });
 }
-function openBrowser() { if (UI) UI.closeAll(); host(stb); stb.hidden = false; stbRender(); document.body.classList.add('stb-open'); history.pushState({stb: 1}, ''); setTimeout(() => { const c = stbBody.querySelector('.stc.cur') || stbTabs.querySelector('button'); if (c) c.focus({preventScroll: true}); }, 30); }
+let stbNowT = null, stbNowS = null, stbPlay = null;
+function stbNowTick() {
+  if (!stbNowT) return; const on = radio && radio.last, tr = on ? radioTrack(radio.last) : null;
+  stbNowT.textContent = tr ? tr.title : 'Nothing playing'; stbNowS.textContent = st.radioAll ? 'Every station' : stationOf(st.station).name;
+  const playing = !!(radio && radio.el && !radio.el.paused); stbPlay.textContent = playing ? '⏸' : '▶'; stbPlay.setAttribute('aria-label', playing ? 'Pause the radio' : 'Play the radio');
+}
+function openBrowser() { if (UI) UI.closeAll(); host(stb); stb.hidden = false; stbRender(); stbNowTick(); document.body.classList.add('stb-open'); history.pushState({stb: 1}, ''); setTimeout(() => { const c = stbBody.querySelector('.stc.cur') || stbTabs.querySelector('button'); if (c) c.focus({preventScroll: true}); }, 30); }
 function closeBrowser() { if (stb.hidden) return; stb.hidden = true; document.body.classList.remove('stb-open'); if (history.state && history.state.stb) history.back(); }
 addEventListener('popstate', () => { if (!stb.hidden) { stb.hidden = true; document.body.classList.remove('stb-open'); } });   // the phone's back button closes the browser
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !stb.hidden) { e.stopPropagation(); closeBrowser(); } }, true);
@@ -428,7 +466,9 @@ function showIntro() {
 let lastSave = 0, fabB = 0;
 function uiTick() {
   if (!MODES_READY) return;
-  if (st.immersive && !document.body.classList.contains('solo')) { st.immersive = false; save(); }   // Bird time ends with full screen, so Full screen always opens with its buttons
+  if ((st.immersive || st.minimal) && !document.body.classList.contains('solo')) { st.immersive = false; st.minimal = false; save(); viewSync(); }
+  document.body.classList.toggle('minimal', !!st.minimal && document.body.classList.contains('solo')); minBar.hidden = !st.minimal; if (st.minimal) minTick();
+  if (!stb.hidden) stbNowTick();   // Bird time ends with full screen, so Full screen always opens with its buttons
   const m = st.fsMode || 'bird'; document.body.classList.toggle('immersive', !!st.immersive && document.body.classList.contains('solo')); showUi.hidden = !document.body.classList.contains('immersive');
   if (!showUi.hidden && !slide) { const e = curMedia(), t = radio && radio.last ? radioTrack(radio.last).title : song ? song.title : '', txt = t && m !== 'bird' ? (e && !e.paused ? '♪ ' : '') + t + ' · slide to exit →' : 'Slide to exit →'; if (sLbl.textContent !== txt) sLbl.textContent = txt; }
   homeTick();
@@ -436,7 +476,7 @@ function uiTick() {
   if (UI) UI.radioRow.hidden = m !== 'radio'; if (modeVoc) modeVoc.hidden = m !== 'radio';
   if (radio && radio.last && Date.now() - lastSave > 5000 && !radio.el.paused) { lastSave = Date.now(); radioRemember(radio); }   // the place in the song, for next time
   sleepCheck(); if (SLEEP.end) sleepUi(); mediaPos(false);
-  { const fb = UI && (UI.radioRow.hidden ? UI.radioRow.previousElementSibling : UI.radioRow); if (fb && document.body.classList.contains('solo')) { const b = Math.round(fb.getBoundingClientRect().bottom); if (b > 0 && b !== fabB) { fabB = b; document.body.style.setProperty('--fabB', b + 'px'); } } }   // the caption and side buttons sit just under the top controls
+  { const mr = document.querySelector('#songFab .row.fsmode'), fb = mr && mr.offsetParent ? mr : document.querySelector('#songFab .xpsel'); if (fb && document.body.classList.contains('solo')) { const b = Math.round(fb.getBoundingClientRect().bottom); if (b > 0 && b !== fabB) { fabB = b; document.body.style.setProperty('--fabB', b + 'px'); } } }   // the caption and side buttons sit just under the top controls
   if (!st.seenModes && !st.immersive && document.body.classList.contains('solo') && !document.getElementById('intro')) showIntro();   // never over Bird time
   if (seekFav) { const id = radio && radio.last; seekFav.hidden = !id; if (id) { const f = isFav('favTr', id); seekFav.textContent = f ? '★' : '☆'; seekFav.classList.toggle('on', f); } }
   moTick(false);
@@ -488,4 +528,4 @@ buildStb(); buildMo(); if (UI) buildRadioRow();
 MODES_READY = true;
 if (st.fsMode === 'radio' && st.musicOnly) moStatus('Tap ▶ to play ' + (st.radioAll ? 'every station' : stationOf(st.station).name));   // Music Only comes back as it was, but never starts the music by itself
 applyLife(); setInterval(applyLife, 1000); if (UI) UI.fsBtns(); moTick(true);
-Object.assign(window.__perchy, {xpTap, xpOn, moOn, applyLife, lifeDraw: () => lifeDraw, openBrowser, closeBrowser, setMusicOnly, setVocal, sleepSet, SLEEP, VOCAL, VOCAL_ST, energyOf, pickStation, playRadioTrack, favToggle, setImmersive, UI: () => UI, showIntro, setTab, birdTime});
+Object.assign(window.__perchy, {xpTap, xpOn, moOn, applyLife, lifeDraw: () => lifeDraw, openBrowser, closeBrowser, setMusicOnly, setVocal, sleepSet, SLEEP, VOCAL, VOCAL_ST, energyOf, pickStation, playRadioTrack, favToggle, setImmersive, UI: () => UI, showIntro, setTab, birdTime, setView, viewSeg, viewNow});

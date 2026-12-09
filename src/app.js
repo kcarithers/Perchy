@@ -768,18 +768,9 @@ function setSolo(on) {
   if (!on) setSheet('');
   try { if (on && touch && stageBox.requestFullscreen && !document.fullscreenElement) stageBox.requestFullscreen().catch(() => {}); else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
 }
-// In full screen the close button needs a held press, so a peck cannot close it
-let holdT = 0, capBack = '';
-$('#soloBtn').onclick = () => { if (!document.body.classList.contains('solo')) setSolo(true); };
-$('#soloBtn').addEventListener('pointerdown', e => {
-  if (!document.body.classList.contains('solo')) return;
-  e.preventDefault(); clearTimeout(holdT); $('#soloBtn').classList.add('holding');
-  holdT = setTimeout(() => { holdT = 0; $('#soloBtn').classList.remove('holding'); setSolo(false); }, 700);
-});
-for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) $('#soloBtn').addEventListener(ev, () => {
-  if (!holdT) return; clearTimeout(holdT); holdT = 0; $('#soloBtn').classList.remove('holding');
-  if (document.body.classList.contains('solo')) { const c = $('#cap'); if (c.textContent !== 'Hold ✕ to leave') capBack = c.textContent; c.textContent = 'Hold ✕ to leave'; setTimeout(() => { if (c.textContent === 'Hold ✕ to leave') c.textContent = capBack; }, 1800); }
-});
+// One tap leaves full screen. Bird time, with its slide, is the guard against pecks
+let capBack = '';
+$('#soloBtn').onclick = () => setSolo(!document.body.classList.contains('solo'));
 $('#soloBtn').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && document.body.classList.contains('solo')) { e.preventDefault(); setSolo(false); } });
 $('#fullBtn').onclick = () => setSolo(true);
 // In full screen, one tap on the speech button makes Perchy say one of your phrases, picked at random
@@ -827,32 +818,43 @@ for (const [box, list, run] of [['#sideL', FS_SOUNDS, fsSound], ['#sideR', FS_MO
 // controls, laid over the bottom of the scene while the bird stays exactly where it is. A touch on the bird, or on the lit icon, closes it without making a call.
 const homes = []; let topic = '', sheetAt = 0;
 const wideMq = matchMedia('(min-aspect-ratio:5/4)');
-function fitStage() { $('#stage').style.height = ''; }      // the strip lies over the scene: the bird keeps its size and place
-function setSheet(t) {
-  t = t || ''; if (t === topic) return;
+function fitStage() { $('#stage').style.height = ''; }      // the sheet lies over the scene: the bird keeps its size and place
+// Each toolbar button's sheet borrows the controls of one or more topics from the page (they go back when it closes, so there is one of each control).
+// Bird has three parts; the last one shown is remembered.
+const SHEETS = {bird: {name: 'Bird', subs: [['bird', 'Look'], ['move', 'Moves'], ['more', 'Talk and settings']]}, mix: {name: 'Mixer', subs: [['sound', '']]}, bg: {name: 'Scene', subs: [['bg', '']]}};
+const sheetSub = {}; let sheetKey = '';
+function borrow(el) { const mark = document.createComment('ctl'); el.before(mark); homes.push([el, mark]); $('#sheetBody').append(el); }
+function setSheet(t, sub) {
+  t = SHEETS[t] ? t : ''; const S0 = SHEETS[t]; sub = t ? (sub || sheetSub[t] || S0.subs[0][0]) : ''; if (t + '/' + sub === sheetKey) return; sheetKey = t + '/' + sub;
   while (homes.length) { const [el, mark] = homes.pop(); mark.replaceWith(el); }
-  if (t) for (const el of document.querySelectorAll('[data-topic="' + t + '"]')) { const mark = document.createComment('ctl'); el.before(mark); homes.push([el, mark]); $('#sheetBody').append(el); }
-  topic = t; document.body.classList.toggle('sheet-open', !!t); $('#sheet').setAttribute('aria-hidden', t ? 'false' : 'true');
-  for (const b of $('#tbar').children) b.classList.toggle('on', b.dataset.t === t);
+  const hd = $('#sheetHead'); hd.innerHTML = ''; $('#sheetBody').querySelectorAll('.sheet-extra').forEach(e => e.remove());
+  if (t) {
+    sheetSub[t] = sub;
+    const mkb = (txt, cls, fn, aria) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; if (cls) b.className = cls; if (aria) b.setAttribute('aria-label', aria); b.onclick = fn; return b; };
+    const h = document.createElement('h2'); h.textContent = S0.name; hd.append(h);
+    const tall = mkb(document.body.classList.contains('sheet-tall') ? 'Smaller' : 'Taller', 'tall', () => { const on = document.body.classList.toggle('sheet-tall'); tall.textContent = on ? 'Smaller' : 'Taller'; });
+    hd.append(tall, mkb('✕', '', () => setSheet(''), 'Close ' + S0.name));
+    if (S0.subs.length > 1) { const row = document.createElement('div'); row.className = 'subs'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', S0.name + ' sections');
+      for (const [k, nm] of S0.subs) { const b = mkb(nm, '', () => setSheet(t, k)); b.setAttribute('aria-pressed', String(k === sub)); row.append(b); } hd.append(row); }
+    if (t === 'mix') { const mp = $('#mixPanel'); if (mp) { borrow(mp); mixBtns(); } }
+    if (t === 'bg' && window.__perchy && window.__perchy.viewSeg) { const v = window.__perchy.viewSeg(); v.classList.add('sheet-extra'); $('#sheetBody').append(v); }
+    for (const el of document.querySelectorAll('[data-topic="' + sub + '"]')) if (!el.closest('#sheetBody')) borrow(el);
+  }
+  topic = t; document.body.classList.toggle('sheet-open', !!t); $('#sheet').setAttribute('aria-hidden', t ? 'false' : 'true'); $('#sheet').setAttribute('aria-label', t ? S0.name : 'Settings');
+  for (const b of $('#tbar').children) { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
   if (t) { $('#sheetBody').scrollTop = 0; sheetAt = Date.now(); }
   fitStage();
 }
 if (window.ResizeObserver) new ResizeObserver(fitStage).observe($('#sheet'));
 addEventListener('resize', fitStage);
-let gearT = 0;
-const HINT = 'Hold an icon to open it';
+// One tap opens a sheet, and the same button closes it. Radio opens the station browser, which has its own search, favorites and playback row.
 for (const b of $('#tbar').children) {
-  b.addEventListener('pointerdown', e => {
-    e.preventDefault(); clearTimeout(gearT); gearT = 0;
-    if (topic) { setSheet(b.dataset.t === topic ? '' : b.dataset.t); return; }      // already open: a tap switches topic or closes
-    b.classList.add('holding'); gearT = setTimeout(() => { gearT = 0; b.classList.remove('holding'); setSheet(b.dataset.t); }, 600);
-  });
-  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => {
-    if (!gearT) return; clearTimeout(gearT); gearT = 0; b.classList.remove('holding');
-    const c = $('#cap'); if (c.textContent !== HINT) capBack = c.textContent; c.textContent = HINT; setTimeout(() => { if (c.textContent === HINT) c.textContent = capBack; }, 1800);
-  });
-  b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSheet(b.dataset.t === topic ? '' : b.dataset.t); } });
+  for (const ev of ['pointerdown', 'touchstart', 'mousedown']) b.addEventListener(ev, e => e.stopPropagation());
+  b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); ensureAudio();
+    if (b.dataset.t === 'radio') { setSheet(''); openBrowser(); return; }
+    setSheet(b.dataset.t === topic ? '' : b.dataset.t); });
 }
+for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) $('#sheetHead').addEventListener(ev, e => e.stopPropagation());
 // On entering true full screen the browser shows its own notice across the bottom for a few seconds; the icons wait just above it until it has gone
 let fsNewT = 0;
 document.addEventListener('fullscreenchange', () => {

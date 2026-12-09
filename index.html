@@ -395,6 +395,77 @@ body.solo.immersive #showUi{display:flex;align-items:center;position:absolute;z-
 #showUi.back .sknob{transition:transform .25s ease}
 #showUi.dim{opacity:.22}
 @media (prefers-reduced-motion: reduce){body.solo.immersive #showUi,#showUi.back .sknob{transition:none}}
+
+/* ===== Full screen, 2026-12-09: one frame shared with Ariosifi =====
+   Top: leave, what is on (Bird, Radio, Acts), display. Bottom: Radio, Bird, Mixer, Scene, each one tap, each opening a sheet over the bottom of the
+   scene (beside the rail when the phone is on its side). Bird time's slide is the one guard against pecks. */
+.view-btn,#minBar{display:none}
+body.solo .stage .solo-btn{left:max(8px,env(safe-area-inset-left,0px));right:auto;top:max(8px,env(safe-area-inset-top,0px));width:44px;height:44px;background:rgba(16,28,18,.6)}
+body.solo .view-btn{display:grid;place-items:center;position:absolute;z-index:7;right:max(8px,env(safe-area-inset-right,0px));top:max(8px,env(safe-area-inset-top,0px));width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(16,28,18,.6);color:#fff;cursor:pointer}
+.view-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+body.solo #songFab{left:calc(max(8px,env(safe-area-inset-left,0px)) + 52px);right:calc(max(8px,env(safe-area-inset-right,0px)) + 52px)}
+#songFab .row.fstabs,#songFab .row.fsradio{display:none!important}
+body.solo:not(.mode-acts) #songFab .row.fsmode{display:none}
+@media (max-width:520px){body.solo .xpsel .xp small{display:none}body.solo #songFab .xpsel button.xp{min-height:44px}}
+body.solo .lensbar{display:none!important}
+/* Talk and Sing are in the Sounds column; the two round buttons stand in for them only when the quick buttons are switched off */
+body.solo:not(.no-side) .stage .say-btn{display:none}
+body.solo.no-side .stage .say-btn{top:calc(max(8px,env(safe-area-inset-top,0px)) + 56px);right:max(8px,env(safe-area-inset-right,0px));width:44px;height:44px}
+body.solo.no-side .stage .sing-btn{top:calc(max(8px,env(safe-area-inset-top,0px)) + 108px)}
+/* the toolbar */
+body.solo .tbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;left:50%;right:auto;transform:translateX(-50%);width:min(460px,calc(100vw - 20px));bottom:max(10px,env(safe-area-inset-bottom,0px))}
+.tbar button{width:auto;height:52px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:rgba(16,28,18,.72);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);font:700 .72rem var(--body);touch-action:manipulation;transition:none}
+.tbar button.on{box-shadow:none}
+body.solo:not(.sheet-open) .side{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 68px)}
+body.solo.fs-music:not(.sheet-open) #fsTransport{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 64px)}
+body.solo.fs-music:not(.sheet-open) #songSeek{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 128px)}
+body.solo.fs-music:not(.sheet-open) .side{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 190px)}
+/* the sheets: a title, sometimes a few choices, taller on request, and a close button; the toolbar stays on top of their foot */
+body.solo .sheet{border-radius:22px 22px 0 0;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
+.sheet-head{display:flex;align-items:center;gap:8px;padding:10px 14px 0;flex-wrap:wrap}
+.sheet-head h2{flex:1;font-size:1.15rem}
+.sheet-head button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;min-height:40px;min-width:40px;padding:0 12px;font:700 .86rem var(--body);cursor:pointer}
+.sheet-head .subs{order:5;flex:1 1 100%;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.sheet-head .subs button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--green-ink)}
+.sheet-body{max-height:40vh;max-height:40dvh}
+body.sheet-tall .sheet-body{max-height:calc(100vh - 230px);max-height:calc(100dvh - 230px)}
+.sheet-body #mixPanel,.sheet-body #mixPanel[hidden]{display:flex!important;flex-direction:column;gap:8px}
+.sheet-body #mixPanel button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:13px;min-height:44px;padding:8px 14px;font:700 .9rem var(--body);cursor:pointer;text-align:left}
+.sheet-body #mixPanel #muteAll.on,.sheet-body #mixPanel #micBtn.on{background:#b3402e;border-color:#b3402e;color:#fff}
+.sheet-body .mixln{display:flex;gap:10px;align-items:center}.sheet-body .mixln button,.sheet-body .mixln .mixall{flex:0 0 118px}.sheet-body .mixln .mixall{font-weight:700}.sheet-body .mixln input{flex:1;min-width:0}
+.viewseg{display:flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:999px}
+.viewseg button{flex:1;min-height:40px;border:0;border-radius:999px;background:transparent;color:var(--ink);font:700 .86rem var(--body);cursor:pointer}
+.viewseg button[aria-pressed="true"]{background:var(--green);color:var(--green-ink)}
+/* the station browser carries its own playback row, so the radio is run from one place */
+.stbnow{display:flex;align-items:center;gap:8px;padding:8px 0 calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.14)}
+.stbnow .t{flex:1;min-width:0;display:flex;flex-direction:column}.stbnow .t b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stbnow .t small{opacity:.7;font-size:.76rem}
+#stb .stbnow button{width:44px;padding:0;font-size:1.05rem}#stb .stbnow button.play{background:var(--green);color:var(--green-ink)}
+.stbbody{padding-bottom:12px}
+/* Minimal: one slim bar, nothing else */
+body.solo.minimal #songFab,body.solo.minimal .side,body.solo.minimal .tbar,body.solo.minimal #fsTransport,body.solo.minimal #songSeek,body.solo.minimal .say-btn,body.solo.minimal .solo-btn,body.solo.minimal .view-btn,body.solo.minimal .cap,body.solo.immersive .view-btn{display:none!important}
+body.solo.minimal #minBar:not([hidden]){display:flex;align-items:center;gap:8px;position:absolute;z-index:8;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom,0px));width:min(420px,calc(100vw - 24px));padding:5px 5px 5px 16px;border-radius:999px;background:rgba(16,28,18,.72);color:#fff;font:700 .86rem var(--body);line-height:1.25;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#minBar .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#minBar button{flex:0 0 auto;min-width:44px;height:44px;border:0;border-radius:999px;padding:0 14px;background:rgba(255,255,255,.16);color:#fff;font:700 .84rem var(--body);cursor:pointer}
+#minBar button.play{background:var(--green);color:var(--green-ink);padding:0;font-size:1rem}
+/* on its side: the toolbar is a rail down the right edge, a sheet opens beside it, and the view slides over so the bird stays in sight */
+@media (min-aspect-ratio:5/4){
+  body.solo .tbar{grid-template-columns:1fr;left:auto;transform:none;right:max(8px,env(safe-area-inset-right,0px));top:calc(max(8px,env(safe-area-inset-top,0px)) + 52px);bottom:max(8px,env(safe-area-inset-bottom,0px));width:72px;gap:6px}
+  .tbar button{height:auto;min-height:44px}
+  body.solo .side-r{right:calc(max(8px,env(safe-area-inset-right,0px)) + 80px)}
+  body.solo:not(.sheet-open) .side,body.solo.fs-music:not(.sheet-open) .side{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 64px)}
+  body.solo.fs-music:not(.sheet-open) #fsTransport{left:calc(50% - 40px);bottom:max(8px,env(safe-area-inset-bottom,0px))}
+  body.solo.fs-music:not(.sheet-open) #songSeek{left:max(10px,env(safe-area-inset-left,0px));right:auto;width:min(300px,34vw);bottom:max(8px,env(safe-area-inset-bottom,0px))}
+  body.solo .sheet{left:auto;margin:0;right:calc(max(8px,env(safe-area-inset-right,0px)) + 80px);top:max(8px,env(safe-area-inset-top,0px));bottom:max(8px,env(safe-area-inset-bottom,0px));width:min(360px,46vw);border-radius:18px;border:1px solid var(--line);padding-bottom:0;display:flex;flex-direction:column}
+  .sheet-body,body.sheet-tall .sheet-body{max-height:none;flex:1}
+  .sheet-head .tall{display:none}
+  body.solo.sheet-open #stage,body.solo.sheet-open .stage .xbird{width:calc(100vw - min(360px,46vw) - 88px)}
+  body.solo.sheet-open .side-r,body.solo.sheet-open .view-btn{display:none}
+  /* the station browser on its side: its controls down the left, the stations beside them */
+  #stb{align-items:stretch}
+  .stbsheet{max-width:none;height:auto;margin:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));border-radius:18px;display:grid;grid-template-columns:minmax(220px,34%) minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;column-gap:14px;padding-bottom:0}
+  .stbsheet>*{grid-column:1}.stbsheet .stbbody{grid-column:2;grid-row:1 / -1;padding-top:10px}
+  .stbtabs{flex-wrap:wrap;overflow:visible;align-content:flex-start}.stbnow{grid-row:5;padding-bottom:10px}
+}
 </style>
 </head>
 <body data-tab="home">
@@ -415,17 +486,18 @@ body.solo.immersive #showUi{display:flex;align-items:center;position:absolute;z-
         <button class="say-btn sing-btn" id="singFsBtn" type="button" aria-label="Sing, or stop singing" title="Sing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.500l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></svg></button>
         <button class="say-btn" id="sayBtn" type="button" aria-label="Say one of your phrases" title="Say a phrase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.500h14a1.500 1.500 0 0 1 1.500 1.500v8a1.500 1.500 0 0 1-1.500 1.500H11l-4.500 3.500v-3.500H5A1.500 1.500 0 0 1 3.500 15V7A1.500 1.500 0 0 1 5 5.500z"/><path d="M8 10h8M8 13h5"/></svg></button>
         <button class="solo-btn" id="soloBtn" aria-label="Show only the bird, full screen" title="Full screen">⤢</button>
-        <div class="tbar" id="tbar">
-          <button type="button" data-t="sound" aria-label="Sound (press and hold)" title="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button>
-          <button type="button" data-t="bird" aria-label="Your Perchy (press and hold)" title="Your Perchy"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M16 3.500a4.200 4.200 0 0 0-4.200 4.200v1.100C7.800 10 5.300 13.200 4.800 17.600L2 21h3.400l1.700-2H11c4.700 0 8.200-3.400 8.200-8.200V9.300L22 7.800l-2.200-.9A4.200 4.200 0 0 0 16 3.500zm.700 2.800a.9.9 0 1 1 0 1.800.9.9 0 0 1 0-1.800z" fill-rule="evenodd"/></svg></button>
-          <button type="button" data-t="bg" aria-label="Background (press and hold)" title="Background"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><circle cx="9" cy="10" r="1.700"/><path d="m4 17.500 5-4.500 3.500 3 3-2.500 5 4"/></svg></button>
-          <button type="button" data-t="move" aria-label="Movements (press and hold)" title="Movements"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15c3-7 6-7 8 0s5 7 8 0"/><path d="m17.500 14 2.500 1 .8-2.600"/></svg></button>
-          <button type="button" data-t="more" aria-label="More settings (press and hold)" title="More settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></button>
+        <button class="view-btn" id="viewBtn" type="button" aria-label="Display: all buttons, minimal, or Bird time" title="Display"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        <div class="tbar" id="tbar" role="toolbar" aria-label="Controls">
+          <button type="button" data-t="radio"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="3"/><path d="m7 8 9-5"/><circle cx="8.500" cy="14" r="2.500"/><path d="M14 12h4M14 16h4"/></svg><span>Radio</span></button>
+          <button type="button" data-t="bird"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7h3l3 3-3 2-3 5c-2 3-7 4-11 1l-3 2 3-6c-1-4 2-7 6-7z"/></svg><span>Bird</span></button>
+          <button type="button" data-t="mix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18M12 3v18M19 3v18"/><path d="M2 8h6M9 16h6M16 9h6"/></svg><span>Mixer</span></button>
+          <button type="button" data-t="bg"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.400"/><path d="m3 17 5-5 4 4 4-6 5 5"/></svg><span>Scene</span></button>
         </div>
         <label class="lensbar" id="lensBar" title="Camera: far away, or close up with a wide lens"><span class="lx" aria-hidden="true">📷 Far</span><input type="range" id="lens" min="0" max="1" step="0.02" aria-label="Camera: far away, or close up with a wide lens"><span class="lx" aria-hidden="true">Close</span></label>
         <div class="side side-l" id="sideL" role="group" aria-label="Sounds"></div>
         <div class="side side-r" id="sideR" role="group" aria-label="Movements"></div>
-        <div class="sheet" id="sheet" role="dialog" aria-label="Settings" aria-hidden="true"><div class="sheet-body" id="sheetBody"></div></div>
+        <div class="sheet" id="sheet" role="dialog" aria-label="Settings" aria-hidden="true"><div class="sheet-head" id="sheetHead"></div><div class="sheet-body" id="sheetBody"></div></div>
+        <div id="minBar" hidden></div>
       </div>
     </div>
 
@@ -505,7 +577,7 @@ body.solo.immersive #showUi{display:flex;align-items:center;position:absolute;z-
           <label data-topic="move" class="field" for="lively">Liveliness: calm to busy<input type="range" id="lively" min="0.5" max="1.8" step="0.05"></label>
           <label data-topic="move" class="switch" for="quick"><input type="checkbox" id="quick"><span><b>Quick moves</b><span>Snappy head turns, ducks and stretches with dead-still pauses, close up, like a real lively budgie. Off is the old smooth style.</span></span></label>
           <label data-topic="move" class="field" for="near">Distance: far to close<input type="range" id="near" min="0" max="1" step="0.05"></label>
-          <label data-topic="move" class="field" for="lens2">Camera: far away to close up (wide lens)<input type="range" id="lens2" min="0" max="1" step="0.02"></label>
+          <label data-topic="bg" class="field" for="lens2">Camera: far away to close up (wide lens)<input type="range" id="lens2" min="0" max="1" step="0.02"></label>
           <label data-topic="move" class="switch" for="drift"><input type="checkbox" id="drift"><span><b>Comes closer by itself</b><span>Now and then it comes up to the camera for a look, then backs away again.</span></span></label>
         </div>
       </div>
@@ -3828,18 +3900,9 @@ function setSolo(on) {
   if (!on) setSheet('');
   try { if (on && touch && stageBox.requestFullscreen && !document.fullscreenElement) stageBox.requestFullscreen().catch(() => {}); else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
 }
-// In full screen the close button needs a held press, so a peck cannot close it
-let holdT = 0, capBack = '';
-$('#soloBtn').onclick = () => { if (!document.body.classList.contains('solo')) setSolo(true); };
-$('#soloBtn').addEventListener('pointerdown', e => {
-  if (!document.body.classList.contains('solo')) return;
-  e.preventDefault(); clearTimeout(holdT); $('#soloBtn').classList.add('holding');
-  holdT = setTimeout(() => { holdT = 0; $('#soloBtn').classList.remove('holding'); setSolo(false); }, 700);
-});
-for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) $('#soloBtn').addEventListener(ev, () => {
-  if (!holdT) return; clearTimeout(holdT); holdT = 0; $('#soloBtn').classList.remove('holding');
-  if (document.body.classList.contains('solo')) { const c = $('#cap'); if (c.textContent !== 'Hold ✕ to leave') capBack = c.textContent; c.textContent = 'Hold ✕ to leave'; setTimeout(() => { if (c.textContent === 'Hold ✕ to leave') c.textContent = capBack; }, 1800); }
-});
+// One tap leaves full screen. Bird time, with its slide, is the guard against pecks
+let capBack = '';
+$('#soloBtn').onclick = () => setSolo(!document.body.classList.contains('solo'));
 $('#soloBtn').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && document.body.classList.contains('solo')) { e.preventDefault(); setSolo(false); } });
 $('#fullBtn').onclick = () => setSolo(true);
 // In full screen, one tap on the speech button makes Perchy say one of your phrases, picked at random
@@ -3887,32 +3950,43 @@ for (const [box, list, run] of [['#sideL', FS_SOUNDS, fsSound], ['#sideR', FS_MO
 // controls, laid over the bottom of the scene while the bird stays exactly where it is. A touch on the bird, or on the lit icon, closes it without making a call.
 const homes = []; let topic = '', sheetAt = 0;
 const wideMq = matchMedia('(min-aspect-ratio:5/4)');
-function fitStage() { $('#stage').style.height = ''; }      // the strip lies over the scene: the bird keeps its size and place
-function setSheet(t) {
-  t = t || ''; if (t === topic) return;
+function fitStage() { $('#stage').style.height = ''; }      // the sheet lies over the scene: the bird keeps its size and place
+// Each toolbar button's sheet borrows the controls of one or more topics from the page (they go back when it closes, so there is one of each control).
+// Bird has three parts; the last one shown is remembered.
+const SHEETS = {bird: {name: 'Bird', subs: [['bird', 'Look'], ['move', 'Moves'], ['more', 'Talk and settings']]}, mix: {name: 'Mixer', subs: [['sound', '']]}, bg: {name: 'Scene', subs: [['bg', '']]}};
+const sheetSub = {}; let sheetKey = '';
+function borrow(el) { const mark = document.createComment('ctl'); el.before(mark); homes.push([el, mark]); $('#sheetBody').append(el); }
+function setSheet(t, sub) {
+  t = SHEETS[t] ? t : ''; const S0 = SHEETS[t]; sub = t ? (sub || sheetSub[t] || S0.subs[0][0]) : ''; if (t + '/' + sub === sheetKey) return; sheetKey = t + '/' + sub;
   while (homes.length) { const [el, mark] = homes.pop(); mark.replaceWith(el); }
-  if (t) for (const el of document.querySelectorAll('[data-topic="' + t + '"]')) { const mark = document.createComment('ctl'); el.before(mark); homes.push([el, mark]); $('#sheetBody').append(el); }
-  topic = t; document.body.classList.toggle('sheet-open', !!t); $('#sheet').setAttribute('aria-hidden', t ? 'false' : 'true');
-  for (const b of $('#tbar').children) b.classList.toggle('on', b.dataset.t === t);
+  const hd = $('#sheetHead'); hd.innerHTML = ''; $('#sheetBody').querySelectorAll('.sheet-extra').forEach(e => e.remove());
+  if (t) {
+    sheetSub[t] = sub;
+    const mkb = (txt, cls, fn, aria) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; if (cls) b.className = cls; if (aria) b.setAttribute('aria-label', aria); b.onclick = fn; return b; };
+    const h = document.createElement('h2'); h.textContent = S0.name; hd.append(h);
+    const tall = mkb(document.body.classList.contains('sheet-tall') ? 'Smaller' : 'Taller', 'tall', () => { const on = document.body.classList.toggle('sheet-tall'); tall.textContent = on ? 'Smaller' : 'Taller'; });
+    hd.append(tall, mkb('✕', '', () => setSheet(''), 'Close ' + S0.name));
+    if (S0.subs.length > 1) { const row = document.createElement('div'); row.className = 'subs'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', S0.name + ' sections');
+      for (const [k, nm] of S0.subs) { const b = mkb(nm, '', () => setSheet(t, k)); b.setAttribute('aria-pressed', String(k === sub)); row.append(b); } hd.append(row); }
+    if (t === 'mix') { const mp = $('#mixPanel'); if (mp) { borrow(mp); mixBtns(); } }
+    if (t === 'bg' && window.__perchy && window.__perchy.viewSeg) { const v = window.__perchy.viewSeg(); v.classList.add('sheet-extra'); $('#sheetBody').append(v); }
+    for (const el of document.querySelectorAll('[data-topic="' + sub + '"]')) if (!el.closest('#sheetBody')) borrow(el);
+  }
+  topic = t; document.body.classList.toggle('sheet-open', !!t); $('#sheet').setAttribute('aria-hidden', t ? 'false' : 'true'); $('#sheet').setAttribute('aria-label', t ? S0.name : 'Settings');
+  for (const b of $('#tbar').children) { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
   if (t) { $('#sheetBody').scrollTop = 0; sheetAt = Date.now(); }
   fitStage();
 }
 if (window.ResizeObserver) new ResizeObserver(fitStage).observe($('#sheet'));
 addEventListener('resize', fitStage);
-let gearT = 0;
-const HINT = 'Hold an icon to open it';
+// One tap opens a sheet, and the same button closes it. Radio opens the station browser, which has its own search, favorites and playback row.
 for (const b of $('#tbar').children) {
-  b.addEventListener('pointerdown', e => {
-    e.preventDefault(); clearTimeout(gearT); gearT = 0;
-    if (topic) { setSheet(b.dataset.t === topic ? '' : b.dataset.t); return; }      // already open: a tap switches topic or closes
-    b.classList.add('holding'); gearT = setTimeout(() => { gearT = 0; b.classList.remove('holding'); setSheet(b.dataset.t); }, 600);
-  });
-  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => {
-    if (!gearT) return; clearTimeout(gearT); gearT = 0; b.classList.remove('holding');
-    const c = $('#cap'); if (c.textContent !== HINT) capBack = c.textContent; c.textContent = HINT; setTimeout(() => { if (c.textContent === HINT) c.textContent = capBack; }, 1800);
-  });
-  b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSheet(b.dataset.t === topic ? '' : b.dataset.t); } });
+  for (const ev of ['pointerdown', 'touchstart', 'mousedown']) b.addEventListener(ev, e => e.stopPropagation());
+  b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); ensureAudio();
+    if (b.dataset.t === 'radio') { setSheet(''); openBrowser(); return; }
+    setSheet(b.dataset.t === topic ? '' : b.dataset.t); });
 }
+for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) $('#sheetHead').addEventListener(ev, e => e.stopPropagation());
 // On entering true full screen the browser shows its own notice across the bottom for a few seconds; the icons wait just above it until it has gone
 let fsNewT = 0;
 document.addEventListener('fullscreenchange', () => {
@@ -5188,7 +5262,7 @@ document.addEventListener('visibilitychange', () => { applyLife(); if (!document
 // Only the bird and the scene stay. Nothing about the bird changes: it still answers your bird, your voice and a touch.
 // The one control left is a strip along the bottom that ignores taps (so a peck cannot bring the buttons back) and wants a full slide to the right.
 function setImmersive(on) {
-  const was = !!st.immersive; st.immersive = !!on; save(); document.body.classList.toggle('immersive', !!on && document.body.classList.contains('solo')); if (UI) UI.closeAll(); showUi.hidden = !on; slideReset(); uiTick();
+  const was = !!st.immersive; st.immersive = !!on; if (on) { st.minimal = false; setSheet(''); } save(); document.body.classList.toggle('immersive', !!on && document.body.classList.contains('solo')); if (UI) UI.closeAll(); showUi.hidden = !on; slideReset(); uiTick(); viewSync();
   if (on && !was) toast('Bird time. Slide the strip at the bottom to bring the buttons back');
 }
 const showUi = document.createElement('div'); showUi.id = 'showUi'; showUi.hidden = true;
@@ -5213,6 +5287,35 @@ sKnob.addEventListener('keydown', e => {                       // with a keyboar
   else if (e.key === 'ArrowLeft' || e.key === 'Home') { e.preventDefault(); slideKey = 0; slideAt(0); }
 });
 $('.stage').append(showUi);
+
+// ---------- display: all the buttons, Minimal (one slim bar), or Bird time ----------
+const minBar = $('#minBar'), minT = document.createElement('span'), minPlay = document.createElement('button'), minAll = document.createElement('button');
+minT.className = 't'; minPlay.type = minAll.type = 'button'; minPlay.className = 'play'; minAll.textContent = 'Controls'; minAll.setAttribute('aria-label', 'Show all the buttons'); minBar.append(minT, minPlay, minAll);
+for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) minBar.addEventListener(ev, e => e.stopPropagation());
+minAll.onclick = () => setView('all');
+minPlay.onclick = () => { if (UI) UI.playPause(); setTimeout(minTick, 120); };
+function minTick() {
+  const e = curMedia(), t = radio && radio.last ? radioTrack(radio.last).title : song ? song.title : '', cap = $('#cap').textContent;
+  const txt = cap + (t ? ' · ♪ ' + t : ''); if (minT.textContent !== txt) minT.textContent = txt;
+  minPlay.hidden = !e; if (e) { minPlay.textContent = e.paused ? '▶' : '⏸'; minPlay.setAttribute('aria-label', e.paused ? 'Play the music' : 'Pause the music'); }
+}
+const VIEWS = [['all', 'All the buttons'], ['min', 'Minimal'], ['bird', 'Bird time']];
+const viewNow = () => st.immersive ? 'bird' : st.minimal ? 'min' : 'all';
+function viewSync() { for (const b of document.querySelectorAll('.viewseg button')) b.setAttribute('aria-pressed', String(b.dataset.v === viewNow())); }
+function setView(v) {
+  if (v === 'bird') { setImmersive(true); return; }
+  if (st.immersive) setImmersive(false);
+  st.minimal = v === 'min'; save(); if (st.minimal) { setSheet(''); if (UI) UI.closeAll(); }
+  uiTick(); viewSync();
+}
+// the same three choices inside the Scene sheet
+function viewSeg() {
+  const box = document.createElement('div'), lab = document.createElement('span'), seg = document.createElement('div'); box.className = 'field'; lab.textContent = 'Display'; seg.className = 'viewseg'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Display');
+  for (const [v, t] of VIEWS) { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = v === 'all' ? 'All buttons' : t; b.setAttribute('aria-pressed', String(v === viewNow())); b.onclick = () => setView(v); seg.append(b); }
+  box.append(lab, seg); return box;
+}
+{ const vb = $('#viewBtn'); for (const ev of ['pointerdown', 'touchstart', 'mousedown']) vb.addEventListener(ev, e => e.stopPropagation());
+  vb._pick = setView; vb.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); popMenu(vb, VIEWS, viewNow()); }); }
 
 // ---------- small helpers ----------
 // in true full screen (phones) only the full screen part of the page shows, so the overlays move into it, and back out when it ends
@@ -5343,17 +5446,26 @@ const stb = el('div'); stb.id = 'stb'; stb.hidden = true; stb.setAttribute('role
 for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) stb.addEventListener(ev, e => e.stopPropagation());
 let stbTab = 'discover', stbQ = '', stbBody = null, stbTabs = null, stbSearch = null;
 function buildStb() {
-  const sh = el('div', 'stbsheet'), hd = el('div', 'stbhd'), h = el('h2', '', 'Radio stations'), x = btn('✕', 'stbx', closeBrowser, 'Close');
-  hd.append(h, vocalBtn(), x);
+  const sh = el('div', 'stbsheet'), hd = el('div', 'stbhd'), h = el('h2', '', 'Radio'), x = btn('✕', 'stbx', closeBrowser, 'Close');
+  hd.append(h, vocalBtn(), sleepBtn(), x);
   stbSearch = el('input', 'stbq'); stbSearch.type = 'search'; stbSearch.placeholder = 'Search: jazz, focus, workout, calm…'; stbSearch.setAttribute('aria-label', 'Search stations');
   stbSearch.addEventListener('input', () => { stbQ = stbSearch.value.trim().toLowerCase(); stbRender(); });
   stbTabs = el('div', 'stbtabs'); stbTabs.setAttribute('role', 'tablist');
   for (const [k, t] of [['discover', 'Discover'], ['all', 'All'], ['fav', '★ Favorites'], ['recent', 'Recent']]) { const b = btn(t, '', () => { stbTab = k; stbQ = ''; stbSearch.value = ''; stbRender(); stbBody.scrollTop = 0; }); b.dataset.k = k; b.setAttribute('role', 'tab'); stbTabs.append(b); }
   stbBody = el('div', 'stbbody');
-  sh.append(hd, stbSearch, stbTabs, stbBody); stb.append(sh); document.body.append(stb);
+  const now = el('div', 'stbnow'), nt = el('div', 't'); stbNowT = el('b'); stbNowS = el('small'); nt.append(stbNowT, stbNowS);
+  stbPlay = btn('▶', 'play', () => { if ((st.fsMode || 'bird') !== 'radio') pickStation(st.radioAll ? 'all' : st.station); else if (UI) UI.playPause(); setTimeout(stbNowTick, 120); }, 'Play or pause the radio');
+  now.append(nt, btn('⏮', '', () => { if (radio) radioBack(); }, 'Previous song'), stbPlay, btn('⏭', '', () => { if (radio) radioNext(); }, 'Next song'));
+  sh.append(hd, stbSearch, stbTabs, stbBody, now); stb.append(sh); document.body.append(stb);
   stb.addEventListener('pointerdown', e => { if (e.target === stb) closeBrowser(); });
 }
-function openBrowser() { if (UI) UI.closeAll(); host(stb); stb.hidden = false; stbRender(); document.body.classList.add('stb-open'); history.pushState({stb: 1}, ''); setTimeout(() => { const c = stbBody.querySelector('.stc.cur') || stbTabs.querySelector('button'); if (c) c.focus({preventScroll: true}); }, 30); }
+let stbNowT = null, stbNowS = null, stbPlay = null;
+function stbNowTick() {
+  if (!stbNowT) return; const on = radio && radio.last, tr = on ? radioTrack(radio.last) : null;
+  stbNowT.textContent = tr ? tr.title : 'Nothing playing'; stbNowS.textContent = st.radioAll ? 'Every station' : stationOf(st.station).name;
+  const playing = !!(radio && radio.el && !radio.el.paused); stbPlay.textContent = playing ? '⏸' : '▶'; stbPlay.setAttribute('aria-label', playing ? 'Pause the radio' : 'Play the radio');
+}
+function openBrowser() { if (UI) UI.closeAll(); host(stb); stb.hidden = false; stbRender(); stbNowTick(); document.body.classList.add('stb-open'); history.pushState({stb: 1}, ''); setTimeout(() => { const c = stbBody.querySelector('.stc.cur') || stbTabs.querySelector('button'); if (c) c.focus({preventScroll: true}); }, 30); }
 function closeBrowser() { if (stb.hidden) return; stb.hidden = true; document.body.classList.remove('stb-open'); if (history.state && history.state.stb) history.back(); }
 addEventListener('popstate', () => { if (!stb.hidden) { stb.hidden = true; document.body.classList.remove('stb-open'); } });   // the phone's back button closes the browser
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !stb.hidden) { e.stopPropagation(); closeBrowser(); } }, true);
@@ -5445,7 +5557,9 @@ function showIntro() {
 let lastSave = 0, fabB = 0;
 function uiTick() {
   if (!MODES_READY) return;
-  if (st.immersive && !document.body.classList.contains('solo')) { st.immersive = false; save(); }   // Bird time ends with full screen, so Full screen always opens with its buttons
+  if ((st.immersive || st.minimal) && !document.body.classList.contains('solo')) { st.immersive = false; st.minimal = false; save(); viewSync(); }
+  document.body.classList.toggle('minimal', !!st.minimal && document.body.classList.contains('solo')); minBar.hidden = !st.minimal; if (st.minimal) minTick();
+  if (!stb.hidden) stbNowTick();   // Bird time ends with full screen, so Full screen always opens with its buttons
   const m = st.fsMode || 'bird'; document.body.classList.toggle('immersive', !!st.immersive && document.body.classList.contains('solo')); showUi.hidden = !document.body.classList.contains('immersive');
   if (!showUi.hidden && !slide) { const e = curMedia(), t = radio && radio.last ? radioTrack(radio.last).title : song ? song.title : '', txt = t && m !== 'bird' ? (e && !e.paused ? '♪ ' : '') + t + ' · slide to exit →' : 'Slide to exit →'; if (sLbl.textContent !== txt) sLbl.textContent = txt; }
   homeTick();
@@ -5453,7 +5567,7 @@ function uiTick() {
   if (UI) UI.radioRow.hidden = m !== 'radio'; if (modeVoc) modeVoc.hidden = m !== 'radio';
   if (radio && radio.last && Date.now() - lastSave > 5000 && !radio.el.paused) { lastSave = Date.now(); radioRemember(radio); }   // the place in the song, for next time
   sleepCheck(); if (SLEEP.end) sleepUi(); mediaPos(false);
-  { const fb = UI && (UI.radioRow.hidden ? UI.radioRow.previousElementSibling : UI.radioRow); if (fb && document.body.classList.contains('solo')) { const b = Math.round(fb.getBoundingClientRect().bottom); if (b > 0 && b !== fabB) { fabB = b; document.body.style.setProperty('--fabB', b + 'px'); } } }   // the caption and side buttons sit just under the top controls
+  { const mr = document.querySelector('#songFab .row.fsmode'), fb = mr && mr.offsetParent ? mr : document.querySelector('#songFab .xpsel'); if (fb && document.body.classList.contains('solo')) { const b = Math.round(fb.getBoundingClientRect().bottom); if (b > 0 && b !== fabB) { fabB = b; document.body.style.setProperty('--fabB', b + 'px'); } } }   // the caption and side buttons sit just under the top controls
   if (!st.seenModes && !st.immersive && document.body.classList.contains('solo') && !document.getElementById('intro')) showIntro();   // never over Bird time
   if (seekFav) { const id = radio && radio.last; seekFav.hidden = !id; if (id) { const f = isFav('favTr', id); seekFav.textContent = f ? '★' : '☆'; seekFav.classList.toggle('on', f); } }
   moTick(false);
@@ -5505,7 +5619,7 @@ buildStb(); buildMo(); if (UI) buildRadioRow();
 MODES_READY = true;
 if (st.fsMode === 'radio' && st.musicOnly) moStatus('Tap ▶ to play ' + (st.radioAll ? 'every station' : stationOf(st.station).name));   // Music Only comes back as it was, but never starts the music by itself
 applyLife(); setInterval(applyLife, 1000); if (UI) UI.fsBtns(); moTick(true);
-Object.assign(window.__perchy, {xpTap, xpOn, moOn, applyLife, lifeDraw: () => lifeDraw, openBrowser, closeBrowser, setMusicOnly, setVocal, sleepSet, SLEEP, VOCAL, VOCAL_ST, energyOf, pickStation, playRadioTrack, favToggle, setImmersive, UI: () => UI, showIntro, setTab, birdTime});
+Object.assign(window.__perchy, {xpTap, xpOn, moOn, applyLife, lifeDraw: () => lifeDraw, openBrowser, closeBrowser, setMusicOnly, setVocal, sleepSet, SLEEP, VOCAL, VOCAL_ST, energyOf, pickStation, playRadioTrack, favToggle, setImmersive, UI: () => UI, showIntro, setTab, birdTime, setView, viewSeg, viewNow});
 
 })();
 </script>
