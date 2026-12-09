@@ -1,4 +1,10 @@
-# Perchy
+# Chirpifi (Perchy)
+
+The app is now called Chirpifi; Perchy is the name of the bird on the branch. Nothing about the bird changed with the new name: its types, colours, movements, sounds and backdrops are as before, and so is what is saved on the device.
+
+**The page.** Five sections along the bottom: Home (wake the bird, Bird time, the three ways: Bird, Radio, Acts), Bird (type, variety, colours, wearables, how it moves), Backdrop (a picture for each place, the weather, the wall colour), Talk (conversation, your phrases, songs for Perchy) and Settings. On a phone the bird stays in view, smaller, while you change its look or its backdrop.
+
+**Bird time.** A button on Home, and the feather button in full screen. Every button is put away so only the bird and the backdrop show; Perchy still answers your bird, your voice and a touch. The strip along the bottom ignores taps and pecks: slide it all the way to the right to bring the buttons back (with a keyboard: Right arrow four times, or End). It fades after a few seconds so it is not the one bright thing to peck at.
 
 A flockmate for a lone budgie. Perchy shows a budgie on a branch, listens for your bird through the microphone, and answers with real wild budgie calls: a quick chirp for a contact call, and a soft warble stitched from single real notes when your bird warbles. When it's quiet it calls out now and then, more softly when it's drowsy or grooming and sometimes warbling to itself when it's in a sociable mood, and every few minutes a real flock chatters in the distance.
 
