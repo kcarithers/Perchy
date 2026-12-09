@@ -1079,10 +1079,13 @@ function setRoom(room, amt) {
   $('#rainSndBox').hidden = !snd2; $('#rainSnd').checked = st.rainSnd !== false; rainSound(); mixBtns();
 }
 $('#rainSnd').onchange = e => setRainSnd(e.target.checked);
-{ const rw = $('#roomRow'); rw.innerHTML = ''; for (const [id, ic, name] of SCENES) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.dataset.room = id; b.textContent = (id ? ic + ' ' : '') + name; b.onclick = () => { if (id && SCENE_SND[id] && st.rainSnd !== false) ensureAudio(); setRoom(id); }; rw.append(b); } }
+// a small picture for each place in the backdrop picker: its colours and its sign (drawn here, nothing is downloaded)
+const SCENE_ART = {'': ['#93bd95', '#6f9e7a'], rain: ['#5d6f86', '#c9a26b'], fire: ['#3a1c12', '#e0782f'], treehouse: ['#6b4a2b', '#9fc06a'], treetops: ['#3f7d4a', '#bfe08a'], forest: ['#1f4a33', '#6fa46b'], jungle: ['#0f5a3c', '#7fd08a'], rainforest: ['#12463f', '#5fb8a8'], lake: ['#3a6f96', '#bfe0e8'], beach: ['#3aa0c8', '#f0d9a0'], shore: ['#e9cf9a', '#6fc0d8'], snow: ['#7f98b8', '#f2f6fa'], desert: ['#b8642f', '#f0c98a']};
+function sceneArt(id, ic) { const a = document.createElement('span'); a.className = 'scnart'; a.setAttribute('aria-hidden', 'true'); const c = SCENE_ART[id] || SCENE_ART['']; a.style.background = 'linear-gradient(160deg,' + c[0] + ',' + c[1] + ')'; a.textContent = id ? ic : ''; return a; }
+{ const rw = $('#roomRow'); rw.innerHTML = ''; for (const [id, ic, name] of SCENES) { const b = document.createElement('button'); b.type = 'button'; b.dataset.room = id; const nm = document.createElement('span'); nm.textContent = name; b.append(sceneArt(id, ic), nm); b.onclick = () => { if (id && SCENE_SND[id] && st.rainSnd !== false) ensureAudio(); setRoom(id); }; rw.append(b); } }
 $('#rainAmt').oninput = e => setRoom(st.room, e.target.value);
 function homeOpts(cls) {                                       // two rows of choices for Home: the view out of the window and the weather
-  const box = document.createElement('div'); box.className = 'homeOpts' + (cls === 'btn' ? ' field' : ''); if (cls === 'btn') box.dataset.topic = 'bg';
+  const box = document.createElement('div'); box.className = 'homeOpts' + (cls === 'btn' ? ' field' : ''); if (cls === 'btn') { box.dataset.topic = 'bg'; box.dataset.in = 'scene'; }
   for (const [list, key, rowCls] of [[HOME_VIEWS, 'homeView', 'homeView'], [HOME_WX, 'homeWx', 'homeWx']]) { const row = document.createElement('div'); row.className = 'row ' + rowCls;
     for (const [v, name] of list) { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.dataset.v = v; b.textContent = name; b.onclick = () => { st[key] = v; save(); if (key === 'homeWx' && v === 'rain' && st.rainSnd !== false) ensureAudio(); setRoom('rain'); }; row.append(b); } box.append(row); }
   return box;
@@ -1820,7 +1823,7 @@ $('#songBtn').onclick = playSong;
   // the scene behind the bird: one button for each place, how strong (rain, snow, fire...), and its sound
   const rnt = mk('🏞 Scene ▾', '', () => openP(rainP)); rnt.id = 'rainTool';
   const grid = document.createElement('div'); grid.className = 'scngrid';
-  for (const [id, ic, name] of SCENES) { const b = mk(ic + ' ' + name, 'scn', () => { if (id && SCENE_SND[id] && st.rainSnd !== false) ensureAudio(); setRoom(id); }); b.dataset.room = id; grid.append(b); }
+  for (const [id, ic, name] of SCENES) { const b = mk(name, 'scn', () => { if (id && SCENE_SND[id] && st.rainSnd !== false) ensureAudio(); setRoom(id); }); b.prepend(sceneArt(id, ic)); b.dataset.room = id; grid.append(b); }
   const rnf = document.createElement('input'), rfl = document.createElement('div'); rfl.id = 'rainFsLbl'; rfl.className = 'lbl';
   rnf.id = 'rainFs'; rnf.type = 'range'; rnf.min = 0; rnf.max = 1; rnf.step = 0.05; rnf.hidden = true; rnf.setAttribute('aria-label', 'How strong'); rnf.oninput = () => setRoom(st.room, rnf.value);
   for (const ev of ['pointerdown', 'touchstart', 'mousedown']) rnf.addEventListener(ev, e => e.stopPropagation());
@@ -1848,13 +1851,13 @@ $('#songBtn').onclick = playSong;
   const closeAll = () => { for (const x of panels) x.hidden = true; menu.hidden = true; actMenu.hidden = true; radioMenu.hidden = true; };
   const tabs = document.createElement('div'); tabs.className = 'row fstabs';
   // the three experiences are one control of their own above the tools (Kyle's spec, 2026-12-06): Bird, Radio, Acts
-  const xp = document.createElement('div'); xp.className = 'xpsel'; xp.setAttribute('role', 'group'); xp.setAttribute('aria-label', 'What Perchy is doing');
+  const xp = document.createElement('div'); xp.className = 'xpsel'; xp.setAttribute('role', 'group'); xp.setAttribute('aria-label', 'What Chirpifi is doing');
   const seg = (ic, lab, sub, m) => { const t = mk('', 'xp', () => xpTap(m)); t.setAttribute('aria-pressed', 'false'); t.dataset.m = m; t.innerHTML = '<span class="ic">' + ic + '</span><span class="tx"><b>' + lab + '</b><small>' + sub + '</small></span>'; xp.append(t); return t; };
   const tBird = seg('🐦', 'Bird', 'Companion', 'bird'), tRadio = seg('📻', 'Radio', 'Music', 'radio'), tActs = seg('🎤', 'Acts', 'Shows', 'acts');
-  const tScene = tab('🏞', 'Scene', () => openP(rainP)), tHide = tab('🙈', 'Hide', () => setImmersive(true));
+  const tScene = tab('🏞', 'Scene', () => openP(rainP)), tHide = tab('🪶', 'Bird time', () => setImmersive(true));
   const tMute = tab('🔊', 'Mute', () => { st.muteAll = !st.muteAll; save(); applyMix(); fsBtns(); toast(st.muteAll ? 'Everything is muted' : 'Sound is back on'); }), tVol = mk('▾', 'tab mini', () => openP(mixP));
   const tMic = tab('🎙', 'Mic', () => { setMic(!!st.micOff); setTimeout(fsBtns, 50); toast(st.micOff ? 'Microphone off: Perchy is not listening' : 'Microphone on: Perchy is listening'); });
-  tScene.id = 'tabScene'; tBird.id = 'tabBird'; tRadio.id = 'tabRadio'; tActs.id = 'tabActs'; tMute.id = 'tabMute'; tVol.id = 'tabVol'; tMic.id = 'tabMic'; tHide.id = 'tabHide'; tVol.setAttribute('aria-label', 'Volume sliders'); tHide.setAttribute('aria-label', 'Hide the buttons');
+  tScene.id = 'tabScene'; tBird.id = 'tabBird'; tRadio.id = 'tabRadio'; tActs.id = 'tabActs'; tMute.id = 'tabMute'; tVol.id = 'tabVol'; tMic.id = 'tabMic'; tHide.id = 'tabHide'; tVol.setAttribute('aria-label', 'Volume sliders'); tHide.setAttribute('aria-label', 'Bird time: hide the buttons');
   tabs.append(tScene, tMute, tVol, tMic, tHide); wrap.insertBefore(tabs, wrap.firstChild); wrap.insertBefore(xp, tabs);
   const modeRow = document.createElement('div'); modeRow.className = 'row fsmode';
   const lbl = t => { const d = document.createElement('div'); d.className = 'lbl'; d.textContent = t; return d; };

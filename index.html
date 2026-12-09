@@ -3,26 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<title>Perchy</title>
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0f1819">
+<title>Chirpifi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
 :root{
-  --bg:#eef3ea; --surface:#ffffff; --sunk:#e3eadd; --ink:#1b281d; --muted:#586a5b; --line:#d3ddcd;
-  --green:#3a8a2b; --green-ink:#ffffff; --yellow:#e9b923; --cere:#3566ad; --warn:#b2452f;
+  /* The Quillfire ambient look, shared with Ariosifi: dark teal ground, one accent per app. Chirpifi's accent is amber.
+     --green keeps its old name; it is "the accent" all through these styles. */
+  --bg:#0f1819; --surface:#172324; --sunk:#1f2e2f; --ink:#eef2ec; --muted:#a9b8b2; --line:#2f4142;
+  --green:#e8c27d; --green-ink:#261c06; --accent:#e8c27d; --yellow:#f2cc4d; --cere:#8fb7ee; --warn:#ef8a72;
   --display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;
   --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
-  --r:16px;
+  --r:18px; color-scheme:dark;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#101611; --surface:#18211a; --sunk:#202b22; --ink:#e5eee1; --muted:#9bab98; --line:#2d3a2e;
-  --green:#79c95b; --green-ink:#0f1a0f; --yellow:#f2cc4d; --cere:#7ea8e8; --warn:#ef8a72; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#101611; --surface:#18211a; --sunk:#202b22; --ink:#e5eee1; --muted:#9bab98; --line:#2d3a2e;
-  --green:#79c95b; --green-ink:#0f1a0f; --yellow:#f2cc4d; --cere:#7ea8e8; --warn:#ef8a72; color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -225,7 +222,6 @@ body.solo.mode-acts .side,body.solo.mode-acts .say-btn{display:none}
 /* hiding the buttons: only the bird and scene stay, and one small button brings everything back */
 body.solo.immersive #songFab,body.solo.immersive .side,body.solo.immersive .tbar,body.solo.immersive #fsTransport,body.solo.immersive #songSeek,body.solo.immersive .say-btn,body.solo.immersive .solo-btn,body.solo.immersive .cap{display:none!important}
 #showUi{display:none}
-body.solo.immersive #showUi{display:block;position:absolute;z-index:8;right:max(10px,env(safe-area-inset-right,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));max-width:calc(100vw - 20px);min-height:44px;padding:8px 14px;border:0;border-radius:999px;background:rgba(16,28,18,.42);color:rgba(255,255,255,.9);font:700 .8rem var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 #songSeek .seekfav{flex:0 0 auto;margin-right:-8px;border:0;background:transparent;color:#fff;font-size:1.1rem;min-width:36px;min-height:32px;cursor:pointer;padding:0}
 #songSeek .seekfav.on{color:var(--yellow)}#songSeek:has(.seekfav:not([hidden])) .now{flex:1 1 calc(100% - 50px);min-width:0}
 /* Music Only: a still player in place of the bird and scene */
@@ -335,17 +331,83 @@ body.solo .lensbar .lx{white-space:nowrap;opacity:.9}
 body.solo.song-on .lensbar{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 106px)}
 body.solo.mode-acts .lensbar,body.solo.immersive .lensbar,body.solo.sheet-open .lensbar,body.music-only .lensbar{display:none!important}
 @media (min-aspect-ratio:5/4){body.solo .lensbar{left:auto;transform:none;right:max(64px,env(safe-area-inset-right,0px));width:240px}}
+
+/* ===== The Quillfire ambient interface (2026-12-09): a page in five sections, a backdrop picture picker, and Bird time =====
+   Only the frame changed. The bird, how it moves and sounds, its types, colours and backdrops are exactly as before. */
+body{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+.top{align-items:center}
+.brand{align-items:center;flex-wrap:nowrap}
+.brand h1{font-size:1.4rem;letter-spacing:-.01em}.brand h1 .dot{color:var(--green)}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--sunk);display:grid;place-items:center;flex:0 0 auto}
+.logo svg{width:23px;height:23px;fill:none;stroke:var(--green);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.maker{font-size:.62rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.lead{font:800 1.7rem/1.1 var(--display);letter-spacing:-.02em}.lead-sub{color:var(--muted);margin-top:4px}
+.card h2{font-size:1.2rem}
+.stage{border-radius:22px}
+/* every chooser looks like part of the app, not the browser's own grey box */
+select{font:inherit;font-weight:700;color:var(--ink);background:var(--sunk);border:1.5px solid var(--line);border-radius:12px;min-height:44px;padding:8px 10px;max-width:100%}
+label.field>select{width:100%}
+.songpick{flex:1 1 100%}.songrow{flex:1 1 100%;flex-wrap:nowrap}.songrow #songBtn{flex:1}
+input[type=range]{min-height:30px}
+.switch{min-height:44px}.switch input{width:22px;height:22px}
+button.btn{border-radius:13px}
+/* the five sections: only the chosen one shows (in full screen the strips along the bottom borrow these same controls, so nothing here applies) */
+body:not(.solo)[data-tab="home"] [data-in]:not([data-in~="home"]),
+body:not(.solo)[data-tab="bird"] [data-in]:not([data-in~="bird"]),
+body:not(.solo)[data-tab="scene"] [data-in]:not([data-in~="scene"]),
+body:not(.solo)[data-tab="talk"] [data-in]:not([data-in~="talk"]),
+body:not(.solo)[data-tab="more"] [data-in]:not([data-in~="more"]){display:none!important}
+body:not(.solo)[data-tab="talk"] .stagecol,body:not(.solo)[data-tab="more"] .stagecol{display:none}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));background:rgba(15,24,25,.97);border-top:1px solid var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;padding:4px 2px;border:0;border-radius:12px;background:transparent;color:var(--muted);font:700 .72rem var(--body);cursor:pointer}
+.tabs button svg{width:24px;height:24px;padding:2px 0;box-sizing:content-box;border-radius:999px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-current="page"]{color:var(--green)}.tabs button[aria-current="page"] svg{background:var(--sunk);padding:2px 14px}
+body.solo .tabs,body.music-only .tabs{display:none}
+#toast{bottom:calc(86px + env(safe-area-inset-bottom,0px))}body.solo #toast{bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+/* on a phone the bird stays in view, smaller, while you change how it looks or what is behind it */
+@media (max-width:819px){
+  .layout{display:block}.layout>.col+.col{margin-top:14px}
+  body:not(.solo):not([data-tab="home"]) .stagecol{position:sticky;top:0;z-index:20;padding:8px 0;margin:-8px 0 6px;background:var(--bg)}
+  body:not(.solo):not([data-tab="home"]) #stage{aspect-ratio:auto;height:32vh;height:32dvh}
+}
+@media (min-width:820px){.stagecol{position:sticky;top:12px}}
+/* Home: one clear way to start, and Bird time beside it */
+.wakerow .btn.big{flex:1 1 150px}
+.btnote{flex:1 1 100%;margin-top:-2px}
+.sheet-body #birdTimeBtn,.sheet-body #birdTimeNote{display:none}
+.xph{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.xphb{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:92px;padding:10px 6px;border:1.5px solid var(--line);border-radius:16px;background:var(--sunk);color:var(--ink);font:inherit;text-align:center;cursor:pointer}
+.xphb .ic{font-size:1.7rem;line-height:1}.xphb b{display:block;font:800 1rem var(--display)}.xphb small{display:block;font-size:.74rem;color:var(--muted);line-height:1.25}
+.xphb[aria-pressed="true"]{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}
+.xphb[aria-pressed="true"] b::after{content:" ✓";color:var(--green)}
+.xpnow{font-weight:700}
+/* the backdrop picker: a small picture of each place */
+.scnpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.scnpick button{display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:5px 5px 8px;min-height:0;border:1.5px solid var(--line);border-radius:14px;background:var(--sunk);color:var(--ink);font:700 .82rem/1.2 var(--body);text-align:center;cursor:pointer}
+.scnart{display:grid;place-items:center;aspect-ratio:4/3;border-radius:10px;font-size:1.9rem;line-height:1}
+.scnpick button.on,#roomRow.scnpick .btn.on{border-color:var(--green);background:var(--sunk);color:var(--ink);box-shadow:0 0 0 1.5px var(--green) inset}
+#songFab .scngrid button.scn{display:flex;align-items:center;gap:7px;padding:4px 10px 4px 4px}
+#songFab .scngrid .scnart{flex:0 0 34px;aspect-ratio:1/1;border-radius:8px;font-size:1.05rem}
+/* Bird time: only the bird and the scene. A peck cannot bring the buttons back: the strip ignores taps and wants a full slide. */
+body.solo.immersive #showUi{display:flex;align-items:center;position:absolute;z-index:8;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom,0px));width:min(290px,calc(100vw - 48px));height:52px;padding:4px;border-radius:999px;background:rgba(16,28,18,.5);color:rgba(255,255,255,.92);font:700 .82rem var(--body);line-height:1.2;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);touch-action:none;transition:opacity 1.2s ease;-webkit-user-select:none;user-select:none}
+#showUi .sknob{position:relative;z-index:1;flex:0 0 44px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.88);color:#1b281d;font-size:1.15rem;line-height:1;cursor:grab;touch-action:none}
+#showUi .slbl{position:absolute;left:54px;right:14px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
+#showUi.back .sknob{transition:transform .25s ease}
+#showUi.dim{opacity:.22}
+@media (prefers-reduced-motion: reduce){body.solo.immersive #showUi,#showUi.back .sknob{transition:none}}
 </style>
 </head>
-<body>
+<body data-tab="home">
 <div class="app">
   <header class="top">
-    <div class="brand"><h1>Perchy</h1><span class="tag">A flockmate for your budgie</span></div>
+    <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 7h3l3 3-3 2-3 5c-2 3-7 4-11 1l-3 2 3-6c-1-4 2-7 6-7z"/><circle cx="15" cy="9.500" r=".9" fill="currentColor" stroke="none"/></svg></span><div><h1>chirpifi<span class="dot">.</span></h1><p class="maker">Quillfire Labs</p></div></div>
     <span id="statusPill" class="pill">Asleep</span>
   </header>
 
+  <div class="leadbox" data-in="home"><p class="lead">A little company.</p><p class="lead-sub">A flockmate for your bird, a little music, at your own pace.</p></div>
+
   <div class="layout">
-    <div class="col">
+    <div class="col stagecol">
       <div class="stage">
         <canvas id="stage" aria-label="Perchy, a budgie on a branch"></canvas>
         <div class="hiddenmsg" id="hiddenMsg" hidden>Perchy is hidden. The sounds still work.</div>
@@ -365,16 +427,31 @@ body.solo.mode-acts .lensbar,body.solo.immersive .lensbar,body.solo.sheet-open .
         <div class="side side-r" id="sideR" role="group" aria-label="Movements"></div>
         <div class="sheet" id="sheet" role="dialog" aria-label="Settings" aria-hidden="true"><div class="sheet-body" id="sheetBody"></div></div>
       </div>
+    </div>
+
+    <div class="col">
       <div class="ctl" id="ctlA">
-      <div data-topic="sound" class="row">
+      <div data-topic="sound" data-in="home" class="row wakerow">
         <button class="btn primary big" id="wakeBtn">Wake Perchy</button>
+        <button class="btn big" id="birdTimeBtn" type="button" title="Only the bird and the scene, with the buttons put away">Bird time</button>
+        <p class="small muted btnote" id="birdTimeNote">Bird time shows only the bird and the backdrop. Perchy still answers your bird, your voice and a touch. Slide the strip at the bottom to bring the buttons back.</p>
         <button class="btn" id="callOutBtn">Call to your bird</button>
         <button class="btn" id="singBtn">Sing</button>
-        <button class="btn ghost" id="songPrev" aria-label="Previous song">‹</button><button class="btn" id="songBtn">Play song</button><button class="btn ghost" id="songNext" aria-label="Next song">›</button>
-        <label class="field songpick" for="songPick">Song<select id="songPick"><option value="perch">Rule the Perch (The Funky Flock)</option><option value="jam">Slow jam (no singing)</option></select></label>
         <button class="btn" id="fullBtn">Full screen</button>
+        <label class="field songpick" for="songPick">Song from the acts<select id="songPick"><option value="perch">Rule the Perch (The Funky Flock)</option><option value="jam">Slow jam (no singing)</option></select></label>
+        <div class="row songrow"><button class="btn ghost" id="songPrev" aria-label="Previous song">‹</button><button class="btn" id="songBtn">Play song</button><button class="btn ghost" id="songNext" aria-label="Next song">›</button></div>
       </div>
-      <div class="card design">
+      <div class="card" data-in="home" id="xpHome">
+        <h2>Three ways to enjoy Chirpifi</h2>
+        <div class="xph" role="group" aria-label="Choose what Chirpifi does">
+          <button type="button" class="xphb" data-m="bird" aria-pressed="false"><span class="ic" aria-hidden="true">🐦</span><span><b>Bird</b><small>Your companion</small></span></button>
+          <button type="button" class="xphb" data-m="radio" aria-pressed="false"><span class="ic" aria-hidden="true">📻</span><span><b>Radio</b><small>Music stations</small></span></button>
+          <button type="button" class="xphb" data-m="acts" aria-pressed="false"><span class="ic" aria-hidden="true">🎤</span><span><b>Acts</b><small>Bird bands on stage</small></span></button>
+        </div>
+        <p class="xpnow" id="xpNow" role="status"></p>
+        <p class="small muted">Bird and Radio can run together, and one of them is always on. Acts is a show of its own that takes the place of both.</p>
+      </div>
+      <div class="card design" data-in="bird">
         <div data-topic="bird" class="row between"><h2>Choose your Perchy</h2><button class="btn" id="custBtn" aria-expanded="false" aria-controls="custom">Customize</button></div>
         <div data-topic="bird" class="pickrow">
           <label class="field" for="typePick">Bird type<select id="typePick"><option value="budgie">Budgie</option><option value="jay">Blue jay</option><option value="too">Cockatoo</option><option value="tiel">Cockatiel</option><option value="love">Lovebird</option><option value="agrey">African grey</option><option value="conure">Conure</option><option value="canary">Canary</option><option value="macaw">Macaw</option><option value="caique">Caique</option><option value="lori">Rainbow lorikeet</option><option value="potoo">Potoo</option><option value="toucan">Toucan</option></select></label>
@@ -421,16 +498,22 @@ body.solo.mode-acts .lensbar,body.solo.immersive .lensbar,body.solo.sheet-open .
           </div>
           <div class="row"><input type="text" id="birdName" maxlength="18" placeholder="Name this bird" aria-label="Name this bird"><button class="btn" id="saveBird">Save as a new bird</button><button class="btn ghost" id="delBird" hidden>Delete</button></div>
         </div>
+      </div>
+      <div class="card design" data-in="bird">
+        <h2>How it moves</h2>
         <div class="sliders">
           <label data-topic="move" class="field" for="lively">Liveliness: calm to busy<input type="range" id="lively" min="0.5" max="1.8" step="0.05"></label>
           <label data-topic="move" class="switch" for="quick"><input type="checkbox" id="quick"><span><b>Quick moves</b><span>Snappy head turns, ducks and stretches with dead-still pauses, close up, like a real lively budgie. Off is the old smooth style.</span></span></label>
           <label data-topic="move" class="field" for="near">Distance: far to close<input type="range" id="near" min="0" max="1" step="0.05"></label>
           <label data-topic="move" class="field" for="lens2">Camera: far away to close up (wide lens)<input type="range" id="lens2" min="0" max="1" step="0.02"></label>
           <label data-topic="move" class="switch" for="drift"><input type="checkbox" id="drift"><span><b>Comes closer by itself</b><span>Now and then it comes up to the camera for a look, then backs away again.</span></span></label>
-          <label data-topic="bg" class="field" for="angle">Branch angle<input type="range" id="angle" min="-25" max="25" step="1"></label>
         </div>
+      </div>
+      <div class="card design" data-in="scene">
+        <h2>Backdrop</h2>
+        <p class="small muted">What is behind the bird. Changing it never changes the music.</p>
         <div data-topic="bg" class="field bgrow"><span>Behind the bird</span>
-          <div class="row" id="roomRow"></div>
+          <div class="scnpick" id="roomRow"></div>
         </div>
         <label data-topic="bg" class="field" for="rainAmt" id="rainAmtBox"><span id="rainAmtLbl">Rain: drizzle to downpour</span><input type="range" id="rainAmt" min="0" max="1" step="0.05"></label>
         <label data-topic="bg" class="switch" for="rainSnd" id="rainSndBox"><input type="checkbox" id="rainSnd"><span><b>Scene sound</b><span>Soft sound of the place in the background (rain for now; more as recordings arrive).</span></span></label>
@@ -447,20 +530,20 @@ body.solo.mode-acts .lensbar,body.solo.immersive .lensbar,body.solo.sheet-open .
             <label class="bgpick" title="Any colour">Other<input type="color" id="bgPick" value="#93bd95" aria-label="Any background colour"></label>
           </div>
         </div>
+        <label data-topic="bg" class="field" for="angle">Branch angle<input type="range" id="angle" min="-25" max="25" step="1"></label>
       </div>
-      <div class="card design">
+      <div class="card design" data-in="bird">
         <h2>Try each movement</h2>
         <p class="small muted">Tap one to see Perchy do it now. Perchy also does all of these unprompted.</p>
         <div data-topic="move" class="row who" id="whoRow" hidden></div>
         <div data-topic="move" class="row" id="actBtns"></div>
       </div>
-      <p data-topic="sound" class="note" id="micNote" hidden></p>
-      <label data-topic="sound" class="field" for="vol">Volume <input type="range" id="vol" min="0" max="100" step="1"></label>
+      <p data-topic="sound" data-in="home" class="note" id="micNote" hidden></p>
+      <label data-topic="sound" data-in="home" class="field" for="vol">Volume <input type="range" id="vol" min="0" max="100" step="1"></label>
       </div>
-    </div>
 
-    <div class="col"><div data-topic="more" class="ctl" id="ctlB">
-      <div class="card">
+      <div data-topic="more" class="ctl" id="ctlB">
+      <div class="card" data-in="talk">
         <h2>Conversation</h2>
         <div class="stack">
           <div class="row between small muted"><span>Sound near the cage</span><span id="levelTxt" class="mono">mic off</span></div>
@@ -475,7 +558,7 @@ body.solo.mode-acts .lensbar,body.solo.immersive .lensbar,body.solo.sheet-open .
         <div class="row"><button class="btn" id="simBtn">Try a pretend call</button></div>
       </div>
 
-      <div class="card">
+      <div class="card" data-in="talk">
         <h2>Your phrases</h2>
         <p class="small muted">Pet budgies pick up words their people say a lot and slip them into their warble. Type a phrase you often say, tap Record, say it, and tap again to stop. Perchy says it slowly in a low, buzzy budgie voice made from your bird's own warble, the way talking budgies do. It slips your phrases into its warble now and then, sometimes says one when it is in a chatty mood, and in full screen the speech-bubble button at the top says one with a single tap. The built-in phrases come ready-made in a budgie voice, each in a couple of variations.</p>
         <div class="row"><input type="text" id="phraseText" maxlength="40" placeholder="For example: pretty bird" aria-label="The phrase"><button class="btn" id="recBtn">Record</button></div>
@@ -483,7 +566,7 @@ body.solo.mode-acts .lensbar,body.solo.immersive .lensbar,body.solo.sheet-open .
         <ul class="plist" id="phraseList"></ul>
       </div>
 
-      <div class="card">
+      <div class="card" data-in="talk">
         <h2>Songs for Perchy</h2>
         <p class="small muted">Budgie videos catch a lone bird's attention because they are one close bird singing on and on. Add the sound of one your bird loves (on a phone, a screen recording with the media sound on works), or any budgie recording. Perchy sings from it in long stretches when you tap Sing, and now and then on its own. It stays on this device.</p>
         <div class="row"><label class="btn" for="songFile" id="songAdd">Add a recording</label><input type="file" id="songFile" accept="audio/*,video/*" hidden></div>
@@ -491,7 +574,7 @@ body.solo.mode-acts .lensbar,body.solo.immersive .lensbar,body.solo.sheet-open .
         <label class="switch" for="songVoice"><input type="checkbox" id="songVoice"><span><b>Answer in its voice too</b><span>Perchy's calls and warbles come from your recording as well, so Perchy sounds like that one bird.</span></span></label>
       </div>
 
-      <div class="card">
+      <div class="card" data-in="more">
         <h2>How Perchy behaves</h2>
         <label class="switch" for="answerBack"><input type="checkbox" id="answerBack"><span><b>Answer back</b><span>Replies within a second when your bird calls.</span></span></label>
         <label class="switch" for="callOut"><input type="checkbox" id="callOut"><span><b>Call out when it's quiet</b><span>A soft contact call every minute or so, the way flockmates check in.</span></span></label>
@@ -504,16 +587,24 @@ body.solo.mode-acts .lensbar,body.solo.immersive .lensbar,body.solo.sheet-open .
         <label class="field" for="sens">Listening sensitivity <input type="range" id="sens" min="0" max="100"></label>
       </div>
 
-      <div class="card">
+      <div class="card" data-in="more">
         <h2>So far</h2>
         <div class="tiles" id="tiles"></div>
       </div>
-    </div></div>
+      </div>
+    </div>
   </div>
 
-  <p class="small muted">Set the phone or tablet at perch height near the cage, plugged in, and keep this page open. Start at a low volume and watch how your bird takes it. Everything runs on this device and nothing is recorded or uploaded.</p>
-  <p class="small muted" id="credits">Every sound is a real budgie: your own bird, from your videos (most of Perchy's chirps are her own chirp, with her quick scratchy burst mixed in, varied a little each time), and wild budgies cut from recordings shared on <a href="https://xeno-canto.org/species/Melopsittacus-undulatus" target="_blank" rel="noopener">xeno-canto.org</a> under each recordist's Creative Commons license: Marc Anderson (XC134241, XC172266, XC335524, XC593111, XC594060, XC594061, XC594062, XC597623, XC609245). Perchy's built-in talking is made from short pieces of a budgie's warble shaped into words. Budgie singing and chirps by tomattka and a passing flock by diarchangeli, Freesound (CC0); thank you. The rain is three recordings shared on <a href="https://freesound.org/">Freesound</a>: light rain by soundrecorder7 (167034), rain loop by snoopy20111 (399072) and rain at night by jgxxx (704395).</p>
+  <p class="small muted" data-in="more">Set the phone or tablet at perch height near the cage, plugged in, and keep this page open. Start at a low volume and watch how your bird takes it. Everything runs on this device and nothing is recorded or uploaded.</p>
+  <p class="small muted" id="credits" data-in="more">Every sound is a real budgie: your own bird, from your videos (most of Perchy's chirps are her own chirp, with her quick scratchy burst mixed in, varied a little each time), and wild budgies cut from recordings shared on <a href="https://xeno-canto.org/species/Melopsittacus-undulatus" target="_blank" rel="noopener">xeno-canto.org</a> under each recordist's Creative Commons license: Marc Anderson (XC134241, XC172266, XC335524, XC593111, XC594060, XC594061, XC594062, XC597623, XC609245). Perchy's built-in talking is made from short pieces of a budgie's warble shaped into words. Budgie singing and chirps by tomattka and a passing flock by diarchangeli, Freesound (CC0); thank you. The rain is three recordings shared on <a href="https://freesound.org/">Freesound</a>: light rain by soundrecorder7 (167034), rain loop by snoopy20111 (399072) and rain at night by jgxxx (704395).</p>
 </div>
+<nav class="tabs" id="tabs" aria-label="Sections">
+  <button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/></svg><span>Home</span></button>
+  <button type="button" data-tab="bird"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7h3l3 3-3 2-3 5c-2 3-7 4-11 1l-3 2 3-6c-1-4 2-7 6-7z"/></svg><span>Bird</span></button>
+  <button type="button" data-tab="scene"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.400"/><path d="m3 17 5-5 4 4 4-6 5 5"/></svg><span>Backdrop</span></button>
+  <button type="button" data-tab="talk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.500h14a1.500 1.500 0 0 1 1.500 1.500v8a1.500 1.500 0 0 1-1.500 1.500H11l-4.500 3.500v-3.500H5A1.500 1.500 0 0 1 3.500 15V7A1.500 1.500 0 0 1 5 5.500z"/><path d="M8 10h8M8 13h5"/></svg><span>Talk</span></button>
+  <button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg><span>Settings</span></button>
+</nav>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script type="application/json" id="actsData">{"acts":[{"act_id":"the_funky_flock","display_name":"The Funky Flock","performer_count":3,"performers":[{"slot":"left","performer_id":"funky_left","name":"Smokey","bird_mesh":"budgie_grey","wearables":[{"attach_bone":"head_top","prefab_id":"hat_fedora_grey"}],"anim_profile":"steady_rhythm_keeper","voice_role":"harmony_1","notes":"The rhythm anchor. A steady, cool head nod, glancing at his crew."},{"slot":"center","performer_id":"funky_center","name":"Bling","bird_mesh":"budgie_blue","wearables":[{"attach_bone":"neck","prefab_id":"neck_gold_chain"},{"attach_bone":"eyes","prefab_id":"eyes_sunglasses_gold"}],"anim_profile":"hype_frontman","voice_role":"lead","notes":"The hype frontman. Rapid head bobs, proud chest puffs, leans forward."},{"slot":"right","performer_id":"funky_right","name":"Greenie","bird_mesh":"budgie_green","wearables":[{"attach_bone":"head_top","prefab_id":"hat_fedora_black"}],"anim_profile":"animated_wingman","voice_role":"harmony_2","notes":"The hype wingman. Higher, springier bobbing."}],"song":"perch"},{"act_id":"beak_street_boys","display_name":"Beak Street Boys","performer_count":3,"performers":[{"slot":"left","performer_id":"beak_left","name":"Nick","bird_mesh":"cockatiel_yellow","wearables":[{"attach_bone":"head_top","prefab_id":"hat_visor_blue"},{"attach_bone":"head_top","prefab_id":"left_ear_stud"}],"anim_profile":"heartthrob_smooth","voice_role":"harmony_1","notes":"The heartthrob. Smooth swooping moves and head tilts."},{"slot":"center","performer_id":"beak_center","name":"AJ","bird_mesh":"cockatiel_grey","wearables":[{"attach_bone":"head_top","prefab_id":"hat_beanie_grunge"},{"attach_bone":"neck","prefab_id":"neck_choker"}],"anim_profile":"soulful_bad_boy","voice_role":"lead","notes":"Drags behind the beat with deep slow sways, eyes closed."},{"slot":"right","performer_id":"beak_right","name":"Brian","bird_mesh":"cockatiel_white","wearables":[{"attach_bone":"head_top","prefab_id":"hat_cap_red"},{"attach_bone":"neck","prefab_id":"neck_silver_chain"}],"anim_profile":"energetic_pop","voice_role":"harmony_2","notes":"Rapid side to side bounces, fast beak."}],"inspired_by":"Backstreet Boys"},{"act_id":"nella_jay","display_name":"Nella Jay","performer_count":1,"performers":[{"slot":"center","performer_id":"nella_center","name":"Nella","bird_mesh":"finch_house","wearables":[{"attach_bone":"head_top","prefab_id":"hat_flower_crown"},{"attach_bone":"neck","prefab_id":"neck_scarf"}],"anim_profile":"soulful_swayer","voice_role":"lead","notes":"Gentle wave-like swaying, not strictly on the beat. Eyes closed half the time."}],"inspired_by":"Norah Jones"},{"act_id":"peepwood_macaw","display_name":"Peepwood Macaw","performer_count":3,"performers":[{"slot":"left","performer_id":"peep_left","name":"Lindsey","bird_mesh":"macaw_scarlet","wearables":[{"attach_bone":"chest","prefab_id":"chest_guitar"},{"attach_bone":"head_top","prefab_id":"hat_bandana"}],"anim_profile":"frantic_strummer","voice_role":"harmony_1","notes":"Intense and frantic. Jerky head shaking, forward-leaning bobbing."},{"slot":"center","performer_id":"peep_center","name":"Stevie","bird_mesh":"macaw_blue_gold","wearables":[{"attach_bone":"head_top","prefab_id":"hat_top_velvet"},{"attach_bone":"neck","prefab_id":"neck_lace_scarf"}],"anim_profile":"mystic_swirler","voice_role":"lead","notes":"Mystical. Wing unfurling, swirling torso, slow grand head circles."},{"slot":"right","performer_id":"peep_right","name":"Mick","bird_mesh":"macaw_military","wearables":[{"attach_bone":"head_top","prefab_id":"hat_mini_top_crooked"},{"attach_bone":"chest","prefab_id":"chest_vest"}],"anim_profile":"chaotic_drummer","voice_role":"harmony_2","notes":"Wild head and neck bobs, feather puffs, foot shifting."}],"inspired_by":"Fleetwood Mac"},{"act_id":"one_migration","display_name":"One Migration","performer_count":3,"performers":[{"slot":"left","performer_id":"mig_left","name":"Niall","bird_mesh":"pigeon_city","wearables":[{"attach_bone":"neck","prefab_id":"neck_plaid_collar"},{"attach_bone":"chest","prefab_id":"chest_guitar_small"}],"anim_profile":"bouncy_boy_next_door","voice_role":"harmony_1","notes":"Constant happy bouncy nodding."},{"slot":"center","performer_id":"mig_center","name":"Harry","bird_mesh":"pigeon_crested","wearables":[{"attach_bone":"neck","prefab_id":"neck_scarf_floral"},{"attach_bone":"neck","prefab_id":"neck_pearls"}],"anim_profile":"charismatic_star","voice_role":"lead","notes":"Swagger, wide wing gestures, head tilts, high bounces."},{"slot":"right","performer_id":"mig_right","name":"Zayn","bird_mesh":"pigeon_dark","wearables":[{"attach_bone":"chest","prefab_id":"chest_jacket_leather"}],"anim_profile":"cool_mysterious","voice_role":"harmony_2","notes":"Slow deliberate head moves, chin up on high notes."}],"inspired_by":"One Direction"},{"act_id":"the_quackson_fly","display_name":"The Quackson Fly","performer_count":3,"performers":[{"slot":"left","performer_id":"quack_left","name":"Jermaine","bird_mesh":"duck_mallard","wearables":[{"attach_bone":"neck","prefab_id":"neck_disco_purple"},{"attach_bone":"head_top","prefab_id":"hat_afro_small_dark"}],"anim_profile":"smooth_groover","voice_role":"harmony_1","notes":"Side to side torso sways, subtle wing taps."},{"slot":"center","performer_id":"quack_center","name":"Michael","bird_mesh":"duckling_yellow","wearables":[{"attach_bone":"wing_r","prefab_id":"wing_glove_sparkle"},{"attach_bone":"chest","prefab_id":"chest_sequin_vest"},{"attach_bone":"head_top","prefab_id":"hat_afro_large"}],"anim_profile":"electric_rapid","voice_role":"lead","notes":"Snappy bops, sudden hops, wing extensions, fast beak."},{"slot":"right","performer_id":"quack_right","name":"Tito","bird_mesh":"duck_pekin","wearables":[{"attach_bone":"neck","prefab_id":"neck_disco_green"},{"attach_bone":"head_top","prefab_id":"hat_afro_small_green"}],"anim_profile":"backbeat_rocker","voice_role":"harmony_2","notes":"Low bouncing, tail wags, wing claps on backbeats."}],"inspired_by":"The Jackson Five"},{"act_id":"the_egg_carton_kids","display_name":"The Egg Carton Kids","performer_count":2,"performers":[{"slot":"left","performer_id":"egg_left","name":"Joey","bird_mesh":"sparrow_house","wearables":[{"attach_bone":"chest","prefab_id":"chest_vest_tweed"},{"attach_bone":"eyes","prefab_id":"eyes_glasses_wire"}],"anim_profile":"intense_player","voice_role":"harmony_1","notes":"Leaned far forward, tight fast nodding, looking toward his partner."},{"slot":"right","performer_id":"egg_right","name":"Kenneth","bird_mesh":"sparrow_song","wearables":[{"attach_bone":"neck","prefab_id":"neck_bow_tie"}],"anim_profile":"deadpan_singer","voice_role":"lead","notes":"Very upright, slow solemn nodding."}],"inspired_by":"The Milk Carton Kids"},{"act_id":"dapper_plunk","display_name":"Dapper Plunk","performer_count":2,"performers":[{"slot":"left","performer_id":"dapper_left","name":"Silver","bird_mesh":"lovebird_silver","wearables":[{"attach_bone":"head_top","prefab_id":"hat_helmet_silver"},{"attach_bone":"neck","prefab_id":"neck_tie_silver"}],"anim_profile":"robotic_dapper","voice_role":"lead","notes":"Sharp and mechanical. Robotic head turns and snaps."},{"slot":"right","performer_id":"dapper_right","name":"Gold","bird_mesh":"lovebird_gold","wearables":[{"attach_bone":"head_top","prefab_id":"hat_helmet_gold"},{"attach_bone":"neck","prefab_id":"neck_tie_gold"}],"anim_profile":"groovy_synth","voice_role":"harmony_1","notes":"Constant rhythmic head bobs with smooth dips."}],"inspired_by":"Daft Punk"},{"act_id":"sparrow_and_goldfinch","display_name":"Sparrow & Goldfinch","performer_count":2,"performers":[{"slot":"left","performer_id":"sg_left","name":"Paul","bird_mesh":"sparrow_english","wearables":[{"attach_bone":"chest","prefab_id":"chest_guitar_acoustic"},{"attach_bone":"neck","prefab_id":"neck_collar_plaid"}],"anim_profile":"grounded_bower","voice_role":"lead","notes":"Steady gentle rhythmic bowing."},{"slot":"right","performer_id":"sg_right","name":"Art","bird_mesh":"goldfinch_yellow","wearables":[{"attach_bone":"head_top","prefab_id":"hat_fuzz_fro"},{"attach_bone":"chest","prefab_id":"chest_jacket"}],"anim_profile":"high_harmony_leanback","voice_role":"harmony_1","notes":"Leans back with head tilted up, eyes closed on high notes."}],"inspired_by":"Simon & Garfunkel"},{"act_id":"tailor_swift","display_name":"Tailor Swift","performer_count":1,"performers":[{"slot":"center","performer_id":"tailor_center","name":"Swift","bird_mesh":"songbird_white","wearables":[{"attach_bone":"chest","prefab_id":"chest_harness_sequin"},{"attach_bone":"eyes","prefab_id":"eyes_headset"},{"attach_bone":"head_top","prefab_id":"hat_glitter_bow"}],"anim_profile":"theatrical_soloist","voice_role":"lead","notes":"Dramatic head flips, wide wing spreads, expressive leans."}],"inspired_by":"Taylor Swift"}]}</script>
@@ -4048,10 +4139,13 @@ function setRoom(room, amt) {
   $('#rainSndBox').hidden = !snd2; $('#rainSnd').checked = st.rainSnd !== false; rainSound(); mixBtns();
 }
 $('#rainSnd').onchange = e => setRainSnd(e.target.checked);
-{ const rw = $('#roomRow'); rw.innerHTML = ''; for (const [id, ic, name] of SCENES) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.dataset.room = id; b.textContent = (id ? ic + ' ' : '') + name; b.onclick = () => { if (id && SCENE_SND[id] && st.rainSnd !== false) ensureAudio(); setRoom(id); }; rw.append(b); } }
+// a small picture for each place in the backdrop picker: its colours and its sign (drawn here, nothing is downloaded)
+const SCENE_ART = {'': ['#93bd95', '#6f9e7a'], rain: ['#5d6f86', '#c9a26b'], fire: ['#3a1c12', '#e0782f'], treehouse: ['#6b4a2b', '#9fc06a'], treetops: ['#3f7d4a', '#bfe08a'], forest: ['#1f4a33', '#6fa46b'], jungle: ['#0f5a3c', '#7fd08a'], rainforest: ['#12463f', '#5fb8a8'], lake: ['#3a6f96', '#bfe0e8'], beach: ['#3aa0c8', '#f0d9a0'], shore: ['#e9cf9a', '#6fc0d8'], snow: ['#7f98b8', '#f2f6fa'], desert: ['#b8642f', '#f0c98a']};
+function sceneArt(id, ic) { const a = document.createElement('span'); a.className = 'scnart'; a.setAttribute('aria-hidden', 'true'); const c = SCENE_ART[id] || SCENE_ART['']; a.style.background = 'linear-gradient(160deg,' + c[0] + ',' + c[1] + ')'; a.textContent = id ? ic : ''; return a; }
+{ const rw = $('#roomRow'); rw.innerHTML = ''; for (const [id, ic, name] of SCENES) { const b = document.createElement('button'); b.type = 'button'; b.dataset.room = id; const nm = document.createElement('span'); nm.textContent = name; b.append(sceneArt(id, ic), nm); b.onclick = () => { if (id && SCENE_SND[id] && st.rainSnd !== false) ensureAudio(); setRoom(id); }; rw.append(b); } }
 $('#rainAmt').oninput = e => setRoom(st.room, e.target.value);
 function homeOpts(cls) {                                       // two rows of choices for Home: the view out of the window and the weather
-  const box = document.createElement('div'); box.className = 'homeOpts' + (cls === 'btn' ? ' field' : ''); if (cls === 'btn') box.dataset.topic = 'bg';
+  const box = document.createElement('div'); box.className = 'homeOpts' + (cls === 'btn' ? ' field' : ''); if (cls === 'btn') { box.dataset.topic = 'bg'; box.dataset.in = 'scene'; }
   for (const [list, key, rowCls] of [[HOME_VIEWS, 'homeView', 'homeView'], [HOME_WX, 'homeWx', 'homeWx']]) { const row = document.createElement('div'); row.className = 'row ' + rowCls;
     for (const [v, name] of list) { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.dataset.v = v; b.textContent = name; b.onclick = () => { st[key] = v; save(); if (key === 'homeWx' && v === 'rain' && st.rainSnd !== false) ensureAudio(); setRoom('rain'); }; row.append(b); } box.append(row); }
   return box;
@@ -4789,7 +4883,7 @@ $('#songBtn').onclick = playSong;
   // the scene behind the bird: one button for each place, how strong (rain, snow, fire...), and its sound
   const rnt = mk('🏞 Scene ▾', '', () => openP(rainP)); rnt.id = 'rainTool';
   const grid = document.createElement('div'); grid.className = 'scngrid';
-  for (const [id, ic, name] of SCENES) { const b = mk(ic + ' ' + name, 'scn', () => { if (id && SCENE_SND[id] && st.rainSnd !== false) ensureAudio(); setRoom(id); }); b.dataset.room = id; grid.append(b); }
+  for (const [id, ic, name] of SCENES) { const b = mk(name, 'scn', () => { if (id && SCENE_SND[id] && st.rainSnd !== false) ensureAudio(); setRoom(id); }); b.prepend(sceneArt(id, ic)); b.dataset.room = id; grid.append(b); }
   const rnf = document.createElement('input'), rfl = document.createElement('div'); rfl.id = 'rainFsLbl'; rfl.className = 'lbl';
   rnf.id = 'rainFs'; rnf.type = 'range'; rnf.min = 0; rnf.max = 1; rnf.step = 0.05; rnf.hidden = true; rnf.setAttribute('aria-label', 'How strong'); rnf.oninput = () => setRoom(st.room, rnf.value);
   for (const ev of ['pointerdown', 'touchstart', 'mousedown']) rnf.addEventListener(ev, e => e.stopPropagation());
@@ -4817,13 +4911,13 @@ $('#songBtn').onclick = playSong;
   const closeAll = () => { for (const x of panels) x.hidden = true; menu.hidden = true; actMenu.hidden = true; radioMenu.hidden = true; };
   const tabs = document.createElement('div'); tabs.className = 'row fstabs';
   // the three experiences are one control of their own above the tools (Kyle's spec, 2026-12-06): Bird, Radio, Acts
-  const xp = document.createElement('div'); xp.className = 'xpsel'; xp.setAttribute('role', 'group'); xp.setAttribute('aria-label', 'What Perchy is doing');
+  const xp = document.createElement('div'); xp.className = 'xpsel'; xp.setAttribute('role', 'group'); xp.setAttribute('aria-label', 'What Chirpifi is doing');
   const seg = (ic, lab, sub, m) => { const t = mk('', 'xp', () => xpTap(m)); t.setAttribute('aria-pressed', 'false'); t.dataset.m = m; t.innerHTML = '<span class="ic">' + ic + '</span><span class="tx"><b>' + lab + '</b><small>' + sub + '</small></span>'; xp.append(t); return t; };
   const tBird = seg('🐦', 'Bird', 'Companion', 'bird'), tRadio = seg('📻', 'Radio', 'Music', 'radio'), tActs = seg('🎤', 'Acts', 'Shows', 'acts');
-  const tScene = tab('🏞', 'Scene', () => openP(rainP)), tHide = tab('🙈', 'Hide', () => setImmersive(true));
+  const tScene = tab('🏞', 'Scene', () => openP(rainP)), tHide = tab('🪶', 'Bird time', () => setImmersive(true));
   const tMute = tab('🔊', 'Mute', () => { st.muteAll = !st.muteAll; save(); applyMix(); fsBtns(); toast(st.muteAll ? 'Everything is muted' : 'Sound is back on'); }), tVol = mk('▾', 'tab mini', () => openP(mixP));
   const tMic = tab('🎙', 'Mic', () => { setMic(!!st.micOff); setTimeout(fsBtns, 50); toast(st.micOff ? 'Microphone off: Perchy is not listening' : 'Microphone on: Perchy is listening'); });
-  tScene.id = 'tabScene'; tBird.id = 'tabBird'; tRadio.id = 'tabRadio'; tActs.id = 'tabActs'; tMute.id = 'tabMute'; tVol.id = 'tabVol'; tMic.id = 'tabMic'; tHide.id = 'tabHide'; tVol.setAttribute('aria-label', 'Volume sliders'); tHide.setAttribute('aria-label', 'Hide the buttons');
+  tScene.id = 'tabScene'; tBird.id = 'tabBird'; tRadio.id = 'tabRadio'; tActs.id = 'tabActs'; tMute.id = 'tabMute'; tVol.id = 'tabVol'; tMic.id = 'tabMic'; tHide.id = 'tabHide'; tVol.setAttribute('aria-label', 'Volume sliders'); tHide.setAttribute('aria-label', 'Bird time: hide the buttons');
   tabs.append(tScene, tMute, tVol, tMic, tHide); wrap.insertBefore(tabs, wrap.firstChild); wrap.insertBefore(xp, tabs);
   const modeRow = document.createElement('div'); modeRow.className = 'row fsmode';
   const lbl = t => { const d = document.createElement('div'); d.className = 'lbl'; d.textContent = t; return d; };
@@ -5042,7 +5136,7 @@ let mediaWired = false, posAt = 0;
 const curMedia = () => radio ? radio.el : song && song.el ? song.el : null;
 function mediaSet(title, artist, stId) {
   try { if (!('mediaSession' in navigator)) return; const ms = navigator.mediaSession, art = artPng(stId || 'acts');
-    ms.metadata = new MediaMetadata({title, artist, album: stId ? 'Perchy Radio' : 'Perchy Acts', artwork: art ? [{src: art, sizes: '256x256', type: 'image/png'}] : []});
+    ms.metadata = new MediaMetadata({title, artist, album: stId ? 'Chirpifi Radio' : 'Chirpifi Acts', artwork: art ? [{src: art, sizes: '256x256', type: 'image/png'}] : []});
     if (mediaWired) return; mediaWired = true;
     const h = (a, f) => { try { ms.setActionHandler(a, f); } catch (e) {} };
     h('play', () => { if (radio) { radio.userPaused = false; radio.el.play().catch(() => {}); } else if (song && song.el) song.el.play().catch(() => {}); else if (st.fsMode === 'radio') playRadio(); });
@@ -5090,11 +5184,34 @@ function applyLife() {
 }
 document.addEventListener('visibilitychange', () => { applyLife(); if (!document.hidden) { moTick(true); mediaState(); } });
 
-// ---------- hiding the buttons ----------
-function setImmersive(on) { st.immersive = !!on; save(); document.body.classList.toggle('immersive', !!on); if (UI) UI.closeAll(); showUi.hidden = !on; uiTick(); }
-const showUi = document.createElement('button'); showUi.type = 'button'; showUi.id = 'showUi'; showUi.hidden = true; showUi.setAttribute('aria-label', 'Show the buttons');
-for (const ev of ['pointerdown', 'touchstart', 'mousedown']) showUi.addEventListener(ev, e => e.stopPropagation());
-showUi.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); setImmersive(false); });
+// ---------- Bird time: hiding the buttons ----------
+// Only the bird and the scene stay. Nothing about the bird changes: it still answers your bird, your voice and a touch.
+// The one control left is a strip along the bottom that ignores taps (so a peck cannot bring the buttons back) and wants a full slide to the right.
+function setImmersive(on) {
+  const was = !!st.immersive; st.immersive = !!on; save(); document.body.classList.toggle('immersive', !!on && document.body.classList.contains('solo')); if (UI) UI.closeAll(); showUi.hidden = !on; slideReset(); uiTick();
+  if (on && !was) toast('Bird time. Slide the strip at the bottom to bring the buttons back');
+}
+const showUi = document.createElement('div'); showUi.id = 'showUi'; showUi.hidden = true;
+const sKnob = document.createElement('button'); sKnob.type = 'button'; sKnob.className = 'sknob'; sKnob.textContent = '›';
+sKnob.setAttribute('role', 'slider'); sKnob.setAttribute('aria-label', 'Slide right to bring the buttons back'); sKnob.setAttribute('aria-valuemin', '0'); sKnob.setAttribute('aria-valuemax', '100'); sKnob.setAttribute('aria-valuenow', '0');
+const sLbl = document.createElement('span'); sLbl.className = 'slbl'; sLbl.textContent = 'Slide to exit →';
+showUi.append(sKnob, sLbl);
+let slide = null, slideDimT = 0, slideKey = 0;
+const slideMax = () => Math.max(40, showUi.clientWidth - sKnob.offsetWidth - 8);
+function slideAt(x) { sKnob.style.transform = x ? 'translateX(' + x + 'px)' : ''; sKnob.setAttribute('aria-valuenow', String(Math.round(100 * x / slideMax()))); sLbl.style.opacity = String(Math.max(0, 1 - 1.6 * x / slideMax())); }
+function slideWake() { showUi.classList.remove('dim'); clearTimeout(slideDimT); slideDimT = setTimeout(() => { if (!slide) showUi.classList.add('dim'); }, 5000); }   // it fades almost away, so it is not the one bright thing to peck at
+function slideReset() { slide = null; slideKey = 0; showUi.classList.add('back'); slideAt(0); slideWake(); }
+for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) showUi.addEventListener(ev, e => { e.stopPropagation(); if (ev === 'click') e.preventDefault(); });   // a touch on the strip is never a touch on the bird
+showUi.addEventListener('pointerdown', slideWake);
+sKnob.addEventListener('pointerdown', e => { e.preventDefault(); slide = {id: e.pointerId, x0: e.clientX, x: 0}; showUi.classList.remove('back'); try { sKnob.setPointerCapture(e.pointerId); } catch (x) {} slideWake(); });
+sKnob.addEventListener('pointermove', e => { if (!slide || e.pointerId !== slide.id) return; slide.x = Math.max(0, Math.min(slideMax(), e.clientX - slide.x0)); slideAt(slide.x); });
+function slideEnd(e) { if (!slide || (e && e.pointerId !== slide.id)) return; const done = !!e && e.type === 'pointerup' && slide.x >= slideMax() * 0.88; slideReset(); if (done) setImmersive(false); }
+sKnob.addEventListener('pointerup', slideEnd); sKnob.addEventListener('pointercancel', slideEnd);
+sKnob.addEventListener('keydown', e => {                       // with a keyboard: Right arrow four times, or End
+  if (e.key === 'End') { e.preventDefault(); setImmersive(false); return; }
+  if (e.key === 'ArrowRight') { e.preventDefault(); slideKey = Math.min(4, slideKey + 1); showUi.classList.add('back'); slideAt(slideMax() * slideKey / 4); slideWake(); if (slideKey === 4) { slideReset(); setImmersive(false); } }
+  else if (e.key === 'ArrowLeft' || e.key === 'Home') { e.preventDefault(); slideKey = 0; slideAt(0); }
+});
 $('.stage').append(showUi);
 
 // ---------- small helpers ----------
@@ -5155,7 +5272,7 @@ const mo = el('div'); mo.id = 'mo'; mo.hidden = true; mo.setAttribute('role', 'r
 for (const ev of ['pointerdown', 'touchstart', 'mousedown']) mo.addEventListener(ev, e => e.stopPropagation());
 let moEl = {};
 function buildMo() {
-  const top = el('div', 'motop'), xs = el('div', 'xpsel'); xs.setAttribute('role', 'tablist'); xs.setAttribute('aria-label', 'What Perchy is doing');
+  const top = el('div', 'motop'), xs = el('div', 'xpsel'); xs.setAttribute('role', 'tablist'); xs.setAttribute('aria-label', 'What Chirpifi is doing');
   for (const [m, ic, lab, sub] of [['bird', '🐦', 'Bird', 'Companion'], ['radio', '📻', 'Radio', 'Music'], ['acts', '🎤', 'Acts', 'Shows']]) { const t = btn('', 'xp', () => xpTap(m)); t.dataset.m = m; t.setAttribute('aria-pressed', 'false'); t.innerHTML = '<span class="ic">' + ic + '</span><span class="tx"><b>' + lab + '</b><small>' + sub + '</small></span>'; xs.append(t); }
   top.append(xs);
   const art = el('div', 'moart'), artI = el('span', 'ic'); art.append(artI);
@@ -5315,9 +5432,9 @@ function favMarks(menu) {
 
 // ---------- first look: a short introduction to the three experiences ----------
 function showIntro() {
-  if (document.getElementById('intro')) return; const w = el('div'); w.id = 'intro'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Perchy has three experiences');
+  if (document.getElementById('intro')) return; const w = el('div'); w.id = 'intro'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Chirpifi has three experiences');
   for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) w.addEventListener(ev, e => e.stopPropagation());
-  const box = el('div', 'introbox'); box.append(el('h2', '', 'Three ways to enjoy Perchy'));
+  const box = el('div', 'introbox'); box.append(el('h2', '', 'Three ways to enjoy Chirpifi'));
   const done = m => { st.seenModes = 1; save(); w.remove(); if (m && UI) UI.setMode(m); };
   for (const [m, ic, h, p] of [['bird', '🐦', 'Your feathered companion', 'An interactive bird that chirps, talks, plays and responds to its surroundings.'], ['radio', '📻', 'Find your soundtrack', 'Music stations for focus, relaxing, exercise and everyday listening. Radio plays alongside your bird; tap Bird off to listen without it and save battery.'], ['acts', '🎤', 'Bird bands on stage', 'Watch bird artists and bands perform their songs.']]) {
     const b = btn('', 'introcard', () => done(m)); b.innerHTML = '<span class="ic">' + ic + '</span><span><b>' + h + '</b><small>' + p + '</small></span>'; box.append(b); }
@@ -5328,14 +5445,16 @@ function showIntro() {
 let lastSave = 0, fabB = 0;
 function uiTick() {
   if (!MODES_READY) return;
+  if (st.immersive && !document.body.classList.contains('solo')) { st.immersive = false; save(); }   // Bird time ends with full screen, so Full screen always opens with its buttons
   const m = st.fsMode || 'bird'; document.body.classList.toggle('immersive', !!st.immersive && document.body.classList.contains('solo')); showUi.hidden = !document.body.classList.contains('immersive');
-  if (!showUi.hidden) { const e = curMedia(), t = radio && radio.last ? radioTrack(radio.last).title : song ? song.title : ''; showUi.textContent = '👁 Show' + (t && m !== 'bird' ? ' · ' + (e && !e.paused ? '♪ ' : '') + t : ''); }
+  if (!showUi.hidden && !slide) { const e = curMedia(), t = radio && radio.last ? radioTrack(radio.last).title : song ? song.title : '', txt = t && m !== 'bird' ? (e && !e.paused ? '♪ ' : '') + t + ' · slide to exit →' : 'Slide to exit →'; if (sLbl.textContent !== txt) sLbl.textContent = txt; }
+  homeTick();
   if (pbSeg) { pbSeg.hidden = true; for (const b of pbSeg.children) { const on = (b.dataset.v === '1') === !!st.musicOnly; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); } }
   if (UI) UI.radioRow.hidden = m !== 'radio'; if (modeVoc) modeVoc.hidden = m !== 'radio';
   if (radio && radio.last && Date.now() - lastSave > 5000 && !radio.el.paused) { lastSave = Date.now(); radioRemember(radio); }   // the place in the song, for next time
   sleepCheck(); if (SLEEP.end) sleepUi(); mediaPos(false);
   { const fb = UI && (UI.radioRow.hidden ? UI.radioRow.previousElementSibling : UI.radioRow); if (fb && document.body.classList.contains('solo')) { const b = Math.round(fb.getBoundingClientRect().bottom); if (b > 0 && b !== fabB) { fabB = b; document.body.style.setProperty('--fabB', b + 'px'); } } }   // the caption and side buttons sit just under the top controls
-  if (!st.seenModes && document.body.classList.contains('solo') && !document.getElementById('intro')) showIntro();
+  if (!st.seenModes && !st.immersive && document.body.classList.contains('solo') && !document.getElementById('intro')) showIntro();   // never over Bird time
   if (seekFav) { const id = radio && radio.last; seekFav.hidden = !id; if (id) { const f = isFav('favTr', id); seekFav.textContent = f ? '★' : '☆'; seekFav.classList.toggle('on', f); } }
   moTick(false);
 }
@@ -5345,12 +5464,48 @@ function modeChanged(was, m) { SIDE_SHOW.forEach(f => f()); applyLife(); musicMi
 let seekFav = null;
 { const sk = $('#songSeek'); if (sk) { seekFav = btn('☆', 'seekfav', () => { if (radio && radio.last) { const on = favToggle('favTr', radio.last); toast(on ? '★ Song added to your favorites' : 'Song taken out of your favorites'); uiTick(); } }, 'Favorite this song'); seekFav.hidden = true; const nw = sk.querySelector('.now'); if (nw) nw.before(seekFav); else sk.prepend(seekFav); } }
 
+// ---------- the page outside full screen: five sections, the three ways on Home, and Bird time ----------
+function setTab(t) {
+  document.body.dataset.tab = t; for (const b of $('#tabs').children) { if (b.dataset.tab === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+  scrollTo(0, 0);
+}
+for (const b of $('#tabs').children) b.addEventListener('click', () => setTab(b.dataset.tab));
+setTab('home');
+// what is on, in plain words, kept in step with the selector in full screen
+function xpText() {
+  const m = st.fsMode || 'bird';
+  return m === 'acts' ? 'Now: Acts. A show of its own; Bird or Radio leaves it'
+    : m === 'radio' ? (st.musicOnly ? 'Now: Radio only. The bird and backdrop are off to save battery' : 'Now: Bird + Radio. Both are on')
+    : 'Now: Bird. Your companion, without music';
+}
+let xpWas = '';
+function homeTick() {
+  const key = (st.fsMode || 'bird') + (st.musicOnly ? 1 : 0); if (key === xpWas) return; xpWas = key;
+  for (const b of document.querySelectorAll('.xphb')) b.setAttribute('aria-pressed', String(xpOn(b.dataset.m)));
+  $('#xpNow').textContent = xpText();
+}
+// A tap on one of the three opens it in full screen, where its controls are. Bird and Radio work as the switches they are there.
+async function xpHome(m) {
+  if (!awake) await wake();
+  if (!document.body.classList.contains('solo')) setSolo(true);
+  if (st.immersive) setImmersive(false);
+  const cur = st.fsMode || 'bird';
+  if (m === 'acts') { if (cur !== 'acts') goMode('acts'); }
+  else if (m === 'radio') { if (cur !== 'radio') { st.musicOnly = false; save(); goMode('radio'); } }
+  else if (cur === 'acts') goMode('bird');
+  else if (cur === 'radio' && st.musicOnly) setMusicOnly(false);   // Bird: the bird comes back, and the radio carries on if it was playing
+  xpWas = ''; homeTick();
+}
+for (const b of document.querySelectorAll('.xphb')) b.addEventListener('click', () => { xpHome(b.dataset.m); });
+async function birdTime() { if (!awake) await wake(); if (!document.body.classList.contains('solo')) setSolo(true); setImmersive(true); }
+$('#birdTimeBtn').addEventListener('click', () => { birdTime(); });
+
 // ---------- start ----------
 buildStb(); buildMo(); if (UI) buildRadioRow();
 MODES_READY = true;
 if (st.fsMode === 'radio' && st.musicOnly) moStatus('Tap ▶ to play ' + (st.radioAll ? 'every station' : stationOf(st.station).name));   // Music Only comes back as it was, but never starts the music by itself
 applyLife(); setInterval(applyLife, 1000); if (UI) UI.fsBtns(); moTick(true);
-Object.assign(window.__perchy, {xpTap, xpOn, moOn, applyLife, lifeDraw: () => lifeDraw, openBrowser, closeBrowser, setMusicOnly, setVocal, sleepSet, SLEEP, VOCAL, VOCAL_ST, energyOf, pickStation, playRadioTrack, favToggle, setImmersive, UI: () => UI, showIntro});
+Object.assign(window.__perchy, {xpTap, xpOn, moOn, applyLife, lifeDraw: () => lifeDraw, openBrowser, closeBrowser, setMusicOnly, setVocal, sleepSet, SLEEP, VOCAL, VOCAL_ST, energyOf, pickStation, playRadioTrack, favToggle, setImmersive, UI: () => UI, showIntro, setTab, birdTime});
 
 })();
 </script>
