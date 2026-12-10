@@ -498,18 +498,22 @@ function modeSwSet(b) { const on = MODES_READY && xpOn(b.dataset.m), nm = b.data
 function modeSwSync() { for (const b of document.querySelectorAll('.modesw[data-m]')) modeSwSet(b); }
 // The clock: painted on the backdrop near the top of full screen, so the branch, the bird and every button pass in front of it (Kyle, 2026-12-09: as in Ariosifi)
 { const c = $('#clockOn'); if (c) { c.checked = st.clock !== false; c.onchange = () => { st.clock = c.checked; save(); }; } }
+let clkGap = null;   // the free stretch of the first row, in page pixels, measured in uiTick
 let clkAt = 0, clkT = 0, clkWant = 0, clkDark = 0;   // when the backdrop was last sampled; dark lettering wanted (1) or light (0); where the eased colour is
 Bird.setBack((g, w, h) => {
   if (st.clock === false || !document.body.classList.contains('solo') || (st.fsMode || 'bird') === 'acts') return;
-  const k = w / Math.max(1, innerWidth), land = innerWidth > innerHeight * 1.25, px = (land ? 32 : 25) * k, y = ((fabB || 70) + 27) * k;   // on the first row, between Closer and Quick (their sliders pass in front of it)
+  const k = w / Math.max(1, innerWidth), land = innerWidth > innerHeight * 1.25, y = ((fabB || 70) + 27) * k; let px = (land ? 32 : 25) * k, cx = w / 2;   // on the first row, between Proximity and Quickness
   g.font = '200 ' + px.toFixed(1) + 'px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   const t = new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}).replace(/\s*[ap]\.?\s?m\.?/i, '').trim();
   // light lettering on a dark backdrop, dark on a light one: the backdrop under the clock is sampled about once a second and the change is eased
-  const now = performance.now(); if (now - clkAt > 900) { clkAt = now; try { const bw = Math.max(8, Math.round(120 * k)), bh = Math.max(4, Math.round(26 * k)), d = g.getImageData(Math.round(w / 2 - bw / 2), Math.round(y - bh / 2), bw, bh).data; let L = 0, n = 0; for (let q = 0; q < d.length; q += 16) { L += 0.2126 * d[q] + 0.7152 * d[q + 1] + 0.0722 * d[q + 2]; n++; } clkWant = L / n > (clkWant ? 150 : 170) ? 1 : 0;
+  const now = performance.now(); if (now - clkAt > 900) { clkAt = now; try { const bw = Math.max(8, Math.round(120 * k)), bh = Math.max(4, Math.round(26 * k)), d = g.getImageData(Math.round(w / 2 - bw / 2), Math.round(y - bh / 2), bw, bh).data; let L = 0, n = 0; for (let q = 0; q < d.length; q += 16) { L += 0.2126 * d[q] + 0.7152 * d[q + 1] + 0.0722 * d[q + 2]; n++; } clkWant = L / n > (clkWant ? 150 : 170) ? 1 : 0; document.body.classList.toggle('on-light', !!clkWant);
     const e = g.getImageData(Math.round(8 * k), Math.round(6 * k), Math.max(8, Math.round(90 * k)), Math.max(4, Math.round(26 * k))).data; let M = 0, c2 = 0; for (let q = 0; q < e.length; q += 16) { M += 0.2126 * e[q] + 0.7152 * e[q + 1] + 0.0722 * e[q + 2]; c2++; }
     document.body.classList.toggle('brand-dark', M / c2 > (document.body.classList.contains('brand-dark') ? 150 : 170)); } catch (e) { clkWant = 0; } }
   clkDark += (clkWant - clkDark) * (1 - Math.exp(-Math.min(1000, now - clkT) / 300)); clkT = now; const c = Math.round(255 - 235 * clkDark), sh = Math.round(255 * clkDark);
-  g.shadowColor = 'rgba(' + sh + ',' + sh + ',' + sh + ',.5)'; g.shadowBlur = 8 * k; g.fillStyle = 'rgba(' + c + ',' + (c + Math.round(8 * clkDark)) + ',' + c + ',.92)'; g.fillText(t, w / 2, y);
+  g.shadowColor = 'rgba(' + sh + ',' + sh + ',' + sh + ',.5)'; g.shadowBlur = 8 * k; g.fillStyle = 'rgba(' + c + ',' + (c + Math.round(8 * clkDark)) + ',' + c + ',.92)'; 
+  // it always fits the gap between the two controls: smaller when they are wide or are sliders, never hidden behind them
+  if (clkGap) { cx = (clkGap[0] + clkGap[1]) / 2 * k; const room = Math.max(30, clkGap[1] - clkGap[0] - 10) * k, tw = g.measureText(t).width; if (tw > room) { px = Math.max(12 * k, px * room / tw); g.font = '300 ' + px.toFixed(1) + 'px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; } }
+  g.fillText(t, cx, y);
 });
 function actFit() { if (!actEl || !actEl.offsetParent) return; const b = actEl.firstChild; let px = 46; b.style.fontSize = px + 'px'; while (px > 18 && b.scrollWidth > actEl.clientWidth) { px -= 2; b.style.fontSize = px + 'px'; } }
 function actTitle() {
@@ -535,6 +539,7 @@ function uiTick() {
   sleepCheck(); if (SLEEP.end) sleepUi(); mediaPos(false);
   { const mr = document.querySelector('#songFab .row.fsmode'), fb = mr && mr.offsetParent ? mr : document.querySelector('#songFab .xpsel'); if (fb && document.body.classList.contains('solo')) { const b = Math.round(fb.getBoundingClientRect().bottom); if (b > 0 && b !== fabB) { fabB = b; document.body.style.setProperty('--fabB', b + 'px'); } } }   // the caption and side buttons sit just under the top controls
   actTitle(); modeSwSync();
+  { const a = $('#nearCtl'), b = $('#quickCtl'), ra = a && a.getClientRects().length ? a.getBoundingClientRect() : null, rb = b && b.getClientRects().length ? b.getBoundingClientRect() : null; clkGap = ra && rb && rb.left > ra.right ? [ra.right, rb.left] : null; }
   if (!st.seenModes && !st.immersive && document.body.classList.contains('solo') && !document.getElementById('intro')) showIntro();   // never over Bird time
   if (seekFav) { const id = radio && radio.last; seekFav.hidden = !id; if (seekNope) seekNope.hidden = !id; if (id) { const f = isFav('favTr', id); seekFav.setAttribute('aria-pressed', String(f)); seekFav.classList.toggle('on', f); } }
   moTick(false);

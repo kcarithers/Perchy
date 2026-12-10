@@ -546,6 +546,10 @@ body.brand-dark.solo .fs-brand{color:#16201a;text-shadow:0 1px 6px rgba(255,255,
 .modesw[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--green-ink)}.modesw[aria-pressed="true"] i{background:rgba(0,0,0,.2);color:inherit}
 #stb .stbhd .stbview.on,#stb .stbhd .modesw[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--green-ink)}#stb .stbhd>button:not(.stbx):not(.modesw){font-size:.76rem;padding:5px 6px;text-overflow:clip}#stb .stbhd>.vocbtn{flex:1.25 1 0}
 body #sheetBody [data-in]{display:block!important}
+/* the bird's status is a line of text on the picture, not a button: no pill behind it */
+body.solo .stage .cap{background:none;box-shadow:none;border:0;padding:0;font:600 .86rem var(--body);color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.75),0 0 2px rgba(0,0,0,.5);pointer-events:none;letter-spacing:.01em}
+body.solo.on-light .stage .cap{color:#16201a;text-shadow:0 1px 5px rgba(255,255,255,.7)}
+.side .tri .mc-auto,.side .tri .mc-name{font-size:.72rem;padding-left:8px;padding-right:5px;gap:4px}.side .tri .mc-auto i{font-size:.6rem;padding:2px 5px}.side .tri input{width:52px}.side .tri .mc-man{gap:4px;padding-right:8px}.side-r .tri .mc-man{padding-left:8px}
 </style>
 </head>
 <body data-tab="bird">
