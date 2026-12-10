@@ -859,7 +859,7 @@ function setSheet(t, sub) {
   if (t) {
     sheetSub[t] = sub;
     const mkb = (txt, cls, fn, aria) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; if (cls) b.className = cls; if (aria) b.setAttribute('aria-label', aria); b.onclick = fn; return b; };
-    const h = document.createElement('h2'); h.textContent = S0.name; hd.append(h);
+    const h = document.createElement('h2'); if (t === 'bird') h.append(modeSw('bird')); else h.textContent = S0.name; hd.append(h);   // the Bird sheet's title is the Bird switch
     const tall = mkb(document.body.classList.contains('sheet-tall') ? 'Smaller' : 'Taller', 'tall', () => { const on = document.body.classList.toggle('sheet-tall'); tall.textContent = on ? 'Smaller' : 'Taller'; });
     hd.append(tall, mkb('✕', '', () => setSheet(''), 'Close ' + S0.name));
     if (S0.subs.length > 1) { const row = document.createElement('div'); row.className = 'subs'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', S0.name + ' sections');
