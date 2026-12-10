@@ -485,7 +485,7 @@ const ACT_FONT = {the_funky_flock: ['Bungee', ''], beak_street_boys: ['Righteous
 let actEl = null, actKey = '', actFonts = false;
 // The title of the Radio browser and of the Bird sheet is that mode's switch: tap it to turn Radio or the bird on or off (the way to do it on the small screen)
 function modeSw(m) {
-  const b = btn('', 'modesw', () => { const open = !stb.hidden; xpTap(m); if (open && stb.hidden) openBrowser(); modeSwSync(); setTimeout(modeSwSync, 250); }); b.dataset.m = m; b.innerHTML = '<span>' + (m === 'radio' ? '📻 Radio' : '🐦 Bird') + '</span><i></i>'; modeSwSet(b); return b;
+  const b = btn('', 'modesw', () => { const open = !stb.hidden; xpTap(m); if (open) setTimeout(() => { if (stb.hidden) openBrowser(); modeSwSync(); }, 160); modeSwSync(); setTimeout(modeSwSync, 300); }); b.dataset.m = m; b.innerHTML = '<span>' + (m === 'radio' ? '📻 Radio' : '🐦 Bird') + '</span><i></i>'; modeSwSet(b); return b;
 }
 function modeSwSet(b) { const on = MODES_READY && xpOn(b.dataset.m), nm = b.dataset.m === 'radio' ? 'Radio' : 'Bird'; b.setAttribute('aria-pressed', String(!!on)); b.lastChild.textContent = on ? 'On' : 'Off'; b.setAttribute('aria-label', nm + ' is ' + (on ? 'on' : 'off') + '. Tap to turn it ' + (on ? 'off' : 'on')); }
 function modeSwSync() { for (const b of document.querySelectorAll('.modesw')) modeSwSet(b); }
@@ -601,6 +601,7 @@ function safeTop() {
   const p = document.createElement('div'); p.style.cssText = 'position:fixed;top:0;height:0;padding-top:env(safe-area-inset-top,0px);visibility:hidden'; document.body.append(p); const env = parseFloat(getComputedStyle(p).paddingTop) || 0; p.remove();
   const need = env < 1 && matchMedia('(pointer:coarse)').matches && matchMedia('(orientation:portrait)').matches && !!document.fullscreenElement;
   if (need) document.documentElement.style.setProperty('--sat', '36px'); else document.documentElement.style.removeProperty('--sat');
+  document.body.classList.toggle('top-strip', need || env >= 28);   // there is a strip above the top buttons (beside the camera): room for the name and the status
 }
 for (const ev of ['fullscreenchange', 'resize', 'orientationchange']) addEventListener(ev, () => setTimeout(safeTop, 60)); document.addEventListener('fullscreenchange', () => setTimeout(safeTop, 60));
 

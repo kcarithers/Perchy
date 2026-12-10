@@ -503,6 +503,12 @@ body:not(.solo) .layout{display:block}body:not(.solo) .app{padding-bottom:0;gap:
 body:not(.solo) #stage{aspect-ratio:auto;max-height:none;height:calc(100vh - 148px);height:calc(100dvh - var(--sat,env(safe-area-inset-top,0px)) - env(safe-area-inset-bottom,0px) - 148px);min-height:160px}
 .modesw{white-space:nowrap;flex:0 0 auto;display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--surface);color:inherit;border-radius:999px;padding:5px 7px 5px 14px;min-height:42px;font:800 1.08rem var(--display);cursor:pointer}
 .modesw i{font:700 .74rem var(--body);font-style:normal;padding:4px 10px;border-radius:999px;background:rgba(127,127,127,.25)}.modesw[aria-pressed="true"] i{background:var(--green);color:var(--green-ink)}
+.stbhd{flex-wrap:wrap;row-gap:6px}.stbhd h2{order:0;flex:1 1 60%}.stbhd .stbx{order:1}.stbhd>:not(h2):not(.stbx){order:2}
+/* full screen: the name at the top left and the status at the top right, in the strip above the buttons */
+.fs-brand,.fs-pill{display:none}#statusPill,.fs-pill{cursor:pointer}
+body.solo.top-strip:not(.immersive) .fs-brand,body.solo.top-strip:not(.immersive) .fs-pill{display:inline-flex;position:absolute;z-index:6;top:max(7px,calc(var(--sat,env(safe-area-inset-top,0px)) - 27px));line-height:1.2}
+body.solo .fs-brand{left:max(16px,env(safe-area-inset-left,0px));font:800 1rem var(--display);color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6);letter-spacing:-.01em;pointer-events:none}body.solo .fs-brand .dot{color:var(--green)}
+body.solo .fs-pill{right:max(14px,env(safe-area-inset-right,0px));font-size:.66rem;padding:3px 9px;background:rgba(16,28,18,.6);color:#e6ece4}body.solo .fs-pill.on{color:var(--green)}
 </style>
 </head>
 <body data-tab="bird">
@@ -520,6 +526,7 @@ body:not(.solo) #stage{aspect-ratio:auto;max-height:none;height:calc(100vh - 148
         <canvas id="stage" aria-label="Perchy, a budgie on a branch"></canvas>
         <div class="hiddenmsg" id="hiddenMsg" hidden>Perchy is hidden. The sounds still work.</div>
         <span class="cap" id="cap">Dozing · tap to wake</span>
+        <span class="fs-brand" id="fsBrand" aria-hidden="true">chirpifi<span class="dot">.</span></span><span class="pill fs-pill" id="fsPill"></span>
         <button class="say-btn sing-btn" id="singFsBtn" type="button" aria-label="Sing, or stop singing" title="Sing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.500l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></svg></button>
         <button class="say-btn" id="sayBtn" type="button" aria-label="Say one of your phrases" title="Say a phrase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.500h14a1.500 1.500 0 0 1 1.500 1.500v8a1.500 1.500 0 0 1-1.500 1.500H11l-4.500 3.500v-3.500H5A1.500 1.500 0 0 1 3.500 15V7A1.500 1.500 0 0 1 5 5.500z"/><path d="M8 10h8M8 13h5"/></svg></button>
         <button class="solo-btn" id="soloBtn" aria-label="Show only the bird, full screen" title="Full screen">⤢</button>
@@ -3673,9 +3680,14 @@ function quietNow() {
 
 // ---------- listening ----------
 const Mic = {stream: null, an: null, timer: null, fd: null, floor: null, lowFloor: null, lowHist: [], cur: null, on: false, level: -100, ignored: 0, log: null};
-async function startListening() {
+// The browser's microphone question is only ever raised by a tap on the status pill (Kyle, 2026-12-09: in a private window it came up at every wake and threw the app out of full screen).
+// Waking the bird starts listening by itself only where the microphone is already allowed.
+async function micState() { try { return (await navigator.permissions.query({name: 'microphone'})).state; } catch (e) { return 'unknown'; } }
+async function startListening(asked) {
   ensureAudio();
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { micUnavailable(); return false; }
+  if (!asked && (await micState()) === 'prompt') { Mic.ask = true; setStatus(); return false; }
+  Mic.ask = false;
   try {
     Mic.stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
   } catch (e) { micUnavailable(); return false; }
@@ -3912,8 +3924,14 @@ function setStatus() {
   if (!awake) { p.className = 'pill'; p.textContent = 'Asleep'; return; }
   if (napping) { p.className = 'pill'; p.textContent = 'Dozing'; return; }
   if (quietNow()) { p.className = 'pill quiet'; p.textContent = 'Quiet hours'; return; }
-  p.className = 'pill on'; p.textContent = Mic.on ? 'Listening' : 'Awake, mic off';
+  p.className = 'pill on'; p.textContent = Mic.on ? 'Listening' : Mic.ask && !st.micOff ? 'Tap to listen' : 'Awake, mic off';
 }
+// the same pill sits at the top right of full screen; a tap on either wakes the bird, or turns its listening on or off
+function pillSync() { const p = $('#statusPill'), f = $('#fsPill'); if (p && f) { f.className = p.className + ' fs-pill'; f.textContent = p.textContent; } }
+function pillTap(e) { if (e) { e.preventDefault(); e.stopPropagation(); } if (!awake) { wake(); return; } if (Mic.on) { setMic(false); toast('Microphone off: not listening'); return; }
+  st.micOff = false; save(); if (radio || song) { toast('Listening starts again when the music stops'); setStatus(); return; } Promise.resolve(startListening(true)).then(ok => { setStatus(); if (typeof mixBtns === 'function') mixBtns(); toast(ok === false ? 'The microphone is not available' : 'Microphone on: listening'); }); }
+for (const id of ['#statusPill', '#fsPill']) { const b = $(id); if (b) { b.setAttribute('role', 'button'); b.tabIndex = 0; b.addEventListener('click', pillTap); for (const ev of ['pointerdown', 'touchstart', 'mousedown']) b.addEventListener(ev, e => e.stopPropagation()); } }
+new MutationObserver(pillSync).observe($('#statusPill'), {childList: true, attributes: true, characterData: true, subtree: true}); pillSync();
 function renderTiles() {
   const today = S.day.key === dayKey() ? S.day.count : 0;
   const top = Object.entries(S.fav).sort((a, b) => b[1] - a[1])[0], favClip = top && LIB.calls.find(c => String(c.id) === top[0]);
@@ -5699,7 +5717,7 @@ const ACT_FONT = {the_funky_flock: ['Bungee', ''], beak_street_boys: ['Righteous
 let actEl = null, actKey = '', actFonts = false;
 // The title of the Radio browser and of the Bird sheet is that mode's switch: tap it to turn Radio or the bird on or off (the way to do it on the small screen)
 function modeSw(m) {
-  const b = btn('', 'modesw', () => { const open = !stb.hidden; xpTap(m); if (open && stb.hidden) openBrowser(); modeSwSync(); setTimeout(modeSwSync, 250); }); b.dataset.m = m; b.innerHTML = '<span>' + (m === 'radio' ? '📻 Radio' : '🐦 Bird') + '</span><i></i>'; modeSwSet(b); return b;
+  const b = btn('', 'modesw', () => { const open = !stb.hidden; xpTap(m); if (open) setTimeout(() => { if (stb.hidden) openBrowser(); modeSwSync(); }, 160); modeSwSync(); setTimeout(modeSwSync, 300); }); b.dataset.m = m; b.innerHTML = '<span>' + (m === 'radio' ? '📻 Radio' : '🐦 Bird') + '</span><i></i>'; modeSwSet(b); return b;
 }
 function modeSwSet(b) { const on = MODES_READY && xpOn(b.dataset.m), nm = b.dataset.m === 'radio' ? 'Radio' : 'Bird'; b.setAttribute('aria-pressed', String(!!on)); b.lastChild.textContent = on ? 'On' : 'Off'; b.setAttribute('aria-label', nm + ' is ' + (on ? 'on' : 'off') + '. Tap to turn it ' + (on ? 'off' : 'on')); }
 function modeSwSync() { for (const b of document.querySelectorAll('.modesw')) modeSwSet(b); }
@@ -5815,6 +5833,7 @@ function safeTop() {
   const p = document.createElement('div'); p.style.cssText = 'position:fixed;top:0;height:0;padding-top:env(safe-area-inset-top,0px);visibility:hidden'; document.body.append(p); const env = parseFloat(getComputedStyle(p).paddingTop) || 0; p.remove();
   const need = env < 1 && matchMedia('(pointer:coarse)').matches && matchMedia('(orientation:portrait)').matches && !!document.fullscreenElement;
   if (need) document.documentElement.style.setProperty('--sat', '36px'); else document.documentElement.style.removeProperty('--sat');
+  document.body.classList.toggle('top-strip', need || env >= 28);   // there is a strip above the top buttons (beside the camera): room for the name and the status
 }
 for (const ev of ['fullscreenchange', 'resize', 'orientationchange']) addEventListener(ev, () => setTimeout(safeTop, 60)); document.addEventListener('fullscreenchange', () => setTimeout(safeTop, 60));
 
