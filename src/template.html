@@ -484,6 +484,17 @@ body.solo.fs-music:not(.sheet-open) #fsTransport:has(#tpFav[hidden]){grid-templa
 .modectl input{width:76px;min-height:30px;margin:0;padding:0}.side-r .modectl .mc-man{flex-direction:row-reverse;padding-right:0;padding-left:11px}
 body.solo .side,body.solo .side-l,body.solo .side-r{top:calc(var(--fabB,150px) + 8px)}
 body.solo .stage .cap{top:calc(var(--fabB,150px) + 53px);left:50%;transform:translateX(-50%);max-width:calc(100vw - 216px);text-align:center}
+/* Acts: no performers button at the top; the act's name and song instead, and the list opens from the first bottom button like a sheet */
+#songFab .row.fsmode{display:none!important}
+#actTitle{display:none}
+body.solo.mode-acts:not(.sheet-open):not(.minimal):not(.immersive) #actTitle{display:block;position:absolute;z-index:5;left:12px;right:12px;top:calc(var(--fabB,110px) + 8px);text-align:center;color:#fff;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.7),0 0 2px rgba(0,0,0,.5)}
+#actTitle b{display:block;white-space:nowrap;overflow:hidden;line-height:1.15;font-weight:400}#actTitle span{display:block;font:700 1.02rem var(--body);margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+body.solo.mode-acts .stage .cap{display:none}
+body.solo.mode-acts .stage>#actMenu{position:absolute;z-index:8;left:10px;right:10px;bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 66px);max-width:none;max-height:58vh;background:rgba(14,22,16,.94)}
+@media (min-aspect-ratio:5/4){body.solo.mode-acts:not(.sheet-open):not(.minimal):not(.immersive) #actTitle{left:100px;right:100px}body.solo.mode-acts .stage>#actMenu{left:auto;width:min(360px,50vw);right:calc(max(8px,env(safe-area-inset-right,0px)) + 88px);bottom:8px;max-height:calc(100dvh - 80px)}}
+.stage>#actMenu{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:18px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}.stage>#actMenu[hidden]{display:none}
+.stage>#actMenu button{flex:0 0 auto;border:0;border-radius:11px;min-height:42px;padding:8px 13px;font:700 .9rem var(--body);color:#fff;background:rgba(255,255,255,.1);text-align:left;cursor:pointer}.stage>#actMenu button.cur{background:var(--green);color:var(--green-ink)}
+.stage>#actMenu .lbl{font:700 .8rem var(--body);color:#dfe;opacity:.85;padding:8px 4px 2px}.stage>#actMenu .favrow button.favstar{flex:0 0 44px;padding:0;background:transparent;font-size:1.05rem;text-align:center}.stage>#actMenu .favrow button.favstar.on{color:var(--yellow)}
 </style>
 </head>
 <body data-tab="bird">
@@ -613,6 +624,7 @@ body.solo .stage .cap{top:calc(var(--fabB,150px) + 53px);left:50%;transform:tran
         </div>
         <label data-topic="bg" class="field" for="rainAmt" id="rainAmtBox"><span id="rainAmtLbl">Rain: drizzle to downpour</span><input type="range" id="rainAmt" min="0" max="1" step="0.05"></label>
         <label data-topic="bg" class="switch" for="rainSnd" id="rainSndBox"><input type="checkbox" id="rainSnd"><span><b>Scene sound</b><span>Soft sound of the place in the background (rain for now; more as recordings arrive).</span></span></label>
+        <label data-topic="bg" class="switch" for="clockOn"><input type="checkbox" id="clockOn"><span><b>Clock</b><span>The time, near the top of full screen, behind the bird.</span></span></label>
         <div data-topic="bg" class="field bgrow"><span id="bgLbl">Background colour</span>
           <div class="bgchips" id="bgChips">
             <button type="button" data-c="" style="background:#93bd95" aria-label="Leafy green" title="Leafy green"></button>

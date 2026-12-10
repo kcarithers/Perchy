@@ -828,6 +828,7 @@ function modeCtl(id) {
   else { tap(auto, () => { setQuick(true); setQuickAmt(Bird.pace.quickDef); }); tap(name, () => setQuickAmt(null)); inp.addEventListener('input', () => setQuickAmt(+inp.value)); }
   return w;
 }
+const TB_RADIO = $('#tbar [data-t="radio"] svg').innerHTML, TB_MIC = '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>';   // the first bottom button is Radio, or Acts in Acts
 const SIDE_SHOW = [];   // re-checks each column's folded state when the mode changes
 for (const [box, list, run] of [['#sideL', FS_SOUNDS, fsSound], ['#sideR', FS_MOVES, doMove]]) {
   { const m = document.createElement('button'), L = box === '#sideL', name = L ? 'Sounds' : 'Moves', key = () => (st.fsMode === 'radio' ? 'r' : '') + (L ? 'minL' : 'minR'), isMin = () => { const v = st[key()]; return v == null ? st.fsMode === 'radio' : !!v; },
@@ -878,6 +879,7 @@ addEventListener('resize', fitStage);
 for (const b of $('#tbar').children) {
   for (const ev of ['pointerdown', 'touchstart', 'mousedown']) b.addEventListener(ev, e => e.stopPropagation());
   b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); ensureAudio();
+    if (b.dataset.t === 'radio' && st.fsMode === 'acts' && document.body.classList.contains('solo')) { setSheet(''); $('#fsModeBtn').click(); return; }   // in Acts this button is Acts: performers and songs
     if (b.dataset.t === 'radio') { setSheet(''); openBrowser(); return; }
     setSheet(b.dataset.t === topic ? '' : b.dataset.t); });
 }
@@ -1912,7 +1914,7 @@ $('#songBtn').onclick = playSong;
     const was = !actMenu.hidden; closeAll(); if (was) return; actMenu.innerHTML = ''; actMenu.append(lbl('Performers'));
     for (const [v, t] of [['', 'All performers']].concat(songActs().map(a => [a.act_id, a.display_name]))) { const x = mk(t, v === (st.act || '') ? 'cur' : '', () => { pickAct(v); fsBtns(); }); if (v) x.dataset.fa = v; actMenu.append(x); }
     actMenu.append(lbl('Songs')); for (const [id, name] of shownSongs()) { const x = mk(name, id === st.song ? 'cur' : '', () => { actMenu.hidden = true; shuf = null; if (song) cutSong(); st.song = id; $('#songPick').value = id; save(); playSong(0); fsBtns(); }); if (id !== 'jam') x.dataset.fs = id; actMenu.append(x); }
-    favMarks(actMenu); actMenu.hidden = false; });
+    favMarks(actMenu); if (actMenu.parentNode !== $('.stage')) $('.stage').append(actMenu); actMenu.hidden = false; });   // on the stage itself, so it can sit above the bottom buttons like a sheet
   modeBtn.id = 'fsModeBtn'; modeRow.append(modeBtn); wrap.insertBefore(modeRow, tabs.nextSibling);
   const radioRow = document.createElement('div'); radioRow.className = 'row fsradio'; radioRow.id = 'fsRadioRow'; wrap.insertBefore(radioRow, modeRow.nextSibling);
   const tp = document.createElement('div'); tp.id = 'fsTransport';
@@ -1955,6 +1957,7 @@ $('#songBtn').onclick = playSong;
     tMute.querySelector('.ic').textContent = st.muteAll ? '🔇' : '🔊'; tMute.querySelector('.lb').textContent = st.muteAll ? 'Muted' : 'Mute'; tMute.classList.toggle('red', !!st.muteAll);
     tMic.querySelector('.lb').textContent = st.micOff ? 'Mic off' : 'Mic'; tMic.classList.toggle('red', !!st.micOff);
     modeBtn.textContent = m === 'bird' ? '🎲 Random bird ▾' : m === 'radio' ? (st.radioAll ? '🔀 All genres' : stationOf(st.station).name) + ' ▾' : ((allActs().find(x => x.act_id === st.act) || {}).display_name || 'All performers') + ' ▾';
+    { const rb = $('#tbar [data-t="radio"]'), a = m === 'acts'; if (rb && rb.dataset.acts !== String(a)) { rb.dataset.acts = String(a); rb.querySelector('span').textContent = a ? 'Acts' : 'Radio'; rb.querySelector('svg').innerHTML = a ? TB_MIC : TB_RADIO; } }
     document.body.classList.toggle('fs-music', m !== 'bird'); for (const k of ['bird', 'radio', 'acts']) document.body.classList.toggle('mode-' + k, m === k);
     for (const t of [tBird, tRadio, tActs]) { const on = xpOn(t.dataset.m); t.classList.toggle('on', on); t.setAttribute('aria-pressed', String(on)); }   // Bird and Radio are switches: both on is the bird with music, Radio alone is Music Only
     modeBtn.setAttribute('aria-label', m === 'bird' ? 'Random bird and wearables' : m === 'radio' ? 'Radio stations: ' + modeBtn.textContent : 'Performers and songs'); if (m === 'radio') modeBtn.textContent = '📻 ' + modeBtn.textContent;
@@ -1978,7 +1981,7 @@ $('#songBtn').onclick = playSong;
   b.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); });
   b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (held) { held = false; return; } if (!menu.hidden) { menu.hidden = true; return; } playSong(); });
   for (const ev of ['pointerdown', 'touchstart', 'mousedown']) menu.addEventListener(ev, stop);
-  document.addEventListener('pointerdown', e => { if (!wrap.contains(e.target)) { menu.hidden = true; actMenu.hidden = true; } }, true);
+  document.addEventListener('pointerdown', e => { if (!wrap.contains(e.target) && !actMenu.contains(e.target) && !e.target.closest('#tbar')) { menu.hidden = true; actMenu.hidden = true; } }, true);
   // a bar along the bottom to move to any point in the song; the birds pick up the part that belongs there and ease into it
   // the same bar serves the radio, and above it the name of what is playing; it shows in full screen and in the normal view
   const sk = document.createElement('div'), t0 = document.createElement('span'), rg = document.createElement('input'), t1 = document.createElement('span'), nm = document.createElement('div'); sk.id = 'songSeek'; sk.hidden = true; nm.className = 'now'; rg.type = 'range'; rg.min = 0; rg.max = 1000; rg.value = 0; rg.setAttribute('aria-label', 'Position in the song'); sk.append(nm, t0, rg, t1); $('.stage').append(sk);

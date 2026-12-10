@@ -540,6 +540,7 @@ const makeBird = () => {
   // owner's say on top of this: [pace, quickness].
   const PACE = {budgie: [1, 1], canary: [1.2, 1], love: [1.05, 0.9], caique: [1.15, 0.8], lori: [1.1, 0.85], conure: [1, 0.8], jay: [1, 0.85], tiel: [0.9, 0.75], too: [0.8, 0.4], agrey: [0.75, 0.45], toucan: [0.7, 0.35], macaw: [0.65, 0.3], potoo: [0.3, 0]};
   const REST = 1.25;   // every pause between unprompted moves is a quarter longer (Kyle, 2026-12-09: how fast she moves is right, how often was about 25% too much)
+  let backHook = null;
   let livelyU = 1, qS = 1, qHi = false, quickU = null;   // quickU: your own quickness (0 to 1), or null to go by the kind of bird      // the slider's own value; this kind's quickness (0 to 1); whether the full quick style applies (darting looks, no idle sway)
   function pace() { const p = PACE[spec.type] || PACE.budgie; lively = clamp(livelyU * p[0], 0.2, 2.2); qS = quickU == null ? p[1] : quickU; qHi = quick && qS >= 0.6; }
   let quick = false, qk = null;                                                // how far along the branch the bird may wander
@@ -2361,7 +2362,8 @@ const makeBird = () => {
       if (SCENE.a > 0.004) {                                   // cover the stage, keeping the skyline and lights in view when the stage is wider than the picture
         const e = SCENE.a * SCENE.a * (3 - 2 * SCENE.a), put = (im, al) => { if (!im || !im.complete || !im.naturalWidth || al <= 0.003) return; const k = Math.max(cw / im.naturalWidth, ch_ / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k; g.globalAlpha = al; g.drawImage(im, (cw - w) / 2, clamp(ch_ * 0.5 - h * 0.46, ch_ - h, 0), w, h); g.globalAlpha = 1; };
         if (SCENE.px > 0 && SCENE.pimg) { const x = 1 - SCENE.px, xs = x * x * (3 - 2 * x); put(SCENE.pimg, e); put(SCENE.img, e * xs); } else put(SCENE.img, e);   // one stage fades straight into the next
-      } }
+      }
+      if (backHook) { g.save(); try { backHook(g, cw, ch_); } catch (e) {} g.restore(); } }   // anything that belongs on the backdrop, behind the branch and the bird (the clock)
     pose(); const n = project();
     let split = 0; while (split < n && depth[order[split]] < -1.5) split++;
     drawItems(0, split);
@@ -2435,6 +2437,7 @@ const makeBird = () => {
     touch(x, y) { if (asleep || (act && act.name === 'fly')) return; if (act && act.name !== 'bob') act = null; queue = []; gq.length = 0; freezeUntil = 0; gaze.ext = 2; if (mood !== 'social') setMood('curious', rr(8, 14)); gaze.yaw = clamp(x * TOUCH_YAW, -78, 78); gaze.pitch = clamp(y * TOUCH_PITCH, -24, 30); gaze.roll = (x < 0 ? -1 : 1) * rr(6, 16); stillUntil = T + 1.3; sleekUntil = T + 1.6; nextLook = T + 1.5; nextIdle = Math.max(nextIdle, T + 2); ch.by.v += 18; },
     listenUp(sec) { if (asleep) return; gq.length = 0; gaze.ext = 2.5; gaze.yaw = (rnd() < 0.5 ? -1 : 1) * rr(30, 70); gaze.pitch = rr(-12, -2); gaze.roll = rr(-18, 18); stillUntil = Math.max(stillUntil, T + Math.min(sec, 2.5)); sleekUntil = T + sec; },
     dance(d) { if (asleep || !d) return false; queue = []; micro = null; freezeUntil = 0; start('dance', d); return true; }, stopDance() { if (act && act.name === 'dance') { act = null; nextIdle = T + 1.5; } },
+    setBack(fn) { backHook = typeof fn === 'function' ? fn : null; },
     get pace() { return {lively, quick: quick ? qS : 0, quickDef: (PACE[spec.type] || PACE.budgie)[1], type: spec.type}; },
     setAway(on) { on = !!on; if (on === gone) return; gone = on;
       if (on) { backDue = false; if (asleep || (act && act.name === 'fly' && FLY.y > 300)) goneAt = T; else { queue = []; micro = null; freezeUntil = 0; start('fly', {away: 1e8}); goneAt = T + 1.15; } }

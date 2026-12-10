@@ -479,6 +479,29 @@ function showIntro() {
 
 // ---------- kept in step every half second (called by the full screen controls) ----------
 let lastSave = 0, fabB = 0;
+// Acts: the performer's name across the top in lettering that suits the act, with the song under it (Kyle, 2026-12-09)
+const ACT_FONT = {the_funky_flock: ['Bungee', ''], beak_street_boys: ['Righteous', ''], nella_jay: ['Playfair Display', 'font-style:italic'], peepwood_macaw: ['Abril Fatface', ''], one_migration: ['Permanent Marker', ''],
+  the_quackson_fly: ['Shrikhand', ''], the_egg_carton_kids: ['Special Elite', ''], dapper_plunk: ['Orbitron', 'font-weight:800;letter-spacing:.06em;text-transform:uppercase'], sparrow_and_goldfinch: ['Playfair Display', ''], tailor_swift: ['Satisfy', '']};
+let actEl = null, actKey = '', actFonts = false;
+// The clock: painted on the backdrop near the top of full screen, so the branch, the bird and every button pass in front of it (Kyle, 2026-12-09: as in Ariosifi)
+{ const c = $('#clockOn'); if (c) { c.checked = st.clock !== false; c.onchange = () => { st.clock = c.checked; save(); }; } }
+Bird.setBack((g, w, h) => {
+  if (st.clock === false || !document.body.classList.contains('solo') || (st.fsMode || 'bird') === 'acts') return;
+  const k = w / Math.max(1, innerWidth), land = innerWidth > innerHeight * 1.25, px = (land ? 44 : 54) * k, y = ((fabB || 70) + (land ? 84 : 116)) * k;   // below the rows of buttons, so only the bird passes in front of it
+  g.font = '200 ' + px.toFixed(1) + 'px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const t = new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+  g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 8 * k; g.fillStyle = 'rgba(255,255,255,.92)'; g.fillText(t, w / 2, y);
+});
+function actFit() { if (!actEl || !actEl.offsetParent) return; const b = actEl.firstChild; let px = 46; b.style.fontSize = px + 'px'; while (px > 18 && b.scrollWidth > actEl.clientWidth) { px -= 2; b.style.fontSize = px + 'px'; } }
+function actTitle() {
+  if ((st.fsMode || 'bird') !== 'acts' || !document.body.classList.contains('solo')) return;
+  if (!actEl) { actEl = el('div', ''); actEl.id = 'actTitle'; actEl.setAttribute('aria-live', 'polite'); actEl.append(el('b', ''), el('span', '')); $('.stage').append(actEl); addEventListener('resize', actFit); }
+  if (!actFonts) { actFonts = true; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Bungee&family=Orbitron:wght@800&family=Permanent+Marker&family=Playfair+Display:ital,wght@0,700;1,700&family=Righteous&family=Satisfy&family=Shrikhand&family=Special+Elite&display=swap'; l.onload = () => { if (document.fonts && document.fonts.ready) document.fonts.ready.then(actFit); }; document.head.append(l); }
+  const id = (song && song.id) || st.song || $('#songPick').value, tr = id !== 'jam' && TRACKS[id], a = (tr && songAct(id)) || allActs().find(x => x.act_id === st.act) || null, name = a ? a.display_name : 'Slow jam', sub = tr ? tr.title : a ? 'Slow jam (no singing)' : 'No singing', k = name + '|' + sub + '|' + innerWidth;
+  if (k === actKey) return; actKey = k; const f = (a && ACT_FONT[a.act_id]) || null, b = actEl.firstChild;
+  b.textContent = name; b.style.cssText = 'font-family:' + (f ? '"' + f[0] + '",' : '') + 'var(--display);' + (f ? f[1] : 'font-weight:800'); actEl.lastChild.textContent = sub; actFit();
+  if (document.fonts && document.fonts.load && f) document.fonts.load('40px "' + f[0] + '"').then(actFit, () => {});
+}
 function uiTick() {
   if (!MODES_READY) return;
   if ((st.immersive || st.minimal) && !document.body.classList.contains('solo')) { st.immersive = false; st.minimal = false; save(); viewSync(); }
@@ -492,6 +515,7 @@ function uiTick() {
   if (radio && radio.last && Date.now() - lastSave > 5000 && !radio.el.paused) { lastSave = Date.now(); radioRemember(radio); }   // the place in the song, for next time
   sleepCheck(); if (SLEEP.end) sleepUi(); mediaPos(false);
   { const mr = document.querySelector('#songFab .row.fsmode'), fb = mr && mr.offsetParent ? mr : document.querySelector('#songFab .xpsel'); if (fb && document.body.classList.contains('solo')) { const b = Math.round(fb.getBoundingClientRect().bottom); if (b > 0 && b !== fabB) { fabB = b; document.body.style.setProperty('--fabB', b + 'px'); } } }   // the caption and side buttons sit just under the top controls
+  actTitle();
   if (!st.seenModes && !st.immersive && document.body.classList.contains('solo') && !document.getElementById('intro')) showIntro();   // never over Bird time
   if (seekFav) { const id = radio && radio.last; seekFav.hidden = !id; if (seekNope) seekNope.hidden = !id; if (id) { const f = isFav('favTr', id); seekFav.setAttribute('aria-pressed', String(f)); seekFav.classList.toggle('on', f); } }
   moTick(false);
