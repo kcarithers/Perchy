@@ -863,9 +863,10 @@ function sceneTop() {
 }
 let openActsFn = null;   // set by the full-screen controls: opens the performers and songs
 const TB_RADIO = $('#tbar [data-t="radio"] svg').innerHTML, TB_MIC = '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>';   // the first bottom button is Radio, or Acts in Acts
+delete st.minL; delete st.minR; delete st.rminL; delete st.rminR; delete st.sideFold1;   // Sounds and Moves are folded away every time the app opens (Kyle, 2026-12-10); opening one lasts until the app is closed
 const SIDE_SHOW = [];   // re-checks each column's folded state when the mode changes
 for (const [box, list, run] of [['#sideL', FS_SOUNDS, fsSound], ['#sideR', FS_MOVES, doMove]]) {
-  { const m = document.createElement('button'), L = box === '#sideL', name = L ? 'Sounds' : 'Moves', key = () => (st.fsMode === 'radio' ? 'r' : '') + (L ? 'minL' : 'minR'), isMin = () => { const v = st[key()]; return v == null ? st.fsMode === 'radio' : !!v; },
+  { const m = document.createElement('button'), L = box === '#sideL', name = L ? 'Sounds' : 'Moves', key = () => (st.fsMode === 'radio' ? 'r' : '') + (L ? 'minL' : 'minR'), isMin = () => { const v = st[key()]; return v == null ? true : !!v; },
       show = () => { const mn = isMin(); $(box).classList.toggle('min', mn); m.textContent = (mn ? '+ ' : '− ') + name; m.setAttribute('aria-expanded', String(!mn)); m.title = mn ? 'Show the ' + name.toLowerCase() + ' buttons' : 'Hide the ' + name.toLowerCase() + ' buttons'; };
     m.type = 'button'; m.className = 'side-min'; m.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); st[key()] = !isMin(); show(); save(); }); $(box).append(m); show(); SIDE_SHOW.push(show);   // each column folds away to this one small button
     if (!L) { const w = document.createElement('div'); w.className = 'who'; w.id = 'whoSide'; w.hidden = true; $(box).append(w); }
@@ -889,6 +890,7 @@ function borrow(el) { const mark = document.createComment('ctl'); el.before(mark
 function setSheet(t, sub) {
   t = SHEETS[t] ? t : ''; const S0 = SHEETS[t]; sub = t ? (sub || sheetSub[t] || S0.subs[0][0]) : ''; if (t + '/' + sub === sheetKey) return; sheetKey = t + '/' + sub;
   while (homes.length) { const [el, mark] = homes.pop(); mark.replaceWith(el); }
+  { const am = $('#actMenu'); if (am && t) am.hidden = true; }   // a sheet takes over from the Acts panel, which would otherwise sit on top of it
   const hd = $('#sheetHead'); hd.innerHTML = ''; $('#sheetBody').querySelectorAll('.sheet-extra').forEach(e => e.remove());
   if (t) {
     sheetSub[t] = sub;
@@ -1947,7 +1949,6 @@ $('#songBtn').onclick = playSong;
     const sel = document.createElement('select'); sel.setAttribute('aria-label', 'Performer'); for (const [v, t] of [['', 'All performers']].concat(songActs().map(a => [a.act_id, a.display_name]))) { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.append(o); }
     sel.value = st.act || ''; sel.onchange = () => { pickAct(sel.value); fsBtns(); actMenu.hidden = true; openActs(); }; for (const ev of ['pointerdown', 'click']) sel.addEventListener(ev, e => e.stopPropagation()); actMenu.append(sel);
     actMenu.append(lbl('Songs')); for (const [id, name] of shownSongs()) { const b = mk(name, id === st.song ? 'cur' : '', () => { actMenu.hidden = true; shuf = null; if (song) cutSong(); st.song = id; $('#songPick').value = id; save(); if ((st.fsMode || 'bird') !== 'acts') goMode('acts'); playSong(0); fsBtns(); }); if (id !== 'jam') b.dataset.fs = id; actMenu.append(b); }
-    actMenu.append(mk('Import acts file…', '', () => { actMenu.hidden = true; $('#actFile').click(); }));
     favMarks(actMenu); if (actMenu.parentNode !== $('.stage')) $('.stage').append(actMenu); actMenu.hidden = false; };
   openActsFn = openActs;
   const modeBtn = mk('', 'act', () => {
