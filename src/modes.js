@@ -155,14 +155,16 @@ function sleepUi() { for (const b of document.querySelectorAll('.sleepbtn')) { c
 // the passing flock, the rain, the sound engine (suspended), the microphone (let go) and the screen wake lock. The song plays on.
 // Bird off without the radio: the bird flies away and its branch sinks, leaving only the backdrop (and its sound). The bird makes no sound and
 // does not listen while it is away. With the radio on, Bird off is Music Only, as before.
-function birdAway() { return MODES_READY && (st.fsMode || 'bird') === 'bird' && !!st.birdOff; }
+// Bird off keeps the backdrop, with or without the radio (Kyle, 2026-12-09: going to radio only must not take the background away).
+if (st.musicOnly) { st.musicOnly = false; st.birdOff = true; save(); }   // the old bare Music Only screen is retired: it becomes backdrop and music
+function birdAway() { return MODES_READY && (st.fsMode || 'bird') !== 'acts' && !!st.birdOff; }
 let awayWas = null;
 function applyAway() {
   const a = birdAway(); for (const b of FL) b.setAway(a); document.body.classList.toggle('bird-away', a);
   if (a && Mic.on) { stopListening(); setStatus(); }
   if (a !== awayWas) { const first = awayWas === null; awayWas = a; if (a) hush(); else if (!first && awake && !st.micOff && !radio && !song && !moOn() && !Mic.on) startListening(); }
 }
-function setBirdOff(on) { st.birdOff = !!on; save(); applyAway(); if (UI) UI.fsBtns(); xpWas = ''; uiTick(); toast(on ? 'Backdrop only. Tap Bird to bring the bird back' : 'The bird is coming back'); }
+function setBirdOff(on) { st.birdOff = !!on; save(); applyAway(); if (UI) UI.fsBtns(); xpWas = ''; uiTick(); toast(on ? ((st.fsMode || 'bird') === 'radio' ? 'Backdrop and music. Tap Bird to bring the bird back' : 'Backdrop only. Tap Bird to bring the bird back') : 'The bird is coming back'); }
 function moOn() { return MODES_READY && (st.fsMode || 'bird') === 'radio' && !!st.musicOnly; }
 function lifeQuiet() { return moOn() || (document.hidden && (st.fsMode || 'bird') === 'radio'); }
 function applyLife() {
@@ -265,15 +267,14 @@ function vocUi() { for (const b of document.querySelectorAll('.vocbtn')) { const
 // Bird alone: the companion. Tap Radio: music starts and the bird stays. Tap Bird then: the bird and scene switch off (Music Only).
 // Tap Bird again: the bird comes back. Tap Radio off: back to the bird alone. One of the two is always on, so turning both off is not possible:
 // Bird cannot be switched off without the radio. Acts is a show of its own: it turns both off, and Bird or Radio leaves it.
-function xpOn(k) { const m = st.fsMode || 'bird'; return k === 'bird' ? (m === 'bird' && !st.birdOff) || (m === 'radio' && !st.musicOnly) : k === 'radio' ? m === 'radio' : m === 'acts'; }
+function xpOn(k) { const m = st.fsMode || 'bird'; return k === 'bird' ? m !== 'acts' && !st.birdOff : k === 'radio' ? m === 'radio' : m === 'acts'; }
 function xpTap(k) {
   const m = st.fsMode || 'bird';
   if (k === 'acts') { if (m !== 'acts') goMode('acts'); return; }
-  if (m === 'acts') { if (k === 'radio') st.musicOnly = false; else st.birdOff = false; goMode(k); return; }
-  // Bird and Radio are two switches. Bird off stays off when the radio goes on (Music Only) or off (backdrop only).
-  if (k === 'radio') { if (m === 'radio') { st.birdOff = !!st.musicOnly; st.musicOnly = false; save(); goMode('bird'); } else { st.musicOnly = !!st.birdOff; save(); goMode('radio'); } return; }
-  if (m === 'bird') { setBirdOff(!st.birdOff); return; }
-  setMusicOnly(!st.musicOnly);
+  if (m === 'acts') { st.birdOff = false; save(); goMode(k); return; }
+  // Bird and Radio are two switches. Bird off stays off when the radio goes on or off, and the backdrop stays either way.
+  if (k === 'radio') { goMode(m === 'radio' ? 'bird' : 'radio'); return; }
+  setBirdOff(!st.birdOff);
 }
 // ---------- the radio row in full screen: the sleep timer (and the lyrics choice beside the station) ----------
 let pbSeg = null, modeVoc = null;
@@ -478,6 +479,29 @@ function showIntro() {
 
 // ---------- kept in step every half second (called by the full screen controls) ----------
 let lastSave = 0, fabB = 0;
+// Acts: the performer's name across the top in lettering that suits the act, with the song under it (Kyle, 2026-12-09)
+const ACT_FONT = {the_funky_flock: ['Bungee', ''], beak_street_boys: ['Righteous', ''], nella_jay: ['Playfair Display', 'font-style:italic'], peepwood_macaw: ['Abril Fatface', ''], one_migration: ['Permanent Marker', ''],
+  the_quackson_fly: ['Shrikhand', ''], the_egg_carton_kids: ['Special Elite', ''], dapper_plunk: ['Orbitron', 'font-weight:800;letter-spacing:.06em;text-transform:uppercase'], sparrow_and_goldfinch: ['Playfair Display', ''], tailor_swift: ['Satisfy', '']};
+let actEl = null, actKey = '', actFonts = false;
+// The clock: painted on the backdrop near the top of full screen, so the branch, the bird and every button pass in front of it (Kyle, 2026-12-09: as in Ariosifi)
+{ const c = $('#clockOn'); if (c) { c.checked = st.clock !== false; c.onchange = () => { st.clock = c.checked; save(); }; } }
+Bird.setBack((g, w, h) => {
+  if (st.clock === false || !document.body.classList.contains('solo') || (st.fsMode || 'bird') === 'acts') return;
+  const k = w / Math.max(1, innerWidth), land = innerWidth > innerHeight * 1.25, px = (land ? 44 : 54) * k, y = ((fabB || 70) + (land ? 84 : 116)) * k;   // below the rows of buttons, so only the bird passes in front of it
+  g.font = '200 ' + px.toFixed(1) + 'px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const t = new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+  g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 8 * k; g.fillStyle = 'rgba(255,255,255,.92)'; g.fillText(t, w / 2, y);
+});
+function actFit() { if (!actEl || !actEl.offsetParent) return; const b = actEl.firstChild; let px = 46; b.style.fontSize = px + 'px'; while (px > 18 && b.scrollWidth > actEl.clientWidth) { px -= 2; b.style.fontSize = px + 'px'; } }
+function actTitle() {
+  if ((st.fsMode || 'bird') !== 'acts' || !document.body.classList.contains('solo')) return;
+  if (!actEl) { actEl = el('div', ''); actEl.id = 'actTitle'; actEl.setAttribute('aria-live', 'polite'); actEl.append(el('b', ''), el('span', '')); $('.stage').append(actEl); addEventListener('resize', actFit); }
+  if (!actFonts) { actFonts = true; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Bungee&family=Orbitron:wght@800&family=Permanent+Marker&family=Playfair+Display:ital,wght@0,700;1,700&family=Righteous&family=Satisfy&family=Shrikhand&family=Special+Elite&display=swap'; l.onload = () => { if (document.fonts && document.fonts.ready) document.fonts.ready.then(actFit); }; document.head.append(l); }
+  const id = (song && song.id) || st.song || $('#songPick').value, tr = id !== 'jam' && TRACKS[id], a = (tr && songAct(id)) || allActs().find(x => x.act_id === st.act) || null, name = a ? a.display_name : 'Slow jam', sub = tr ? tr.title : a ? 'Slow jam (no singing)' : 'No singing', k = name + '|' + sub + '|' + innerWidth;
+  if (k === actKey) return; actKey = k; const f = (a && ACT_FONT[a.act_id]) || null, b = actEl.firstChild;
+  b.textContent = name; b.style.cssText = 'font-family:' + (f ? '"' + f[0] + '",' : '') + 'var(--display);' + (f ? f[1] : 'font-weight:800'); actEl.lastChild.textContent = sub; actFit();
+  if (document.fonts && document.fonts.load && f) document.fonts.load('40px "' + f[0] + '"').then(actFit, () => {});
+}
 function uiTick() {
   if (!MODES_READY) return;
   if ((st.immersive || st.minimal) && !document.body.classList.contains('solo')) { st.immersive = false; st.minimal = false; save(); viewSync(); }
@@ -491,8 +515,9 @@ function uiTick() {
   if (radio && radio.last && Date.now() - lastSave > 5000 && !radio.el.paused) { lastSave = Date.now(); radioRemember(radio); }   // the place in the song, for next time
   sleepCheck(); if (SLEEP.end) sleepUi(); mediaPos(false);
   { const mr = document.querySelector('#songFab .row.fsmode'), fb = mr && mr.offsetParent ? mr : document.querySelector('#songFab .xpsel'); if (fb && document.body.classList.contains('solo')) { const b = Math.round(fb.getBoundingClientRect().bottom); if (b > 0 && b !== fabB) { fabB = b; document.body.style.setProperty('--fabB', b + 'px'); } } }   // the caption and side buttons sit just under the top controls
+  actTitle();
   if (!st.seenModes && !st.immersive && document.body.classList.contains('solo') && !document.getElementById('intro')) showIntro();   // never over Bird time
-  if (seekFav) { const id = radio && radio.last; seekFav.hidden = !id; if (seekNope) seekNope.hidden = !id; if (id) { const f = isFav('favTr', id); seekFav.textContent = f ? '★' : '☆'; seekFav.classList.toggle('on', f); } }
+  if (seekFav) { const id = radio && radio.last; seekFav.hidden = !id; if (seekNope) seekNope.hidden = !id; if (id) { const f = isFav('favTr', id); seekFav.setAttribute('aria-pressed', String(f)); seekFav.classList.toggle('on', f); } }
   moTick(false);
 }
 function modeChanged(was, m) { SIDE_SHOW.forEach(f => f()); applyLife(); musicMic(); moTick(true); if (m !== 'radio') closeBrowser(); }
@@ -516,7 +541,7 @@ function nopeSong(id) {
 }
 function nopeBack(id) { const a = favs('nope'), i = a.indexOf(id); if (i >= 0) a.splice(i, 1); save(); if (radio) radio.queue = []; if (stb && !stb.hidden) stbRender(); toast('Back on the radio'); }
 const NOPE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="m6 18 12-12"/></svg>';
-{ const sk = $('#songSeek'); if (sk) { seekFav = btn('☆', 'seekfav', () => { if (radio && radio.last) { const on = favToggle('favTr', radio.last); toast(on ? '★ Song added to your favorites' : 'Song taken out of your favorites'); uiTick(); } }, 'Favorite this song'); seekFav.hidden = true; const nw = sk.querySelector('.now'); if (nw) nw.before(seekFav); else sk.prepend(seekFav);
+{ const sk = $('#songSeek'); if (sk) { seekFav = btn('', 'seekfav', () => { if (radio && radio.last) { const on = favToggle('favTr', radio.last); toast(on ? '★ Song added to your favorites' : 'Song taken out of your favorites'); uiTick(); } }, 'Favorite this song'); seekFav.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.500 2.600 5.400 5.900.800-4.300 4.100 1.100 5.900L12 16.900l-5.300 2.800 1.100-5.900-4.300-4.100 5.900-.800z"/></svg>'; seekFav.hidden = true; const nw = sk.querySelector('.now'); if (nw) nw.before(seekFav); else sk.prepend(seekFav);
   seekNope = btn('', 'seekfav seeknope', () => { if (radio && radio.last) nopeAsk(radio.last); }, 'Not for me: never play this song again (asks first)'); seekNope.innerHTML = NOPE_SVG; seekNope.title = 'Not for me'; seekNope.hidden = true; if (nw) nw.after(seekNope); else seekFav.after(seekNope); } }
 
 // ---------- the page outside full screen: five sections, the three ways on Home, and Bird time ----------

@@ -99,7 +99,7 @@ body.solo .stage .cap{max-width:calc(100vw - 372px);min-width:44px;overflow:hidd
 body.solo.song-on .side{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 100px)}body.solo.fs-new:not(.sheet-open) #songSeek{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 140px)}body.solo.fs-new.song-on:not(.sheet-open) .side{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 188px)}
 #songFab .pick button{min-height:34px;padding:6px 11px;font-size:.78rem}#songFab .pick{flex-wrap:nowrap}#songFab .pick button[hidden]{display:none}
 #songMenu button.cur{background:var(--green);color:var(--green-ink)}
-.side.min>:not(.side-min):not(.alone){display:none}#nearSide[hidden]{display:none!important}#nearSide{display:flex;align-items:center;gap:5px;background:rgba(16,28,18,.7);border-radius:999px;padding:3px 9px;font-size:.66rem;color:#fff;pointer-events:auto}#nearSide input{width:74px;min-height:26px;margin:0;padding:0}.side.min{bottom:auto!important}.side .side-min{background:rgba(16,28,18,.7);font-size:.76rem;min-height:30px;padding:5px 11px}
+.side.min>:not(.side-min):not(.alone){display:none}.side.min{bottom:auto!important}.side .side-min{background:rgba(16,28,18,.7);font-size:.76rem;min-height:30px;padding:5px 11px}
 .side .who{display:flex;gap:4px}.side .who[hidden]{display:none}.side .who button{padding:5px 9px;min-height:30px;font-size:.74rem}
 #whoRow{align-items:center;gap:6px;flex-wrap:wrap}#whoRow[hidden]{display:none}#whoRow span{font-weight:700;font-size:.9rem}#whoRow .btn{padding:6px 11px;min-height:36px;font-size:.86rem}#whoRow .btn.on{background:var(--green);color:var(--green-ink)}
 @media (max-height:520px){body.solo .side{gap:5px;top:calc(max(10px,var(--sat,env(safe-area-inset-top,0px))) + 50px)}.side button{min-height:30px;padding:5px 11px;font-size:.76rem}}
@@ -223,7 +223,7 @@ body.solo.mode-acts .side,body.solo.mode-acts .say-btn{display:none}
 body.solo.immersive #songFab,body.solo.immersive .side,body.solo.immersive .tbar,body.solo.immersive #fsTransport,body.solo.immersive #songSeek,body.solo.immersive .say-btn,body.solo.immersive .solo-btn,body.solo.immersive .cap{display:none!important}
 #showUi{display:none}
 #songSeek .seekfav{flex:0 0 auto;margin-right:-8px;border:0;background:transparent;color:#fff;font-size:1.1rem;min-width:36px;min-height:32px;cursor:pointer;padding:0}
-#songSeek .seekfav.on{color:var(--yellow)}#songSeek:has(.seekfav:not([hidden])) .now{flex:1 1 calc(100% - 96px);min-width:0}#songSeek .seeknope{margin-right:-4px;margin-left:-4px;color:rgba(255,255,255,.75)}#songSeek .seeknope svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;vertical-align:middle}
+#songSeek .seekfav.on{color:var(--yellow)}#songSeek:has(.seekfav:not([hidden])) .now{flex:1 1 calc(100% - 56px);min-width:0}#songSeek .seekfav{margin:0 -8px;min-width:36px;display:grid;place-items:center}#songSeek .seeknope{color:rgba(255,255,255,.75)}#songSeek .seekfav svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#songSeek .seekfav.on svg{fill:currentColor}#songSeek .seekfav[hidden]{display:none}
 #sure{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:20px}#sure .surebox{background:var(--surface,#16201a);color:var(--ink,#fff);border:1px solid var(--line,#345);border-radius:18px;padding:18px;max-width:340px;font:600 1rem var(--body)}#sure p{margin:0 0 14px;line-height:1.35}#sure .surerow{display:flex;gap:10px;justify-content:flex-end}#sure button{min-height:44px;padding:8px 16px;border-radius:13px;border:1px solid var(--line,#345);background:transparent;color:inherit;font:700 .92rem var(--body);cursor:pointer}#sure .sureyes{background:#b3402e;border-color:#b3402e;color:#fff}
 /* Music Only: a still player in place of the bird and scene */
 #mo{position:fixed;inset:0;z-index:65;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:calc(10px + var(--sat,env(safe-area-inset-top,0px))) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:#121a14;color:#eef3ea;font-family:var(--body);text-align:center}
@@ -479,6 +479,22 @@ body.solo.fs-music:not(.sheet-open) #fsTransport{display:grid;grid-template-colu
 body.solo.fs-music:not(.sheet-open) #fsTransport:has(#tpFav[hidden]){grid-template-columns:repeat(5,minmax(0,1fr));width:min(320px,calc(100vw - 16px))}
 #fsTransport:has(#tpFav[hidden]) #tpAll{grid-column:1}
 @media (min-aspect-ratio:5/4){body.solo.fs-music:not(.sheet-open) #fsTransport{left:50%;width:min(400px,46vw)}body.solo.fs-music:not(.sheet-open) #songSeek{width:min(250px,calc(27vw - 14px))}}
+/* full screen, top rows: Closer (left) and Quick (right) on the first, then Sounds, the bird's status in the middle, and Moves */
+.modectl{display:flex;flex:0 0 auto}.modectl [hidden]{display:none!important}.modectl .mc-man{display:flex;align-items:center;gap:6px;background:rgba(16,28,18,.7);border-radius:999px;padding-right:11px;pointer-events:auto}
+.modectl input{width:76px;min-height:30px;margin:0;padding:0}.side-r .modectl .mc-man{flex-direction:row-reverse;padding-right:0;padding-left:11px}
+body.solo .side,body.solo .side-l,body.solo .side-r{top:calc(var(--fabB,150px) + 8px)}
+body.solo .stage .cap{top:calc(var(--fabB,150px) + 53px);left:50%;transform:translateX(-50%);max-width:calc(100vw - 216px);text-align:center}
+/* Acts: no performers button at the top; the act's name and song instead, and the list opens from the first bottom button like a sheet */
+#songFab .row.fsmode{display:none!important}
+#actTitle{display:none}
+body.solo.mode-acts:not(.sheet-open):not(.minimal):not(.immersive) #actTitle{display:block;position:absolute;z-index:5;left:12px;right:12px;top:calc(var(--fabB,110px) + 8px);text-align:center;color:#fff;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.7),0 0 2px rgba(0,0,0,.5)}
+#actTitle b{display:block;white-space:nowrap;overflow:hidden;line-height:1.15;font-weight:400}#actTitle span{display:block;font:700 1.02rem var(--body);margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+body.solo.mode-acts .stage .cap{display:none}
+body.solo.mode-acts .stage>#actMenu{position:absolute;z-index:8;left:10px;right:10px;bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 66px);max-width:none;max-height:58vh;background:rgba(14,22,16,.94)}
+@media (min-aspect-ratio:5/4){body.solo.mode-acts:not(.sheet-open):not(.minimal):not(.immersive) #actTitle{left:100px;right:100px}body.solo.mode-acts .stage>#actMenu{left:auto;width:min(360px,50vw);right:calc(max(8px,env(safe-area-inset-right,0px)) + 88px);bottom:8px;max-height:calc(100dvh - 80px)}}
+.stage>#actMenu{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:18px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}.stage>#actMenu[hidden]{display:none}
+.stage>#actMenu button{flex:0 0 auto;border:0;border-radius:11px;min-height:42px;padding:8px 13px;font:700 .9rem var(--body);color:#fff;background:rgba(255,255,255,.1);text-align:left;cursor:pointer}.stage>#actMenu button.cur{background:var(--green);color:var(--green-ink)}
+.stage>#actMenu .lbl{font:700 .8rem var(--body);color:#dfe;opacity:.85;padding:8px 4px 2px}.stage>#actMenu .favrow button.favstar{flex:0 0 44px;padding:0;background:transparent;font-size:1.05rem;text-align:center}.stage>#actMenu .favrow button.favstar.on{color:var(--yellow)}
 </style>
 </head>
 <body data-tab="bird">
@@ -608,6 +624,7 @@ body.solo.fs-music:not(.sheet-open) #fsTransport:has(#tpFav[hidden]){grid-templa
         </div>
         <label data-topic="bg" class="field" for="rainAmt" id="rainAmtBox"><span id="rainAmtLbl">Rain: drizzle to downpour</span><input type="range" id="rainAmt" min="0" max="1" step="0.05"></label>
         <label data-topic="bg" class="switch" for="rainSnd" id="rainSndBox"><input type="checkbox" id="rainSnd"><span><b>Scene sound</b><span>Soft sound of the place in the background (rain for now; more as recordings arrive).</span></span></label>
+        <label data-topic="bg" class="switch" for="clockOn"><input type="checkbox" id="clockOn"><span><b>Clock</b><span>The time, near the top of full screen, behind the bird.</span></span></label>
         <div data-topic="bg" class="field bgrow"><span id="bgLbl">Background colour</span>
           <div class="bgchips" id="bgChips">
             <button type="button" data-c="" style="background:#93bd95" aria-label="Leafy green" title="Leafy green"></button>
@@ -1256,8 +1273,9 @@ const makeBird = () => {
   // owner's say on top of this: [pace, quickness].
   const PACE = {budgie: [1, 1], canary: [1.2, 1], love: [1.05, 0.9], caique: [1.15, 0.8], lori: [1.1, 0.85], conure: [1, 0.8], jay: [1, 0.85], tiel: [0.9, 0.75], too: [0.8, 0.4], agrey: [0.75, 0.45], toucan: [0.7, 0.35], macaw: [0.65, 0.3], potoo: [0.3, 0]};
   const REST = 1.25;   // every pause between unprompted moves is a quarter longer (Kyle, 2026-12-09: how fast she moves is right, how often was about 25% too much)
-  let livelyU = 1, qS = 1, qHi = false;      // the slider's own value; this kind's quickness (0 to 1); whether the full quick style applies (darting looks, no idle sway)
-  function pace() { const p = PACE[spec.type] || PACE.budgie; lively = clamp(livelyU * p[0], 0.2, 2.2); qS = p[1]; qHi = quick && qS >= 0.6; }
+  let backHook = null;
+  let livelyU = 1, qS = 1, qHi = false, quickU = null;   // quickU: your own quickness (0 to 1), or null to go by the kind of bird      // the slider's own value; this kind's quickness (0 to 1); whether the full quick style applies (darting looks, no idle sway)
+  function pace() { const p = PACE[spec.type] || PACE.budgie; lively = clamp(livelyU * p[0], 0.2, 2.2); qS = quickU == null ? p[1] : quickU; qHi = quick && qS >= 0.6; }
   let quick = false, qk = null;                                                // how far along the branch the bird may wander
 
   // Moods: what the bird feels like doing. Each one sets how it carries itself and which movements are likely next,
@@ -3077,7 +3095,8 @@ const makeBird = () => {
       if (SCENE.a > 0.004) {                                   // cover the stage, keeping the skyline and lights in view when the stage is wider than the picture
         const e = SCENE.a * SCENE.a * (3 - 2 * SCENE.a), put = (im, al) => { if (!im || !im.complete || !im.naturalWidth || al <= 0.003) return; const k = Math.max(cw / im.naturalWidth, ch_ / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k; g.globalAlpha = al; g.drawImage(im, (cw - w) / 2, clamp(ch_ * 0.5 - h * 0.46, ch_ - h, 0), w, h); g.globalAlpha = 1; };
         if (SCENE.px > 0 && SCENE.pimg) { const x = 1 - SCENE.px, xs = x * x * (3 - 2 * x); put(SCENE.pimg, e); put(SCENE.img, e * xs); } else put(SCENE.img, e);   // one stage fades straight into the next
-      } }
+      }
+      if (backHook) { g.save(); try { backHook(g, cw, ch_); } catch (e) {} g.restore(); } }   // anything that belongs on the backdrop, behind the branch and the bird (the clock)
     pose(); const n = project();
     let split = 0; while (split < n && depth[order[split]] < -1.5) split++;
     drawItems(0, split);
@@ -3130,7 +3149,7 @@ const makeBird = () => {
     setMusic(m) { musicMode = m === 'intense' || m === 'calm' ? m : null; },
     setView(id, amt) { VIEW.want = SCN[id] ? id : ''; if (amt != null) VIEW.amt = clamp(+amt || 0, 0, 1); },
     setRain(on, amt, view, wx) { RAIN.on = !!on; if (amt != null) RAIN.amt = clamp(+amt || 0, 0, 1); if (view) RAIN.view = view; if (wx) RAIN.wx = wx; },
-    setBg(c) { bgCol = /^#[0-9a-f]{6}$/i.test(c || '') ? c : ''; paintBg(); }, setAngle(a) { branchAngle = clamp(+a || 0, -30, 30); }, setLively(l) { livelyU = clamp(+l || 1, 0.4, 2); pace(); }, setNear(n) { near = clamp(+n || 0, 0, 1); zoomT = near; nextDrift = T + 10; }, setLens(v) { camL = clamp(+v || 0, 0, 1); lensAt = performance.now(); }, get lens() { return camL; }, setDrift(d) { drift = !!d; nextDrift = T + rr(6, 12); }, setQuick(q) { quick = !!q; qk = null; pace(); nextLook = Math.min(nextLook, T + 0.2); }, get quick() { return quick; },
+    setBg(c) { bgCol = /^#[0-9a-f]{6}$/i.test(c || '') ? c : ''; paintBg(); }, setAngle(a) { branchAngle = clamp(+a || 0, -30, 30); }, setLively(l) { livelyU = clamp(+l || 1, 0.4, 2); pace(); }, setQuickAmt(v) { quickU = v == null ? null : clamp(+v || 0, 0, 1); pace(); }, setNear(n) { near = clamp(+n || 0, 0, 1); zoomT = near; nextDrift = T + 10; }, setLens(v) { camL = clamp(+v || 0, 0, 1); lensAt = performance.now(); }, get lens() { return camL; }, setDrift(d) { drift = !!d; nextDrift = T + rr(6, 12); }, setQuick(q) { quick = !!q; qk = null; pace(); nextLook = Math.min(nextLook, T + 0.2); }, get quick() { return quick; },
     setVisible(on) { visible = on; if (on && !raf && !manual) { last = 0; raf = requestAnimationFrame(frame); } },
     setAsleep(a) { if (a === asleep) return; asleep = a; act = null; queue = []; gq.length = 0; micro = null; freezeUntil = 0; if (a) { sleepSide = rnd() < 0.5 ? -1 : 1; sleptAt = T; tuckSide = rnd() < 0.5 ? 0 : 1; } else { setMood('relaxed', rr(8, 14)); look(true); gaze.yaw = rr(-10, 10); nextIdle = T + 1.2; queue.push(['shake']); nextBlink = T + 0.6; } },
     // the real bird called: stop, turn to face it, cock the head, pull the feathers in
@@ -3151,7 +3170,8 @@ const makeBird = () => {
     touch(x, y) { if (asleep || (act && act.name === 'fly')) return; if (act && act.name !== 'bob') act = null; queue = []; gq.length = 0; freezeUntil = 0; gaze.ext = 2; if (mood !== 'social') setMood('curious', rr(8, 14)); gaze.yaw = clamp(x * TOUCH_YAW, -78, 78); gaze.pitch = clamp(y * TOUCH_PITCH, -24, 30); gaze.roll = (x < 0 ? -1 : 1) * rr(6, 16); stillUntil = T + 1.3; sleekUntil = T + 1.6; nextLook = T + 1.5; nextIdle = Math.max(nextIdle, T + 2); ch.by.v += 18; },
     listenUp(sec) { if (asleep) return; gq.length = 0; gaze.ext = 2.5; gaze.yaw = (rnd() < 0.5 ? -1 : 1) * rr(30, 70); gaze.pitch = rr(-12, -2); gaze.roll = rr(-18, 18); stillUntil = Math.max(stillUntil, T + Math.min(sec, 2.5)); sleekUntil = T + sec; },
     dance(d) { if (asleep || !d) return false; queue = []; micro = null; freezeUntil = 0; start('dance', d); return true; }, stopDance() { if (act && act.name === 'dance') { act = null; nextIdle = T + 1.5; } },
-    get pace() { return {lively, quick: quick ? qS : 0, type: spec.type}; },
+    setBack(fn) { backHook = typeof fn === 'function' ? fn : null; },
+    get pace() { return {lively, quick: quick ? qS : 0, quickDef: (PACE[spec.type] || PACE.budgie)[1], type: spec.type}; },
     setAway(on) { on = !!on; if (on === gone) return; gone = on;
       if (on) { backDue = false; if (asleep || (act && act.name === 'fly' && FLY.y > 300)) goneAt = T; else { queue = []; micro = null; freezeUntil = 0; start('fly', {away: 1e8}); goneAt = T + 1.15; } }
       else backDue = true; },
@@ -3987,19 +4007,28 @@ async function fsSound(k) {
 }
 const FS_SOUNDS = [['Chirp', 'chirp'], ['Chatter', 'chatter'], ['Scratch', 'scratch'], ['Warble', 'warble'], ['Talk', 'talk'], ['Long talk', 'long'], ['Sing', 'sing']];
 const FS_MOVES = [['Wing', 'spread'], ['Stretch', 'stretch'], ['Shuffle', 'shuffle'], ['Preen', 'preen'], ['Yawn', 'yawn'], ['Shake', 'shake'], ['Tail wag', 'tailwag'], ['Peer', 'peer'], ['Turn', 'turn'], ['Head bob', 'bob'], ['Grind', 'grind'], ['Forehead', 'puff'], ['Fly', 'fly'], ['Look', 'notice']];
+// The two mode controls at the top of full screen: Closer on the left, Quick on the right. Each is a button while the bird decides for itself;
+// one tap takes over and turns it into a slider, and a tap on the slider's name hands it back (Kyle, 2026-12-09).
+function modeCtl(id) {
+  const N = id === 'nearCtl', w = document.createElement('div'); w.id = id; w.className = 'alone modectl';
+  w.innerHTML = '<button type="button" class="mc-auto"></button><span class="mc-man" hidden><button type="button" class="mc-name on">' + (N ? 'Closer' : 'Quick') + '</button><input type="range" min="0" max="1" step="0.05" aria-label="' + (N ? 'Distance: far to close' : 'Quickness: smooth to quick') + '"></span>';
+  const [auto, name] = w.querySelectorAll('button'), inp = w.querySelector('input'), tap = (b, fn) => b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); fn(); });
+  auto.title = N ? 'Closer: the bird comes up to the camera when it likes. Tap to set the distance yourself.' : 'Quick: as snappy as this kind of bird is. Tap to set it yourself.';
+  name.title = N ? 'Tap to let the bird choose its own distance again' : 'Tap to go back to this kind of bird\'s own quickness';
+  w.addEventListener('click', e => e.stopPropagation());
+  if (N) { tap(auto, () => { if (FL.length > 1) { toast('With more than one bird on the branch they keep their distance'); return; } setDrift(false); }); tap(name, () => setDrift(true));
+    inp.addEventListener('input', () => { st.near = +inp.value; $('#near').value = st.near; Bird.setNear(st.near); save(); }); }
+  else { tap(auto, () => { setQuick(true); setQuickAmt(Bird.pace.quickDef); }); tap(name, () => setQuickAmt(null)); inp.addEventListener('input', () => setQuickAmt(+inp.value)); }
+  return w;
+}
+const TB_RADIO = $('#tbar [data-t="radio"] svg').innerHTML, TB_MIC = '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>';   // the first bottom button is Radio, or Acts in Acts
 const SIDE_SHOW = [];   // re-checks each column's folded state when the mode changes
 for (const [box, list, run] of [['#sideL', FS_SOUNDS, fsSound], ['#sideR', FS_MOVES, doMove]]) {
   { const m = document.createElement('button'), L = box === '#sideL', name = L ? 'Sounds' : 'Moves', key = () => (st.fsMode === 'radio' ? 'r' : '') + (L ? 'minL' : 'minR'), isMin = () => { const v = st[key()]; return v == null ? st.fsMode === 'radio' : !!v; },
       show = () => { const mn = isMin(); $(box).classList.toggle('min', mn); m.textContent = (mn ? '+ ' : '− ') + name; m.setAttribute('aria-expanded', String(!mn)); m.title = mn ? 'Show the ' + name.toLowerCase() + ' buttons' : 'Hide the ' + name.toLowerCase() + ' buttons'; };
     m.type = 'button'; m.className = 'side-min'; m.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); st[key()] = !isMin(); show(); save(); }); $(box).append(m); show(); SIDE_SHOW.push(show);   // each column folds away to this one small button
-    if (!L) { const w = document.createElement('div'); w.className = 'who'; w.id = 'whoSide'; w.hidden = true; $(box).append(w);
-      const q = document.createElement('button'); q.type = 'button'; q.id = 'quickSide'; q.className = 'alone'; q.title = 'Quick: snappy head moves like a real budgie. Off: smooth and slow.';
-      q.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); setQuick(!(st.quick !== false)); }); $(box).append(q);
-      const d = document.createElement('button'); d.type = 'button'; d.id = 'driftSide'; d.className = 'alone'; d.title = 'Closer: now and then it comes up to the camera for a look, then backs away again.';
-      d.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (FL.length > 1) { toast('With more than one bird on the branch they keep their distance'); return; } setDrift(!(st.drift !== false)); }); $(box).append(d);
-      // the distance bar: yours to set while the bird is not choosing its own distance
-      const n = document.createElement('label'); n.id = 'nearSide'; n.className = 'alone'; n.hidden = true; n.innerHTML = '<span>Far</span><input type="range" min="0" max="1" step="0.05" aria-label="Distance: far to close"><span>Close</span>';
-      n.addEventListener('click', e => e.stopPropagation()); n.querySelector('input').addEventListener('input', e => { st.near = +e.target.value; $('#near').value = st.near; Bird.setNear(st.near); save(); }); $(box).append(n); } }
+    if (!L) { const w = document.createElement('div'); w.className = 'who'; w.id = 'whoSide'; w.hidden = true; $(box).append(w); }
+    $(box).prepend(modeCtl(L ? 'nearCtl' : 'quickCtl')); }
   for (const [label, k] of list) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (k === 'sing') b.id = 'singSideBtn';
     b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); ensureAudio(); if (!awake) { toast('Tap Perchy to wake it first'); return; } run(k); });
@@ -4043,6 +4072,7 @@ addEventListener('resize', fitStage);
 for (const b of $('#tbar').children) {
   for (const ev of ['pointerdown', 'touchstart', 'mousedown']) b.addEventListener(ev, e => e.stopPropagation());
   b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); ensureAudio();
+    if (b.dataset.t === 'radio' && st.fsMode === 'acts' && document.body.classList.contains('solo')) { setSheet(''); $('#fsModeBtn').click(); return; }   // in Acts this button is Acts: performers and songs
     if (b.dataset.t === 'radio') { setSheet(''); openBrowser(); return; }
     setSheet(b.dataset.t === topic ? '' : b.dataset.t); });
 }
@@ -4194,10 +4224,14 @@ document.querySelectorAll('#bgChips button').forEach(b => { b.onclick = () => se
 $('#bgPick').oninput = e => setBg(e.target.value);
 for (const id of ['#lens', '#lens2']) { $(id).value = st.lens || 0; $(id).oninput = e => { st.lens = +e.target.value; Bird.setLens(st.lens); $('#lens').value = $('#lens2').value = st.lens; save(); }; }   // the camera: far away, or close up with a wide lens
 $('#near').value = st.near; $('#near').oninput = e => { st.near = +e.target.value; Bird.setNear(st.near); nearSide(); save(); };
-function nearSide() { const n = $('#nearSide'); if (!n) return; n.hidden = st.drift !== false || FL.length > 1; n.querySelector('input').value = st.near; }
-function setQuick(on) { st.quick = !!on; Bird.setQuick(st.quick); $('#quick').checked = st.quick; const q = $('#quickSide'); if (q) { q.textContent = st.quick ? 'Quick ✓' : 'Quick'; q.classList.toggle('on', st.quick); q.setAttribute('aria-pressed', String(st.quick)); } save(); }
+function nearSide() { const w = $('#nearCtl'); if (!w) return; const auto = w.querySelector('.mc-auto'), on = st.drift !== false && FL.length < 2, man = st.drift === false && FL.length < 2;
+  auto.hidden = man; w.querySelector('.mc-man').hidden = !man; auto.textContent = on ? 'Closer ✓' : 'Closer'; auto.classList.toggle('on', on); w.querySelector('input').value = st.near; }
+function setQuick(on) { st.quick = !!on; Bird.setQuick(st.quick); $('#quick').checked = st.quick; quickSide(); save(); }
+function setQuickAmt(v) { st.quickAmt = v == null ? null : Math.max(0, Math.min(1, +v || 0)); Bird.setQuickAmt(st.quickAmt); quickSide(); save(); }   // null: as quick as this kind of bird is
+function quickSide() { const w = $('#quickCtl'); if (!w) return; const auto = w.querySelector('.mc-auto'), on = st.quick !== false, man = on && st.quickAmt != null;
+  auto.hidden = man; w.querySelector('.mc-man').hidden = !man; auto.textContent = on ? 'Quick ✓' : 'Quick'; auto.classList.toggle('on', on); if (man) w.querySelector('input').value = st.quickAmt; }
 $('#quick').onchange = e => setQuick(e.target.checked);
-function setDrift(on) { st.drift = !!on; Bird.setDrift(st.drift); $('#drift').checked = st.drift; const d = $('#driftSide'); if (d) { d.textContent = st.drift ? 'Closer ✓' : 'Closer'; d.classList.toggle('on', st.drift); d.setAttribute('aria-pressed', String(st.drift)); } nearSide(); save(); }
+function setDrift(on) { st.drift = !!on; Bird.setDrift(st.drift); $('#drift').checked = st.drift; nearSide(); save(); }
 $('#drift').onchange = e => setDrift(e.target.checked);
 $('#angle').value = st.angle; $('#angle').oninput = e => { st.angle = +e.target.value; Bird.setAngle(st.angle); save(); };
 
@@ -4297,11 +4331,11 @@ fillControls(Bird.getSpec()); renderBirds();
 // Sounds and listening belong to the first bird only.
 const FL = [Bird], FL_DEF = [{bird: 'green', wear: ''}, {bird: 'yellow', wear: ''}];
 if (!Array.isArray(st.slots)) st.slots = [];
-for (const k of ['setAngle', 'setLens', 'setLively', 'setQuick', 'setAsleep', 'setVisible', 'listenUp']) { const o = Bird[k]; Bird[k] = (...a) => { o(...a); for (const b of FL.slice(1)) b[k](...a); }; }
+for (const k of ['setAngle', 'setLens', 'setLively', 'setQuick', 'setQuickAmt', 'setAsleep', 'setVisible', 'listenUp']) { const o = Bird[k]; Bird[k] = (...a) => { o(...a); for (const b of FL.slice(1)) b[k](...a); }; }
 const noticeOne = Bird.notice;
 { const o = Bird.notice; Bird.notice = () => { o(); for (const b of FL.slice(1)) setTimeout(() => b.notice(), 80 + Math.random() * 500); }; }
 { const o = Bird.setNear; Bird.setNear = v => o(FL.length > 1 ? 0 : v); const d = Bird.setDrift; Bird.setDrift = v => d(FL.length > 1 ? false : v); }
-setQuick(st.quick !== false); setDrift(st.drift !== false);
+setQuick(st.quick !== false); setQuickAmt(st.quickAmt == null ? null : st.quickAmt); setDrift(st.drift !== false);
 { const o = Bird.touch; Bird.touch = (x, y) => { const n = FL.length; if (n < 2) return o(x, y); const u = (x + 1) / 2, i = Math.max(0, Math.min(n - 1, Math.floor(u * n))); (i ? FL[i].touch : o)((u * n - i - 0.5) * 2, y); }; }
 function slotFor(i) {
   let sl = st.slots[i - 1];
@@ -4316,7 +4350,7 @@ function setFlock(n, quiet) {
   n = Math.max(1, Math.min(3, n | 0)) || 1; st.count = n;
   while (FL.length < n) {
     const i = FL.length, cv = document.createElement('canvas'), b = Bird.make(); cv.className = 'xbird'; cv.setAttribute('aria-hidden', 'true'); (FL.length > 1 ? FL[FL.length - 1].cv : $('#stage')).after(cv);
-    b.cv = cv; b.init(cv, {getEnv: () => 0, spec: slotFor(i).spec, angle: st.angle, lively: st.lively, near: 0, drift: false, overlay: true}); FL.push(b); b.setLens(st.lens || 0); b.setQuick(st.quick !== false);
+    b.cv = cv; b.init(cv, {getEnv: () => 0, spec: slotFor(i).spec, angle: st.angle, lively: st.lively, near: 0, drift: false, overlay: true}); FL.push(b); b.setLens(st.lens || 0); b.setQuick(st.quick !== false); b.setQuickAmt(st.quickAmt == null ? null : st.quickAmt);
     if (awake && !napping) b.setAsleep(false); b.setVisible(st.show !== false && $('#stage').style.visibility !== 'hidden');
   }
   while (FL.length > n) { const b = FL.pop(); b.setVisible(false); b.cv.remove(); }
@@ -5073,7 +5107,7 @@ $('#songBtn').onclick = playSong;
     const was = !actMenu.hidden; closeAll(); if (was) return; actMenu.innerHTML = ''; actMenu.append(lbl('Performers'));
     for (const [v, t] of [['', 'All performers']].concat(songActs().map(a => [a.act_id, a.display_name]))) { const x = mk(t, v === (st.act || '') ? 'cur' : '', () => { pickAct(v); fsBtns(); }); if (v) x.dataset.fa = v; actMenu.append(x); }
     actMenu.append(lbl('Songs')); for (const [id, name] of shownSongs()) { const x = mk(name, id === st.song ? 'cur' : '', () => { actMenu.hidden = true; shuf = null; if (song) cutSong(); st.song = id; $('#songPick').value = id; save(); playSong(0); fsBtns(); }); if (id !== 'jam') x.dataset.fs = id; actMenu.append(x); }
-    favMarks(actMenu); actMenu.hidden = false; });
+    favMarks(actMenu); if (actMenu.parentNode !== $('.stage')) $('.stage').append(actMenu); actMenu.hidden = false; });   // on the stage itself, so it can sit above the bottom buttons like a sheet
   modeBtn.id = 'fsModeBtn'; modeRow.append(modeBtn); wrap.insertBefore(modeRow, tabs.nextSibling);
   const radioRow = document.createElement('div'); radioRow.className = 'row fsradio'; radioRow.id = 'fsRadioRow'; wrap.insertBefore(radioRow, modeRow.nextSibling);
   const tp = document.createElement('div'); tp.id = 'fsTransport';
@@ -5116,6 +5150,7 @@ $('#songBtn').onclick = playSong;
     tMute.querySelector('.ic').textContent = st.muteAll ? '🔇' : '🔊'; tMute.querySelector('.lb').textContent = st.muteAll ? 'Muted' : 'Mute'; tMute.classList.toggle('red', !!st.muteAll);
     tMic.querySelector('.lb').textContent = st.micOff ? 'Mic off' : 'Mic'; tMic.classList.toggle('red', !!st.micOff);
     modeBtn.textContent = m === 'bird' ? '🎲 Random bird ▾' : m === 'radio' ? (st.radioAll ? '🔀 All genres' : stationOf(st.station).name) + ' ▾' : ((allActs().find(x => x.act_id === st.act) || {}).display_name || 'All performers') + ' ▾';
+    { const rb = $('#tbar [data-t="radio"]'), a = m === 'acts'; if (rb && rb.dataset.acts !== String(a)) { rb.dataset.acts = String(a); rb.querySelector('span').textContent = a ? 'Acts' : 'Radio'; rb.querySelector('svg').innerHTML = a ? TB_MIC : TB_RADIO; } }
     document.body.classList.toggle('fs-music', m !== 'bird'); for (const k of ['bird', 'radio', 'acts']) document.body.classList.toggle('mode-' + k, m === k);
     for (const t of [tBird, tRadio, tActs]) { const on = xpOn(t.dataset.m); t.classList.toggle('on', on); t.setAttribute('aria-pressed', String(on)); }   // Bird and Radio are switches: both on is the bird with music, Radio alone is Music Only
     modeBtn.setAttribute('aria-label', m === 'bird' ? 'Random bird and wearables' : m === 'radio' ? 'Radio stations: ' + modeBtn.textContent : 'Performers and songs'); if (m === 'radio') modeBtn.textContent = '📻 ' + modeBtn.textContent;
@@ -5139,7 +5174,7 @@ $('#songBtn').onclick = playSong;
   b.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); });
   b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (held) { held = false; return; } if (!menu.hidden) { menu.hidden = true; return; } playSong(); });
   for (const ev of ['pointerdown', 'touchstart', 'mousedown']) menu.addEventListener(ev, stop);
-  document.addEventListener('pointerdown', e => { if (!wrap.contains(e.target)) { menu.hidden = true; actMenu.hidden = true; } }, true);
+  document.addEventListener('pointerdown', e => { if (!wrap.contains(e.target) && !actMenu.contains(e.target) && !e.target.closest('#tbar')) { menu.hidden = true; actMenu.hidden = true; } }, true);
   // a bar along the bottom to move to any point in the song; the birds pick up the part that belongs there and ease into it
   // the same bar serves the radio, and above it the name of what is playing; it shows in full screen and in the normal view
   const sk = document.createElement('div'), t0 = document.createElement('span'), rg = document.createElement('input'), t1 = document.createElement('span'), nm = document.createElement('div'); sk.id = 'songSeek'; sk.hidden = true; nm.className = 'now'; rg.type = 'range'; rg.min = 0; rg.max = 1000; rg.value = 0; rg.setAttribute('aria-label', 'Position in the song'); sk.append(nm, t0, rg, t1); $('.stage').append(sk);
@@ -5323,14 +5358,16 @@ function sleepUi() { for (const b of document.querySelectorAll('.sleepbtn')) { c
 // the passing flock, the rain, the sound engine (suspended), the microphone (let go) and the screen wake lock. The song plays on.
 // Bird off without the radio: the bird flies away and its branch sinks, leaving only the backdrop (and its sound). The bird makes no sound and
 // does not listen while it is away. With the radio on, Bird off is Music Only, as before.
-function birdAway() { return MODES_READY && (st.fsMode || 'bird') === 'bird' && !!st.birdOff; }
+// Bird off keeps the backdrop, with or without the radio (Kyle, 2026-12-09: going to radio only must not take the background away).
+if (st.musicOnly) { st.musicOnly = false; st.birdOff = true; save(); }   // the old bare Music Only screen is retired: it becomes backdrop and music
+function birdAway() { return MODES_READY && (st.fsMode || 'bird') !== 'acts' && !!st.birdOff; }
 let awayWas = null;
 function applyAway() {
   const a = birdAway(); for (const b of FL) b.setAway(a); document.body.classList.toggle('bird-away', a);
   if (a && Mic.on) { stopListening(); setStatus(); }
   if (a !== awayWas) { const first = awayWas === null; awayWas = a; if (a) hush(); else if (!first && awake && !st.micOff && !radio && !song && !moOn() && !Mic.on) startListening(); }
 }
-function setBirdOff(on) { st.birdOff = !!on; save(); applyAway(); if (UI) UI.fsBtns(); xpWas = ''; uiTick(); toast(on ? 'Backdrop only. Tap Bird to bring the bird back' : 'The bird is coming back'); }
+function setBirdOff(on) { st.birdOff = !!on; save(); applyAway(); if (UI) UI.fsBtns(); xpWas = ''; uiTick(); toast(on ? ((st.fsMode || 'bird') === 'radio' ? 'Backdrop and music. Tap Bird to bring the bird back' : 'Backdrop only. Tap Bird to bring the bird back') : 'The bird is coming back'); }
 function moOn() { return MODES_READY && (st.fsMode || 'bird') === 'radio' && !!st.musicOnly; }
 function lifeQuiet() { return moOn() || (document.hidden && (st.fsMode || 'bird') === 'radio'); }
 function applyLife() {
@@ -5433,15 +5470,14 @@ function vocUi() { for (const b of document.querySelectorAll('.vocbtn')) { const
 // Bird alone: the companion. Tap Radio: music starts and the bird stays. Tap Bird then: the bird and scene switch off (Music Only).
 // Tap Bird again: the bird comes back. Tap Radio off: back to the bird alone. One of the two is always on, so turning both off is not possible:
 // Bird cannot be switched off without the radio. Acts is a show of its own: it turns both off, and Bird or Radio leaves it.
-function xpOn(k) { const m = st.fsMode || 'bird'; return k === 'bird' ? (m === 'bird' && !st.birdOff) || (m === 'radio' && !st.musicOnly) : k === 'radio' ? m === 'radio' : m === 'acts'; }
+function xpOn(k) { const m = st.fsMode || 'bird'; return k === 'bird' ? m !== 'acts' && !st.birdOff : k === 'radio' ? m === 'radio' : m === 'acts'; }
 function xpTap(k) {
   const m = st.fsMode || 'bird';
   if (k === 'acts') { if (m !== 'acts') goMode('acts'); return; }
-  if (m === 'acts') { if (k === 'radio') st.musicOnly = false; else st.birdOff = false; goMode(k); return; }
-  // Bird and Radio are two switches. Bird off stays off when the radio goes on (Music Only) or off (backdrop only).
-  if (k === 'radio') { if (m === 'radio') { st.birdOff = !!st.musicOnly; st.musicOnly = false; save(); goMode('bird'); } else { st.musicOnly = !!st.birdOff; save(); goMode('radio'); } return; }
-  if (m === 'bird') { setBirdOff(!st.birdOff); return; }
-  setMusicOnly(!st.musicOnly);
+  if (m === 'acts') { st.birdOff = false; save(); goMode(k); return; }
+  // Bird and Radio are two switches. Bird off stays off when the radio goes on or off, and the backdrop stays either way.
+  if (k === 'radio') { goMode(m === 'radio' ? 'bird' : 'radio'); return; }
+  setBirdOff(!st.birdOff);
 }
 // ---------- the radio row in full screen: the sleep timer (and the lyrics choice beside the station) ----------
 let pbSeg = null, modeVoc = null;
@@ -5646,6 +5682,29 @@ function showIntro() {
 
 // ---------- kept in step every half second (called by the full screen controls) ----------
 let lastSave = 0, fabB = 0;
+// Acts: the performer's name across the top in lettering that suits the act, with the song under it (Kyle, 2026-12-09)
+const ACT_FONT = {the_funky_flock: ['Bungee', ''], beak_street_boys: ['Righteous', ''], nella_jay: ['Playfair Display', 'font-style:italic'], peepwood_macaw: ['Abril Fatface', ''], one_migration: ['Permanent Marker', ''],
+  the_quackson_fly: ['Shrikhand', ''], the_egg_carton_kids: ['Special Elite', ''], dapper_plunk: ['Orbitron', 'font-weight:800;letter-spacing:.06em;text-transform:uppercase'], sparrow_and_goldfinch: ['Playfair Display', ''], tailor_swift: ['Satisfy', '']};
+let actEl = null, actKey = '', actFonts = false;
+// The clock: painted on the backdrop near the top of full screen, so the branch, the bird and every button pass in front of it (Kyle, 2026-12-09: as in Ariosifi)
+{ const c = $('#clockOn'); if (c) { c.checked = st.clock !== false; c.onchange = () => { st.clock = c.checked; save(); }; } }
+Bird.setBack((g, w, h) => {
+  if (st.clock === false || !document.body.classList.contains('solo') || (st.fsMode || 'bird') === 'acts') return;
+  const k = w / Math.max(1, innerWidth), land = innerWidth > innerHeight * 1.25, px = (land ? 44 : 54) * k, y = ((fabB || 70) + (land ? 84 : 116)) * k;   // below the rows of buttons, so only the bird passes in front of it
+  g.font = '200 ' + px.toFixed(1) + 'px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const t = new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+  g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 8 * k; g.fillStyle = 'rgba(255,255,255,.92)'; g.fillText(t, w / 2, y);
+});
+function actFit() { if (!actEl || !actEl.offsetParent) return; const b = actEl.firstChild; let px = 46; b.style.fontSize = px + 'px'; while (px > 18 && b.scrollWidth > actEl.clientWidth) { px -= 2; b.style.fontSize = px + 'px'; } }
+function actTitle() {
+  if ((st.fsMode || 'bird') !== 'acts' || !document.body.classList.contains('solo')) return;
+  if (!actEl) { actEl = el('div', ''); actEl.id = 'actTitle'; actEl.setAttribute('aria-live', 'polite'); actEl.append(el('b', ''), el('span', '')); $('.stage').append(actEl); addEventListener('resize', actFit); }
+  if (!actFonts) { actFonts = true; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Bungee&family=Orbitron:wght@800&family=Permanent+Marker&family=Playfair+Display:ital,wght@0,700;1,700&family=Righteous&family=Satisfy&family=Shrikhand&family=Special+Elite&display=swap'; l.onload = () => { if (document.fonts && document.fonts.ready) document.fonts.ready.then(actFit); }; document.head.append(l); }
+  const id = (song && song.id) || st.song || $('#songPick').value, tr = id !== 'jam' && TRACKS[id], a = (tr && songAct(id)) || allActs().find(x => x.act_id === st.act) || null, name = a ? a.display_name : 'Slow jam', sub = tr ? tr.title : a ? 'Slow jam (no singing)' : 'No singing', k = name + '|' + sub + '|' + innerWidth;
+  if (k === actKey) return; actKey = k; const f = (a && ACT_FONT[a.act_id]) || null, b = actEl.firstChild;
+  b.textContent = name; b.style.cssText = 'font-family:' + (f ? '"' + f[0] + '",' : '') + 'var(--display);' + (f ? f[1] : 'font-weight:800'); actEl.lastChild.textContent = sub; actFit();
+  if (document.fonts && document.fonts.load && f) document.fonts.load('40px "' + f[0] + '"').then(actFit, () => {});
+}
 function uiTick() {
   if (!MODES_READY) return;
   if ((st.immersive || st.minimal) && !document.body.classList.contains('solo')) { st.immersive = false; st.minimal = false; save(); viewSync(); }
@@ -5659,8 +5718,9 @@ function uiTick() {
   if (radio && radio.last && Date.now() - lastSave > 5000 && !radio.el.paused) { lastSave = Date.now(); radioRemember(radio); }   // the place in the song, for next time
   sleepCheck(); if (SLEEP.end) sleepUi(); mediaPos(false);
   { const mr = document.querySelector('#songFab .row.fsmode'), fb = mr && mr.offsetParent ? mr : document.querySelector('#songFab .xpsel'); if (fb && document.body.classList.contains('solo')) { const b = Math.round(fb.getBoundingClientRect().bottom); if (b > 0 && b !== fabB) { fabB = b; document.body.style.setProperty('--fabB', b + 'px'); } } }   // the caption and side buttons sit just under the top controls
+  actTitle();
   if (!st.seenModes && !st.immersive && document.body.classList.contains('solo') && !document.getElementById('intro')) showIntro();   // never over Bird time
-  if (seekFav) { const id = radio && radio.last; seekFav.hidden = !id; if (seekNope) seekNope.hidden = !id; if (id) { const f = isFav('favTr', id); seekFav.textContent = f ? '★' : '☆'; seekFav.classList.toggle('on', f); } }
+  if (seekFav) { const id = radio && radio.last; seekFav.hidden = !id; if (seekNope) seekNope.hidden = !id; if (id) { const f = isFav('favTr', id); seekFav.setAttribute('aria-pressed', String(f)); seekFav.classList.toggle('on', f); } }
   moTick(false);
 }
 function modeChanged(was, m) { SIDE_SHOW.forEach(f => f()); applyLife(); musicMic(); moTick(true); if (m !== 'radio') closeBrowser(); }
@@ -5684,7 +5744,7 @@ function nopeSong(id) {
 }
 function nopeBack(id) { const a = favs('nope'), i = a.indexOf(id); if (i >= 0) a.splice(i, 1); save(); if (radio) radio.queue = []; if (stb && !stb.hidden) stbRender(); toast('Back on the radio'); }
 const NOPE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="m6 18 12-12"/></svg>';
-{ const sk = $('#songSeek'); if (sk) { seekFav = btn('☆', 'seekfav', () => { if (radio && radio.last) { const on = favToggle('favTr', radio.last); toast(on ? '★ Song added to your favorites' : 'Song taken out of your favorites'); uiTick(); } }, 'Favorite this song'); seekFav.hidden = true; const nw = sk.querySelector('.now'); if (nw) nw.before(seekFav); else sk.prepend(seekFav);
+{ const sk = $('#songSeek'); if (sk) { seekFav = btn('', 'seekfav', () => { if (radio && radio.last) { const on = favToggle('favTr', radio.last); toast(on ? '★ Song added to your favorites' : 'Song taken out of your favorites'); uiTick(); } }, 'Favorite this song'); seekFav.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.500 2.600 5.400 5.900.800-4.300 4.100 1.100 5.900L12 16.900l-5.300 2.800 1.100-5.900-4.300-4.100 5.900-.800z"/></svg>'; seekFav.hidden = true; const nw = sk.querySelector('.now'); if (nw) nw.before(seekFav); else sk.prepend(seekFav);
   seekNope = btn('', 'seekfav seeknope', () => { if (radio && radio.last) nopeAsk(radio.last); }, 'Not for me: never play this song again (asks first)'); seekNope.innerHTML = NOPE_SVG; seekNope.title = 'Not for me'; seekNope.hidden = true; if (nw) nw.after(seekNope); else seekFav.after(seekNope); } }
 
 // ---------- the page outside full screen: five sections, the three ways on Home, and Bird time ----------

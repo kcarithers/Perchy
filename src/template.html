@@ -99,7 +99,7 @@ body.solo .stage .cap{max-width:calc(100vw - 372px);min-width:44px;overflow:hidd
 body.solo.song-on .side{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 100px)}body.solo.fs-new:not(.sheet-open) #songSeek{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 140px)}body.solo.fs-new.song-on:not(.sheet-open) .side{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 188px)}
 #songFab .pick button{min-height:34px;padding:6px 11px;font-size:.78rem}#songFab .pick{flex-wrap:nowrap}#songFab .pick button[hidden]{display:none}
 #songMenu button.cur{background:var(--green);color:var(--green-ink)}
-.side.min>:not(.side-min):not(.alone){display:none}#nearSide[hidden]{display:none!important}#nearSide{display:flex;align-items:center;gap:5px;background:rgba(16,28,18,.7);border-radius:999px;padding:3px 9px;font-size:.66rem;color:#fff;pointer-events:auto}#nearSide input{width:74px;min-height:26px;margin:0;padding:0}.side.min{bottom:auto!important}.side .side-min{background:rgba(16,28,18,.7);font-size:.76rem;min-height:30px;padding:5px 11px}
+.side.min>:not(.side-min):not(.alone){display:none}.side.min{bottom:auto!important}.side .side-min{background:rgba(16,28,18,.7);font-size:.76rem;min-height:30px;padding:5px 11px}
 .side .who{display:flex;gap:4px}.side .who[hidden]{display:none}.side .who button{padding:5px 9px;min-height:30px;font-size:.74rem}
 #whoRow{align-items:center;gap:6px;flex-wrap:wrap}#whoRow[hidden]{display:none}#whoRow span{font-weight:700;font-size:.9rem}#whoRow .btn{padding:6px 11px;min-height:36px;font-size:.86rem}#whoRow .btn.on{background:var(--green);color:var(--green-ink)}
 @media (max-height:520px){body.solo .side{gap:5px;top:calc(max(10px,var(--sat,env(safe-area-inset-top,0px))) + 50px)}.side button{min-height:30px;padding:5px 11px;font-size:.76rem}}
@@ -223,7 +223,7 @@ body.solo.mode-acts .side,body.solo.mode-acts .say-btn{display:none}
 body.solo.immersive #songFab,body.solo.immersive .side,body.solo.immersive .tbar,body.solo.immersive #fsTransport,body.solo.immersive #songSeek,body.solo.immersive .say-btn,body.solo.immersive .solo-btn,body.solo.immersive .cap{display:none!important}
 #showUi{display:none}
 #songSeek .seekfav{flex:0 0 auto;margin-right:-8px;border:0;background:transparent;color:#fff;font-size:1.1rem;min-width:36px;min-height:32px;cursor:pointer;padding:0}
-#songSeek .seekfav.on{color:var(--yellow)}#songSeek:has(.seekfav:not([hidden])) .now{flex:1 1 calc(100% - 96px);min-width:0}#songSeek .seeknope{margin-right:-4px;margin-left:-4px;color:rgba(255,255,255,.75)}#songSeek .seeknope svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;vertical-align:middle}
+#songSeek .seekfav.on{color:var(--yellow)}#songSeek:has(.seekfav:not([hidden])) .now{flex:1 1 calc(100% - 56px);min-width:0}#songSeek .seekfav{margin:0 -8px;min-width:36px;display:grid;place-items:center}#songSeek .seeknope{color:rgba(255,255,255,.75)}#songSeek .seekfav svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#songSeek .seekfav.on svg{fill:currentColor}#songSeek .seekfav[hidden]{display:none}
 #sure{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:20px}#sure .surebox{background:var(--surface,#16201a);color:var(--ink,#fff);border:1px solid var(--line,#345);border-radius:18px;padding:18px;max-width:340px;font:600 1rem var(--body)}#sure p{margin:0 0 14px;line-height:1.35}#sure .surerow{display:flex;gap:10px;justify-content:flex-end}#sure button{min-height:44px;padding:8px 16px;border-radius:13px;border:1px solid var(--line,#345);background:transparent;color:inherit;font:700 .92rem var(--body);cursor:pointer}#sure .sureyes{background:#b3402e;border-color:#b3402e;color:#fff}
 /* Music Only: a still player in place of the bird and scene */
 #mo{position:fixed;inset:0;z-index:65;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:calc(10px + var(--sat,env(safe-area-inset-top,0px))) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:#121a14;color:#eef3ea;font-family:var(--body);text-align:center}
@@ -479,6 +479,22 @@ body.solo.fs-music:not(.sheet-open) #fsTransport{display:grid;grid-template-colu
 body.solo.fs-music:not(.sheet-open) #fsTransport:has(#tpFav[hidden]){grid-template-columns:repeat(5,minmax(0,1fr));width:min(320px,calc(100vw - 16px))}
 #fsTransport:has(#tpFav[hidden]) #tpAll{grid-column:1}
 @media (min-aspect-ratio:5/4){body.solo.fs-music:not(.sheet-open) #fsTransport{left:50%;width:min(400px,46vw)}body.solo.fs-music:not(.sheet-open) #songSeek{width:min(250px,calc(27vw - 14px))}}
+/* full screen, top rows: Closer (left) and Quick (right) on the first, then Sounds, the bird's status in the middle, and Moves */
+.modectl{display:flex;flex:0 0 auto}.modectl [hidden]{display:none!important}.modectl .mc-man{display:flex;align-items:center;gap:6px;background:rgba(16,28,18,.7);border-radius:999px;padding-right:11px;pointer-events:auto}
+.modectl input{width:76px;min-height:30px;margin:0;padding:0}.side-r .modectl .mc-man{flex-direction:row-reverse;padding-right:0;padding-left:11px}
+body.solo .side,body.solo .side-l,body.solo .side-r{top:calc(var(--fabB,150px) + 8px)}
+body.solo .stage .cap{top:calc(var(--fabB,150px) + 53px);left:50%;transform:translateX(-50%);max-width:calc(100vw - 216px);text-align:center}
+/* Acts: no performers button at the top; the act's name and song instead, and the list opens from the first bottom button like a sheet */
+#songFab .row.fsmode{display:none!important}
+#actTitle{display:none}
+body.solo.mode-acts:not(.sheet-open):not(.minimal):not(.immersive) #actTitle{display:block;position:absolute;z-index:5;left:12px;right:12px;top:calc(var(--fabB,110px) + 8px);text-align:center;color:#fff;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.7),0 0 2px rgba(0,0,0,.5)}
+#actTitle b{display:block;white-space:nowrap;overflow:hidden;line-height:1.15;font-weight:400}#actTitle span{display:block;font:700 1.02rem var(--body);margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+body.solo.mode-acts .stage .cap{display:none}
+body.solo.mode-acts .stage>#actMenu{position:absolute;z-index:8;left:10px;right:10px;bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 66px);max-width:none;max-height:58vh;background:rgba(14,22,16,.94)}
+@media (min-aspect-ratio:5/4){body.solo.mode-acts:not(.sheet-open):not(.minimal):not(.immersive) #actTitle{left:100px;right:100px}body.solo.mode-acts .stage>#actMenu{left:auto;width:min(360px,50vw);right:calc(max(8px,env(safe-area-inset-right,0px)) + 88px);bottom:8px;max-height:calc(100dvh - 80px)}}
+.stage>#actMenu{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:18px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}.stage>#actMenu[hidden]{display:none}
+.stage>#actMenu button{flex:0 0 auto;border:0;border-radius:11px;min-height:42px;padding:8px 13px;font:700 .9rem var(--body);color:#fff;background:rgba(255,255,255,.1);text-align:left;cursor:pointer}.stage>#actMenu button.cur{background:var(--green);color:var(--green-ink)}
+.stage>#actMenu .lbl{font:700 .8rem var(--body);color:#dfe;opacity:.85;padding:8px 4px 2px}.stage>#actMenu .favrow button.favstar{flex:0 0 44px;padding:0;background:transparent;font-size:1.05rem;text-align:center}.stage>#actMenu .favrow button.favstar.on{color:var(--yellow)}
 </style>
 </head>
 <body data-tab="bird">
@@ -608,6 +624,7 @@ body.solo.fs-music:not(.sheet-open) #fsTransport:has(#tpFav[hidden]){grid-templa
         </div>
         <label data-topic="bg" class="field" for="rainAmt" id="rainAmtBox"><span id="rainAmtLbl">Rain: drizzle to downpour</span><input type="range" id="rainAmt" min="0" max="1" step="0.05"></label>
         <label data-topic="bg" class="switch" for="rainSnd" id="rainSndBox"><input type="checkbox" id="rainSnd"><span><b>Scene sound</b><span>Soft sound of the place in the background (rain for now; more as recordings arrive).</span></span></label>
+        <label data-topic="bg" class="switch" for="clockOn"><input type="checkbox" id="clockOn"><span><b>Clock</b><span>The time, near the top of full screen, behind the bird.</span></span></label>
         <div data-topic="bg" class="field bgrow"><span id="bgLbl">Background colour</span>
           <div class="bgchips" id="bgChips">
             <button type="button" data-c="" style="background:#93bd95" aria-label="Leafy green" title="Leafy green"></button>
