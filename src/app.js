@@ -1624,8 +1624,10 @@ function radioBtns() { const b = $('#radioBtn'), n = $('#radioStn'), k = $('#rad
 function stopRadio() { if (!radio) return; radioRemember(radio); const r = radio; radio = null; sleepOff(); clearTimeout(r.wt); clearTimeout(r.gt); clearInterval(r.hb); musicMood(null); try { r.el.pause(); } catch (e) {} radioBtns(); }
 function radioNext() {
   if (!radio) return; const r = radio, stn = stationOf(st.station); if (r.last) (r.hist || (r.hist = [])).push(r.last);
-  if (!r.queue.length) { const l = (st.radioAll ? [...new Set(STATIONS.flatMap(x => x.songs))] : stn.songs).filter(id => radioTrack(id) && radioTrack(id).src && vocalOk(id)); noRepeat(l, r); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (l.length > 1 && l[0] === r.last) l.push(l.shift()); r.queue = l; }
-  const id = r.queue.shift(); if (!id) { const any = (st.radioAll ? STATIONS.flatMap(x => x.songs) : stn.songs).length; stopRadio(); vocalEmpty(any); return; }
+  if (!r.queue.length) { const l = (st.radioAll ? [...new Set(STATIONS.flatMap(x => x.songs))] : stn.songs).filter(id => radioTrack(id) && radioTrack(id).src && vocalOk(id) && !(st.nope || []).includes(id)); noRepeat(l, r); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (l.length > 1 && l[0] === r.last) l.push(l.shift()); r.queue = l; }
+  const id = r.queue.shift(); if (!id) { const all = st.radioAll ? STATIONS.flatMap(x => x.songs) : stn.songs, any = all.length; stopRadio();
+    if (any && all.every(x => (st.nope || []).includes(x) || !vocalOk(x)) && all.some(x => (st.nope || []).includes(x) && vocalOk(x))) { toast('Every song here is marked "not for me". Bring some back under Radio, Favorites'); return; }
+    vocalEmpty(any); return; }
   radioPlay(r, id);
 }
 // back: to the start of this song, or to the one before if this one has only just begun
@@ -1896,7 +1898,7 @@ $('#songBtn').onclick = playSong;
   }
   function stepMode(d) { if ((st.fsMode || 'bird') === 'radio') { if (!radio) { playRadio(); return; } if (d > 0) radioNext(); else radioBack(); } else stepSong(d); setTimeout(fsBtns, 60); }
   function shuffleMode(all) {
-    if ((st.fsMode || 'bird') === 'radio') { st.radioAll = !!all; save(); if (radio) { radio.queue = []; radioNext(); } else playRadio(); toast(all ? '🔀 Shuffling every genre' : '🔀 Shuffling ' + stationOf(st.station).name); }
+    if ((st.fsMode || 'bird') === 'radio') { st.radioAll = !!all; save(); if (radio) { radio.queue = []; radioNext(); } else playRadio(); toast(all ? '🔀 Shuffling every station' : '🔀 Shuffling ' + stationOf(st.station).name); }
     else { const a = st.act || ((songAct(st.song || 'perch') || {}).act_id) || ''; if (all) startShuffle(''); else if (a) startShuffle(a); else startShuffle(''); }
     setTimeout(fsBtns, 60);
   }
@@ -1914,8 +1916,8 @@ $('#songBtn').onclick = playSong;
     uiTick();
     const el = m === 'radio' ? radio && radio.el : song && song.el, playing = m === 'radio' ? !!radio && !radio.el.paused : !!song && !!song.el && !song.el.paused;
     tPlay.textContent = playing ? '⏸' : '▶'; tPlay.classList.toggle('on', playing);
-    tAll.innerHTML = '🔀<small>All</small>'; tThis.innerHTML = '🔀<small>' + (m === 'radio' ? 'Genre' : 'Act') + '</small>';
-    tAll.setAttribute('aria-label', m === 'radio' ? 'Shuffle every genre' : 'Shuffle every act'); tThis.setAttribute('aria-label', m === 'radio' ? 'Shuffle this genre' : 'Shuffle this act');
+    tAll.innerHTML = '🔀<small>All</small>'; tThis.innerHTML = '🔀<small>' + (m === 'radio' ? 'Station' : 'Act') + '</small>';
+    tAll.setAttribute('aria-label', m === 'radio' ? 'Shuffle every station' : 'Shuffle every act'); tThis.setAttribute('aria-label', m === 'radio' ? 'Shuffle this station' : 'Shuffle this act');
     tAll.classList.toggle('on', m === 'radio' ? !!radio && !!st.radioAll : !!shuf && !shuf.act); tThis.classList.toggle('on', m === 'radio' ? !!radio && !st.radioAll : !!shuf && !!shuf.act);
     void el;
   }

@@ -429,9 +429,12 @@ function stbRender() {
     const g = el('div', 'stgrid'); [...STATIONS].sort((a, b) => a.name.localeCompare(b.name)).forEach(x => g.append(card(x.id, true))); B.append(g);
   } else if (stbTab === 'fav') {
     const fs = favs('favSt').filter(id => id === 'all' || STATIONS.some(x => x.id === id)), ft = favs('favTr').filter(id => radioTrack(id) && stnOfTrack(id));
-    if (!fs.length && !ft.length) { B.append(el('p', 'stbempty', 'No favorites yet. Tap ☆ on a station or on the song that is playing to keep it here.')); return; }
+    const np = favs('nope').filter(id => radioTrack(id));
+    if (!fs.length && !ft.length) B.append(el('p', 'stbempty', 'No favorites yet. Tap ☆ on a station or on the song that is playing to keep it here.'));
     if (fs.length) { const g = el('div', 'stgrid'); fs.forEach(id => g.append(card(id, true))); B.append(el('h3', '', 'Stations'), g); }
     if (ft.length) { B.append(el('h3', '', 'Songs')); ft.forEach(id => B.append(trackRow(id, stnOfTrack(id)))); }
+    if (np.length) { B.append(el('h3', '', 'Not for me'), el('p', 'stbnote', 'These songs are skipped on every station.'));
+      np.forEach(id => { const r = el('div', 'stt'), tx = el('span', 'stttx'); tx.append(el('b', '', radioTrack(id).title)); const m = el('div', 'sttmain'); m.append(tx); r.append(m, btn('Bring back', '', () => nopeBack(id), 'Bring back ' + radioTrack(id).title)); B.append(r); }); }
   } else {
     const rs = favs('recentSt').filter(id => STATIONS.some(x => x.id === id)), rt = favs('recentTr').filter(x => radioTrack(x.id));
     if (!rs.length && !rt.length) { B.append(el('p', 'stbempty', 'Nothing played yet. Stations and songs you play show up here.')); return; }
@@ -478,14 +481,25 @@ function uiTick() {
   sleepCheck(); if (SLEEP.end) sleepUi(); mediaPos(false);
   { const mr = document.querySelector('#songFab .row.fsmode'), fb = mr && mr.offsetParent ? mr : document.querySelector('#songFab .xpsel'); if (fb && document.body.classList.contains('solo')) { const b = Math.round(fb.getBoundingClientRect().bottom); if (b > 0 && b !== fabB) { fabB = b; document.body.style.setProperty('--fabB', b + 'px'); } } }   // the caption and side buttons sit just under the top controls
   if (!st.seenModes && !st.immersive && document.body.classList.contains('solo') && !document.getElementById('intro')) showIntro();   // never over Bird time
-  if (seekFav) { const id = radio && radio.last; seekFav.hidden = !id; if (id) { const f = isFav('favTr', id); seekFav.textContent = f ? '★' : '☆'; seekFav.classList.toggle('on', f); } }
+  if (seekFav) { const id = radio && radio.last; seekFav.hidden = !id; if (seekNope) seekNope.hidden = !id; if (id) { const f = isFav('favTr', id); seekFav.textContent = f ? '★' : '☆'; seekFav.classList.toggle('on', f); } }
   moTick(false);
 }
 function modeChanged(was, m) { SIDE_SHOW.forEach(f => f()); applyLife(); musicMic(); moTick(true); if (m !== 'radio') closeBrowser(); }
 
 // a ☆ beside the song name on the bar along the bottom, for the radio song that is playing
-let seekFav = null;
-{ const sk = $('#songSeek'); if (sk) { seekFav = btn('☆', 'seekfav', () => { if (radio && radio.last) { const on = favToggle('favTr', radio.last); toast(on ? '★ Song added to your favorites' : 'Song taken out of your favorites'); uiTick(); } }, 'Favorite this song'); seekFav.hidden = true; const nw = sk.querySelector('.now'); if (nw) nw.before(seekFav); else sk.prepend(seekFav); } }
+let seekFav = null, seekNope = null;
+// "Not for me": the song stops now and the radio never picks it again. It can be brought back under Radio, Favorites.
+const isNope = id => favs('nope').includes(id);
+function nopeSong(id) {
+  if (!id || isNope(id)) return; favs('nope').unshift(id); const f = favs('favTr'), i = f.indexOf(id); if (i >= 0) f.splice(i, 1); save();
+  const tr = radioTrack(id); toast('Not for you: ' + (tr ? '“' + tr.title + '” ' : 'this song ') + 'will not play again. Bring it back under Radio, Favorites');
+  if (radio) { radio.queue = radio.queue.filter(x => x !== id); if (radio.last === id) { if (radio.hist) radio.hist = radio.hist.filter(x => x !== id); radio.last = ''; radioNext(); } }
+  if (stb && !stb.hidden) stbRender(); uiTick();
+}
+function nopeBack(id) { const a = favs('nope'), i = a.indexOf(id); if (i >= 0) a.splice(i, 1); save(); if (radio) radio.queue = []; if (stb && !stb.hidden) stbRender(); toast('Back on the radio'); }
+const NOPE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="m6 18 12-12"/></svg>';
+{ const sk = $('#songSeek'); if (sk) { seekFav = btn('☆', 'seekfav', () => { if (radio && radio.last) { const on = favToggle('favTr', radio.last); toast(on ? '★ Song added to your favorites' : 'Song taken out of your favorites'); uiTick(); } }, 'Favorite this song'); seekFav.hidden = true; const nw = sk.querySelector('.now'); if (nw) nw.before(seekFav); else sk.prepend(seekFav);
+  seekNope = btn('', 'seekfav seeknope', () => { if (radio && radio.last) nopeSong(radio.last); }, 'Not for me: skip this song and never play it again'); seekNope.innerHTML = NOPE_SVG; seekNope.title = 'Not for me'; seekNope.hidden = true; seekFav.after(seekNope); } }
 
 // ---------- the page outside full screen: five sections, the three ways on Home, and Bird time ----------
 function setTab(t) {
@@ -523,9 +537,20 @@ for (const b of document.querySelectorAll('.xphb')) b.addEventListener('click', 
 async function birdTime() { if (!awake) await wake(); if (!document.body.classList.contains('solo')) setSolo(true); setImmersive(true); }
 $('#birdTimeBtn').addEventListener('click', () => { birdTime(); });
 
+// ---------- the camera cut-out ----------
+// Full screen draws under the phone's front camera. Browsers normally report how much room it takes (the safe area); where one reports none
+// on a phone held upright in full screen, the top row still moves down a little so nothing sits under the camera.
+function safeTop() {
+  const p = document.createElement('div'); p.style.cssText = 'position:fixed;top:0;height:0;padding-top:env(safe-area-inset-top,0px);visibility:hidden'; document.body.append(p); const env = parseFloat(getComputedStyle(p).paddingTop) || 0; p.remove();
+  const need = env < 1 && matchMedia('(pointer:coarse)').matches && matchMedia('(orientation:portrait)').matches && !!document.fullscreenElement;
+  if (need) document.documentElement.style.setProperty('--sat', '36px'); else document.documentElement.style.removeProperty('--sat');
+}
+for (const ev of ['fullscreenchange', 'resize', 'orientationchange']) addEventListener(ev, () => setTimeout(safeTop, 60)); document.addEventListener('fullscreenchange', () => setTimeout(safeTop, 60));
+
 // ---------- start ----------
 buildStb(); buildMo(); if (UI) buildRadioRow();
 MODES_READY = true;
 if (st.fsMode === 'radio' && st.musicOnly) moStatus('Tap ▶ to play ' + (st.radioAll ? 'every station' : stationOf(st.station).name));   // Music Only comes back as it was, but never starts the music by itself
 applyLife(); setInterval(applyLife, 1000); if (UI) UI.fsBtns(); moTick(true);
-Object.assign(window.__perchy, {xpTap, xpOn, moOn, applyLife, lifeDraw: () => lifeDraw, openBrowser, closeBrowser, setMusicOnly, setVocal, sleepSet, SLEEP, VOCAL, VOCAL_ST, energyOf, pickStation, playRadioTrack, favToggle, setImmersive, UI: () => UI, showIntro, setTab, birdTime, setView, viewSeg, viewNow});
+Object.assign(window.__perchy, {xpTap, xpOn, moOn, applyLife, lifeDraw: () => lifeDraw, openBrowser, closeBrowser, setMusicOnly, setVocal, sleepSet, SLEEP, VOCAL, VOCAL_ST, energyOf, pickStation, playRadioTrack, favToggle, setImmersive, UI: () => UI, showIntro, setTab, birdTime, setView, viewSeg, viewNow, nopeSong, nopeBack, isNope, safeTop});
+safeTop();
