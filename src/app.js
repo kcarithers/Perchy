@@ -825,20 +825,43 @@ async function fsSound(k) {
 }
 const FS_SOUNDS = [['Chirp', 'chirp'], ['Chatter', 'chatter'], ['Scratch', 'scratch'], ['Warble', 'warble'], ['Talk', 'talk'], ['Long talk', 'long'], ['Sing', 'sing']];
 const FS_MOVES = [['Wing', 'spread'], ['Stretch', 'stretch'], ['Shuffle', 'shuffle'], ['Preen', 'preen'], ['Yawn', 'yawn'], ['Shake', 'shake'], ['Tail wag', 'tailwag'], ['Peer', 'peer'], ['Turn', 'turn'], ['Head bob', 'bob'], ['Grind', 'grind'], ['Forehead', 'puff'], ['Fly', 'fly'], ['Look', 'notice']];
-// The two mode controls at the top of full screen: Closer on the left, Quick on the right. Each is a button while the bird decides for itself;
-// one tap takes over and turns it into a slider, and a tap on the slider's name hands it back (Kyle, 2026-12-09).
-function modeCtl(id) {
-  const N = id === 'nearCtl', w = document.createElement('div'); w.id = id; w.className = 'alone modectl';
-  w.innerHTML = '<button type="button" class="mc-auto"></button><span class="mc-man" hidden><button type="button" class="mc-name on">' + (N ? 'Closer' : 'Quick') + '</button><input type="range" min="0" max="1" step="0.05" aria-label="' + (N ? 'Distance: far to close' : 'Quickness: smooth to quick') + '"></span>';
-  const [auto, name] = w.querySelectorAll('button'), inp = w.querySelector('input'), tap = (b, fn) => b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); fn(); });
-  auto.title = N ? 'Closer: the bird comes up to the camera when it likes. Tap to set the distance yourself.' : 'Quick: as snappy as this kind of bird is. Tap to set it yourself.';
-  name.title = N ? 'Tap to let the bird choose its own distance again' : 'Tap to go back to this kind of bird\'s own quickness';
-  w.addEventListener('click', e => e.stopPropagation());
-  if (N) { tap(auto, () => { if (FL.length > 1) { toast('With more than one bird on the branch they keep their distance'); return; } setDrift(false); }); tap(name, () => setDrift(true));
-    inp.addEventListener('input', () => { st.near = +inp.value; $('#near').value = st.near; Bird.setNear(st.near); save(); }); }
-  else { tap(auto, () => { setQuick(true); setQuickAmt(Bird.pace.quickDef); }); tap(name, () => setQuickAmt(null)); inp.addEventListener('input', () => setQuickAmt(+inp.value)); }
-  return w;
+// Three-state controls (Kyle, 2026-12-10): Proximity, Quickness and Branch. Each is a name with its state while it is left to the bird ("Varies") or switched off,
+// and a name with a slider once you set it yourself. One tap on the name moves on to the next state; sliding sets the amount. Every copy on screen stays in step.
+const flockN = () => { try { return FL.length; } catch (e) { return 1; } };   // the flock is set up further down the file
+const TRI = {
+  near: {name: 'Proximity', order: ['var', 'off', 'set'], lab: {var: 'Varies', off: 'Off'}, min: 0, max: 1, step: 0.05, aria: 'Proximity: far to close',
+    get: () => flockN() > 1 ? 'off' : st.nearMode || (st.drift !== false ? 'var' : 'set'), val: () => st.near,
+    set(m) { st.nearMode = m; st.drift = m === 'var'; Bird.setDrift(st.drift); $('#drift').checked = st.drift; Bird.setNear(m === 'off' ? 0 : st.near); },
+    slide(v) { st.near = v; $('#near').value = v; Bird.setNear(v); }},
+  quick: {name: 'Quickness', order: ['var', 'off', 'set'], lab: {var: 'Varies', off: 'Off'}, min: 0, max: 1, step: 0.05, aria: 'Quickness: smooth to quick',
+    get: () => st.quick === false ? 'off' : st.quickAmt != null ? 'set' : 'var', val: () => st.quickAmt == null ? Bird.pace.quickDef : st.quickAmt,
+    set(m) { if (m === 'off') setQuick(false); else { setQuick(true); setQuickAmt(m === 'set' ? Bird.pace.quickDef : null); } },
+    slide(v) { setQuickAmt(v); }},
+  angle: {name: 'Branch', order: ['off', 'var', 'set'], lab: {off: 'Flat', var: 'Random'}, min: -25, max: 25, step: 1, aria: 'Branch angle',
+    get: () => st.angleMode || (st.angle ? 'set' : 'off'), val: () => st.angle || 0,
+    set(m) { st.angleMode = m; if (m === 'var') st.angleRnd = Math.round(Math.random() * 36 - 18); Bird.setAngle(m === 'off' ? 0 : m === 'var' ? st.angleRnd : st.angle || 0); },
+    slide(v) { st.angle = v; $('#angle').value = v; Bird.setAngle(v); }}
+};
+function triCtl(kind, cls) {
+  const T = TRI[kind], w = document.createElement('div'); w.className = 'modectl tri ' + (cls || ''); w.dataset.tri = kind;
+  w.innerHTML = '<button type="button" class="mc-auto"><span></span><i></i></button><span class="mc-man" hidden><button type="button" class="mc-name on"></button><input type="range"></span>';
+  const [auto, name] = w.querySelectorAll('button'), inp = w.querySelector('input'); inp.min = T.min; inp.max = T.max; inp.step = T.step; inp.setAttribute('aria-label', T.aria); auto.firstChild.textContent = name.textContent = T.name;
+  for (const b of [auto, name]) b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); triNext(kind); });
+  w.addEventListener('click', e => e.stopPropagation()); inp.addEventListener('input', () => { T.slide(+inp.value); save(); triSync(inp); });
+  triSet(w); return w;
 }
+function triNext(kind) { const T = TRI[kind]; if (kind === 'near' && flockN() > 1) { toast('With more than one bird on the branch they keep their distance'); return; } T.set(T.order[(T.order.indexOf(T.get()) + 1) % T.order.length]); save(); triSync(); }
+function triSet(w, skip) { const T = TRI[w.dataset.tri], m = T.get(), auto = w.querySelector('.mc-auto'), inp = w.querySelector('input'); auto.hidden = m === 'set'; w.querySelector('.mc-man').hidden = m !== 'set';
+  auto.lastChild.textContent = T.lab[m] || ''; auto.classList.toggle('on', m === 'var'); auto.setAttribute('aria-label', T.name + ': ' + (T.lab[m] || 'set by you') + '. Tap to change'); w.querySelector('.mc-name').setAttribute('aria-label', T.name + ': set by you. Tap to change'); if (inp !== skip) inp.value = T.val(); }
+function triSync(skip) { for (const w of document.querySelectorAll('.tri')) triSet(w, skip); }
+// The top row of the Scene sheet: scene sound, the clock, proximity and the branch
+function sceneTop() {
+  const w = document.createElement('div'); w.className = 'scenetop sheet-extra';
+  const chip = (txt, box, off) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'modesw'; b.innerHTML = '<span>' + txt + '</span><i></i>'; const set = () => { const on = $(box).checked && !off(); b.setAttribute('aria-pressed', String(on)); b.lastChild.textContent = on ? 'On' : 'Off'; b.disabled = off(); };
+    b.addEventListener('click', e => { e.stopPropagation(); const c = $(box); c.checked = !c.checked; c.dispatchEvent(new Event('change', {bubbles: true})); set(); }); set(); return b; };
+  w.append(chip('🔊 Sound', '#rainSnd', () => $('#rainSndBox').hidden), chip('🕒 Clock', '#clockOn', () => false), triCtl('near'), triCtl('angle')); return w;
+}
+let openActsFn = null;   // set by the full-screen controls: opens the performers and songs
 const TB_RADIO = $('#tbar [data-t="radio"] svg').innerHTML, TB_MIC = '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>';   // the first bottom button is Radio, or Acts in Acts
 const SIDE_SHOW = [];   // re-checks each column's folded state when the mode changes
 for (const [box, list, run] of [['#sideL', FS_SOUNDS, fsSound], ['#sideR', FS_MOVES, doMove]]) {
@@ -846,7 +869,7 @@ for (const [box, list, run] of [['#sideL', FS_SOUNDS, fsSound], ['#sideR', FS_MO
       show = () => { const mn = isMin(); $(box).classList.toggle('min', mn); m.textContent = (mn ? '+ ' : '− ') + name; m.setAttribute('aria-expanded', String(!mn)); m.title = mn ? 'Show the ' + name.toLowerCase() + ' buttons' : 'Hide the ' + name.toLowerCase() + ' buttons'; };
     m.type = 'button'; m.className = 'side-min'; m.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); st[key()] = !isMin(); show(); save(); }); $(box).append(m); show(); SIDE_SHOW.push(show);   // each column folds away to this one small button
     if (!L) { const w = document.createElement('div'); w.className = 'who'; w.id = 'whoSide'; w.hidden = true; $(box).append(w); }
-    $(box).prepend(modeCtl(L ? 'nearCtl' : 'quickCtl')); }
+    { const c = triCtl(L ? 'near' : 'quick', 'alone'); c.id = L ? 'nearCtl' : 'quickCtl'; $(box).prepend(c); } }
   for (const [label, k] of list) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (k === 'sing') b.id = 'singSideBtn';
     b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); ensureAudio(); if (!awake) { toast('Tap Perchy to wake it first'); return; } run(k); });
@@ -860,7 +883,7 @@ const wideMq = matchMedia('(min-aspect-ratio:5/4)');
 function fitStage() { $('#stage').style.height = ''; }      // the sheet lies over the scene: the bird keeps its size and place
 // Each toolbar button's sheet borrows the controls of one or more topics from the page (they go back when it closes, so there is one of each control).
 // Bird has three parts; the last one shown is remembered.
-const SHEETS = {bird: {name: 'Bird', subs: [['bird', 'Look'], ['move', 'Moves'], ['more', 'Talk and settings']]}, mix: {name: 'Mixer', subs: [['sound', '']]}, bg: {name: 'Scene', subs: [['bg', '']]}};
+const SHEETS = {bird: {name: 'Bird', subs: [['bird', 'Bird'], ['more', 'Talk and settings']]}, mix: {name: 'Mixer', subs: [['sound', '']]}, bg: {name: 'Scene', subs: [['bg', '']]}};
 const sheetSub = {}; let sheetKey = '';
 function borrow(el) { const mark = document.createComment('ctl'); el.before(mark); homes.push([el, mark]); $('#sheetBody').append(el); }
 function setSheet(t, sub) {
@@ -876,7 +899,8 @@ function setSheet(t, sub) {
     if (S0.subs.length > 1) { const row = document.createElement('div'); row.className = 'subs'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', S0.name + ' sections');
       for (const [k, nm] of S0.subs) { const b = mkb(nm, '', () => setSheet(t, k)); b.setAttribute('aria-pressed', String(k === sub)); row.append(b); } hd.append(row); }
     if (t === 'mix') { const mp = $('#mixPanel'); if (mp) { borrow(mp); mixBtns(); } }
-    if (t === 'bg' && window.__perchy && window.__perchy.viewSeg) { const v = window.__perchy.viewSeg(); v.classList.add('sheet-extra'); $('#sheetBody').append(v); }
+    if (t === 'bg') $('#sheetBody').prepend(sceneTop());
+    $('#sheetBody').dataset.k = sub;
     for (const el of document.querySelectorAll('[data-topic="' + sub + '"]')) if (!el.closest('#sheetBody')) borrow(el);
   }
   topic = t; document.body.classList.toggle('sheet-open', !!t); $('#sheet').setAttribute('aria-hidden', t ? 'false' : 'true'); $('#sheet').setAttribute('aria-label', t ? S0.name : 'Settings');
@@ -891,7 +915,7 @@ addEventListener('resize', fitStage);
 for (const b of $('#tbar').children) {
   for (const ev of ['pointerdown', 'touchstart', 'mousedown']) b.addEventListener(ev, e => e.stopPropagation());
   b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); ensureAudio();
-    if (b.dataset.t === 'radio' && st.fsMode === 'acts' && document.body.classList.contains('solo')) { setSheet(''); $('#fsModeBtn').click(); return; }   // in Acts this button is Acts: performers and songs
+    if (b.dataset.t === 'acts') { setSheet(''); if (openActsFn) openActsFn(); return; }
     if (b.dataset.t === 'radio') { setSheet(''); openBrowser(); return; }
     setSheet(b.dataset.t === topic ? '' : b.dataset.t); });
 }
@@ -1043,20 +1067,19 @@ document.querySelectorAll('#bgChips button').forEach(b => { b.onclick = () => se
 $('#bgPick').oninput = e => setBg(e.target.value);
 for (const id of ['#lens', '#lens2']) { $(id).value = st.lens || 0; $(id).oninput = e => { st.lens = +e.target.value; Bird.setLens(st.lens); $('#lens').value = $('#lens2').value = st.lens; save(); }; }   // the camera: far away, or close up with a wide lens
 $('#near').value = st.near; $('#near').oninput = e => { st.near = +e.target.value; Bird.setNear(st.near); nearSide(); save(); };
-function nearSide() { const w = $('#nearCtl'); if (!w) return; const auto = w.querySelector('.mc-auto'), on = st.drift !== false && FL.length < 2, man = st.drift === false && FL.length < 2;
-  auto.hidden = man; w.querySelector('.mc-man').hidden = !man; auto.textContent = on ? 'Closer ✓' : 'Closer'; auto.classList.toggle('on', on); w.querySelector('input').value = st.near; }
+function nearSide() { triSync(); }
 function setQuick(on) { st.quick = !!on; Bird.setQuick(st.quick); $('#quick').checked = st.quick; quickSide(); save(); }
 function setQuickAmt(v) { st.quickAmt = v == null ? null : Math.max(0, Math.min(1, +v || 0)); Bird.setQuickAmt(st.quickAmt); quickSide(); save(); }   // null: as quick as this kind of bird is
-function quickSide() { const w = $('#quickCtl'); if (!w) return; const auto = w.querySelector('.mc-auto'), on = st.quick !== false, man = on && st.quickAmt != null;
-  auto.hidden = man; w.querySelector('.mc-man').hidden = !man; auto.textContent = on ? 'Quick ✓' : 'Quick'; auto.classList.toggle('on', on); if (man) w.querySelector('input').value = st.quickAmt; }
-$('#quick').onchange = e => setQuick(e.target.checked);
-function setDrift(on) { st.drift = !!on; Bird.setDrift(st.drift); $('#drift').checked = st.drift; nearSide(); save(); }
+function quickSide() { triSync(); }
+function setDrift(on) { st.drift = !!on; st.nearMode = st.drift ? 'var' : 'set'; Bird.setDrift(st.drift); $('#drift').checked = st.drift; nearSide(); save(); }
 $('#drift').onchange = e => setDrift(e.target.checked);
-$('#angle').value = st.angle; $('#angle').oninput = e => { st.angle = +e.target.value; Bird.setAngle(st.angle); save(); };
+$('#angle').value = st.angle; $('#angle').oninput = e => { st.angle = +e.target.value; st.angleMode = 'set'; Bird.setAngle(st.angle); triSync(); save(); };
 
-// A button for every movement, so each can be seen on demand
+// A button for every movement, so each can be seen on demand (the sheet shows them as one menu instead)
+const movePick = document.createElement('select'); movePick.className = 'movepick'; movePick.dataset.topic = 'bird'; movePick.setAttribute('aria-label', 'Do a move now'); movePick.innerHTML = '<option value="">Do a move now…</option>';
+movePick.onchange = () => { const b = [...$('#actBtns').children].find(x => x.textContent === movePick.value); movePick.value = ''; if (b) b.click(); }; $('#actBtns').after(movePick);
 for (const [label, act] of [['Spread wing', 'spread'], ['Stretch', 'stretch'], ['Shuffle', 'shuffle'], ['Preen', 'preen'], ['Yawn', 'yawn'], ['Ruffle and shake', 'shake'], ['Tail wag', 'tailwag'], ['Peer', 'peer'], ['Turn around', 'turn'], ['Head bob', 'bob'], ['Beak grind', 'grind'], ['Raise forehead', 'puff'], ['Fly off and back', 'fly'], ['Look at your bird', 'notice'], ['Chirp', 'chirp']]) {
-  const b = document.createElement('button'); b.className = 'btn'; b.textContent = label; $('#actBtns').append(b);
+  const b = document.createElement('button'); b.className = 'btn'; b.textContent = label; $('#actBtns').append(b); { const o = document.createElement('option'); o.textContent = label; movePick.append(o); }
   b.onclick = async () => {
     if (!awake) { toast('Wake Perchy first'); return; }
     if (act === 'chirp') { await loadSounds(); callOut(true); } else doMove(act);
@@ -1123,7 +1146,7 @@ function setRoom(room, amt) {
   if (st.rainAmt == null) st.rainAmt = 0.5; save(); const a = sceneAmt(id), snd = !!SCENE_SND[id];
   Bird.setRain(id === 'rain', st.rainAmt, st.homeView || 'street', st.homeWx || 'rain'); Bird.setView(id === 'rain' ? '' : id, a); const lbl = id === 'rain' ? homeAmtLbl() : SCENE_AMT[id] || '';
   document.querySelectorAll('.homeView button').forEach(b => b.classList.toggle(b.classList.contains('btn') ? 'on' : 'cur', b.dataset.v === (st.homeView || 'street'))); document.querySelectorAll('.homeWx button').forEach(b => b.classList.toggle(b.classList.contains('btn') ? 'on' : 'cur', b.dataset.v === (st.homeWx || 'rain'))); document.querySelectorAll('.homeOpts').forEach(e => { e.hidden = id !== 'rain'; });
-  document.querySelectorAll('#roomRow button').forEach(b => b.classList.toggle('on', (b.dataset.room || '') === id)); $('#rainAmtBox').hidden = !on; $('#rainAmt').value = a; $('#rainAmtLbl').textContent = lbl; $('#bgLbl').textContent = id === 'rain' ? 'Wall colour' : on ? 'Background colour (with Plain)' : 'Background colour';
+  document.querySelectorAll('#roomRow button').forEach(b => b.classList.toggle('on', (b.dataset.room || '') === id)); $('#rainAmtBox').hidden = !on; $('#rainAmt').value = a; $('#rainAmtLbl').textContent = lbl; $('#bgLbl').textContent = 'Wall';
   const sc = SCENES.find(x => x[0] === id), rt = $('#rainTool'), snd2 = snd && (id !== 'rain' || (st.homeWx || 'rain') === 'rain');
   if (rt) { rt.textContent = (on ? sc[1] + ' ' + sc[2] : '🏞 Scene') + ' ▾'; rt.classList.toggle('on', on); document.querySelectorAll('#rainPanel .scn').forEach(b => b.classList.toggle('cur', (b.dataset.room || '') === id));
     const fs = $('#rainFs'), fl = $('#rainFsLbl'); fs.hidden = fl.hidden = !on; fs.value = a; fl.textContent = lbl; const sb = $('#rainSndFs'); sb.hidden = !snd2; sb.textContent = st.rainSnd !== false ? '🔊 Sound on' : '🔇 Sound off'; sb.setAttribute('aria-pressed', st.rainSnd !== false); }
@@ -1154,7 +1177,7 @@ for (const k of ['setAngle', 'setLens', 'setLively', 'setQuick', 'setQuickAmt', 
 const noticeOne = Bird.notice;
 { const o = Bird.notice; Bird.notice = () => { o(); for (const b of FL.slice(1)) setTimeout(() => b.notice(), 80 + Math.random() * 500); }; }
 { const o = Bird.setNear; Bird.setNear = v => o(FL.length > 1 ? 0 : v); const d = Bird.setDrift; Bird.setDrift = v => d(FL.length > 1 ? false : v); }
-setQuick(st.quick !== false); setQuickAmt(st.quickAmt == null ? null : st.quickAmt); setDrift(st.drift !== false);
+setQuick(st.quick !== false); setQuickAmt(st.quickAmt == null ? null : st.quickAmt); { const nm = st.nearMode; setDrift(st.drift !== false); if (nm) TRI.near.set(nm); TRI.angle.set(TRI.angle.get()); triSync(); }
 { const o = Bird.touch; Bird.touch = (x, y) => { const n = FL.length; if (n < 2) return o(x, y); const u = (x + 1) / 2, i = Math.max(0, Math.min(n - 1, Math.floor(u * n))); (i ? FL[i].touch : o)((u * n - i - 0.5) * 2, y); }; }
 function slotFor(i) {
   let sl = st.slots[i - 1];
@@ -1917,16 +1940,23 @@ $('#songBtn').onclick = playSong;
   tabs.append(tScene, tMute, tVol, tMic, tHide); wrap.insertBefore(tabs, wrap.firstChild); wrap.insertBefore(xp, tabs);
   const modeRow = document.createElement('div'); modeRow.className = 'row fsmode';
   const lbl = t => { const d = document.createElement('div'); d.className = 'lbl'; d.textContent = t; return d; };
+  // The Acts button's panel: a title that is also the Acts switch, the performer as a menu, then that performer's songs
+  const openActs = () => {
+    const was = !actMenu.hidden; closeAll(); if (was) return; actMenu.innerHTML = '';
+    const hd = document.createElement('div'); hd.className = 'actshd'; const x = mk('✕', 'x', () => { actMenu.hidden = true; }); x.setAttribute('aria-label', 'Close'); hd.append(modeSw('acts'), x); actMenu.append(hd);
+    const sel = document.createElement('select'); sel.setAttribute('aria-label', 'Performer'); for (const [v, t] of [['', 'All performers']].concat(songActs().map(a => [a.act_id, a.display_name]))) { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.append(o); }
+    sel.value = st.act || ''; sel.onchange = () => { pickAct(sel.value); fsBtns(); actMenu.hidden = true; openActs(); }; for (const ev of ['pointerdown', 'click']) sel.addEventListener(ev, e => e.stopPropagation()); actMenu.append(sel);
+    actMenu.append(lbl('Songs')); for (const [id, name] of shownSongs()) { const b = mk(name, id === st.song ? 'cur' : '', () => { actMenu.hidden = true; shuf = null; if (song) cutSong(); st.song = id; $('#songPick').value = id; save(); if ((st.fsMode || 'bird') !== 'acts') goMode('acts'); playSong(0); fsBtns(); }); if (id !== 'jam') b.dataset.fs = id; actMenu.append(b); }
+    actMenu.append(mk('Import acts file…', '', () => { actMenu.hidden = true; $('#actFile').click(); }));
+    favMarks(actMenu); if (actMenu.parentNode !== $('.stage')) $('.stage').append(actMenu); actMenu.hidden = false; };
+  openActsFn = openActs;
   const modeBtn = mk('', 'act', () => {
     const m = st.fsMode || 'bird';
     if (m === 'bird') { openP(diceP); return; }
     if (m === 'radio') { closeAll(); openBrowser(); return; }
     if (m === 'radio-list') { const was = !radioMenu.hidden; closeAll(); if (was) return; radioMenu.innerHTML = ''; radioMenu.append(mk('🔀 All genres', st.radioAll ? 'cur' : '', () => { radioMenu.hidden = true; shuffleMode(true); }));
       for (const x of STATIONS) radioMenu.append(mk(x.name, !st.radioAll && x.id === stationOf(st.station).id ? 'cur' : '', () => { radioMenu.hidden = true; st.radioAll = false; setStation(x.id); if (!radio) playRadio(); fsBtns(); })); radioMenu.hidden = false; return; }
-    const was = !actMenu.hidden; closeAll(); if (was) return; actMenu.innerHTML = ''; actMenu.append(lbl('Performers'));
-    for (const [v, t] of [['', 'All performers']].concat(songActs().map(a => [a.act_id, a.display_name]))) { const x = mk(t, v === (st.act || '') ? 'cur' : '', () => { pickAct(v); fsBtns(); }); if (v) x.dataset.fa = v; actMenu.append(x); }
-    actMenu.append(lbl('Songs')); for (const [id, name] of shownSongs()) { const x = mk(name, id === st.song ? 'cur' : '', () => { actMenu.hidden = true; shuf = null; if (song) cutSong(); st.song = id; $('#songPick').value = id; save(); playSong(0); fsBtns(); }); if (id !== 'jam') x.dataset.fs = id; actMenu.append(x); }
-    favMarks(actMenu); if (actMenu.parentNode !== $('.stage')) $('.stage').append(actMenu); actMenu.hidden = false; });   // on the stage itself, so it can sit above the bottom buttons like a sheet
+    openActs(); });   // on the stage itself, so it can sit above the bottom buttons like a sheet
   modeBtn.id = 'fsModeBtn'; modeRow.append(modeBtn); wrap.insertBefore(modeRow, tabs.nextSibling);
   const radioRow = document.createElement('div'); radioRow.className = 'row fsradio'; radioRow.id = 'fsRadioRow'; wrap.insertBefore(radioRow, modeRow.nextSibling);
   const tp = document.createElement('div'); tp.id = 'fsTransport';
@@ -1939,7 +1969,7 @@ $('#songBtn').onclick = playSong;
     closeAll(); const was = st.fsMode || 'bird'; st.fsMode = m; save();
     if (m !== 'radio' && radio) stopRadio();                     // the radio keeps its station and the place in the song for next time
     if (m === 'bird') { if (song) { shuf = null; stopSong(); }
-      else if (staging) { const t0 = Date.now(), w = setInterval(() => { if (st.fsMode !== 'bird' || Date.now() - t0 > 15000) { clearInterval(w); return; } if (song) { clearInterval(w); shuf = null; stopSong(); } }, 250); } }
+      else if (staging) { const t0 = Date.now(), w = setInterval(() => { if (st.fsMode === 'acts' || Date.now() - t0 > 15000) { clearInterval(w); return; } if (song) { clearInterval(w); shuf = null; stopSong(); } }, 250); } }
     else if (m === 'radio') { if (!radio) playRadio(); }
     else if (m === 'acts') { if (!song && !staging) playSong(); }
     fsBtns(); modeChanged(was, m);
@@ -1970,7 +2000,6 @@ $('#songBtn').onclick = playSong;
     tMute.querySelector('.ic').textContent = st.muteAll ? '🔇' : '🔊'; tMute.querySelector('.lb').textContent = st.muteAll ? 'Muted' : 'Mute'; tMute.classList.toggle('red', !!st.muteAll);
     tMic.querySelector('.lb').textContent = st.micOff ? 'Mic off' : 'Mic'; tMic.classList.toggle('red', !!st.micOff);
     modeBtn.textContent = m === 'bird' ? '🎲 Random bird ▾' : m === 'radio' ? (st.radioAll ? '🔀 All genres' : stationOf(st.station).name) + ' ▾' : ((allActs().find(x => x.act_id === st.act) || {}).display_name || 'All performers') + ' ▾';
-    { const rb = $('#tbar [data-t="radio"]'), a = m === 'acts'; if (rb && rb.dataset.acts !== String(a)) { rb.dataset.acts = String(a); rb.querySelector('span').textContent = a ? 'Acts' : 'Radio'; rb.querySelector('svg').innerHTML = a ? TB_MIC : TB_RADIO; } }
     tRep.classList.toggle('on', !!st.repeat); tRep.setAttribute('aria-pressed', String(!!st.repeat));
     document.body.classList.toggle('fs-music', m !== 'bird'); for (const k of ['bird', 'radio', 'acts']) document.body.classList.toggle('mode-' + k, m === k);
     for (const t of [tBird, tRadio, tActs]) { const on = xpOn(t.dataset.m); t.classList.toggle('on', on); t.setAttribute('aria-pressed', String(on)); }   // Bird and Radio are switches: both on is the bird with music, Radio alone is Music Only
@@ -1995,7 +2024,7 @@ $('#songBtn').onclick = playSong;
   b.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); });
   b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (held) { held = false; return; } if (!menu.hidden) { menu.hidden = true; return; } playSong(); });
   for (const ev of ['pointerdown', 'touchstart', 'mousedown']) menu.addEventListener(ev, stop);
-  document.addEventListener('pointerdown', e => { if (!wrap.contains(e.target) && !actMenu.contains(e.target) && !e.target.closest('#tbar')) { menu.hidden = true; actMenu.hidden = true; } }, true);
+  document.addEventListener('pointerdown', e => { if (!wrap.contains(e.target) && !actMenu.contains(e.target) && !e.target.closest('#tbar, #tabs')) { menu.hidden = true; actMenu.hidden = true; } }, true);
   // a bar along the bottom to move to any point in the song; the birds pick up the part that belongs there and ease into it
   // the same bar serves the radio, and above it the name of what is playing; it shows in full screen and in the normal view
   const sk = document.createElement('div'), t0 = document.createElement('span'), rg = document.createElement('input'), t1 = document.createElement('span'), nm = document.createElement('div'); sk.id = 'songSeek'; sk.hidden = true; nm.className = 'now'; rg.type = 'range'; rg.min = 0; rg.max = 1000; rg.value = 0; rg.setAttribute('aria-label', 'Position in the song'); sk.append(nm, t0, rg, t1); $('.stage').append(sk);

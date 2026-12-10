@@ -358,11 +358,11 @@ body:not(.solo)[data-tab="bird"] [data-in]:not([data-in~="bird"]),
 body:not(.solo)[data-tab="mix"] [data-in]:not([data-in~="mix"]),
 body:not(.solo)[data-tab="scene"] [data-in]:not([data-in~="scene"]){display:none!important}
 /* the same four buttons as full screen, drawn the same way: Radio, Bird, Mixer, Scene */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:8px max(10px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));background:rgba(15,24,25,.97);border-top:1px solid var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px max(10px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));background:rgba(15,24,25,.97);border-top:1px solid var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:52px;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:700 .72rem var(--body);cursor:pointer}
 .tabs button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabs button[aria-current="page"]{background:var(--green);border-color:var(--green);color:var(--green-ink)}
-@media (min-width:560px){.tabs{justify-content:center;grid-template-columns:repeat(4,minmax(0,112px))}}
+@media (min-width:560px){.tabs{justify-content:center;grid-template-columns:repeat(5,minmax(0,104px))}}
 body.solo .tabs,body.music-only .tabs{display:none}
 #toast{bottom:calc(86px + env(safe-area-inset-bottom,0px))}body.solo #toast{bottom:calc(18px + env(safe-area-inset-bottom,0px))}
 /* on a phone the bird stays in view, smaller, while you change how it looks or what is behind it */
@@ -414,7 +414,7 @@ body.solo:not(.no-side) .stage .say-btn{display:none}
 body.solo.no-side .stage .say-btn{top:calc(max(8px,var(--sat,env(safe-area-inset-top,0px))) + 56px);right:max(8px,env(safe-area-inset-right,0px));width:44px;height:44px}
 body.solo.no-side .stage .sing-btn{top:calc(max(8px,var(--sat,env(safe-area-inset-top,0px))) + 108px)}
 /* the toolbar */
-body.solo .tbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;left:50%;right:auto;transform:translateX(-50%);width:min(460px,calc(100vw - 20px));bottom:max(10px,env(safe-area-inset-bottom,0px))}
+body.solo .tbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;left:50%;right:auto;transform:translateX(-50%);width:min(460px,calc(100vw - 20px));bottom:max(10px,env(safe-area-inset-bottom,0px))}
 .tbar button{width:auto;height:52px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:rgba(16,28,18,.72);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);font:700 .72rem var(--body);touch-action:manipulation;transition:none}
 .tbar button.on{box-shadow:none}
 body.solo:not(.sheet-open) .side{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 68px)}
@@ -487,8 +487,8 @@ body.solo .stage .cap{top:calc(var(--fabB,150px) + 53px);left:50%;transform:tran
 body.solo.mode-acts:not(.sheet-open):not(.minimal):not(.immersive) #actTitle{display:block;position:absolute;z-index:5;left:12px;right:12px;top:calc(var(--fabB,110px) + 8px);text-align:center;color:#fff;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.7),0 0 2px rgba(0,0,0,.5)}
 #actTitle b{display:block;white-space:nowrap;overflow:hidden;line-height:1.15;font-weight:400}#actTitle span{display:block;font:700 1.02rem var(--body);margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 body.solo.mode-acts .stage .cap{display:none}
-body.solo.mode-acts .stage>#actMenu{position:absolute;z-index:8;left:10px;right:10px;bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 66px);max-width:none;max-height:58vh;background:rgba(14,22,16,.94)}
-@media (min-aspect-ratio:5/4){body.solo.mode-acts:not(.sheet-open):not(.minimal):not(.immersive) #actTitle{left:100px;right:100px}body.solo.mode-acts .stage>#actMenu{left:auto;width:min(360px,50vw);right:calc(max(8px,env(safe-area-inset-right,0px)) + 88px);bottom:8px;max-height:calc(100dvh - 80px)}}
+body.solo .stage>#actMenu{position:absolute;z-index:8;left:10px;right:10px;bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 66px);max-width:none;max-height:58vh;background:rgba(14,22,16,.94)}
+@media (min-aspect-ratio:5/4){body.solo.mode-acts:not(.sheet-open):not(.minimal):not(.immersive) #actTitle{left:100px;right:100px}body.solo .stage>#actMenu{left:auto;width:min(360px,50vw);right:calc(max(8px,env(safe-area-inset-right,0px)) + 88px);bottom:8px;max-height:calc(100dvh - 80px)}}
 .stage>#actMenu{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:18px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}.stage>#actMenu[hidden]{display:none}
 .stage>#actMenu button{flex:0 0 auto;border:0;border-radius:11px;min-height:42px;padding:8px 13px;font:700 .9rem var(--body);color:#fff;background:rgba(255,255,255,.1);text-align:left;cursor:pointer}.stage>#actMenu button.cur{background:var(--green);color:var(--green-ink)}
 .stage>#actMenu .lbl{font:700 .8rem var(--body);color:#dfe;opacity:.85;padding:8px 4px 2px}.stage>#actMenu .favrow button.favstar{flex:0 0 44px;padding:0;background:transparent;font-size:1.05rem;text-align:center}.stage>#actMenu .favrow button.favstar.on{color:var(--yellow)}
@@ -503,12 +503,49 @@ body:not(.solo) .layout{display:block}body:not(.solo) .app{padding-bottom:0;gap:
 body:not(.solo) #stage{aspect-ratio:auto;max-height:none;height:calc(100vh - 148px);height:calc(100dvh - var(--sat,env(safe-area-inset-top,0px)) - env(safe-area-inset-bottom,0px) - 148px);min-height:160px}
 .modesw{white-space:nowrap;flex:0 0 auto;display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--surface);color:inherit;border-radius:999px;padding:5px 7px 5px 14px;min-height:42px;font:800 1.08rem var(--display);cursor:pointer}
 .modesw i{font:700 .74rem var(--body);font-style:normal;padding:4px 10px;border-radius:999px;background:rgba(127,127,127,.25)}.modesw[aria-pressed="true"] i{background:var(--green);color:var(--green-ink)}
-.stbhd{flex-wrap:wrap;row-gap:6px}.stbhd h2{order:0;flex:1 1 60%}.stbhd .stbx{order:1}.stbhd>:not(h2):not(.stbx){order:2}
+.stbhd{flex-wrap:wrap;row-gap:6px}.stbhd h2{order:0;flex:1 1 calc(100% - 64px)}.stbhd .stbx{order:1}.stbhd>:not(h2):not(.stbx){order:2}
 /* full screen: the name at the top left and the status at the top right, in the strip above the buttons */
 .fs-brand,.fs-pill{display:none}#statusPill,.fs-pill{cursor:pointer}
 body.solo.top-strip:not(.immersive) .fs-brand,body.solo.top-strip:not(.immersive) .fs-pill{display:inline-flex;position:absolute;z-index:6;top:max(7px,calc(var(--sat,env(safe-area-inset-top,0px)) - 27px));line-height:1.2}
 body.solo .fs-brand{left:max(16px,env(safe-area-inset-left,0px));font:800 1rem var(--display);color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6);letter-spacing:-.01em;pointer-events:none}body.solo .fs-brand .dot{color:var(--green)}
 body.solo .fs-pill{right:max(14px,env(safe-area-inset-right,0px));font-size:.66rem;padding:3px 9px;background:rgba(16,28,18,.6);color:#e6ece4}body.solo .fs-pill.on{color:var(--green)}
+/* five buttons: Radio, Bird, Acts, Mixer, Scene. Acts is no longer a tab at the top */
+#tabActs{display:none!important}
+@media (min-aspect-ratio:5/4){body.solo .tbar{grid-template-rows:repeat(5,minmax(0,1fr))}body.solo .tbar button{height:auto;min-height:0}}
+body:not(.solo) .stage>#actMenu{position:fixed;z-index:29;left:8px;right:8px;bottom:calc(74px + env(safe-area-inset-bottom,0px));max-height:62vh;max-width:none;background:rgba(14,22,16,.97);line-height:1.3}
+.stage>#actMenu .actshd{display:flex;align-items:center;gap:8px;justify-content:space-between;flex:0 0 auto}.stage>#actMenu .actshd button.x{flex:0 0 42px;text-align:center;padding:0}
+.stage>#actMenu select{flex:0 0 auto;min-height:42px;border-radius:11px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font:700 .9rem var(--body);padding:6px 10px;width:100%}.stage>#actMenu select option{color:#111}
+/* three-state controls: a name and its state, or a name and a slider */
+.tri .mc-auto{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}.tri .mc-auto i{font:700 .7rem var(--body);font-style:normal;padding:2px 7px;border-radius:999px;background:rgba(0,0,0,.22)}
+.tri .mc-auto:not(.on) i{background:rgba(255,255,255,.16)}
+.side .tri .mc-auto,.side .tri .mc-name{font-size:.76rem;padding-left:9px;padding-right:6px;gap:5px}.side .tri .mc-auto i{font-size:.62rem;padding:2px 6px}.side .tri input{width:62px}
+/* the top row of the Scene sheet: sound, clock, proximity and branch */
+.scenetop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 4px}.scenetop .modesw{min-height:38px;font:700 .86rem var(--body);padding:4px 6px 4px 11px}.scenetop .modesw[disabled]{opacity:.45}
+.scenetop .tri .mc-auto,.scenetop .tri .mc-name{min-height:38px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:inherit;font:700 .86rem var(--body);padding:4px 8px 4px 11px;cursor:pointer}
+.scenetop .tri .mc-man{background:var(--sunk);border:1px solid var(--line);padding-right:10px}.scenetop .tri .mc-name{border:0;background:var(--green);color:var(--green-ink)}.scenetop .tri .mc-auto.on i{background:var(--green);color:var(--green-ink)}
+.scenetop .tri input{width:96px}
+/* compact sheets: backdrops in one sliding row, the wall colours on one line, bird choices two to a row */
+.sheet .scnpick{display:flex;overflow-x:auto;gap:8px;padding-bottom:6px;scroll-snap-type:x proximity;overscroll-behavior-x:contain;touch-action:pan-x}.sheet .scnpick button{flex:0 0 92px;scroll-snap-align:start}
+.wallrow{display:flex!important;flex-direction:row!important;align-items:center;gap:10px}.wallrow .bgchips{flex-wrap:nowrap;gap:7px}.wallrow .bgchips button{width:34px;height:34px;flex:0 0 auto}
+.sheet .field,.sheet .pickrow .field{font-size:.84rem}.sheet .pickrow{gap:8px}.sheet .pickrow select,.sheet .wearbox select,.sheet select.movepick{min-height:40px;padding:5px 9px}
+.sheet .wearbox{grid-template-columns:1fr 1fr;gap:8px}.sheet .wearbox .bgchips{grid-column:1/-1}
+.sheet #actBtns{display:none}.sheet .dicerow{flex-wrap:nowrap;gap:6px}.sheet .dicerow .btn{flex:1 1 0;min-width:0;padding:8px 6px;font-size:.78rem;white-space:normal;line-height:1.15}
+.sheet .birdhead{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
+/* radio browser: the view, the voice filter and the timer are menus on one row */
+.stbhd select,.stbhd button{min-height:38px}.stbsel{border-radius:999px;border:1px solid var(--line);background:var(--surface);color:inherit;font:700 .8rem var(--body);padding:5px 6px 5px 10px;flex:1 1 0;min-width:0}.stbhd>button:not(.stbx):not(.modesw){flex:1 1 0;min-width:0;font-size:.8rem;padding:5px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stbhd{flex-wrap:wrap}
+.stbtabs{display:none!important}
+body.brand-dark.solo .fs-brand{color:#16201a;text-shadow:0 1px 6px rgba(255,255,255,.55)}
+.sheet-body>*{min-width:0;max-width:100%}
+#sheetBody[data-k="bird"]{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}#sheetBody[data-k="bird"]>*{grid-column:1/-1;margin:0}
+#sheetBody[data-k="bird"]>.pickrow,#sheetBody[data-k="bird"]>.wearbox{display:contents}#sheetBody[data-k="bird"] .wearbox>.bgchips{grid-column:1/-1}
+#sheetBody[data-k="bird"]>.row.between>:first-child{display:none}#sheetBody[data-k="bird"]>.row.between{justify-content:flex-end;order:9}#sheetBody[data-k="bird"]>.dicerow{order:8}#sheetBody[data-k="bird"]>.picklabel{font-size:.84rem;margin:0}
+#sheetBody[data-k="bird"]>label[for="lively"],#sheetBody[data-k="bird"]>select.movepick{grid-column:auto}select.movepick{border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:inherit;font:700 .9rem var(--body);width:100%}
+.stage>#actMenu .favrow{flex:0 0 auto}.stage>#actMenu .favrow>button:first-child{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stbfind{display:flex;gap:8px;align-items:center}.stbfind .stbsel{flex:0 0 38%;min-height:42px}.stbfind .stbq{flex:1 1 auto;min-width:0;margin:0}
+.shrow .stc{flex:0 0 118px}.shrow .stcart{aspect-ratio:3/2}
+.modesw[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--green-ink)}.modesw[aria-pressed="true"] i{background:rgba(0,0,0,.2);color:inherit}
+#stb .stbhd .stbview.on,#stb .stbhd .modesw[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--green-ink)}#stb .stbhd>button:not(.stbx):not(.modesw){font-size:.76rem;padding:5px 6px;text-overflow:clip}#stb .stbhd>.vocbtn{flex:1.25 1 0}
+body #sheetBody [data-in]{display:block!important}
 </style>
 </head>
 <body data-tab="bird">
@@ -534,6 +571,7 @@ body.solo .fs-pill{right:max(14px,env(safe-area-inset-right,0px));font-size:.66r
         <div class="tbar" id="tbar" role="toolbar" aria-label="Controls">
           <button type="button" data-t="radio"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="3"/><path d="m7 8 9-5"/><circle cx="8.500" cy="14" r="2.500"/><path d="M14 12h4M14 16h4"/></svg><span>Radio</span></button>
           <button type="button" data-t="bird"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7h3l3 3-3 2-3 5c-2 3-7 4-11 1l-3 2 3-6c-1-4 2-7 6-7z"/></svg><span>Bird</span></button>
+          <button type="button" data-t="acts"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span>Acts</span></button>
           <button type="button" data-t="mix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18M12 3v18M19 3v18"/><path d="M2 8h6M9 16h6M16 9h6"/></svg><span>Mixer</span></button>
           <button type="button" data-t="bg"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.400"/><path d="m3 17 5-5 4 4 4-6 5 5"/></svg><span>Scene</span></button>
         </div>
@@ -547,7 +585,7 @@ body.solo .fs-pill{right:max(14px,env(safe-area-inset-right,0px));font-size:.66r
 
     <div class="col">
       <div class="ctl" id="ctlA">
-      <div data-topic="sound" class="row wakerow">
+      <div class="row wakerow">
         <button class="btn primary big" id="wakeBtn">Wake Perchy</button>
         <button class="btn big" id="birdTimeBtn" type="button" title="Only the bird and the scene, with the buttons put away">Bird time</button>
         <button class="btn" id="fullBtn">Full screen</button>
@@ -568,7 +606,7 @@ body.solo .fs-pill{right:max(14px,env(safe-area-inset-right,0px));font-size:.66r
       </div>
       <div class="card" data-in="radio">
         <h2>Songs from the acts</h2>
-        <div data-topic="sound" class="row">
+        <div class="row">
           <label class="field songpick" for="songPick">Song<select id="songPick"><option value="perch">Rule the Perch (The Funky Flock)</option><option value="jam">Slow jam (no singing)</option></select></label>
           <div class="row songrow"><button class="btn ghost" id="songPrev" aria-label="Previous song">‹</button><button class="btn" id="songBtn">Play song</button><button class="btn ghost" id="songNext" aria-label="Next song">›</button></div>
         </div>
@@ -590,8 +628,8 @@ body.solo .fs-pill{right:max(14px,env(safe-area-inset-right,0px));font-size:.66r
           <label class="field" for="flockPick">Saved groups of birds<select id="flockPick"></select></label>
         </div>
         <div data-topic="bird" class="row"><input type="text" id="flockName" maxlength="18" placeholder="Name this group" aria-label="Name this group of birds"><button class="btn" id="saveFlock">Save this group</button><button class="btn ghost" id="delFlock" hidden>Delete</button></div>
-        <label class="field" data-topic="bird" for="actPick">Musical acts (puts the act on the branch)<select id="actPick"></select></label>
-        <div data-topic="bird" class="row"><button class="btn ghost" id="actImport">Import acts file</button><input type="file" id="actFile" accept=".json,application/json" hidden></div>
+        <label class="field" for="actPick">Musical acts (puts the act on the branch)<select id="actPick"></select></label>
+        <div class="row"><button class="btn ghost" id="actImport">Import acts file</button><input type="file" id="actFile" accept=".json,application/json" hidden></div>
         <h3 data-topic="bird" data-budgie class="picklabel">Cere colour (the band above the beak)</h3>
         <div data-topic="bird" data-budgie class="bgchips" id="cereChips">
           <button type="button" data-c="#5b86d8" style="background:#5b86d8" aria-label="Blue" title="Blue"></button>
@@ -601,7 +639,7 @@ body.solo .fs-pill{right:max(14px,env(safe-area-inset-right,0px));font-size:.66r
           <label class="bgpick" title="Any colour">Other<input type="color" id="cerePick" value="#5b86d8" aria-label="Any cere colour"></label>
         </div>
         <div data-topic="bird" id="wearBox" class="wearbox"></div>
-        <div data-topic="bird" class="row"><button type="button" class="btn" id="diceBird">🎲 Random bird</button><button type="button" class="btn" id="diceWear">🎲 Random wearables</button><button type="button" class="btn ghost" id="clearWear">Clear wearables</button></div>
+        <div data-topic="bird" class="row dicerow"><button type="button" class="btn" id="diceBird">🎲 Random bird</button><button type="button" class="btn" id="diceWear">🎲 Random wearables</button><button type="button" class="btn ghost" id="clearWear">Clear wearables</button></div>
         <div data-topic="bird" class="design" id="custom" hidden>
           <div class="swatches">
             <label>Body<input type="color" data-k="body"></label>
@@ -624,42 +662,39 @@ body.solo .fs-pill{right:max(14px,env(safe-area-inset-right,0px));font-size:.66r
       <div class="card design" data-in="bird">
         <h2>How it moves</h2>
         <div class="sliders">
-          <label data-topic="move" class="field" for="lively">Liveliness: calm to busy (on top of how lively this kind of bird is)<input type="range" id="lively" min="0.5" max="1.8" step="0.05"></label>
-          <label data-topic="move" class="switch" for="quick"><input type="checkbox" id="quick"><span><b>Quick moves</b><span>Snappy head turns, ducks and stretches with dead-still pauses, close up, like a real lively budgie. How snappy depends on the kind of bird: a canary darts, a macaw moves with more weight. Off is the old smooth style.</span></span></label>
-          <label data-topic="move" class="field" for="near">Distance: far to close<input type="range" id="near" min="0" max="1" step="0.05"></label>
-          <label data-topic="bg" class="field" for="lens2">Camera: far away to close up (wide lens)<input type="range" id="lens2" min="0" max="1" step="0.02"></label>
-          <label data-topic="move" class="switch" for="drift"><input type="checkbox" id="drift"><span><b>Comes closer by itself</b><span>Now and then it comes up to the camera for a look, then backs away again.</span></span></label>
+          <label data-topic="bird" class="field" for="lively">Liveliness: calm to busy<input type="range" id="lively" min="0.5" max="1.8" step="0.05"></label>
+          <label class="switch" for="quick"><input type="checkbox" id="quick"><span><b>Quick moves</b><span>Snappy head turns, ducks and stretches with dead-still pauses, close up, like a real lively budgie. How snappy depends on the kind of bird: a canary darts, a macaw moves with more weight. Off is the old smooth style.</span></span></label>
+          <label class="field" for="near">Distance: far to close<input type="range" id="near" min="0" max="1" step="0.05"></label>
+          <label data-topic="bg" class="field" for="lens2">Camera: far to close<input type="range" id="lens2" min="0" max="1" step="0.02"></label>
+          <label class="switch" for="drift"><input type="checkbox" id="drift"><span><b>Comes closer by itself</b><span>Now and then it comes up to the camera for a look, then backs away again.</span></span></label>
         </div>
       </div>
       <div class="card design" data-in="scene">
         <h2>Backdrop</h2>
         <p class="small muted">What is behind the bird. Changing it never changes the music.</p>
-        <div data-topic="bg" class="field bgrow"><span>Behind the bird</span>
+        <div data-topic="bg" class="field bgrow"><span>Backdrop</span>
           <div class="scnpick" id="roomRow"></div>
         </div>
         <label data-topic="bg" class="field" for="rainAmt" id="rainAmtBox"><span id="rainAmtLbl">Rain: drizzle to downpour</span><input type="range" id="rainAmt" min="0" max="1" step="0.05"></label>
-        <label data-topic="bg" class="switch" for="rainSnd" id="rainSndBox"><input type="checkbox" id="rainSnd"><span><b>Scene sound</b><span>Soft sound of the place in the background (rain for now; more as recordings arrive).</span></span></label>
-        <label data-topic="bg" class="switch" for="clockOn"><input type="checkbox" id="clockOn"><span><b>Clock</b><span>The time, at the top of full screen behind the bird. Light on a dark backdrop, dark on a light one.</span></span></label>
-        <div data-topic="bg" class="field bgrow"><span id="bgLbl">Background colour</span>
+        <label class="switch" for="rainSnd" id="rainSndBox"><input type="checkbox" id="rainSnd"><span><b>Scene sound</b><span>Soft sound of the place in the background (rain for now; more as recordings arrive).</span></span></label>
+        <label class="switch" for="clockOn"><input type="checkbox" id="clockOn"><span><b>Clock</b><span>The time, at the top of full screen behind the bird. Light on a dark backdrop, dark on a light one.</span></span></label>
+        <div data-topic="bg" class="field bgrow wallrow"><span id="bgLbl">Wall</span>
           <div class="bgchips" id="bgChips">
             <button type="button" data-c="" style="background:#93bd95" aria-label="Leafy green" title="Leafy green"></button>
             <button type="button" data-c="#8fc4e8" style="background:#8fc4e8" aria-label="Sky blue" title="Sky blue"></button>
             <button type="button" data-c="#e9d9a8" style="background:#e9d9a8" aria-label="Sand" title="Sand"></button>
-            <button type="button" data-c="#f0b8a4" style="background:#f0b8a4" aria-label="Peach" title="Peach"></button>
-            <button type="button" data-c="#b9a6dc" style="background:#b9a6dc" aria-label="Lilac" title="Lilac"></button>
             <button type="button" data-c="#f2f0e8" style="background:#f2f0e8" aria-label="White" title="White"></button>
-            <button type="button" data-c="#9aa3a8" style="background:#9aa3a8" aria-label="Grey" title="Grey"></button>
             <button type="button" data-c="#2c3440" style="background:#2c3440" aria-label="Dark" title="Dark"></button>
             <label class="bgpick" title="Any colour">Other<input type="color" id="bgPick" value="#93bd95" aria-label="Any background colour"></label>
           </div>
         </div>
-        <label data-topic="bg" class="field" for="angle">Branch angle<input type="range" id="angle" min="-25" max="25" step="1"></label>
+        <label class="field" for="angle">Branch angle<input type="range" id="angle" min="-25" max="25" step="1"></label>
       </div>
       <div class="card design" data-in="bird">
         <h2>Try each movement</h2>
         <p class="small muted">Tap one to see Perchy do it now. Perchy also does all of these unprompted.</p>
-        <div data-topic="move" class="row who" id="whoRow" hidden></div>
-        <div data-topic="move" class="row" id="actBtns"></div>
+        <div data-topic="bird" class="row who" id="whoRow" hidden></div>
+        <div data-topic="bird" class="row" id="actBtns"></div>
       </div>
       <p data-topic="sound" class="note" id="micNote" hidden></p>
       <div class="card" data-in="mix">
@@ -729,6 +764,7 @@ body.solo .fs-pill{right:max(14px,env(safe-area-inset-right,0px));font-size:.66r
 <nav class="tabs" id="tabs" aria-label="Sections">
   <button type="button" data-tab="radio"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="3"/><path d="m7 8 9-5"/><circle cx="8.500" cy="14" r="2.500"/><path d="M14 12h4M14 16h4"/></svg><span>Radio</span></button>
   <button type="button" data-tab="bird"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7h3l3 3-3 2-3 5c-2 3-7 4-11 1l-3 2 3-6c-1-4 2-7 6-7z"/></svg><span>Bird</span></button>
+  <button type="button" data-tab="acts"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span>Acts</span></button>
   <button type="button" data-tab="mix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18M12 3v18M19 3v18"/><path d="M2 8h6M9 16h6M16 9h6"/></svg><span>Mixer</span></button>
   <button type="button" data-tab="scene"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.400"/><path d="m3 17 5-5 4 4 4-6 5 5"/></svg><span>Scene</span></button>
 </nav>
