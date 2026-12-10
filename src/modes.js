@@ -367,7 +367,7 @@ const stb = el('div'); stb.id = 'stb'; stb.hidden = true; stb.setAttribute('role
 for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) stb.addEventListener(ev, e => e.stopPropagation());
 let stbTab = 'discover', stbQ = '', stbBody = null, stbTabs = null, stbSearch = null;
 function buildStb() {
-  const sh = el('div', 'stbsheet'), hd = el('div', 'stbhd'), h = el('h2', '', 'Radio'), x = btn('✕', 'stbx', closeBrowser, 'Close');
+  const sh = el('div', 'stbsheet'), hd = el('div', 'stbhd'), h = el('h2', ''), x = btn('✕', 'stbx', closeBrowser, 'Close'); h.append(modeSw('radio'));
   hd.append(h, vocalBtn(), sleepBtn(), x);
   stbSearch = el('input', 'stbq'); stbSearch.type = 'search'; stbSearch.placeholder = 'Search: jazz, focus, workout, calm…'; stbSearch.setAttribute('aria-label', 'Search stations');
   stbSearch.addEventListener('input', () => { stbQ = stbSearch.value.trim().toLowerCase(); stbRender(); });
@@ -483,6 +483,12 @@ let lastSave = 0, fabB = 0;
 const ACT_FONT = {the_funky_flock: ['Bungee', ''], beak_street_boys: ['Righteous', ''], nella_jay: ['Playfair Display', 'font-style:italic'], peepwood_macaw: ['Abril Fatface', ''], one_migration: ['Permanent Marker', ''],
   the_quackson_fly: ['Shrikhand', ''], the_egg_carton_kids: ['Special Elite', ''], dapper_plunk: ['Orbitron', 'font-weight:800;letter-spacing:.06em;text-transform:uppercase'], sparrow_and_goldfinch: ['Playfair Display', ''], tailor_swift: ['Satisfy', '']};
 let actEl = null, actKey = '', actFonts = false;
+// The title of the Radio browser and of the Bird sheet is that mode's switch: tap it to turn Radio or the bird on or off (the way to do it on the small screen)
+function modeSw(m) {
+  const b = btn('', 'modesw', () => { const open = !stb.hidden; xpTap(m); if (open) setTimeout(() => { if (stb.hidden) openBrowser(); modeSwSync(); }, 160); modeSwSync(); setTimeout(modeSwSync, 300); }); b.dataset.m = m; b.innerHTML = '<span>' + (m === 'radio' ? '📻 Radio' : '🐦 Bird') + '</span><i></i>'; modeSwSet(b); return b;
+}
+function modeSwSet(b) { const on = MODES_READY && xpOn(b.dataset.m), nm = b.dataset.m === 'radio' ? 'Radio' : 'Bird'; b.setAttribute('aria-pressed', String(!!on)); b.lastChild.textContent = on ? 'On' : 'Off'; b.setAttribute('aria-label', nm + ' is ' + (on ? 'on' : 'off') + '. Tap to turn it ' + (on ? 'off' : 'on')); }
+function modeSwSync() { for (const b of document.querySelectorAll('.modesw')) modeSwSet(b); }
 // The clock: painted on the backdrop near the top of full screen, so the branch, the bird and every button pass in front of it (Kyle, 2026-12-09: as in Ariosifi)
 { const c = $('#clockOn'); if (c) { c.checked = st.clock !== false; c.onchange = () => { st.clock = c.checked; save(); }; } }
 let clkAt = 0, clkT = 0, clkWant = 0, clkDark = 0;   // when the backdrop was last sampled; dark lettering wanted (1) or light (0); where the eased colour is
@@ -519,7 +525,7 @@ function uiTick() {
   if (radio && radio.last && Date.now() - lastSave > 5000 && !radio.el.paused) { lastSave = Date.now(); radioRemember(radio); }   // the place in the song, for next time
   sleepCheck(); if (SLEEP.end) sleepUi(); mediaPos(false);
   { const mr = document.querySelector('#songFab .row.fsmode'), fb = mr && mr.offsetParent ? mr : document.querySelector('#songFab .xpsel'); if (fb && document.body.classList.contains('solo')) { const b = Math.round(fb.getBoundingClientRect().bottom); if (b > 0 && b !== fabB) { fabB = b; document.body.style.setProperty('--fabB', b + 'px'); } } }   // the caption and side buttons sit just under the top controls
-  actTitle();
+  actTitle(); modeSwSync();
   if (!st.seenModes && !st.immersive && document.body.classList.contains('solo') && !document.getElementById('intro')) showIntro();   // never over Bird time
   if (seekFav) { const id = radio && radio.last; seekFav.hidden = !id; if (seekNope) seekNope.hidden = !id; if (id) { const f = isFav('favTr', id); seekFav.setAttribute('aria-pressed', String(f)); seekFav.classList.toggle('on', f); } }
   moTick(false);
@@ -595,6 +601,7 @@ function safeTop() {
   const p = document.createElement('div'); p.style.cssText = 'position:fixed;top:0;height:0;padding-top:env(safe-area-inset-top,0px);visibility:hidden'; document.body.append(p); const env = parseFloat(getComputedStyle(p).paddingTop) || 0; p.remove();
   const need = env < 1 && matchMedia('(pointer:coarse)').matches && matchMedia('(orientation:portrait)').matches && !!document.fullscreenElement;
   if (need) document.documentElement.style.setProperty('--sat', '36px'); else document.documentElement.style.removeProperty('--sat');
+  document.body.classList.toggle('top-strip', need || env >= 28);   // there is a strip above the top buttons (beside the camera): room for the name and the status
 }
 for (const ev of ['fullscreenchange', 'resize', 'orientationchange']) addEventListener(ev, () => setTimeout(safeTop, 60)); document.addEventListener('fullscreenchange', () => setTimeout(safeTop, 60));
 

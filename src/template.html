@@ -497,6 +497,18 @@ body:not(.solo) [data-in]{display:none!important}
 body:not(.solo) .ctl>.wakerow #wakeBtn{display:none}
 body:not(.solo).sheet-open .sheet{display:block;visibility:visible;position:fixed;left:0;right:0;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:29;margin:0 auto;max-width:640px;background:var(--bg);color:var(--ink);font-size:1rem;line-height:1.5;text-align:left;border-radius:16px 16px 0 0;border:1px solid var(--line);border-bottom:0;box-shadow:0 -8px 28px rgba(0,0,0,.45);padding-bottom:8px;-webkit-user-select:auto;user-select:auto}
 body:not(.solo).sheet-open .sheet-body{max-height:50vh;max-height:50dvh}body:not(.solo).sheet-tall .sheet-body{max-height:70vh;max-height:70dvh}
+/* the small screen is the picture from the header down to the four buttons; full screen is the corner button on the picture */
+body:not(.solo) .ctl>.wakerow,body:not(.solo) .leadbox,body:not(.solo) .layout>.col+.col{display:none}
+body:not(.solo) .layout{display:block}body:not(.solo) .app{padding-bottom:0;gap:10px}body:not(.solo) .stagecol{position:static;padding:0;margin:0}
+body:not(.solo) #stage{aspect-ratio:auto;max-height:none;height:calc(100vh - 148px);height:calc(100dvh - var(--sat,env(safe-area-inset-top,0px)) - env(safe-area-inset-bottom,0px) - 148px);min-height:160px}
+.modesw{white-space:nowrap;flex:0 0 auto;display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--surface);color:inherit;border-radius:999px;padding:5px 7px 5px 14px;min-height:42px;font:800 1.08rem var(--display);cursor:pointer}
+.modesw i{font:700 .74rem var(--body);font-style:normal;padding:4px 10px;border-radius:999px;background:rgba(127,127,127,.25)}.modesw[aria-pressed="true"] i{background:var(--green);color:var(--green-ink)}
+.stbhd{flex-wrap:wrap;row-gap:6px}.stbhd h2{order:0;flex:1 1 60%}.stbhd .stbx{order:1}.stbhd>:not(h2):not(.stbx){order:2}
+/* full screen: the name at the top left and the status at the top right, in the strip above the buttons */
+.fs-brand,.fs-pill{display:none}#statusPill,.fs-pill{cursor:pointer}
+body.solo.top-strip:not(.immersive) .fs-brand,body.solo.top-strip:not(.immersive) .fs-pill{display:inline-flex;position:absolute;z-index:6;top:max(7px,calc(var(--sat,env(safe-area-inset-top,0px)) - 27px));line-height:1.2}
+body.solo .fs-brand{left:max(16px,env(safe-area-inset-left,0px));font:800 1rem var(--display);color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6);letter-spacing:-.01em;pointer-events:none}body.solo .fs-brand .dot{color:var(--green)}
+body.solo .fs-pill{right:max(14px,env(safe-area-inset-right,0px));font-size:.66rem;padding:3px 9px;background:rgba(16,28,18,.6);color:#e6ece4}body.solo .fs-pill.on{color:var(--green)}
 </style>
 </head>
 <body data-tab="bird">
@@ -514,6 +526,7 @@ body:not(.solo).sheet-open .sheet-body{max-height:50vh;max-height:50dvh}body:not
         <canvas id="stage" aria-label="Perchy, a budgie on a branch"></canvas>
         <div class="hiddenmsg" id="hiddenMsg" hidden>Perchy is hidden. The sounds still work.</div>
         <span class="cap" id="cap">Dozing · tap to wake</span>
+        <span class="fs-brand" id="fsBrand" aria-hidden="true">chirpifi<span class="dot">.</span></span><span class="pill fs-pill" id="fsPill"></span>
         <button class="say-btn sing-btn" id="singFsBtn" type="button" aria-label="Sing, or stop singing" title="Sing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.500l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></svg></button>
         <button class="say-btn" id="sayBtn" type="button" aria-label="Say one of your phrases" title="Say a phrase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.500h14a1.500 1.500 0 0 1 1.500 1.500v8a1.500 1.500 0 0 1-1.500 1.500H11l-4.500 3.500v-3.500H5A1.500 1.500 0 0 1 3.500 15V7A1.500 1.500 0 0 1 5 5.500z"/><path d="M8 10h8M8 13h5"/></svg></button>
         <button class="solo-btn" id="soloBtn" aria-label="Show only the bird, full screen" title="Full screen">⤢</button>

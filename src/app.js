@@ -472,9 +472,14 @@ function quietNow() {
 
 // ---------- listening ----------
 const Mic = {stream: null, an: null, timer: null, fd: null, floor: null, lowFloor: null, lowHist: [], cur: null, on: false, level: -100, ignored: 0, log: null};
-async function startListening() {
+// The browser's microphone question is only ever raised by a tap on the status pill (Kyle, 2026-12-09: in a private window it came up at every wake and threw the app out of full screen).
+// Waking the bird starts listening by itself only where the microphone is already allowed.
+async function micState() { try { return (await navigator.permissions.query({name: 'microphone'})).state; } catch (e) { return 'unknown'; } }
+async function startListening(asked) {
   ensureAudio();
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { micUnavailable(); return false; }
+  if (!asked && (await micState()) === 'prompt') { Mic.ask = true; setStatus(); return false; }
+  Mic.ask = false;
   try {
     Mic.stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
   } catch (e) { micUnavailable(); return false; }
@@ -711,8 +716,14 @@ function setStatus() {
   if (!awake) { p.className = 'pill'; p.textContent = 'Asleep'; return; }
   if (napping) { p.className = 'pill'; p.textContent = 'Dozing'; return; }
   if (quietNow()) { p.className = 'pill quiet'; p.textContent = 'Quiet hours'; return; }
-  p.className = 'pill on'; p.textContent = Mic.on ? 'Listening' : 'Awake, mic off';
+  p.className = 'pill on'; p.textContent = Mic.on ? 'Listening' : Mic.ask && !st.micOff ? 'Tap to listen' : 'Awake, mic off';
 }
+// the same pill sits at the top right of full screen; a tap on either wakes the bird, or turns its listening on or off
+function pillSync() { const p = $('#statusPill'), f = $('#fsPill'); if (p && f) { f.className = p.className + ' fs-pill'; f.textContent = p.textContent; } }
+function pillTap(e) { if (e) { e.preventDefault(); e.stopPropagation(); } if (!awake) { wake(); return; } if (Mic.on) { setMic(false); toast('Microphone off: not listening'); return; }
+  st.micOff = false; save(); if (radio || song) { toast('Listening starts again when the music stops'); setStatus(); return; } Promise.resolve(startListening(true)).then(ok => { setStatus(); if (typeof mixBtns === 'function') mixBtns(); toast(ok === false ? 'The microphone is not available' : 'Microphone on: listening'); }); }
+for (const id of ['#statusPill', '#fsPill']) { const b = $(id); if (b) { b.setAttribute('role', 'button'); b.tabIndex = 0; b.addEventListener('click', pillTap); for (const ev of ['pointerdown', 'touchstart', 'mousedown']) b.addEventListener(ev, e => e.stopPropagation()); } }
+new MutationObserver(pillSync).observe($('#statusPill'), {childList: true, attributes: true, characterData: true, subtree: true}); pillSync();
 function renderTiles() {
   const today = S.day.key === dayKey() ? S.day.count : 0;
   const top = Object.entries(S.fav).sort((a, b) => b[1] - a[1])[0], favClip = top && LIB.calls.find(c => String(c.id) === top[0]);
@@ -859,7 +870,7 @@ function setSheet(t, sub) {
   if (t) {
     sheetSub[t] = sub;
     const mkb = (txt, cls, fn, aria) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; if (cls) b.className = cls; if (aria) b.setAttribute('aria-label', aria); b.onclick = fn; return b; };
-    const h = document.createElement('h2'); h.textContent = S0.name; hd.append(h);
+    const h = document.createElement('h2'); if (t === 'bird') h.append(modeSw('bird')); else h.textContent = S0.name; hd.append(h);   // the Bird sheet's title is the Bird switch
     const tall = mkb(document.body.classList.contains('sheet-tall') ? 'Smaller' : 'Taller', 'tall', () => { const on = document.body.classList.toggle('sheet-tall'); tall.textContent = on ? 'Smaller' : 'Taller'; });
     hd.append(tall, mkb('✕', '', () => setSheet(''), 'Close ' + S0.name));
     if (S0.subs.length > 1) { const row = document.createElement('div'); row.className = 'subs'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', S0.name + ' sections');
