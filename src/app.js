@@ -820,10 +820,13 @@ for (const [box, list, run] of [['#sideL', FS_SOUNDS, fsSound], ['#sideR', FS_MO
       show = () => { const mn = isMin(); $(box).classList.toggle('min', mn); m.textContent = (mn ? '+ ' : '− ') + name; m.setAttribute('aria-expanded', String(!mn)); m.title = mn ? 'Show the ' + name.toLowerCase() + ' buttons' : 'Hide the ' + name.toLowerCase() + ' buttons'; };
     m.type = 'button'; m.className = 'side-min'; m.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); st[key()] = !isMin(); show(); save(); }); $(box).append(m); show(); SIDE_SHOW.push(show);   // each column folds away to this one small button
     if (!L) { const w = document.createElement('div'); w.className = 'who'; w.id = 'whoSide'; w.hidden = true; $(box).append(w);
-      const q = document.createElement('button'); q.type = 'button'; q.id = 'quickSide'; q.title = 'Quick: snappy head moves like a real budgie. Off: smooth and slow.';
+      const q = document.createElement('button'); q.type = 'button'; q.id = 'quickSide'; q.className = 'alone'; q.title = 'Quick: snappy head moves like a real budgie. Off: smooth and slow.';
       q.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); setQuick(!(st.quick !== false)); }); $(box).append(q);
-      const d = document.createElement('button'); d.type = 'button'; d.id = 'driftSide'; d.title = 'Closer: now and then it comes up to the camera for a look, then backs away again.';
-      d.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (FL.length > 1) { toast('With more than one bird on the branch they keep their distance'); return; } setDrift(!(st.drift !== false)); }); $(box).append(d); } }
+      const d = document.createElement('button'); d.type = 'button'; d.id = 'driftSide'; d.className = 'alone'; d.title = 'Closer: now and then it comes up to the camera for a look, then backs away again.';
+      d.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (FL.length > 1) { toast('With more than one bird on the branch they keep their distance'); return; } setDrift(!(st.drift !== false)); }); $(box).append(d);
+      // the distance bar: yours to set while the bird is not choosing its own distance
+      const n = document.createElement('label'); n.id = 'nearSide'; n.className = 'alone'; n.hidden = true; n.innerHTML = '<span>Far</span><input type="range" min="0" max="1" step="0.05" aria-label="Distance: far to close"><span>Close</span>';
+      n.addEventListener('click', e => e.stopPropagation()); n.querySelector('input').addEventListener('input', e => { st.near = +e.target.value; $('#near').value = st.near; Bird.setNear(st.near); save(); }); $(box).append(n); } }
   for (const [label, k] of list) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (k === 'sing') b.id = 'singSideBtn';
     b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); ensureAudio(); if (!awake) { toast('Tap Perchy to wake it first'); return; } run(k); });
@@ -1017,10 +1020,11 @@ function setBg(c) { st.bg = c; Bird.setBg(c); save(); document.querySelectorAll(
 document.querySelectorAll('#bgChips button').forEach(b => { b.onclick = () => setBg(b.dataset.c || ''); });
 $('#bgPick').oninput = e => setBg(e.target.value);
 for (const id of ['#lens', '#lens2']) { $(id).value = st.lens || 0; $(id).oninput = e => { st.lens = +e.target.value; Bird.setLens(st.lens); $('#lens').value = $('#lens2').value = st.lens; save(); }; }   // the camera: far away, or close up with a wide lens
-$('#near').value = st.near; $('#near').oninput = e => { st.near = +e.target.value; Bird.setNear(st.near); save(); };
+$('#near').value = st.near; $('#near').oninput = e => { st.near = +e.target.value; Bird.setNear(st.near); nearSide(); save(); };
+function nearSide() { const n = $('#nearSide'); if (!n) return; n.hidden = st.drift !== false || FL.length > 1; n.querySelector('input').value = st.near; }
 function setQuick(on) { st.quick = !!on; Bird.setQuick(st.quick); $('#quick').checked = st.quick; const q = $('#quickSide'); if (q) { q.textContent = st.quick ? 'Quick ✓' : 'Quick'; q.classList.toggle('on', st.quick); q.setAttribute('aria-pressed', String(st.quick)); } save(); }
 $('#quick').onchange = e => setQuick(e.target.checked);
-function setDrift(on) { st.drift = !!on; Bird.setDrift(st.drift); $('#drift').checked = st.drift; const d = $('#driftSide'); if (d) { d.textContent = st.drift ? 'Closer ✓' : 'Closer'; d.classList.toggle('on', st.drift); d.setAttribute('aria-pressed', String(st.drift)); } save(); }
+function setDrift(on) { st.drift = !!on; Bird.setDrift(st.drift); $('#drift').checked = st.drift; const d = $('#driftSide'); if (d) { d.textContent = st.drift ? 'Closer ✓' : 'Closer'; d.classList.toggle('on', st.drift); d.setAttribute('aria-pressed', String(st.drift)); } nearSide(); save(); }
 $('#drift').onchange = e => setDrift(e.target.checked);
 $('#angle').value = st.angle; $('#angle').oninput = e => { st.angle = +e.target.value; Bird.setAngle(st.angle); save(); };
 
@@ -1146,7 +1150,7 @@ function setFlock(n, quiet) {
   FL.forEach((b, i) => b.setPlace(i, n));
   for (const b of FL.slice(1)) b.cv.style.visibility = $('#stage').style.visibility;
   document.body.classList.toggle('flock2', n === 2); document.body.classList.toggle('flock3', n === 3);
-  Bird.setNear(st.near); Bird.setDrift(st.drift !== false); $('#near').disabled = $('#drift').disabled = n > 1;
+  Bird.setNear(st.near); Bird.setDrift(st.drift !== false); $('#near').disabled = $('#drift').disabled = n > 1; nearSide();
   $('#flockN').value = String(n); $('#flockCurBox').hidden = n < 2;
   $('#flockCur').innerHTML = ''; for (let i = 0; i < n; i++) { const o = document.createElement('option'); o.value = String(i); o.textContent = 'Bird ' + (i + 1) + (n === 2 ? [' (left)', ' (right)'][i] : [' (left)', ' (middle)', ' (right)'][i]); $('#flockCur').append(o); }
   editBird(Math.min(FL.indexOf(EB) < 0 ? 0 : FL.indexOf(EB), n - 1)); renderWho(); if (!quiet) save();
