@@ -5191,7 +5191,6 @@ $('#songBtn').onclick = playSong;
     const sel = document.createElement('select'); sel.setAttribute('aria-label', 'Performer'); for (const [v, t] of [['', 'All performers']].concat(songActs().map(a => [a.act_id, a.display_name]))) { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.append(o); }
     sel.value = st.act || ''; sel.onchange = () => { pickAct(sel.value); fsBtns(); actMenu.hidden = true; openActs(); }; for (const ev of ['pointerdown', 'click']) sel.addEventListener(ev, e => e.stopPropagation()); actMenu.append(sel);
     actMenu.append(lbl('Songs')); for (const [id, name] of shownSongs()) { const b = mk(name, id === st.song ? 'cur' : '', () => { actMenu.hidden = true; shuf = null; if (song) cutSong(); st.song = id; $('#songPick').value = id; save(); if ((st.fsMode || 'bird') !== 'acts') goMode('acts'); playSong(0); fsBtns(); }); if (id !== 'jam') b.dataset.fs = id; actMenu.append(b); }
-    actMenu.append(mk('Import acts file…', '', () => { actMenu.hidden = true; $('#actFile').click(); }));
     favMarks(actMenu); if (actMenu.parentNode !== $('.stage')) $('.stage').append(actMenu); actMenu.hidden = false; };
   openActsFn = openActs;
   const modeBtn = mk('', 'act', () => {
