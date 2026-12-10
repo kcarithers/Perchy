@@ -821,7 +821,9 @@ for (const [box, list, run] of [['#sideL', FS_SOUNDS, fsSound], ['#sideR', FS_MO
     m.type = 'button'; m.className = 'side-min'; m.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); st[key()] = !isMin(); show(); save(); }); $(box).append(m); show(); SIDE_SHOW.push(show);   // each column folds away to this one small button
     if (!L) { const w = document.createElement('div'); w.className = 'who'; w.id = 'whoSide'; w.hidden = true; $(box).append(w);
       const q = document.createElement('button'); q.type = 'button'; q.id = 'quickSide'; q.title = 'Quick: snappy head moves like a real budgie. Off: smooth and slow.';
-      q.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); setQuick(!(st.quick !== false)); }); $(box).append(q); } }
+      q.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); setQuick(!(st.quick !== false)); }); $(box).append(q);
+      const d = document.createElement('button'); d.type = 'button'; d.id = 'driftSide'; d.title = 'Closer: now and then it comes up to the camera for a look, then backs away again.';
+      d.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (FL.length > 1) { toast('With more than one bird on the branch they keep their distance'); return; } setDrift(!(st.drift !== false)); }); $(box).append(d); } }
   for (const [label, k] of list) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (k === 'sing') b.id = 'singSideBtn';
     b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); ensureAudio(); if (!awake) { toast('Tap Perchy to wake it first'); return; } run(k); });
@@ -1016,9 +1018,10 @@ document.querySelectorAll('#bgChips button').forEach(b => { b.onclick = () => se
 $('#bgPick').oninput = e => setBg(e.target.value);
 for (const id of ['#lens', '#lens2']) { $(id).value = st.lens || 0; $(id).oninput = e => { st.lens = +e.target.value; Bird.setLens(st.lens); $('#lens').value = $('#lens2').value = st.lens; save(); }; }   // the camera: far away, or close up with a wide lens
 $('#near').value = st.near; $('#near').oninput = e => { st.near = +e.target.value; Bird.setNear(st.near); save(); };
-function setQuick(on) { st.quick = !!on; Bird.setQuick(st.quick); $('#quick').checked = st.quick; const q = $('#quickSide'); if (q) { q.textContent = st.quick ? 'Quick ✓' : 'Quick'; q.classList.toggle('on', st.quick); } save(); }
+function setQuick(on) { st.quick = !!on; Bird.setQuick(st.quick); $('#quick').checked = st.quick; const q = $('#quickSide'); if (q) { q.textContent = st.quick ? 'Quick ✓' : 'Quick'; q.classList.toggle('on', st.quick); q.setAttribute('aria-pressed', String(st.quick)); } save(); }
 $('#quick').onchange = e => setQuick(e.target.checked);
-$('#drift').checked = st.drift !== false; $('#drift').onchange = e => { st.drift = e.target.checked; Bird.setDrift(st.drift); save(); };
+function setDrift(on) { st.drift = !!on; Bird.setDrift(st.drift); $('#drift').checked = st.drift; const d = $('#driftSide'); if (d) { d.textContent = st.drift ? 'Closer ✓' : 'Closer'; d.classList.toggle('on', st.drift); d.setAttribute('aria-pressed', String(st.drift)); } save(); }
+$('#drift').onchange = e => setDrift(e.target.checked);
 $('#angle').value = st.angle; $('#angle').oninput = e => { st.angle = +e.target.value; Bird.setAngle(st.angle); save(); };
 
 // A button for every movement, so each can be seen on demand
@@ -1121,7 +1124,7 @@ for (const k of ['setAngle', 'setLens', 'setLively', 'setQuick', 'setAsleep', 's
 const noticeOne = Bird.notice;
 { const o = Bird.notice; Bird.notice = () => { o(); for (const b of FL.slice(1)) setTimeout(() => b.notice(), 80 + Math.random() * 500); }; }
 { const o = Bird.setNear; Bird.setNear = v => o(FL.length > 1 ? 0 : v); const d = Bird.setDrift; Bird.setDrift = v => d(FL.length > 1 ? false : v); }
-setQuick(st.quick !== false);
+setQuick(st.quick !== false); setDrift(st.drift !== false);
 { const o = Bird.touch; Bird.touch = (x, y) => { const n = FL.length; if (n < 2) return o(x, y); const u = (x + 1) / 2, i = Math.max(0, Math.min(n - 1, Math.floor(u * n))); (i ? FL[i].touch : o)((u * n - i - 0.5) * 2, y); }; }
 function slotFor(i) {
   let sl = st.slots[i - 1];
@@ -1895,7 +1898,7 @@ $('#songBtn').onclick = playSong;
   const radioRow = document.createElement('div'); radioRow.className = 'row fsradio'; radioRow.id = 'fsRadioRow'; wrap.insertBefore(radioRow, modeRow.nextSibling);
   const tp = document.createElement('div'); tp.id = 'fsTransport';
   const tAll = mk('', 'shf', () => shuffleMode(true)), tPrev = mk('⏮', '', () => stepMode(-1)), tPlay = mk('▶', 'play', () => playPause()), tNext = mk('⏭', '', () => stepMode(1)), tThis = mk('', 'shf', () => shuffleMode(false)), tFav = mk('', 'shf', () => shuffleLikes());
-  tAll.id = 'tpAll'; tPrev.id = 'tpPrev'; tPlay.id = 'tpPlay'; tNext.id = 'tpNext'; tThis.id = 'tpThis'; tFav.id = 'tpFav'; tFav.innerHTML = '★<small>Likes</small>'; tFav.setAttribute('aria-label', 'Shuffle the songs you liked'); tPrev.setAttribute('aria-label', 'Back'); tNext.setAttribute('aria-label', 'Forward'); tPlay.setAttribute('aria-label', 'Play or pause');
+  tAll.id = 'tpAll'; tPrev.id = 'tpPrev'; tPlay.id = 'tpPlay'; tNext.id = 'tpNext'; tThis.id = 'tpThis'; tFav.id = 'tpFav'; tFav.innerHTML = '🔀<small>Likes</small>'; tFav.setAttribute('aria-label', 'Shuffle the songs you liked'); tPrev.setAttribute('aria-label', 'Back'); tNext.setAttribute('aria-label', 'Forward'); tPlay.setAttribute('aria-label', 'Play or pause');
   for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) tp.addEventListener(ev, e => e.stopPropagation());
   tp.append(tAll, tPrev, tPlay, tNext, tThis, tFav); $('.stage').append(tp);
   function setMode(m) {
@@ -1981,4 +1984,4 @@ $('#actFile').onchange = e => { const f = e.target.files && e.target.files[0]; e
     const m = new Map(st.acts.map(a => [a.act_id, a])); for (const a of acts) m.set(a.act_id, a); st.acts = [...m.values()].slice(-60); save(); renderActs(); const miss = missingWear(acts);
     toast(acts.length + (acts.length > 1 ? ' acts' : ' act') + ' imported' + (miss.length ? '. Wearables not made yet: ' + miss.length : '')); }).catch(() => toast('That file could not be read as acts')); };
 // the Wearing list comes from the bird model, so new items show up by themselves
-window.__perchy = {napping: () => napping, stim, stimAt: t => { lastStim = t; }, playRadio, stopRadio, radio: () => radio, STATIONS, startShuffle, shuf: () => shuf, st, allActs, loadAct, actSpecs, cleanActs, missingWear, S, Mic, LIB, Bird, playSong, stopSong, songEl: () => song && song.el, FL, setFlock, editBird, warble, sing, hush, songs: () => SONGS, addSong, chirpRun, reply, callOut, loadSounds, budgify, sayPhrase, phrases: () => PHRASES, out: () => voice, ctx: () => ctx, state: () => ({awake, streak, heard: S.n, answered: S.answered, lastCall: $('#lastCall').textContent, lastReply: $('#lastReply').textContent})};
+window.__perchy = {pace: () => Bird.pace, napping: () => napping, stim, stimAt: t => { lastStim = t; }, playRadio, stopRadio, radio: () => radio, STATIONS, startShuffle, shuf: () => shuf, st, allActs, loadAct, actSpecs, cleanActs, missingWear, S, Mic, LIB, Bird, playSong, stopSong, songEl: () => song && song.el, FL, setFlock, editBird, warble, sing, hush, songs: () => SONGS, addSong, chirpRun, reply, callOut, loadSounds, budgify, sayPhrase, phrases: () => PHRASES, out: () => voice, ctx: () => ctx, state: () => ({awake, streak, heard: S.n, answered: S.answered, lastCall: $('#lastCall').textContent, lastReply: $('#lastReply').textContent})};
