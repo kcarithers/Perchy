@@ -1624,10 +1624,10 @@ function radioBtns() { const b = $('#radioBtn'), n = $('#radioStn'), k = $('#rad
 function stopRadio() { if (!radio) return; radioRemember(radio); const r = radio; radio = null; sleepOff(); clearTimeout(r.wt); clearTimeout(r.gt); clearInterval(r.hb); musicMood(null); try { r.el.pause(); } catch (e) {} radioBtns(); }
 function radioNext() {
   if (!radio) return; const r = radio, stn = stationOf(st.station); if (r.last) (r.hist || (r.hist = [])).push(r.last);
-  if (!r.queue.length) { const l = (st.radioAll ? [...new Set(STATIONS.flatMap(x => x.songs))] : stn.songs).filter(id => radioTrack(id) && radioTrack(id).src && vocalOk(id) && !(st.nope || []).includes(id)); noRepeat(l, r); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (l.length > 1 && l[0] === r.last) l.push(l.shift()); r.queue = l; }
-  const id = r.queue.shift(); if (!id) { const all = st.radioAll ? STATIONS.flatMap(x => x.songs) : stn.songs, any = all.length; stopRadio();
-    if (any && all.every(x => (st.nope || []).includes(x) || !vocalOk(x)) && all.some(x => (st.nope || []).includes(x) && vocalOk(x))) { toast('Every song here is marked "not for me". Bring some back under Radio, Favorites'); return; }
-    vocalEmpty(any); return; }
+  const liked = () => (st.favTr || []).filter(id => radioTrack(id) && radioTrack(id).src && vocalOk(id));
+  if (st.radioFav && !liked().length) { st.radioFav = false; save(); toast('No liked songs to play. Tap ☆ on a song to like it'); }   // shuffle likes with nothing liked falls back to the stations
+  if (!r.queue.length) { const l = (st.radioFav ? liked() : st.radioAll ? [...new Set(STATIONS.flatMap(x => x.songs))] : stn.songs).filter(id => radioTrack(id) && radioTrack(id).src && vocalOk(id)); noRepeat(l, r); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (l.length > 1 && l[0] === r.last) l.push(l.shift()); r.queue = l; }
+  const id = r.queue.shift(); if (!id) { const any = (st.radioAll ? STATIONS.flatMap(x => x.songs) : stn.songs).length; stopRadio(); vocalEmpty(any); return; }
   radioPlay(r, id);
 }
 // back: to the start of this song, or to the one before if this one has only just begun
@@ -1699,7 +1699,7 @@ function playRadio() {
   el.addEventListener('ended', () => { if (radio === r) { r.errs = 0; if (sleepAtEnd()) return; radioNext(); } }); el.addEventListener('error', () => { if (radio !== r) return; if (!navigator.onLine) { netWait(r); return; } if (++r.errs > 3) { stopRadio(); toast('The radio could not load its songs. Check the internet and tap Play'); } else radioNext(); });
   radioWire(r); radioBtns(); musicMic(); if (!radioResume(r)) radioNext(); radioWarble(r); radioGroove(r); radioBang(r);
 }
-function setStation(id) { st.station = stationOf(id).id; save(); radioBtns(); if (radio) { radio.queue = []; radioNext(); } }
+function setStation(id) { st.radioFav = false; st.station = stationOf(id).id; save(); radioBtns(); if (radio) { radio.queue = []; radioNext(); } }
 const songAct = id => allActs().find(a => a.song === id || (TRACKS[id] && TRACKS[id].act === a.act_id)) || null;
 const songActs = () => { const out = []; for (const id of Object.keys(TRACKS)) { const a = songAct(id); if (a && !out.includes(a)) out.push(a); } return out; };
 const songsOf = actId => songList().filter(x => x[0] !== 'jam' && (!actId || (songAct(x[0]) || {}).act_id === actId));
@@ -1878,10 +1878,10 @@ $('#songBtn').onclick = playSong;
   modeBtn.id = 'fsModeBtn'; modeRow.append(modeBtn); wrap.insertBefore(modeRow, tabs.nextSibling);
   const radioRow = document.createElement('div'); radioRow.className = 'row fsradio'; radioRow.id = 'fsRadioRow'; wrap.insertBefore(radioRow, modeRow.nextSibling);
   const tp = document.createElement('div'); tp.id = 'fsTransport';
-  const tAll = mk('', 'shf', () => shuffleMode(true)), tPrev = mk('⏮', '', () => stepMode(-1)), tPlay = mk('▶', 'play', () => playPause()), tNext = mk('⏭', '', () => stepMode(1)), tThis = mk('', 'shf', () => shuffleMode(false));
-  tAll.id = 'tpAll'; tPrev.id = 'tpPrev'; tPlay.id = 'tpPlay'; tNext.id = 'tpNext'; tThis.id = 'tpThis'; tPrev.setAttribute('aria-label', 'Back'); tNext.setAttribute('aria-label', 'Forward'); tPlay.setAttribute('aria-label', 'Play or pause');
+  const tAll = mk('', 'shf', () => shuffleMode(true)), tPrev = mk('⏮', '', () => stepMode(-1)), tPlay = mk('▶', 'play', () => playPause()), tNext = mk('⏭', '', () => stepMode(1)), tThis = mk('', 'shf', () => shuffleMode(false)), tFav = mk('', 'shf', () => shuffleLikes());
+  tAll.id = 'tpAll'; tPrev.id = 'tpPrev'; tPlay.id = 'tpPlay'; tNext.id = 'tpNext'; tThis.id = 'tpThis'; tFav.id = 'tpFav'; tFav.innerHTML = '★<small>Likes</small>'; tFav.setAttribute('aria-label', 'Shuffle the songs you liked'); tPrev.setAttribute('aria-label', 'Back'); tNext.setAttribute('aria-label', 'Forward'); tPlay.setAttribute('aria-label', 'Play or pause');
   for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) tp.addEventListener(ev, e => e.stopPropagation());
-  tp.append(tAll, tPrev, tPlay, tNext, tThis); $('.stage').append(tp);
+  tp.append(tAll, tPrev, tPlay, tNext, tThis, tFav); $('.stage').append(tp);
   function setMode(m) {
     closeAll(); const was = st.fsMode || 'bird'; st.fsMode = m; save();
     if (m !== 'radio' && radio) stopRadio();                     // the radio keeps its station and the place in the song for next time
@@ -1896,9 +1896,16 @@ $('#songBtn').onclick = playSong;
     else if (!song) { if (!staging) playSong(); } else if (song.el) { if (song.el.paused) song.el.play().catch(() => {}); else song.el.pause(); }
     setTimeout(fsBtns, 60);
   }
+  // Shuffle likes: the songs you starred, from every station, in a random order
+  function shuffleLikes() {
+    if (!(st.favTr || []).some(id => radioTrack(id) && radioTrack(id).src && vocalOk(id))) { toast('No liked songs yet. Tap ☆ on a song to like it'); return; }
+    st.radioFav = true; st.radioAll = true; save(); toast('★ Shuffling the songs you liked');
+    if ((st.fsMode || 'bird') !== 'radio') setMode('radio'); else if (radio) { radio.queue = []; radioNext(); } else playRadio();
+    setTimeout(fsBtns, 60);
+  }
   function stepMode(d) { if ((st.fsMode || 'bird') === 'radio') { if (!radio) { playRadio(); return; } if (d > 0) radioNext(); else radioBack(); } else stepSong(d); setTimeout(fsBtns, 60); }
   function shuffleMode(all) {
-    if ((st.fsMode || 'bird') === 'radio') { st.radioAll = !!all; save(); if (radio) { radio.queue = []; radioNext(); } else playRadio(); toast(all ? '🔀 Shuffling every station' : '🔀 Shuffling ' + stationOf(st.station).name); }
+    if ((st.fsMode || 'bird') === 'radio') { st.radioFav = false; st.radioAll = !!all; save(); if (radio) { radio.queue = []; radioNext(); } else playRadio(); toast(all ? '🔀 Shuffling every station' : '🔀 Shuffling ' + stationOf(st.station).name); }
     else { const a = st.act || ((songAct(st.song || 'perch') || {}).act_id) || ''; if (all) startShuffle(''); else if (a) startShuffle(a); else startShuffle(''); }
     setTimeout(fsBtns, 60);
   }
@@ -1918,7 +1925,8 @@ $('#songBtn').onclick = playSong;
     tPlay.textContent = playing ? '⏸' : '▶'; tPlay.classList.toggle('on', playing);
     tAll.innerHTML = '🔀<small>All</small>'; tThis.innerHTML = '🔀<small>' + (m === 'radio' ? 'Station' : 'Act') + '</small>';
     tAll.setAttribute('aria-label', m === 'radio' ? 'Shuffle every station' : 'Shuffle every act'); tThis.setAttribute('aria-label', m === 'radio' ? 'Shuffle this station' : 'Shuffle this act');
-    tAll.classList.toggle('on', m === 'radio' ? !!radio && !!st.radioAll : !!shuf && !shuf.act); tThis.classList.toggle('on', m === 'radio' ? !!radio && !st.radioAll : !!shuf && !!shuf.act);
+    tFav.hidden = m !== 'radio'; tFav.classList.toggle('on', m === 'radio' && !!radio && !!st.radioFav);
+    tAll.classList.toggle('on', m === 'radio' ? !!radio && !!st.radioAll && !st.radioFav : !!shuf && !shuf.act); tThis.classList.toggle('on', m === 'radio' ? !!radio && !st.radioAll : !!shuf && !!shuf.act);
     void el;
   }
   UI = {setMode, fsBtns, closeAll, openP, radioRow, playPause, stepMode, shuffleMode, mixP, actMenu};

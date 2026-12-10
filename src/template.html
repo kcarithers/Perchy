@@ -193,7 +193,7 @@ body.solo .side-r{top:calc(max(12px,var(--sat,env(safe-area-inset-top,0px))) + 1
 body.solo.fs-music:not(.sheet-open) #fsTransport{display:flex;gap:8px;align-items:center;position:absolute;z-index:7;left:50%;transform:translateX(-50%);bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 54px)}
 #fsTransport button{border:0;border-radius:999px;width:46px;height:46px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 1.15rem/1 var(--body);color:#fff;background:rgba(16,28,18,.6);cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);touch-action:manipulation;-webkit-user-select:none;user-select:none}
 #fsTransport button small{font-size:.58rem;margin-top:1px}
-#fsTransport button.shf{width:52px}
+#fsTransport button.shf{width:52px}#fsTransport button[hidden]{display:none}
 #fsTransport button.play{width:56px;height:56px;font-size:1.4rem}
 #fsTransport button.on{background:var(--green);color:var(--green-ink)}
 body.solo.fs-music:not(.sheet-open) #songSeek{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 116px)}
@@ -466,9 +466,8 @@ body.solo.minimal #minBar:not([hidden]){display:flex;align-items:center;gap:8px;
   .stbsheet>*{grid-column:1}.stbsheet .stbbody{grid-column:2;grid-row:1 / -1;padding-top:10px}
   .stbtabs{flex-wrap:wrap;overflow:visible;align-content:flex-start}.stbnow{grid-row:5;padding-bottom:10px}
 }
-#songSeek .seeknope{margin-right:-4px}#songSeek .seeknope svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-#songSeek:has(.seekfav:not([hidden])) .now{flex:1 1 calc(100% - 96px)}
 #stb .stt>button:not(.sttmain):not(.stcfav){flex:0 0 auto}
+@media (max-width:400px){#fsTransport{gap:6px!important}#fsTransport button{width:42px;height:42px}#fsTransport button.shf{width:48px}#fsTransport button.play{width:52px;height:52px}}
 </style>
 </head>
 <body data-tab="home">
