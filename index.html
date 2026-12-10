@@ -5340,14 +5340,16 @@ function sleepUi() { for (const b of document.querySelectorAll('.sleepbtn')) { c
 // the passing flock, the rain, the sound engine (suspended), the microphone (let go) and the screen wake lock. The song plays on.
 // Bird off without the radio: the bird flies away and its branch sinks, leaving only the backdrop (and its sound). The bird makes no sound and
 // does not listen while it is away. With the radio on, Bird off is Music Only, as before.
-function birdAway() { return MODES_READY && (st.fsMode || 'bird') === 'bird' && !!st.birdOff; }
+// Bird off keeps the backdrop, with or without the radio (Kyle, 2026-12-09: going to radio only must not take the background away).
+if (st.musicOnly) { st.musicOnly = false; st.birdOff = true; save(); }   // the old bare Music Only screen is retired: it becomes backdrop and music
+function birdAway() { return MODES_READY && (st.fsMode || 'bird') !== 'acts' && !!st.birdOff; }
 let awayWas = null;
 function applyAway() {
   const a = birdAway(); for (const b of FL) b.setAway(a); document.body.classList.toggle('bird-away', a);
   if (a && Mic.on) { stopListening(); setStatus(); }
   if (a !== awayWas) { const first = awayWas === null; awayWas = a; if (a) hush(); else if (!first && awake && !st.micOff && !radio && !song && !moOn() && !Mic.on) startListening(); }
 }
-function setBirdOff(on) { st.birdOff = !!on; save(); applyAway(); if (UI) UI.fsBtns(); xpWas = ''; uiTick(); toast(on ? 'Backdrop only. Tap Bird to bring the bird back' : 'The bird is coming back'); }
+function setBirdOff(on) { st.birdOff = !!on; save(); applyAway(); if (UI) UI.fsBtns(); xpWas = ''; uiTick(); toast(on ? ((st.fsMode || 'bird') === 'radio' ? 'Backdrop and music. Tap Bird to bring the bird back' : 'Backdrop only. Tap Bird to bring the bird back') : 'The bird is coming back'); }
 function moOn() { return MODES_READY && (st.fsMode || 'bird') === 'radio' && !!st.musicOnly; }
 function lifeQuiet() { return moOn() || (document.hidden && (st.fsMode || 'bird') === 'radio'); }
 function applyLife() {
@@ -5450,15 +5452,14 @@ function vocUi() { for (const b of document.querySelectorAll('.vocbtn')) { const
 // Bird alone: the companion. Tap Radio: music starts and the bird stays. Tap Bird then: the bird and scene switch off (Music Only).
 // Tap Bird again: the bird comes back. Tap Radio off: back to the bird alone. One of the two is always on, so turning both off is not possible:
 // Bird cannot be switched off without the radio. Acts is a show of its own: it turns both off, and Bird or Radio leaves it.
-function xpOn(k) { const m = st.fsMode || 'bird'; return k === 'bird' ? (m === 'bird' && !st.birdOff) || (m === 'radio' && !st.musicOnly) : k === 'radio' ? m === 'radio' : m === 'acts'; }
+function xpOn(k) { const m = st.fsMode || 'bird'; return k === 'bird' ? m !== 'acts' && !st.birdOff : k === 'radio' ? m === 'radio' : m === 'acts'; }
 function xpTap(k) {
   const m = st.fsMode || 'bird';
   if (k === 'acts') { if (m !== 'acts') goMode('acts'); return; }
-  if (m === 'acts') { if (k === 'radio') st.musicOnly = false; else st.birdOff = false; goMode(k); return; }
-  // Bird and Radio are two switches. Bird off stays off when the radio goes on (Music Only) or off (backdrop only).
-  if (k === 'radio') { if (m === 'radio') { st.birdOff = !!st.musicOnly; st.musicOnly = false; save(); goMode('bird'); } else { st.musicOnly = !!st.birdOff; save(); goMode('radio'); } return; }
-  if (m === 'bird') { setBirdOff(!st.birdOff); return; }
-  setMusicOnly(!st.musicOnly);
+  if (m === 'acts') { st.birdOff = false; save(); goMode(k); return; }
+  // Bird and Radio are two switches. Bird off stays off when the radio goes on or off, and the backdrop stays either way.
+  if (k === 'radio') { goMode(m === 'radio' ? 'bird' : 'radio'); return; }
+  setBirdOff(!st.birdOff);
 }
 // ---------- the radio row in full screen: the sleep timer (and the lyrics choice beside the station) ----------
 let pbSeg = null, modeVoc = null;
