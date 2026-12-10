@@ -492,7 +492,7 @@ function uiTick() {
   sleepCheck(); if (SLEEP.end) sleepUi(); mediaPos(false);
   { const mr = document.querySelector('#songFab .row.fsmode'), fb = mr && mr.offsetParent ? mr : document.querySelector('#songFab .xpsel'); if (fb && document.body.classList.contains('solo')) { const b = Math.round(fb.getBoundingClientRect().bottom); if (b > 0 && b !== fabB) { fabB = b; document.body.style.setProperty('--fabB', b + 'px'); } } }   // the caption and side buttons sit just under the top controls
   if (!st.seenModes && !st.immersive && document.body.classList.contains('solo') && !document.getElementById('intro')) showIntro();   // never over Bird time
-  if (seekFav) { const id = radio && radio.last; seekFav.hidden = !id; if (seekNope) seekNope.hidden = !id; if (id) { const f = isFav('favTr', id); seekFav.textContent = f ? '★' : '☆'; seekFav.classList.toggle('on', f); } }
+  if (seekFav) { const id = radio && radio.last; seekFav.hidden = !id; if (seekNope) seekNope.hidden = !id; if (id) { const f = isFav('favTr', id); seekFav.setAttribute('aria-pressed', String(f)); seekFav.classList.toggle('on', f); } }
   moTick(false);
 }
 function modeChanged(was, m) { SIDE_SHOW.forEach(f => f()); applyLife(); musicMic(); moTick(true); if (m !== 'radio') closeBrowser(); }
@@ -516,7 +516,7 @@ function nopeSong(id) {
 }
 function nopeBack(id) { const a = favs('nope'), i = a.indexOf(id); if (i >= 0) a.splice(i, 1); save(); if (radio) radio.queue = []; if (stb && !stb.hidden) stbRender(); toast('Back on the radio'); }
 const NOPE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="m6 18 12-12"/></svg>';
-{ const sk = $('#songSeek'); if (sk) { seekFav = btn('☆', 'seekfav', () => { if (radio && radio.last) { const on = favToggle('favTr', radio.last); toast(on ? '★ Song added to your favorites' : 'Song taken out of your favorites'); uiTick(); } }, 'Favorite this song'); seekFav.hidden = true; const nw = sk.querySelector('.now'); if (nw) nw.before(seekFav); else sk.prepend(seekFav);
+{ const sk = $('#songSeek'); if (sk) { seekFav = btn('', 'seekfav', () => { if (radio && radio.last) { const on = favToggle('favTr', radio.last); toast(on ? '★ Song added to your favorites' : 'Song taken out of your favorites'); uiTick(); } }, 'Favorite this song'); seekFav.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.500 2.600 5.400 5.900.800-4.300 4.100 1.100 5.900L12 16.900l-5.300 2.800 1.100-5.900-4.300-4.100 5.900-.800z"/></svg>'; seekFav.hidden = true; const nw = sk.querySelector('.now'); if (nw) nw.before(seekFav); else sk.prepend(seekFav);
   seekNope = btn('', 'seekfav seeknope', () => { if (radio && radio.last) nopeAsk(radio.last); }, 'Not for me: never play this song again (asks first)'); seekNope.innerHTML = NOPE_SVG; seekNope.title = 'Not for me'; seekNope.hidden = true; if (nw) nw.after(seekNope); else seekFav.after(seekNope); } }
 
 // ---------- the page outside full screen: five sections, the three ways on Home, and Bird time ----------
