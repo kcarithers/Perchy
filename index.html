@@ -468,6 +468,8 @@ body.solo.minimal #minBar:not([hidden]){display:flex;align-items:center;gap:8px;
 }
 #stb .stt>button:not(.sttmain):not(.stcfav){flex:0 0 auto}
 @media (max-width:400px){#fsTransport{gap:6px!important}#fsTransport button{width:42px;height:42px}#fsTransport button.shf{width:48px}#fsTransport button.play{width:52px;height:52px}}
+/* backdrop only: the bird is away, so its quick buttons and status go too */
+body.solo.bird-away .side,body.solo.bird-away .stage .cap,body.solo.bird-away .stage .say-btn{display:none!important}
 </style>
 </head>
 <body data-tab="home">
@@ -1452,8 +1454,13 @@ const makeBird = () => {
       run(a, p, o) { const e = envl(p, 0.15, 0.2), t = p * a.dur, g = 0.5 + 0.5 * Math.sin(t * 2 * PI * a.hz); o.jaw = (0.07 + 0.07 * g) * e; o.hx += 0.25 * Math.sin(t * 2 * PI * a.hz + 1) * e; o.lidAdd = Math.max(o.lidAdd, 0.6 * e); o.fluffAdd += 0.25 * e; o.crest = 1; o.fore = e; o.hy -= 1 * e; o.throat = 0.25 * g * e; } }
   };
   function start(name, arg) { const A = ACTS[name]; if (!A) return; if (act && ACTS[act.name].end) ACTS[act.name].end(); act = Object.assign({name, t0: T}, A.make(arg)); lastAct = name; }
+  // Away: the bird flies off and stays away, and its branch sinks out of the picture, leaving only the backdrop. Coming back, the branch rises
+  // and the bird flies in to land. A sleeping bird rides the branch down and up.
+  let gone = false, goneK = 0, goneAt = 0, backDue = false;
   function update(dt) {
     T += dt;
+    { const tgt = gone && T >= goneAt ? 1 : 0; goneK += (tgt - goneK) * Math.min(1, dt * 2.4); if (!tgt && goneK < 0.003) goneK = 0;
+      if (!gone && backDue && goneK < 0.1) { backDue = false; if (!asleep) { const dir = rnd() < 0.5 ? -1 : 1; queue = []; start('fly', {away: 0.15, dir, back: dir}); act.t0 = T - 1.25; act.pushed = 1; FLY.x = dir * 400; FLY.y = 400; nextIdle = T + 6; } } }
     { const sv = singFn ? singFn() : 0; singX = sv && typeof sv === 'object' ? sv : null; singNow = clamp((singX ? singX.open : sv) || 0, 0, 1); } const env = Math.min(1, getEnv() * 1.3), speaking = env > 0.06, L = lively, c = ch;
     if (!asleep && !held && !act && T > moodUntil) setMood(pickW(MOODS[mood].next, null, k => LIVELY_MOODS[k] ? lively : k === 'sleepy' ? 1 / (lively * lively) : 1));
     const MD = MOODS[mood], idle = !asleep && !held && T > stillUntil;
@@ -3035,6 +3042,7 @@ const makeBird = () => {
     }
   }
   function draw() {
+    const drop = goneK > 0 ? goneK * goneK * (3 - 2 * goneK) * (ch_ * 0.3 + cw * 0.27 + 44 * sc) : 0; cy += drop;   // away: the branch (and anything on it) sinks below the picture
     const an = ch.angle.x * RAD, dpx = SHARED.dip * sc, cyB = cy + dpx; cy += dpx * (1 - clamp(FLY.y / 10, 0, 1));   // a perched bird rides the branch as it gives
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     if (overlay) g.clearRect(0, 0, cw, ch_); else { const bs = Math.max(cw, ch_) * Math.max(1, (1.15 + 0.07 * zoomK) * bgS(camL)); g.drawImage(bgC, (cw - bs) / 2, (ch_ - bs) / 2 + 0.02 * zoomK * ch_, bs, bs);   // the far background hardly changes as the camera comes nearer
@@ -3117,7 +3125,11 @@ const makeBird = () => {
     touch(x, y) { if (asleep || (act && act.name === 'fly')) return; if (act && act.name !== 'bob') act = null; queue = []; gq.length = 0; freezeUntil = 0; gaze.ext = 2; if (mood !== 'social') setMood('curious', rr(8, 14)); gaze.yaw = clamp(x * TOUCH_YAW, -78, 78); gaze.pitch = clamp(y * TOUCH_PITCH, -24, 30); gaze.roll = (x < 0 ? -1 : 1) * rr(6, 16); stillUntil = T + 1.3; sleekUntil = T + 1.6; nextLook = T + 1.5; nextIdle = Math.max(nextIdle, T + 2); ch.by.v += 18; },
     listenUp(sec) { if (asleep) return; gq.length = 0; gaze.ext = 2.5; gaze.yaw = (rnd() < 0.5 ? -1 : 1) * rr(30, 70); gaze.pitch = rr(-12, -2); gaze.roll = rr(-18, 18); stillUntil = Math.max(stillUntil, T + Math.min(sec, 2.5)); sleekUntil = T + sec; },
     dance(d) { if (asleep || !d) return false; queue = []; micro = null; freezeUntil = 0; start('dance', d); return true; }, stopDance() { if (act && act.name === 'dance') { act = null; nextIdle = T + 1.5; } },
-    flyOff(A) { if (asleep) return false; queue = []; start('fly', A); if (A && A.enter) { act.t0 = T - 1.25; act.pushed = 1; FLY.x = (A.dir || 1) * 400; FLY.y = 400; } nextIdle = T + 6; return true; },   // enter: start out of sight and fly in
+    setAway(on) { on = !!on; if (on === gone) return; gone = on;
+      if (on) { backDue = false; if (asleep || (act && act.name === 'fly' && FLY.y > 300)) goneAt = T; else { queue = []; micro = null; freezeUntil = 0; start('fly', {away: 1e8}); goneAt = T + 1.15; } }
+      else backDue = true; },
+    get away() { return gone; },
+    flyOff(A) { if (asleep || gone) return false; queue = []; start('fly', A); if (A && A.enter) { act.t0 = T - 1.25; act.pushed = 1; FLY.x = (A.dir || 1) * 400; FLY.y = 400; } nextIdle = T + 6; return true; },   // enter: start out of sight and fly in
     glance(yaw) { if (asleep || act || held || T < stillUntil) return; gq.length = 0; gaze.yaw = clamp(yaw, -80, 80); gaze.roll = rr(-9, 9); gaze.pitch = rr(-4, 6); gaze.ext = 1.4; nextLook = T + rr(1.3, 2.8); },
     actNow(type, e) { if (asleep || !ACTS[type]) return false; queue = []; start(type, type === 'bob' ? (e || 1) : undefined); nextIdle = T + 6; return true; },
     setSing(fn) { singFn = fn || null; }, quiet(secs) { nextIdle = Math.max(nextIdle, T + secs); queue = []; },
@@ -3662,6 +3674,7 @@ function detect() {
   $('#levelBar').style.width = clamp((Mic.level + 95) / 65 * 100, 0, 100) + '%';
   $('#levelTxt').textContent = suppressed ? 'Perchy is calling' : (active || Mic.cur ? 'hearing something' : 'listening');
   let c = Mic.cur;
+  if (active && bandDb > Mic.floor + margin + 4) stim();          // a clear sound near the cage keeps it awake, or wakes it
   if (active) {
     if (!c) c = Mic.cur = {start: now, last: now, fsum: 0, n: 0, syl: 1, inGap: false, flats: [], pks: [], voice: Mic.lowHist.reduce((a, b) => a + b, 0), nv: 0, va: 0, fr: 0};
     if (c.inGap) { c.syl++; c.inGap = false; }
@@ -3697,11 +3710,23 @@ function finishCall() {
 
 // ---------- conversation ----------
 let recentCalls = [];
+// ---------- nodding off ----------
+// Left alone, a bird dozes. After five minutes with nothing going on (no call from your bird, no other sound near the cage, no touch, no button,
+// no music) Perchy tucks in and sleeps by itself. It is still listening: a call, a sound, a touch or a button wakes it straight away.
+const NAP_AFTER = 5 * 60 * 1000; let lastStim = Date.now(), napping = false;
+function stim() { lastStim = Date.now(); if (!napping) return; napping = false; if (awake) { for (const b of FL) b.setAsleep(false); setCap('Waking up'); nextCallOut = Math.max(nextCallOut, Date.now() + 8000); } setStatus(); }
+function napCheck() {
+  if (!awake || napping) return; const now = Date.now();
+  if (song || staging || now < singing || (radio && radio.el && !radio.el.paused) || performance.now() < outputUntil && now - lastHeardAt < 5000) { lastStim = Math.max(lastStim, now - NAP_AFTER + 60000); return; }   // music or a conversation keeps it up, and for a minute after
+  if (now - lastStim < NAP_AFTER) return;
+  napping = true; hush(); for (const b of FL) b.setAsleep(true); setCap('Dozing'); setStatus();
+}
+document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.side, #actBtns, #callOutBtn, #singBtn, .say-btn, #simBtn, #minBar')) stim(); }, true);
 let awake = false, wakeLock = null, lastReplyAt = 0, pending = null, streak = 0, lastHeardAt = 0, missedCallOuts = 0, nextCallOut = 0, nextFlock = 0;
 function describe(f) { return (isWarble(f) ? 'Warble' : 'Call') + ' · ' + kHz(f.pitch) + ' · ' + f.syl + (f.syl === 1 ? ' note' : ' notes') + ' · ' + f.dur.toFixed(2) + ' s'; }
 function setCap(t) { $('#cap').textContent = t; }
 function onCall(f, pretend) {
-  const now = Date.now();
+  stim(); const now = Date.now();
   Bird.notice(); setCap('Heard your bird');
   $('#lastCall').textContent = describe(f) + (pretend ? ' (pretend)' : '');
   if (!pretend) {
@@ -3812,8 +3837,8 @@ function playFlock() {
 }
 // Once a second: the gentle things Perchy does unprompted.
 function tick() {
-  setStatus();
-  if (!awake || quietNow() || !bufs.size || lifeQuiet()) return;
+  napCheck(); setStatus();
+  if (!awake || napping || quietNow() || !bufs.size || lifeQuiet() || document.body.classList.contains('bird-away')) return;
   const now = Date.now(), busy = performance.now() < outputUntil + 1500 || Mic.cur || now - lastHeardAt < 5000;
   if (busy) return;
   if (S.set.flock && now > nextFlock && !song) { playFlock(); nextFlock = now + rand(150, 300) * 1000; nextCallOut = Math.max(nextCallOut, now + 25000); return; }
@@ -3830,6 +3855,7 @@ async function pretendCall() {
 function setStatus() {
   const p = $('#statusPill'); if (!p) return;
   if (!awake) { p.className = 'pill'; p.textContent = 'Asleep'; return; }
+  if (napping) { p.className = 'pill'; p.textContent = 'Dozing'; return; }
   if (quietNow()) { p.className = 'pill quiet'; p.textContent = 'Quiet hours'; return; }
   p.className = 'pill on'; p.textContent = Mic.on ? 'Listening' : 'Awake, mic off';
 }
@@ -3843,11 +3869,11 @@ function renderTiles() {
 }
 async function wake() {
   if (awake) {
-    awake = false; stopListening(); Bird.setAsleep(true); setCap('Dozing');
+    awake = false; napping = false; stopListening(); for (const b of FL) b.setAsleep(true); setCap('Dozing');
     if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
     $('#wakeBtn').textContent = 'Wake Perchy'; setStatus(); return;
   }
-  ensureAudio(); awake = true; Bird.setAsleep(false);
+  ensureAudio(); awake = true; napping = false; lastStim = Date.now(); for (const b of FL) b.setAsleep(false);
   $('#wakeBtn').textContent = 'Put Perchy to sleep'; setCap('Waking up'); setStatus();
   await loadSounds();
   if (!awake) return;
@@ -4002,6 +4028,8 @@ document.addEventListener('keydown', e => { if (e.key !== 'Escape' || !document.
 let touchBusy = 0, touchDown = null;
 async function touched(e) {
   const r = $('#stage').getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  if (document.body.classList.contains('bird-away')) return;      // backdrop only: there is no bird to touch
+  stim();
   if (!awake) { if (Date.now() > touchBusy) { touchBusy = Date.now() + 1500; wake(); } return; }
   Bird.touch((x - 0.5) * 2, (y - 0.36) * 2);
   if (Date.now() < touchBusy || Date.now() < singing) return;   // mid-song it just looks; the song carries on
@@ -4255,7 +4283,7 @@ function setFlock(n, quiet) {
   while (FL.length < n) {
     const i = FL.length, cv = document.createElement('canvas'), b = Bird.make(); cv.className = 'xbird'; cv.setAttribute('aria-hidden', 'true'); (FL.length > 1 ? FL[FL.length - 1].cv : $('#stage')).after(cv);
     b.cv = cv; b.init(cv, {getEnv: () => 0, spec: slotFor(i).spec, angle: st.angle, lively: st.lively, near: 0, drift: false, overlay: true}); FL.push(b); b.setLens(st.lens || 0); b.setQuick(st.quick !== false);
-    if (awake) b.setAsleep(false); b.setVisible(st.show !== false && $('#stage').style.visibility !== 'hidden');
+    if (awake && !napping) b.setAsleep(false); b.setVisible(st.show !== false && $('#stage').style.visibility !== 'hidden');
   }
   while (FL.length > n) { const b = FL.pop(); b.setVisible(false); b.cv.remove(); }
   FL.forEach((b, i) => b.setPlace(i, n));
@@ -5099,7 +5127,7 @@ $('#actFile').onchange = e => { const f = e.target.files && e.target.files[0]; e
     const m = new Map(st.acts.map(a => [a.act_id, a])); for (const a of acts) m.set(a.act_id, a); st.acts = [...m.values()].slice(-60); save(); renderActs(); const miss = missingWear(acts);
     toast(acts.length + (acts.length > 1 ? ' acts' : ' act') + ' imported' + (miss.length ? '. Wearables not made yet: ' + miss.length : '')); }).catch(() => toast('That file could not be read as acts')); };
 // the Wearing list comes from the bird model, so new items show up by themselves
-window.__perchy = {playRadio, stopRadio, radio: () => radio, STATIONS, startShuffle, shuf: () => shuf, st, allActs, loadAct, actSpecs, cleanActs, missingWear, S, Mic, LIB, Bird, playSong, stopSong, songEl: () => song && song.el, FL, setFlock, editBird, warble, sing, hush, songs: () => SONGS, addSong, chirpRun, reply, callOut, loadSounds, budgify, sayPhrase, phrases: () => PHRASES, out: () => voice, ctx: () => ctx, state: () => ({awake, streak, heard: S.n, answered: S.answered, lastCall: $('#lastCall').textContent, lastReply: $('#lastReply').textContent})};
+window.__perchy = {napping: () => napping, stim, stimAt: t => { lastStim = t; }, playRadio, stopRadio, radio: () => radio, STATIONS, startShuffle, shuf: () => shuf, st, allActs, loadAct, actSpecs, cleanActs, missingWear, S, Mic, LIB, Bird, playSong, stopSong, songEl: () => song && song.el, FL, setFlock, editBird, warble, sing, hush, songs: () => SONGS, addSong, chirpRun, reply, callOut, loadSounds, budgify, sayPhrase, phrases: () => PHRASES, out: () => voice, ctx: () => ctx, state: () => ({awake, streak, heard: S.n, answered: S.answered, lastCall: $('#lastCall').textContent, lastReply: $('#lastReply').textContent})};
 
 // ================= Bird, Radio and Acts (Kyle's spec, 2026-12-06) =================
 // Perchy has three experiences: Bird (the companion), Radio (music while the bird goes about its day) and Acts (bird bands performing).
@@ -5256,13 +5284,23 @@ function sleepUi() { for (const b of document.querySelectorAll('.sleepbtn')) { c
 // ---------- what is running: drawing, bird sounds, the microphone, the screen ----------
 // Music Only and a hidden page stop the drawing loop of every bird (no requestAnimationFrame at all), the bird's sounds, its call-outs,
 // the passing flock, the rain, the sound engine (suspended), the microphone (let go) and the screen wake lock. The song plays on.
+// Bird off without the radio: the bird flies away and its branch sinks, leaving only the backdrop (and its sound). The bird makes no sound and
+// does not listen while it is away. With the radio on, Bird off is Music Only, as before.
+function birdAway() { return MODES_READY && (st.fsMode || 'bird') === 'bird' && !!st.birdOff; }
+let awayWas = null;
+function applyAway() {
+  const a = birdAway(); for (const b of FL) b.setAway(a); document.body.classList.toggle('bird-away', a);
+  if (a && Mic.on) { stopListening(); setStatus(); }
+  if (a !== awayWas) { const first = awayWas === null; awayWas = a; if (a) hush(); else if (!first && awake && !st.micOff && !radio && !song && !moOn() && !Mic.on) startListening(); }
+}
+function setBirdOff(on) { st.birdOff = !!on; save(); applyAway(); if (UI) UI.fsBtns(); xpWas = ''; uiTick(); toast(on ? 'Backdrop only. Tap Bird to bring the bird back' : 'The bird is coming back'); }
 function moOn() { return MODES_READY && (st.fsMode || 'bird') === 'radio' && !!st.musicOnly; }
 function lifeQuiet() { return moOn() || (document.hidden && (st.fsMode || 'bird') === 'radio'); }
 function applyLife() {
   if (!MODES_READY) return;
   const draw = st.show !== false && !moOn() && !document.hidden;
   if (draw !== lifeDraw) { lifeDraw = draw; Bird.setVisible(draw); }
-  document.body.classList.toggle('music-only', moOn());
+  document.body.classList.toggle('music-only', moOn()); applyAway();
   if (ctx) { if (lifeQuiet()) { if (ctx.state === 'running') ctx.suspend().catch(() => {}); } else if (ctx.state === 'suspended' && !document.hidden && awake) ctx.resume().catch(() => {}); }
   if (moOn()) { if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; } if (Mic.on) { stopListening(); setStatus(); } }
   else if (awake && !wakeLock && !document.hidden) requestWakeLock();
@@ -5358,13 +5396,14 @@ function vocUi() { for (const b of document.querySelectorAll('.vocbtn')) { const
 // Bird alone: the companion. Tap Radio: music starts and the bird stays. Tap Bird then: the bird and scene switch off (Music Only).
 // Tap Bird again: the bird comes back. Tap Radio off: back to the bird alone. One of the two is always on, so turning both off is not possible:
 // Bird cannot be switched off without the radio. Acts is a show of its own: it turns both off, and Bird or Radio leaves it.
-function xpOn(k) { const m = st.fsMode || 'bird'; return k === 'bird' ? m === 'bird' || (m === 'radio' && !st.musicOnly) : k === 'radio' ? m === 'radio' : m === 'acts'; }
+function xpOn(k) { const m = st.fsMode || 'bird'; return k === 'bird' ? (m === 'bird' && !st.birdOff) || (m === 'radio' && !st.musicOnly) : k === 'radio' ? m === 'radio' : m === 'acts'; }
 function xpTap(k) {
   const m = st.fsMode || 'bird';
   if (k === 'acts') { if (m !== 'acts') goMode('acts'); return; }
-  if (m === 'acts') { if (k === 'radio') st.musicOnly = false; goMode(k); return; }
-  if (k === 'radio') { if (m === 'radio') { st.musicOnly = false; save(); goMode('bird'); } else { st.musicOnly = false; save(); goMode('radio'); } return; }
-  if (m === 'bird') { toast('The bird stays on unless the radio is playing. Tap Radio, then Bird, for music without the bird'); return; }
+  if (m === 'acts') { if (k === 'radio') st.musicOnly = false; else st.birdOff = false; goMode(k); return; }
+  // Bird and Radio are two switches. Bird off stays off when the radio goes on (Music Only) or off (backdrop only).
+  if (k === 'radio') { if (m === 'radio') { st.birdOff = !!st.musicOnly; st.musicOnly = false; save(); goMode('bird'); } else { st.musicOnly = !!st.birdOff; save(); goMode('radio'); } return; }
+  if (m === 'bird') { setBirdOff(!st.birdOff); return; }
   setMusicOnly(!st.musicOnly);
 }
 // ---------- the radio row in full screen: the sleep timer (and the lyrics choice beside the station) ----------
@@ -5601,13 +5640,14 @@ setTab('home');
 // what is on, in plain words, kept in step with the selector in full screen
 function xpText() {
   const m = st.fsMode || 'bird';
+  if (m === 'bird' && st.birdOff) return 'Now: Backdrop only. The bird is away; tap Bird to bring it back';
   return m === 'acts' ? 'Now: Acts. A show of its own; Bird or Radio leaves it'
     : m === 'radio' ? (st.musicOnly ? 'Now: Radio only. The bird and backdrop are off to save battery' : 'Now: Bird + Radio. Both are on')
     : 'Now: Bird. Your companion, without music';
 }
 let xpWas = '';
 function homeTick() {
-  const key = (st.fsMode || 'bird') + (st.musicOnly ? 1 : 0); if (key === xpWas) return; xpWas = key;
+  const key = (st.fsMode || 'bird') + (st.musicOnly ? 1 : 0) + (st.birdOff ? 'a' : ''); if (key === xpWas) return; xpWas = key;
   for (const b of document.querySelectorAll('.xphb')) b.setAttribute('aria-pressed', String(xpOn(b.dataset.m)));
   $('#xpNow').textContent = xpText();
 }
@@ -5619,8 +5659,9 @@ async function xpHome(m) {
   const cur = st.fsMode || 'bird';
   if (m === 'acts') { if (cur !== 'acts') goMode('acts'); }
   else if (m === 'radio') { if (cur !== 'radio') { st.musicOnly = false; save(); goMode('radio'); } }
-  else if (cur === 'acts') goMode('bird');
-  else if (cur === 'radio' && st.musicOnly) setMusicOnly(false);   // Bird: the bird comes back, and the radio carries on if it was playing
+  else if (cur === 'acts') { st.birdOff = false; goMode('bird'); }
+  else if (cur === 'radio' && st.musicOnly) setMusicOnly(false);
+  else if (cur === 'bird' && st.birdOff) setBirdOff(false);   // Bird: the bird comes back, and the radio carries on if it was playing
   xpWas = ''; homeTick();
 }
 for (const b of document.querySelectorAll('.xphb')) b.addEventListener('click', () => { xpHome(b.dataset.m); });
@@ -5642,7 +5683,7 @@ buildStb(); buildMo(); if (UI) buildRadioRow();
 MODES_READY = true;
 if (st.fsMode === 'radio' && st.musicOnly) moStatus('Tap ▶ to play ' + (st.radioAll ? 'every station' : stationOf(st.station).name));   // Music Only comes back as it was, but never starts the music by itself
 applyLife(); setInterval(applyLife, 1000); if (UI) UI.fsBtns(); moTick(true);
-Object.assign(window.__perchy, {xpTap, xpOn, moOn, applyLife, lifeDraw: () => lifeDraw, openBrowser, closeBrowser, setMusicOnly, setVocal, sleepSet, SLEEP, VOCAL, VOCAL_ST, energyOf, pickStation, playRadioTrack, favToggle, setImmersive, UI: () => UI, showIntro, setTab, birdTime, setView, viewSeg, viewNow, safeTop});
+Object.assign(window.__perchy, {xpTap, xpOn, moOn, applyLife, lifeDraw: () => lifeDraw, openBrowser, closeBrowser, setMusicOnly, setVocal, sleepSet, SLEEP, VOCAL, VOCAL_ST, energyOf, pickStation, playRadioTrack, favToggle, setImmersive, UI: () => UI, showIntro, setTab, birdTime, setView, viewSeg, viewNow, safeTop, setBirdOff, birdAway});
 safeTop();
 
 })();

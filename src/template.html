@@ -468,6 +468,8 @@ body.solo.minimal #minBar:not([hidden]){display:flex;align-items:center;gap:8px;
 }
 #stb .stt>button:not(.sttmain):not(.stcfav){flex:0 0 auto}
 @media (max-width:400px){#fsTransport{gap:6px!important}#fsTransport button{width:42px;height:42px}#fsTransport button.shf{width:48px}#fsTransport button.play{width:52px;height:52px}}
+/* backdrop only: the bird is away, so its quick buttons and status go too */
+body.solo.bird-away .side,body.solo.bird-away .stage .cap,body.solo.bird-away .stage .say-btn{display:none!important}
 </style>
 </head>
 <body data-tab="home">
