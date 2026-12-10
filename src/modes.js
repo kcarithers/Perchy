@@ -487,7 +487,7 @@ let actEl = null, actKey = '', actFonts = false;
 { const c = $('#clockOn'); if (c) { c.checked = st.clock !== false; c.onchange = () => { st.clock = c.checked; save(); }; } }
 Bird.setBack((g, w, h) => {
   if (st.clock === false || !document.body.classList.contains('solo') || (st.fsMode || 'bird') === 'acts') return;
-  const k = w / Math.max(1, innerWidth), land = innerWidth > innerHeight * 1.25, px = (land ? 44 : 54) * k, y = ((fabB || 70) + (land ? 84 : 116)) * k;   // below the rows of buttons, so only the bird passes in front of it
+  const k = w / Math.max(1, innerWidth), land = innerWidth > innerHeight * 1.25, px = (land ? 32 : 28) * k, y = ((fabB || 70) + 27) * k;   // on the first row, between Closer and Quick (their sliders pass in front of it)
   g.font = '200 ' + px.toFixed(1) + 'px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   const t = new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
   g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 8 * k; g.fillStyle = 'rgba(255,255,255,.92)'; g.fillText(t, w / 2, y);
