@@ -505,7 +505,10 @@ function setTab(t) {
   scrollTo(0, 0);
 }
 for (const b of $('#tabs').children) b.addEventListener('click', () => setTab(b.dataset.tab));
-setTab('home');
+setTab('bird');
+// the level sliders live in the page's Mixer section (the Mixer sheet in full screen borrows them from there), and Radio has a way into the station browser
+{ const mp = $('#mixPanel'), mh = $('#mixHome'); if (mp && mh) mh.append(mp); }
+$('#stbOpen').addEventListener('click', () => openBrowser());
 // what is on, in plain words, kept in step with the selector in full screen
 function xpText() {
   const m = st.fsMode || 'bird';
