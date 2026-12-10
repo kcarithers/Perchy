@@ -148,7 +148,7 @@ function sleepCheck() {
   const v0 = el.volume; let k = 0; SLEEP.fade = setInterval(() => { k++; try { el.volume = Math.max(0, v0 * (1 - k / 40)); } catch (e) {} if (k >= 40) { clearInterval(SLEEP.fade); SLEEP.fade = 0; if (radio) { radio.userPaused = true; el.pause(); } SLEEP.end = 0; applyVolume(); sleepUi(); toast('⏾ Sleep timer: the music has stopped'); moTick(true); } }, 200);   // a gentle 8 second fade
 }
 const sleepLabel = () => SLEEP.atEnd ? 'End of song' : SLEEP.end ? Math.max(1, Math.ceil((SLEEP.end - Date.now()) / 60000)) + ' min' : '';
-function sleepUi() { for (const b of document.querySelectorAll('.sleepbtn')) { const l = sleepLabel(); b.textContent = '⏾ ' + (l || 'Sleep'); b.classList.toggle('on', !!l); b.setAttribute('aria-label', l ? 'Sleep timer: ' + l + ' left' : 'Sleep timer'); } }
+function sleepUi() { for (const b of document.querySelectorAll('.sleepbtn')) { const l = sleepLabel(); b.textContent = '⏾ ' + (l || 'Stop after…'); b.classList.toggle('on', !!l); b.setAttribute('aria-label', l ? 'Sleep timer: ' + l + ' left' : 'Sleep timer'); } }
 
 // ---------- what is running: drawing, bird sounds, the microphone, the screen ----------
 // Music Only and a hidden page stop the drawing loop of every bird (no requestAnimationFrame at all), the bird's sounds, its call-outs,
@@ -236,7 +236,7 @@ function viewSeg() {
   box.append(lab, seg); return box;
 }
 { const vb = $('#viewBtn'); for (const ev of ['pointerdown', 'touchstart', 'mousedown']) vb.addEventListener(ev, e => e.stopPropagation());
-  vb._pick = setView; vb.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); popMenu(vb, VIEWS, viewNow()); }); }
+  vb._pick = v => { if (v === 'sleep') { wake(); return; } setView(v); }; vb.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); popMenu(vb, [VIEWS[0], VIEWS[1], ['sleep', awake ? 'Put the bird to sleep' : 'Wake the bird'], VIEWS[2]], viewNow()); }); }
 
 // ---------- small helpers ----------
 // in true full screen (phones) only the full screen part of the page shows, so the overlays move into it, and back out when it ends
@@ -549,11 +549,10 @@ const NOPE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy
   seekNope = btn('', 'seekfav seeknope', () => { if (radio && radio.last) nopeAsk(radio.last); }, 'Not for me: never play this song again (asks first)'); seekNope.innerHTML = NOPE_SVG; seekNope.title = 'Not for me'; seekNope.hidden = true; if (nw) nw.after(seekNope); else seekFav.after(seekNope); } }
 
 // ---------- the page outside full screen: five sections, the three ways on Home, and Bird time ----------
-function setTab(t) {
-  document.body.dataset.tab = t; for (const b of $('#tabs').children) { if (b.dataset.tab === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
-  scrollTo(0, 0);
-}
-for (const b of $('#tabs').children) b.addEventListener('click', () => setTab(b.dataset.tab));
+// The page keeps only the four buttons; each opens the same sheet as in full screen (Radio opens the station browser). The settings cards stay in the page as the sheets' store, out of sight.
+function setTab(t) { document.body.dataset.tab = t; }
+for (const b of $('#tabs').children) b.addEventListener('click', e => { e.stopPropagation(); ensureAudio(); const t = b.dataset.tab;
+  if (t === 'radio') { setSheet(''); openBrowser(); return; } const k = t === 'scene' ? 'bg' : t; setSheet(topic === k ? '' : k); });
 setTab('bird');
 // the level sliders live in the page's Mixer section (the Mixer sheet in full screen borrows them from there), and Radio has a way into the station browser
 { const mp = $('#mixPanel'), mh = $('#mixHome'); if (mp && mh) mh.append(mp); }

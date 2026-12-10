@@ -475,9 +475,6 @@ body.solo.bird-away .side,body.solo.bird-away .stage .cap,body.solo.bird-away .s
 #birdTimeNote,.lead-sub{display:none}.lead{font-size:1.25rem}
 /* the transport: play sits in the middle. Seven equal places (the first left empty to balance Likes on the right), or five in Acts where there is no Likes */
 body.solo.fs-music:not(.sheet-open) #fsTransport{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center;gap:4px;width:min(430px,calc(100vw - 16px))}
-#fsTransport #tpAll{grid-column:2}
-body.solo.fs-music:not(.sheet-open) #fsTransport:has(#tpFav[hidden]){grid-template-columns:repeat(5,minmax(0,1fr));width:min(320px,calc(100vw - 16px))}
-#fsTransport:has(#tpFav[hidden]) #tpAll{grid-column:1}
 @media (min-aspect-ratio:5/4){body.solo.fs-music:not(.sheet-open) #fsTransport{left:50%;width:min(400px,46vw)}body.solo.fs-music:not(.sheet-open) #songSeek{width:min(250px,calc(27vw - 14px))}}
 /* full screen, top rows: Closer (left) and Quick (right) on the first, then Sounds, the bird's status in the middle, and Moves */
 .modectl{display:flex;flex:0 0 auto}.modectl [hidden]{display:none!important}.modectl .mc-man{display:flex;align-items:center;gap:6px;background:rgba(16,28,18,.7);border-radius:999px;padding-right:11px;pointer-events:auto}
@@ -495,6 +492,11 @@ body.solo.mode-acts .stage>#actMenu{position:absolute;z-index:8;left:10px;right:
 .stage>#actMenu{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:18px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}.stage>#actMenu[hidden]{display:none}
 .stage>#actMenu button{flex:0 0 auto;border:0;border-radius:11px;min-height:42px;padding:8px 13px;font:700 .9rem var(--body);color:#fff;background:rgba(255,255,255,.1);text-align:left;cursor:pointer}.stage>#actMenu button.cur{background:var(--green);color:var(--green-ink)}
 .stage>#actMenu .lbl{font:700 .8rem var(--body);color:#dfe;opacity:.85;padding:8px 4px 2px}.stage>#actMenu .favrow button.favstar{flex:0 0 44px;padding:0;background:transparent;font-size:1.05rem;text-align:center}.stage>#actMenu .favrow button.favstar.on{color:var(--yellow)}
+/* the small screen: the picture, a short row of actions and the four buttons. Each button opens the same sheet as in full screen, over the page */
+body:not(.solo) [data-in]{display:none!important}
+body:not(.solo) .ctl>.wakerow #wakeBtn{display:none}
+body:not(.solo).sheet-open .sheet{display:block;visibility:visible;position:fixed;left:0;right:0;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:29;margin:0 auto;max-width:640px;background:var(--bg);color:var(--ink);font-size:1rem;line-height:1.5;text-align:left;border-radius:16px 16px 0 0;border:1px solid var(--line);border-bottom:0;box-shadow:0 -8px 28px rgba(0,0,0,.45);padding-bottom:8px;-webkit-user-select:auto;user-select:auto}
+body:not(.solo).sheet-open .sheet-body{max-height:50vh;max-height:50dvh}body:not(.solo).sheet-tall .sheet-body{max-height:70vh;max-height:70dvh}
 </style>
 </head>
 <body data-tab="bird">
@@ -511,7 +513,7 @@ body.solo.mode-acts .stage>#actMenu{position:absolute;z-index:8;left:10px;right:
       <div class="stage">
         <canvas id="stage" aria-label="Perchy, a budgie on a branch"></canvas>
         <div class="hiddenmsg" id="hiddenMsg" hidden>Perchy is hidden. The sounds still work.</div>
-        <span class="cap" id="cap">Dozing</span>
+        <span class="cap" id="cap">Dozing · tap to wake</span>
         <button class="say-btn sing-btn" id="singFsBtn" type="button" aria-label="Sing, or stop singing" title="Sing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.500l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></svg></button>
         <button class="say-btn" id="sayBtn" type="button" aria-label="Say one of your phrases" title="Say a phrase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.500h14a1.500 1.500 0 0 1 1.500 1.500v8a1.500 1.500 0 0 1-1.500 1.500H11l-4.500 3.500v-3.500H5A1.500 1.500 0 0 1 3.500 15V7A1.500 1.500 0 0 1 5 5.500z"/><path d="M8 10h8M8 13h5"/></svg></button>
         <button class="solo-btn" id="soloBtn" aria-label="Show only the bird, full screen" title="Full screen">⤢</button>
@@ -538,7 +540,7 @@ body.solo.mode-acts .stage>#actMenu{position:absolute;z-index:8;left:10px;right:
         <button class="btn" id="fullBtn">Full screen</button>
         <button class="btn" id="callOutBtn">Call to your bird</button>
         <button class="btn" id="singBtn">Sing</button>
-        <p class="small muted btnote" id="birdTimeNote">Bird time shows only the bird and the backdrop. Perchy still answers your bird, your voice and a touch. Slide the strip at the bottom to bring the buttons back.</p>
+        <p class="small muted btnote" id="birdTimeNote">Tap the bird to wake it. Bird time shows only the bird and the backdrop. Perchy still answers your bird, your voice and a touch. Slide the strip at the bottom to bring the buttons back.</p>
       </div>
       <div class="card" data-in="radio" id="xpHome">
         <h2>Three ways to enjoy Chirpifi</h2>

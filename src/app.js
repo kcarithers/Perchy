@@ -573,7 +573,7 @@ function napCheck() {
   if (!awake || napping) return; const now = Date.now();
   if (song || staging || now < singing || (radio && radio.el && !radio.el.paused) || performance.now() < outputUntil && now - lastHeardAt < 5000) { lastStim = Math.max(lastStim, now - NAP_AFTER + 60000); return; }   // music or a conversation keeps it up, and for a minute after
   if (now - lastStim < NAP_AFTER) return;
-  napping = true; hush(); for (const b of FL) b.setAsleep(true); setCap('Dozing'); setStatus();
+  napping = true; hush(); for (const b of FL) b.setAsleep(true); setCap('Dozing · tap to wake'); setStatus();
 }
 document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.side, #actBtns, #callOutBtn, #singBtn, .say-btn, #simBtn, #minBar')) stim(); }, true);
 let awake = false, wakeLock = null, lastReplyAt = 0, pending = null, streak = 0, lastHeardAt = 0, missedCallOuts = 0, nextCallOut = 0, nextFlock = 0;
@@ -723,7 +723,7 @@ function renderTiles() {
 }
 async function wake() {
   if (awake) {
-    awake = false; napping = false; stopListening(); for (const b of FL) b.setAsleep(true); setCap('Dozing');
+    awake = false; napping = false; stopListening(); for (const b of FL) b.setAsleep(true); setCap('Dozing · tap to wake');
     if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
     $('#wakeBtn').textContent = 'Wake Perchy'; setStatus(); return;
   }
@@ -870,6 +870,7 @@ function setSheet(t, sub) {
   }
   topic = t; document.body.classList.toggle('sheet-open', !!t); $('#sheet').setAttribute('aria-hidden', t ? 'false' : 'true'); $('#sheet').setAttribute('aria-label', t ? S0.name : 'Settings');
   for (const b of $('#tbar').children) { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
+  for (const b of $('#tabs').children) { if (t && (b.dataset.tab === 'scene' ? 'bg' : b.dataset.tab) === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
   if (t) { $('#sheetBody').scrollTop = 0; sheetAt = Date.now(); }
   fitStage();
 }
@@ -1736,7 +1737,7 @@ function playRadio() {
   // the radio plays straight from the phone's own music player, not through the app's sound engine, so the songs sound as they do anywhere else
   const el = new Audio(); el.preload = 'auto'; el.volume = radioVol();
   const r = radio = {el, queue: [], last: '', errs: 0};
-  el.addEventListener('ended', () => { if (radio === r) { r.errs = 0; if (sleepAtEnd()) return; radioNext(); } }); el.addEventListener('error', () => { if (radio !== r) return; if (!navigator.onLine) { netWait(r); return; } if (++r.errs > 3) { stopRadio(); toast('The radio could not load its songs. Check the internet and tap Play'); } else radioNext(); });
+  el.addEventListener('ended', () => { if (radio === r) { r.errs = 0; if (sleepAtEnd()) return; if (st.repeat) { try { el.currentTime = 0; el.play(); return; } catch (e) {} } radioNext(); } }); el.addEventListener('error', () => { if (radio !== r) return; if (!navigator.onLine) { netWait(r); return; } if (++r.errs > 3) { stopRadio(); toast('The radio could not load its songs. Check the internet and tap Play'); } else radioNext(); });
   radioWire(r); radioBtns(); musicMic(); if (!radioResume(r)) radioNext(); radioWarble(r); radioGroove(r); radioBang(r);
 }
 function setStation(id) { st.radioFav = false; st.station = stationOf(id).id; save(); radioBtns(); if (radio) { radio.queue = []; radioNext(); } }
@@ -1826,7 +1827,7 @@ function playTrack(tr, from) {
   FL.forEach((b, i) => b.dance({beat, cue: cueFor(i), pf: profOf(b.getSpec().prof), secs: tr.secs + 3, seed: 5 + i * 23 + Math.floor(Math.random() * 1000), amp: [1, 0.92, 1.08][i], lag: 0.12, intro: 0, last: 1e9}));
   const quiet = () => { markOutput(8000); nextCallOut = Math.max(nextCallOut, Date.now() + 20000); nextFlock = Math.max(nextFlock, Date.now() + 30000); };
   mediaInfo(tr.title, ((allActs().find(a => a.act_id === tr.act) || {}).display_name) || 'Perchy');
-  const s = song = {id: st.song, bus, el, secs: tr.secs, title: tr.title, timer: 0, mvT, capT: setInterval(() => { if (song !== s) return; quiet(); setCap('♪ ' + tr.title); if (el.ended || el.currentTime >= tr.secs) { clearInterval(s.capT); if (shuf) { cutSong(); nextShuffle(); } else { finale(); setTimeout(() => { if (song === s) stopSong(true); }, 8500); } } }, 400)};
+  const s = song = {id: st.song, bus, el, secs: tr.secs, title: tr.title, timer: 0, mvT, capT: setInterval(() => { if (song !== s) return; quiet(); setCap('♪ ' + tr.title); if (el.ended || el.currentTime >= tr.secs) { clearInterval(s.capT); if (st.repeat) { cutSong(); playSong(0); } else if (shuf) { cutSong(); nextShuffle(); } else { finale(); setTimeout(() => { if (song === s) stopSong(true); }, 8500); } } }, 400)};
   quiet(); setCap('♪ ' + tr.title); songBtns();
   el.addEventListener('error', () => { if (song === s) { stopSong(); toast('The song could not be loaded'); } });
   musicMic();
@@ -1918,10 +1919,11 @@ $('#songBtn').onclick = playSong;
   modeBtn.id = 'fsModeBtn'; modeRow.append(modeBtn); wrap.insertBefore(modeRow, tabs.nextSibling);
   const radioRow = document.createElement('div'); radioRow.className = 'row fsradio'; radioRow.id = 'fsRadioRow'; wrap.insertBefore(radioRow, modeRow.nextSibling);
   const tp = document.createElement('div'); tp.id = 'fsTransport';
-  const tAll = mk('', 'shf', () => shuffleMode(true)), tPrev = mk('⏮', '', () => stepMode(-1)), tPlay = mk('▶', 'play', () => playPause()), tNext = mk('⏭', '', () => stepMode(1)), tThis = mk('', 'shf', () => shuffleMode(false)), tFav = mk('', 'shf', () => shuffleLikes());
+  const tAll = mk('', 'shf', () => shuffleMode(true)), tPrev = mk('⏮', '', () => stepMode(-1)), tPlay = mk('▶', 'play', () => playPause()), tNext = mk('⏭', '', () => stepMode(1)), tThis = mk('', 'shf', () => shuffleMode(false)), tFav = mk('', 'shf', () => shuffleLikes()), tRep = mk('', 'shf', () => { st.repeat = !st.repeat; save(); toast(st.repeat ? '🔁 This song will repeat' : 'Repeat is off'); fsBtns(); });
+  tRep.id = 'tpRep'; tRep.innerHTML = '🔁<small>Repeat</small>'; tRep.setAttribute('aria-label', 'Repeat this song');
   tAll.id = 'tpAll'; tPrev.id = 'tpPrev'; tPlay.id = 'tpPlay'; tNext.id = 'tpNext'; tThis.id = 'tpThis'; tFav.id = 'tpFav'; tFav.innerHTML = '🔀<small>Likes</small>'; tFav.setAttribute('aria-label', 'Shuffle the songs you liked'); tPrev.setAttribute('aria-label', 'Back'); tNext.setAttribute('aria-label', 'Forward'); tPlay.setAttribute('aria-label', 'Play or pause');
   for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) tp.addEventListener(ev, e => e.stopPropagation());
-  tp.append(tAll, tPrev, tPlay, tNext, tThis, tFav); $('.stage').append(tp);
+  tp.append(tRep, tAll, tPrev, tPlay, tNext, tThis, tFav); $('.stage').append(tp);
   function setMode(m) {
     closeAll(); const was = st.fsMode || 'bird'; st.fsMode = m; save();
     if (m !== 'radio' && radio) stopRadio();                     // the radio keeps its station and the place in the song for next time
@@ -1958,6 +1960,7 @@ $('#songBtn').onclick = playSong;
     tMic.querySelector('.lb').textContent = st.micOff ? 'Mic off' : 'Mic'; tMic.classList.toggle('red', !!st.micOff);
     modeBtn.textContent = m === 'bird' ? '🎲 Random bird ▾' : m === 'radio' ? (st.radioAll ? '🔀 All genres' : stationOf(st.station).name) + ' ▾' : ((allActs().find(x => x.act_id === st.act) || {}).display_name || 'All performers') + ' ▾';
     { const rb = $('#tbar [data-t="radio"]'), a = m === 'acts'; if (rb && rb.dataset.acts !== String(a)) { rb.dataset.acts = String(a); rb.querySelector('span').textContent = a ? 'Acts' : 'Radio'; rb.querySelector('svg').innerHTML = a ? TB_MIC : TB_RADIO; } }
+    tRep.classList.toggle('on', !!st.repeat); tRep.setAttribute('aria-pressed', String(!!st.repeat));
     document.body.classList.toggle('fs-music', m !== 'bird'); for (const k of ['bird', 'radio', 'acts']) document.body.classList.toggle('mode-' + k, m === k);
     for (const t of [tBird, tRadio, tActs]) { const on = xpOn(t.dataset.m); t.classList.toggle('on', on); t.setAttribute('aria-pressed', String(on)); }   // Bird and Radio are switches: both on is the bird with music, Radio alone is Music Only
     modeBtn.setAttribute('aria-label', m === 'bird' ? 'Random bird and wearables' : m === 'radio' ? 'Radio stations: ' + modeBtn.textContent : 'Performers and songs'); if (m === 'radio') modeBtn.textContent = '📻 ' + modeBtn.textContent;
