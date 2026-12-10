@@ -94,12 +94,12 @@ function radioResume(r) {
 }
 // play one song from a station (from Favorites or Recently played)
 function playRadioTrack(id, stId) {
-  if (!radioTrack(id)) return; st.radioAll = false; if (stId) st.station = stationOf(stId).id; save(); radioBtns();
+  if (!radioTrack(id)) return; st.radioFav = false; st.radioAll = false; if (stId) st.station = stationOf(stId).id; save(); radioBtns();
   if (st.fsMode !== 'radio' && UI) { st.radioResume = {id, pos: 0, station: st.station, all: false}; UI.setMode('radio'); return; }
   if (!radio) { st.radioResume = {id, pos: 0, station: st.station, all: false}; playRadio(); } else { radio.queue = []; radioPlay(radio, id); }
 }
 function pickStation(id) {
-  st.radioAll = id === 'all'; if (id !== 'all') st.station = stationOf(id).id; save(); radioBtns();
+  st.radioFav = false; st.radioAll = id === 'all'; if (id !== 'all') st.station = stationOf(id).id; save(); radioBtns();
   if (st.fsMode !== 'radio' && UI) UI.setMode('radio'); else if (radio) { radio.queue = []; radioNext(); } else playRadio();
   if (UI) UI.fsBtns();
 }
@@ -153,13 +153,23 @@ function sleepUi() { for (const b of document.querySelectorAll('.sleepbtn')) { c
 // ---------- what is running: drawing, bird sounds, the microphone, the screen ----------
 // Music Only and a hidden page stop the drawing loop of every bird (no requestAnimationFrame at all), the bird's sounds, its call-outs,
 // the passing flock, the rain, the sound engine (suspended), the microphone (let go) and the screen wake lock. The song plays on.
+// Bird off without the radio: the bird flies away and its branch sinks, leaving only the backdrop (and its sound). The bird makes no sound and
+// does not listen while it is away. With the radio on, Bird off is Music Only, as before.
+function birdAway() { return MODES_READY && (st.fsMode || 'bird') === 'bird' && !!st.birdOff; }
+let awayWas = null;
+function applyAway() {
+  const a = birdAway(); for (const b of FL) b.setAway(a); document.body.classList.toggle('bird-away', a);
+  if (a && Mic.on) { stopListening(); setStatus(); }
+  if (a !== awayWas) { const first = awayWas === null; awayWas = a; if (a) hush(); else if (!first && awake && !st.micOff && !radio && !song && !moOn() && !Mic.on) startListening(); }
+}
+function setBirdOff(on) { st.birdOff = !!on; save(); applyAway(); if (UI) UI.fsBtns(); xpWas = ''; uiTick(); toast(on ? 'Backdrop only. Tap Bird to bring the bird back' : 'The bird is coming back'); }
 function moOn() { return MODES_READY && (st.fsMode || 'bird') === 'radio' && !!st.musicOnly; }
 function lifeQuiet() { return moOn() || (document.hidden && (st.fsMode || 'bird') === 'radio'); }
 function applyLife() {
   if (!MODES_READY) return;
   const draw = st.show !== false && !moOn() && !document.hidden;
   if (draw !== lifeDraw) { lifeDraw = draw; Bird.setVisible(draw); }
-  document.body.classList.toggle('music-only', moOn());
+  document.body.classList.toggle('music-only', moOn()); applyAway();
   if (ctx) { if (lifeQuiet()) { if (ctx.state === 'running') ctx.suspend().catch(() => {}); } else if (ctx.state === 'suspended' && !document.hidden && awake) ctx.resume().catch(() => {}); }
   if (moOn()) { if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; } if (Mic.on) { stopListening(); setStatus(); } }
   else if (awake && !wakeLock && !document.hidden) requestWakeLock();
@@ -255,13 +265,14 @@ function vocUi() { for (const b of document.querySelectorAll('.vocbtn')) { const
 // Bird alone: the companion. Tap Radio: music starts and the bird stays. Tap Bird then: the bird and scene switch off (Music Only).
 // Tap Bird again: the bird comes back. Tap Radio off: back to the bird alone. One of the two is always on, so turning both off is not possible:
 // Bird cannot be switched off without the radio. Acts is a show of its own: it turns both off, and Bird or Radio leaves it.
-function xpOn(k) { const m = st.fsMode || 'bird'; return k === 'bird' ? m === 'bird' || (m === 'radio' && !st.musicOnly) : k === 'radio' ? m === 'radio' : m === 'acts'; }
+function xpOn(k) { const m = st.fsMode || 'bird'; return k === 'bird' ? (m === 'bird' && !st.birdOff) || (m === 'radio' && !st.musicOnly) : k === 'radio' ? m === 'radio' : m === 'acts'; }
 function xpTap(k) {
   const m = st.fsMode || 'bird';
   if (k === 'acts') { if (m !== 'acts') goMode('acts'); return; }
-  if (m === 'acts') { if (k === 'radio') st.musicOnly = false; goMode(k); return; }
-  if (k === 'radio') { if (m === 'radio') { st.musicOnly = false; save(); goMode('bird'); } else { st.musicOnly = false; save(); goMode('radio'); } return; }
-  if (m === 'bird') { toast('The bird stays on unless the radio is playing. Tap Radio, then Bird, for music without the bird'); return; }
+  if (m === 'acts') { if (k === 'radio') st.musicOnly = false; else st.birdOff = false; goMode(k); return; }
+  // Bird and Radio are two switches. Bird off stays off when the radio goes on (Music Only) or off (backdrop only).
+  if (k === 'radio') { if (m === 'radio') { st.birdOff = !!st.musicOnly; st.musicOnly = false; save(); goMode('bird'); } else { st.musicOnly = !!st.birdOff; save(); goMode('radio'); } return; }
+  if (m === 'bird') { setBirdOff(!st.birdOff); return; }
   setMusicOnly(!st.musicOnly);
 }
 // ---------- the radio row in full screen: the sleep timer (and the lyrics choice beside the station) ----------
@@ -320,7 +331,7 @@ function moTick(force) {
   const id = radio && radio.last, sid = id ? stationFor(id).id : st.radioAll ? 'all' : st.station, tr = id && radioTrack(id), key = id + '|' + sid + '|' + st.radioAll;
   if (force || key !== moLastKey) { moLastKey = key;
     moEl.art.style.background = artCss(sid); moEl.artI.textContent = artIc(sid);
-    moEl.stn.textContent = (st.radioAll ? '🔀 Every station' : stationOf(st.station).name) + ' ▾';
+    moEl.stn.textContent = (st.radioFav ? '★ Your likes' : st.radioAll ? '🔀 Every station' : stationOf(st.station).name) + ' ▾';
     moEl.title.textContent = tr ? tr.title : 'Not playing'; moEl.sub.textContent = tr ? (st.radioAll ? stationOf(sid).name + ' · ' : '') + ((STN_INFO[sid] || {}).genre || '') + ' · ' + VOC_SHORT[vocalOf(id)] : (STN_INFO[st.station] || {}).desc || '';
     const ft = id && isFav('favTr', id); moEl.favT.textContent = ft ? '★' : '☆'; moEl.favT.classList.toggle('on', !!ft); moEl.favT.hidden = !id;
     const fs = isFav('favSt', st.radioAll ? 'all' : st.station); moEl.favS.textContent = (fs ? '★' : '☆') + ' Station'; moEl.favS.classList.toggle('on', fs);
@@ -342,7 +353,7 @@ $('.stage').append(moCard);
 let mcKey = '';
 function moCardTick(force) {
   const id = radio && radio.last, sid = id ? stationFor(id).id : st.radioAll ? 'all' : st.station, tr = id && radioTrack(id), k = id + '|' + sid + '|' + st.radioAll + '|' + (id && isFav('favTr', id));
-  if (force || k !== mcKey) { mcKey = k; mcArt.style.background = artCss(sid); mcIc.textContent = artIc(sid); mcStn.textContent = (st.radioAll ? '🔀 Every station' : stationOf(st.station).name) + ' ▾';
+  if (force || k !== mcKey) { mcKey = k; mcArt.style.background = artCss(sid); mcIc.textContent = artIc(sid); mcStn.textContent = (st.radioFav ? '★ Your likes' : st.radioAll ? '🔀 Every station' : stationOf(st.station).name) + ' ▾';
     mcTitle.textContent = tr ? tr.title : 'Not playing'; mcSub.textContent = tr ? (st.radioAll ? stationOf(sid).name + ' · ' : '') + ((STN_INFO[sid] || {}).genre || '') + ' · ' + VOC_SHORT[vocalOf(id)] : moMsg || (STN_INFO[st.station] || {}).desc || '';
     const f = id && isFav('favTr', id); mcFav.textContent = f ? '★' : '☆'; mcFav.classList.toggle('on', !!f); mcFav.hidden = !id;
     document.querySelector('.stage').style.setProperty('--moBg', artCss(sid)); }
@@ -371,14 +382,14 @@ function buildStb() {
 let stbNowT = null, stbNowS = null, stbPlay = null;
 function stbNowTick() {
   if (!stbNowT) return; const on = radio && radio.last, tr = on ? radioTrack(radio.last) : null;
-  stbNowT.textContent = tr ? tr.title : 'Nothing playing'; stbNowS.textContent = st.radioAll ? 'Every station' : stationOf(st.station).name;
+  stbNowT.textContent = tr ? tr.title : 'Nothing playing'; stbNowS.textContent = st.radioFav ? 'Your likes' : st.radioAll ? 'Every station' : stationOf(st.station).name;
   const playing = !!(radio && radio.el && !radio.el.paused); stbPlay.textContent = playing ? '⏸' : '▶'; stbPlay.setAttribute('aria-label', playing ? 'Pause the radio' : 'Play the radio');
 }
 function openBrowser() { if (UI) UI.closeAll(); host(stb); stb.hidden = false; stbRender(); stbNowTick(); document.body.classList.add('stb-open'); history.pushState({stb: 1}, ''); setTimeout(() => { const c = stbBody.querySelector('.stc.cur') || stbTabs.querySelector('button'); if (c) c.focus({preventScroll: true}); }, 30); }
 function closeBrowser() { if (stb.hidden) return; stb.hidden = true; document.body.classList.remove('stb-open'); if (history.state && history.state.stb) history.back(); }
 addEventListener('popstate', () => { if (!stb.hidden) { stb.hidden = true; document.body.classList.remove('stb-open'); } });   // the phone's back button closes the browser
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !stb.hidden) { e.stopPropagation(); closeBrowser(); } }, true);
-const playingStn = () => radio && radio.last ? (st.radioAll ? 'all' : st.station) : '';
+const playingStn = () => radio && radio.last && !st.radioFav ? (st.radioAll ? 'all' : st.station) : '';
 function card(id, big) {
   const all = id === 'all', s = all ? {name: 'Every station', songs: STATIONS.flatMap(x => x.songs)} : STATIONS.find(x => x.id === id); if (!s) return null;
   const inf = STN_INFO[id] || {}, c = el('div', 'stc' + (big ? ' big' : '')), cur = playingStn() === id;
@@ -429,12 +440,9 @@ function stbRender() {
     const g = el('div', 'stgrid'); [...STATIONS].sort((a, b) => a.name.localeCompare(b.name)).forEach(x => g.append(card(x.id, true))); B.append(g);
   } else if (stbTab === 'fav') {
     const fs = favs('favSt').filter(id => id === 'all' || STATIONS.some(x => x.id === id)), ft = favs('favTr').filter(id => radioTrack(id) && stnOfTrack(id));
-    const np = favs('nope').filter(id => radioTrack(id));
-    if (!fs.length && !ft.length) B.append(el('p', 'stbempty', 'No favorites yet. Tap ☆ on a station or on the song that is playing to keep it here.'));
+    if (!fs.length && !ft.length) { B.append(el('p', 'stbempty', 'No favorites yet. Tap ☆ on a station or on the song that is playing to keep it here.')); return; }
     if (fs.length) { const g = el('div', 'stgrid'); fs.forEach(id => g.append(card(id, true))); B.append(el('h3', '', 'Stations'), g); }
     if (ft.length) { B.append(el('h3', '', 'Songs')); ft.forEach(id => B.append(trackRow(id, stnOfTrack(id)))); }
-    if (np.length) { B.append(el('h3', '', 'Not for me'), el('p', 'stbnote', 'These songs are skipped on every station.'));
-      np.forEach(id => { const r = el('div', 'stt'), tx = el('span', 'stttx'); tx.append(el('b', '', radioTrack(id).title)); const m = el('div', 'sttmain'); m.append(tx); r.append(m, btn('Bring back', '', () => nopeBack(id), 'Bring back ' + radioTrack(id).title)); B.append(r); }); }
   } else {
     const rs = favs('recentSt').filter(id => STATIONS.some(x => x.id === id)), rt = favs('recentTr').filter(x => radioTrack(x.id));
     if (!rs.length && !rt.length) { B.append(el('p', 'stbempty', 'Nothing played yet. Stations and songs you play show up here.')); return; }
@@ -481,25 +489,15 @@ function uiTick() {
   sleepCheck(); if (SLEEP.end) sleepUi(); mediaPos(false);
   { const mr = document.querySelector('#songFab .row.fsmode'), fb = mr && mr.offsetParent ? mr : document.querySelector('#songFab .xpsel'); if (fb && document.body.classList.contains('solo')) { const b = Math.round(fb.getBoundingClientRect().bottom); if (b > 0 && b !== fabB) { fabB = b; document.body.style.setProperty('--fabB', b + 'px'); } } }   // the caption and side buttons sit just under the top controls
   if (!st.seenModes && !st.immersive && document.body.classList.contains('solo') && !document.getElementById('intro')) showIntro();   // never over Bird time
-  if (seekFav) { const id = radio && radio.last; seekFav.hidden = !id; if (seekNope) seekNope.hidden = !id; if (id) { const f = isFav('favTr', id); seekFav.textContent = f ? '★' : '☆'; seekFav.classList.toggle('on', f); } }
+  if (seekFav) { const id = radio && radio.last; seekFav.hidden = !id; if (id) { const f = isFav('favTr', id); seekFav.textContent = f ? '★' : '☆'; seekFav.classList.toggle('on', f); } }
   moTick(false);
 }
 function modeChanged(was, m) { SIDE_SHOW.forEach(f => f()); applyLife(); musicMic(); moTick(true); if (m !== 'radio') closeBrowser(); }
 
 // a ☆ beside the song name on the bar along the bottom, for the radio song that is playing
-let seekFav = null, seekNope = null;
-// "Not for me": the song stops now and the radio never picks it again. It can be brought back under Radio, Favorites.
-const isNope = id => favs('nope').includes(id);
-function nopeSong(id) {
-  if (!id || isNope(id)) return; favs('nope').unshift(id); const f = favs('favTr'), i = f.indexOf(id); if (i >= 0) f.splice(i, 1); save();
-  const tr = radioTrack(id); toast('Not for you: ' + (tr ? '“' + tr.title + '” ' : 'this song ') + 'will not play again. Bring it back under Radio, Favorites');
-  if (radio) { radio.queue = radio.queue.filter(x => x !== id); if (radio.last === id) { if (radio.hist) radio.hist = radio.hist.filter(x => x !== id); radio.last = ''; radioNext(); } }
-  if (stb && !stb.hidden) stbRender(); uiTick();
-}
-function nopeBack(id) { const a = favs('nope'), i = a.indexOf(id); if (i >= 0) a.splice(i, 1); save(); if (radio) radio.queue = []; if (stb && !stb.hidden) stbRender(); toast('Back on the radio'); }
-const NOPE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="m6 18 12-12"/></svg>';
-{ const sk = $('#songSeek'); if (sk) { seekFav = btn('☆', 'seekfav', () => { if (radio && radio.last) { const on = favToggle('favTr', radio.last); toast(on ? '★ Song added to your favorites' : 'Song taken out of your favorites'); uiTick(); } }, 'Favorite this song'); seekFav.hidden = true; const nw = sk.querySelector('.now'); if (nw) nw.before(seekFav); else sk.prepend(seekFav);
-  seekNope = btn('', 'seekfav seeknope', () => { if (radio && radio.last) nopeSong(radio.last); }, 'Not for me: skip this song and never play it again'); seekNope.innerHTML = NOPE_SVG; seekNope.title = 'Not for me'; seekNope.hidden = true; seekFav.after(seekNope); } }
+let seekFav = null;
+if (st.nope) { delete st.nope; save(); }   // the short-lived "not for me" list is gone: nothing stays hidden from the radio
+{ const sk = $('#songSeek'); if (sk) { seekFav = btn('☆', 'seekfav', () => { if (radio && radio.last) { const on = favToggle('favTr', radio.last); toast(on ? '★ Song added to your favorites' : 'Song taken out of your favorites'); uiTick(); } }, 'Favorite this song'); seekFav.hidden = true; const nw = sk.querySelector('.now'); if (nw) nw.before(seekFav); else sk.prepend(seekFav); } }
 
 // ---------- the page outside full screen: five sections, the three ways on Home, and Bird time ----------
 function setTab(t) {
@@ -507,17 +505,21 @@ function setTab(t) {
   scrollTo(0, 0);
 }
 for (const b of $('#tabs').children) b.addEventListener('click', () => setTab(b.dataset.tab));
-setTab('home');
+setTab('bird');
+// the level sliders live in the page's Mixer section (the Mixer sheet in full screen borrows them from there), and Radio has a way into the station browser
+{ const mp = $('#mixPanel'), mh = $('#mixHome'); if (mp && mh) mh.append(mp); }
+$('#stbOpen').addEventListener('click', () => openBrowser());
 // what is on, in plain words, kept in step with the selector in full screen
 function xpText() {
   const m = st.fsMode || 'bird';
+  if (m === 'bird' && st.birdOff) return 'Now: Backdrop only. The bird is away; tap Bird to bring it back';
   return m === 'acts' ? 'Now: Acts. A show of its own; Bird or Radio leaves it'
     : m === 'radio' ? (st.musicOnly ? 'Now: Radio only. The bird and backdrop are off to save battery' : 'Now: Bird + Radio. Both are on')
     : 'Now: Bird. Your companion, without music';
 }
 let xpWas = '';
 function homeTick() {
-  const key = (st.fsMode || 'bird') + (st.musicOnly ? 1 : 0); if (key === xpWas) return; xpWas = key;
+  const key = (st.fsMode || 'bird') + (st.musicOnly ? 1 : 0) + (st.birdOff ? 'a' : ''); if (key === xpWas) return; xpWas = key;
   for (const b of document.querySelectorAll('.xphb')) b.setAttribute('aria-pressed', String(xpOn(b.dataset.m)));
   $('#xpNow').textContent = xpText();
 }
@@ -529,8 +531,9 @@ async function xpHome(m) {
   const cur = st.fsMode || 'bird';
   if (m === 'acts') { if (cur !== 'acts') goMode('acts'); }
   else if (m === 'radio') { if (cur !== 'radio') { st.musicOnly = false; save(); goMode('radio'); } }
-  else if (cur === 'acts') goMode('bird');
-  else if (cur === 'radio' && st.musicOnly) setMusicOnly(false);   // Bird: the bird comes back, and the radio carries on if it was playing
+  else if (cur === 'acts') { st.birdOff = false; goMode('bird'); }
+  else if (cur === 'radio' && st.musicOnly) setMusicOnly(false);
+  else if (cur === 'bird' && st.birdOff) setBirdOff(false);   // Bird: the bird comes back, and the radio carries on if it was playing
   xpWas = ''; homeTick();
 }
 for (const b of document.querySelectorAll('.xphb')) b.addEventListener('click', () => { xpHome(b.dataset.m); });
@@ -552,5 +555,5 @@ buildStb(); buildMo(); if (UI) buildRadioRow();
 MODES_READY = true;
 if (st.fsMode === 'radio' && st.musicOnly) moStatus('Tap ▶ to play ' + (st.radioAll ? 'every station' : stationOf(st.station).name));   // Music Only comes back as it was, but never starts the music by itself
 applyLife(); setInterval(applyLife, 1000); if (UI) UI.fsBtns(); moTick(true);
-Object.assign(window.__perchy, {xpTap, xpOn, moOn, applyLife, lifeDraw: () => lifeDraw, openBrowser, closeBrowser, setMusicOnly, setVocal, sleepSet, SLEEP, VOCAL, VOCAL_ST, energyOf, pickStation, playRadioTrack, favToggle, setImmersive, UI: () => UI, showIntro, setTab, birdTime, setView, viewSeg, viewNow, nopeSong, nopeBack, isNope, safeTop});
+Object.assign(window.__perchy, {xpTap, xpOn, moOn, applyLife, lifeDraw: () => lifeDraw, openBrowser, closeBrowser, setMusicOnly, setVocal, sleepSet, SLEEP, VOCAL, VOCAL_ST, energyOf, pickStation, playRadioTrack, favToggle, setImmersive, UI: () => UI, showIntro, setTab, birdTime, setView, viewSeg, viewNow, safeTop, setBirdOff, birdAway});
 safeTop();

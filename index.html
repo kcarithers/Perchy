@@ -193,7 +193,7 @@ body.solo .side-r{top:calc(max(12px,var(--sat,env(safe-area-inset-top,0px))) + 1
 body.solo.fs-music:not(.sheet-open) #fsTransport{display:flex;gap:8px;align-items:center;position:absolute;z-index:7;left:50%;transform:translateX(-50%);bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 54px)}
 #fsTransport button{border:0;border-radius:999px;width:46px;height:46px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 1.15rem/1 var(--body);color:#fff;background:rgba(16,28,18,.6);cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);touch-action:manipulation;-webkit-user-select:none;user-select:none}
 #fsTransport button small{font-size:.58rem;margin-top:1px}
-#fsTransport button.shf{width:52px}
+#fsTransport button.shf{width:52px}#fsTransport button[hidden]{display:none}
 #fsTransport button.play{width:56px;height:56px;font-size:1.4rem}
 #fsTransport button.on{background:var(--green);color:var(--green-ink)}
 body.solo.fs-music:not(.sheet-open) #songSeek{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 116px)}
@@ -334,7 +334,7 @@ body.solo.mode-acts .lensbar,body.solo.immersive .lensbar,body.solo.sheet-open .
 
 /* ===== The Quillfire ambient interface (2026-12-09): a page in five sections, a backdrop picture picker, and Bird time =====
    Only the frame changed. The bird, how it moves and sounds, its types, colours and backdrops are exactly as before. */
-body{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .top{align-items:center}
 .brand{align-items:center;flex-wrap:nowrap}
 .brand h1{font-size:1.4rem;letter-spacing:-.01em}.brand h1 .dot{color:var(--green)}
@@ -352,29 +352,29 @@ input[type=range]{min-height:30px}
 .switch{min-height:44px}.switch input{width:22px;height:22px}
 button.btn{border-radius:13px}
 /* the five sections: only the chosen one shows (in full screen the strips along the bottom borrow these same controls, so nothing here applies) */
-body:not(.solo)[data-tab="home"] [data-in]:not([data-in~="home"]),
+body:not(.solo)[data-tab="radio"] [data-in]:not([data-in~="radio"]),
 body:not(.solo)[data-tab="bird"] [data-in]:not([data-in~="bird"]),
-body:not(.solo)[data-tab="scene"] [data-in]:not([data-in~="scene"]),
-body:not(.solo)[data-tab="talk"] [data-in]:not([data-in~="talk"]),
-body:not(.solo)[data-tab="more"] [data-in]:not([data-in~="more"]){display:none!important}
-body:not(.solo)[data-tab="talk"] .stagecol,body:not(.solo)[data-tab="more"] .stagecol{display:none}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));background:rgba(15,24,25,.97);border-top:1px solid var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;padding:4px 2px;border:0;border-radius:12px;background:transparent;color:var(--muted);font:700 .72rem var(--body);cursor:pointer}
-.tabs button svg{width:24px;height:24px;padding:2px 0;box-sizing:content-box;border-radius:999px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tabs button[aria-current="page"]{color:var(--green)}.tabs button[aria-current="page"] svg{background:var(--sunk);padding:2px 14px}
+body:not(.solo)[data-tab="mix"] [data-in]:not([data-in~="mix"]),
+body:not(.solo)[data-tab="scene"] [data-in]:not([data-in~="scene"]){display:none!important}
+/* the same four buttons as full screen, drawn the same way: Radio, Bird, Mixer, Scene */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:8px max(10px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));background:rgba(15,24,25,.97);border-top:1px solid var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:52px;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:700 .72rem var(--body);cursor:pointer}
+.tabs button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-current="page"]{background:var(--green);border-color:var(--green);color:var(--green-ink)}
+@media (min-width:560px){.tabs{justify-content:center;grid-template-columns:repeat(4,minmax(0,112px))}}
 body.solo .tabs,body.music-only .tabs{display:none}
 #toast{bottom:calc(86px + env(safe-area-inset-bottom,0px))}body.solo #toast{bottom:calc(18px + env(safe-area-inset-bottom,0px))}
 /* on a phone the bird stays in view, smaller, while you change how it looks or what is behind it */
 @media (max-width:819px){
   .layout{display:block}.layout>.col+.col{margin-top:14px}
-  body:not(.solo):not([data-tab="home"]) .stagecol{position:sticky;top:0;z-index:20;padding:8px 0;margin:-8px 0 6px;background:var(--bg)}
-  body:not(.solo):not([data-tab="home"]) #stage{aspect-ratio:auto;height:32vh;height:32dvh}
+  body:not(.solo) .stagecol{position:sticky;top:0;z-index:20;padding:8px 0;margin:-8px 0 6px;background:var(--bg)}
+  body:not(.solo) #stage{aspect-ratio:auto;height:34vh;height:34dvh}
 }
 @media (min-width:820px){.stagecol{position:sticky;top:12px}}
 /* Home: one clear way to start, and Bird time beside it */
 .wakerow .btn.big{flex:1 1 150px}
 .btnote{flex:1 1 100%;margin-top:-2px}
-.sheet-body #birdTimeBtn,.sheet-body #birdTimeNote{display:none}
+.sheet-body #birdTimeBtn,.sheet-body #birdTimeNote{display:none}#mixHome{display:grid;gap:8px}
 .xph{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .xphb{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:92px;padding:10px 6px;border:1.5px solid var(--line);border-radius:16px;background:var(--sunk);color:var(--ink);font:inherit;text-align:center;cursor:pointer}
 .xphb .ic{font-size:1.7rem;line-height:1}.xphb b{display:block;font:800 1rem var(--display)}.xphb small{display:block;font-size:.74rem;color:var(--muted);line-height:1.25}
@@ -429,10 +429,10 @@ body.solo .sheet{border-radius:22px 22px 0 0;padding-bottom:calc(72px + env(safe
 .sheet-head .subs button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--green-ink)}
 .sheet-body{max-height:40vh;max-height:40dvh}
 body.sheet-tall .sheet-body{max-height:calc(100vh - 230px);max-height:calc(100dvh - 230px)}
-.sheet-body #mixPanel,.sheet-body #mixPanel[hidden]{display:flex!important;flex-direction:column;gap:8px}
-.sheet-body #mixPanel button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:13px;min-height:44px;padding:8px 14px;font:700 .9rem var(--body);cursor:pointer;text-align:left}
-.sheet-body #mixPanel #muteAll.on,.sheet-body #mixPanel #micBtn.on{background:#b3402e;border-color:#b3402e;color:#fff}
-.sheet-body .mixln{display:flex;gap:10px;align-items:center}.sheet-body .mixln button,.sheet-body .mixln .mixall{flex:0 0 118px}.sheet-body .mixln .mixall{font-weight:700}.sheet-body .mixln input{flex:1;min-width:0}
+.sheet-body #mixPanel,.sheet-body #mixPanel[hidden],#mixHome #mixPanel,#mixHome #mixPanel[hidden]{display:flex!important;flex-direction:column;gap:8px}
+.sheet-body #mixPanel button,#mixHome #mixPanel button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:13px;min-height:44px;padding:8px 14px;font:700 .9rem var(--body);cursor:pointer;text-align:left}
+.sheet-body #mixPanel #muteAll.on,.sheet-body #mixPanel #micBtn.on,#mixHome #muteAll.on,#mixHome #micBtn.on{background:#b3402e;border-color:#b3402e;color:#fff}
+.sheet-body .mixln,#mixHome .mixln{display:flex;gap:10px;align-items:center}.sheet-body .mixln button,.sheet-body .mixln .mixall,#mixHome .mixln button,#mixHome .mixln .mixall{flex:0 0 118px}.sheet-body .mixln .mixall,#mixHome .mixln .mixall{font-weight:700}.sheet-body .mixln input,#mixHome .mixln input{flex:1;min-width:0}
 .viewseg{display:flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:999px}
 .viewseg button{flex:1;min-height:40px;border:0;border-radius:999px;background:transparent;color:var(--ink);font:700 .86rem var(--body);cursor:pointer}
 .viewseg button[aria-pressed="true"]{background:var(--green);color:var(--green-ink)}
@@ -466,19 +466,22 @@ body.solo.minimal #minBar:not([hidden]){display:flex;align-items:center;gap:8px;
   .stbsheet>*{grid-column:1}.stbsheet .stbbody{grid-column:2;grid-row:1 / -1;padding-top:10px}
   .stbtabs{flex-wrap:wrap;overflow:visible;align-content:flex-start}.stbnow{grid-row:5;padding-bottom:10px}
 }
-#songSeek .seeknope{margin-right:-4px}#songSeek .seeknope svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-#songSeek:has(.seekfav:not([hidden])) .now{flex:1 1 calc(100% - 96px)}
 #stb .stt>button:not(.sttmain):not(.stcfav){flex:0 0 auto}
+@media (max-width:400px){#fsTransport{gap:6px!important}#fsTransport button{width:42px;height:42px}#fsTransport button.shf{width:48px}#fsTransport button.play{width:52px;height:52px}}
+/* backdrop only: the bird is away, so its quick buttons and status go too */
+body.solo.bird-away .side,body.solo.bird-away .stage .cap,body.solo.bird-away .stage .say-btn{display:none!important}
+/* the page keeps its top short so the chosen section starts on the first screen */
+#birdTimeNote,.lead-sub{display:none}.lead{font-size:1.25rem}
 </style>
 </head>
-<body data-tab="home">
+<body data-tab="bird">
 <div class="app">
   <header class="top">
     <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 7h3l3 3-3 2-3 5c-2 3-7 4-11 1l-3 2 3-6c-1-4 2-7 6-7z"/><circle cx="15" cy="9.500" r=".9" fill="currentColor" stroke="none"/></svg></span><div><h1>chirpifi<span class="dot">.</span></h1><p class="maker">Quillfire Labs</p></div></div>
     <span id="statusPill" class="pill">Asleep</span>
   </header>
 
-  <div class="leadbox" data-in="home"><p class="lead">A little company.</p><p class="lead-sub">A flockmate for your bird, a little music, at your own pace.</p></div>
+  <div class="leadbox"><p class="lead">A little company.</p><p class="lead-sub">A flockmate for your bird, a little music, at your own pace.</p></div>
 
   <div class="layout">
     <div class="col stagecol">
@@ -506,17 +509,15 @@ body.solo.minimal #minBar:not([hidden]){display:flex;align-items:center;gap:8px;
 
     <div class="col">
       <div class="ctl" id="ctlA">
-      <div data-topic="sound" data-in="home" class="row wakerow">
+      <div data-topic="sound" class="row wakerow">
         <button class="btn primary big" id="wakeBtn">Wake Perchy</button>
         <button class="btn big" id="birdTimeBtn" type="button" title="Only the bird and the scene, with the buttons put away">Bird time</button>
-        <p class="small muted btnote" id="birdTimeNote">Bird time shows only the bird and the backdrop. Perchy still answers your bird, your voice and a touch. Slide the strip at the bottom to bring the buttons back.</p>
+        <button class="btn" id="fullBtn">Full screen</button>
         <button class="btn" id="callOutBtn">Call to your bird</button>
         <button class="btn" id="singBtn">Sing</button>
-        <button class="btn" id="fullBtn">Full screen</button>
-        <label class="field songpick" for="songPick">Song from the acts<select id="songPick"><option value="perch">Rule the Perch (The Funky Flock)</option><option value="jam">Slow jam (no singing)</option></select></label>
-        <div class="row songrow"><button class="btn ghost" id="songPrev" aria-label="Previous song">‹</button><button class="btn" id="songBtn">Play song</button><button class="btn ghost" id="songNext" aria-label="Next song">›</button></div>
+        <p class="small muted btnote" id="birdTimeNote">Bird time shows only the bird and the backdrop. Perchy still answers your bird, your voice and a touch. Slide the strip at the bottom to bring the buttons back.</p>
       </div>
-      <div class="card" data-in="home" id="xpHome">
+      <div class="card" data-in="radio" id="xpHome">
         <h2>Three ways to enjoy Chirpifi</h2>
         <div class="xph" role="group" aria-label="Choose what Chirpifi does">
           <button type="button" class="xphb" data-m="bird" aria-pressed="false"><span class="ic" aria-hidden="true">🐦</span><span><b>Bird</b><small>Your companion</small></span></button>
@@ -524,7 +525,15 @@ body.solo.minimal #minBar:not([hidden]){display:flex;align-items:center;gap:8px;
           <button type="button" class="xphb" data-m="acts" aria-pressed="false"><span class="ic" aria-hidden="true">🎤</span><span><b>Acts</b><small>Bird bands on stage</small></span></button>
         </div>
         <p class="xpnow" id="xpNow" role="status"></p>
-        <p class="small muted">Bird and Radio can run together, and one of them is always on. Acts is a show of its own that takes the place of both.</p>
+        <p class="small muted">Bird and Radio are two switches: both, either, or neither (only the backdrop). Acts is a show of its own that takes the place of both.</p>
+        <div class="row"><button type="button" class="btn primary" id="stbOpen">Browse radio stations</button></div>
+      </div>
+      <div class="card" data-in="radio">
+        <h2>Songs from the acts</h2>
+        <div data-topic="sound" class="row">
+          <label class="field songpick" for="songPick">Song<select id="songPick"><option value="perch">Rule the Perch (The Funky Flock)</option><option value="jam">Slow jam (no singing)</option></select></label>
+          <div class="row songrow"><button class="btn ghost" id="songPrev" aria-label="Previous song">‹</button><button class="btn" id="songBtn">Play song</button><button class="btn ghost" id="songNext" aria-label="Next song">›</button></div>
+        </div>
       </div>
       <div class="card design" data-in="bird">
         <div data-topic="bird" class="row between"><h2>Choose your Perchy</h2><button class="btn" id="custBtn" aria-expanded="false" aria-controls="custom">Customize</button></div>
@@ -613,12 +622,17 @@ body.solo.minimal #minBar:not([hidden]){display:flex;align-items:center;gap:8px;
         <div data-topic="move" class="row who" id="whoRow" hidden></div>
         <div data-topic="move" class="row" id="actBtns"></div>
       </div>
-      <p data-topic="sound" data-in="home" class="note" id="micNote" hidden></p>
-      <label data-topic="sound" data-in="home" class="field" for="vol">Volume <input type="range" id="vol" min="0" max="100" step="1"></label>
+      <p data-topic="sound" class="note" id="micNote" hidden></p>
+      <div class="card" data-in="mix">
+        <h2>Mixer</h2>
+        <p class="small muted">Each sound has its own level. Changing one never changes the others.</p>
+        <div id="mixHome"></div>
+        <label data-topic="sound" class="field" for="vol">Volume <input type="range" id="vol" min="0" max="100" step="1"></label>
+      </div>
       </div>
 
       <div data-topic="more" class="ctl" id="ctlB">
-      <div class="card" data-in="talk">
+      <div class="card" data-in="bird">
         <h2>Conversation</h2>
         <div class="stack">
           <div class="row between small muted"><span>Sound near the cage</span><span id="levelTxt" class="mono">mic off</span></div>
@@ -633,7 +647,7 @@ body.solo.minimal #minBar:not([hidden]){display:flex;align-items:center;gap:8px;
         <div class="row"><button class="btn" id="simBtn">Try a pretend call</button></div>
       </div>
 
-      <div class="card" data-in="talk">
+      <div class="card" data-in="bird">
         <h2>Your phrases</h2>
         <p class="small muted">Pet budgies pick up words their people say a lot and slip them into their warble. Type a phrase you often say, tap Record, say it, and tap again to stop. Perchy says it slowly in a low, buzzy budgie voice made from your bird's own warble, the way talking budgies do. It slips your phrases into its warble now and then, sometimes says one when it is in a chatty mood, and in full screen the speech-bubble button at the top says one with a single tap. The built-in phrases come ready-made in a budgie voice, each in a couple of variations.</p>
         <div class="row"><input type="text" id="phraseText" maxlength="40" placeholder="For example: pretty bird" aria-label="The phrase"><button class="btn" id="recBtn">Record</button></div>
@@ -641,7 +655,7 @@ body.solo.minimal #minBar:not([hidden]){display:flex;align-items:center;gap:8px;
         <ul class="plist" id="phraseList"></ul>
       </div>
 
-      <div class="card" data-in="talk">
+      <div class="card" data-in="bird">
         <h2>Songs for Perchy</h2>
         <p class="small muted">Budgie videos catch a lone bird's attention because they are one close bird singing on and on. Add the sound of one your bird loves (on a phone, a screen recording with the media sound on works), or any budgie recording. Perchy sings from it in long stretches when you tap Sing, and now and then on its own. It stays on this device.</p>
         <div class="row"><label class="btn" for="songFile" id="songAdd">Add a recording</label><input type="file" id="songFile" accept="audio/*,video/*" hidden></div>
@@ -649,7 +663,7 @@ body.solo.minimal #minBar:not([hidden]){display:flex;align-items:center;gap:8px;
         <label class="switch" for="songVoice"><input type="checkbox" id="songVoice"><span><b>Answer in its voice too</b><span>Perchy's calls and warbles come from your recording as well, so Perchy sounds like that one bird.</span></span></label>
       </div>
 
-      <div class="card" data-in="more">
+      <div class="card" data-in="bird">
         <h2>How Perchy behaves</h2>
         <label class="switch" for="answerBack"><input type="checkbox" id="answerBack"><span><b>Answer back</b><span>Replies within a second when your bird calls.</span></span></label>
         <label class="switch" for="callOut"><input type="checkbox" id="callOut"><span><b>Call out when it's quiet</b><span>A soft contact call every minute or so, the way flockmates check in.</span></span></label>
@@ -662,7 +676,7 @@ body.solo.minimal #minBar:not([hidden]){display:flex;align-items:center;gap:8px;
         <label class="field" for="sens">Listening sensitivity <input type="range" id="sens" min="0" max="100"></label>
       </div>
 
-      <div class="card" data-in="more">
+      <div class="card" data-in="bird">
         <h2>So far</h2>
         <div class="tiles" id="tiles"></div>
       </div>
@@ -670,15 +684,14 @@ body.solo.minimal #minBar:not([hidden]){display:flex;align-items:center;gap:8px;
     </div>
   </div>
 
-  <p class="small muted" data-in="more">Set the phone or tablet at perch height near the cage, plugged in, and keep this page open. Start at a low volume and watch how your bird takes it. Everything runs on this device and nothing is recorded or uploaded.</p>
-  <p class="small muted" id="credits" data-in="more">Every sound is a real budgie: your own bird, from your videos (most of Perchy's chirps are her own chirp, with her quick scratchy burst mixed in, varied a little each time), and wild budgies cut from recordings shared on <a href="https://xeno-canto.org/species/Melopsittacus-undulatus" target="_blank" rel="noopener">xeno-canto.org</a> under each recordist's Creative Commons license: Marc Anderson (XC134241, XC172266, XC335524, XC593111, XC594060, XC594061, XC594062, XC597623, XC609245). Perchy's built-in talking is made from short pieces of a budgie's warble shaped into words. Budgie singing and chirps by tomattka and a passing flock by diarchangeli, Freesound (CC0); thank you. The rain is three recordings shared on <a href="https://freesound.org/">Freesound</a>: light rain by soundrecorder7 (167034), rain loop by snoopy20111 (399072) and rain at night by jgxxx (704395).</p>
+  <p class="small muted" data-in="bird">Set the phone or tablet at perch height near the cage, plugged in, and keep this page open. Start at a low volume and watch how your bird takes it. Everything runs on this device and nothing is recorded or uploaded.</p>
+  <p class="small muted" id="credits" data-in="bird">Every sound is a real budgie: your own bird, from your videos (most of Perchy's chirps are her own chirp, with her quick scratchy burst mixed in, varied a little each time), and wild budgies cut from recordings shared on <a href="https://xeno-canto.org/species/Melopsittacus-undulatus" target="_blank" rel="noopener">xeno-canto.org</a> under each recordist's Creative Commons license: Marc Anderson (XC134241, XC172266, XC335524, XC593111, XC594060, XC594061, XC594062, XC597623, XC609245). Perchy's built-in talking is made from short pieces of a budgie's warble shaped into words. Budgie singing and chirps by tomattka and a passing flock by diarchangeli, Freesound (CC0); thank you. The rain is three recordings shared on <a href="https://freesound.org/">Freesound</a>: light rain by soundrecorder7 (167034), rain loop by snoopy20111 (399072) and rain at night by jgxxx (704395).</p>
 </div>
 <nav class="tabs" id="tabs" aria-label="Sections">
-  <button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/></svg><span>Home</span></button>
+  <button type="button" data-tab="radio"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="3"/><path d="m7 8 9-5"/><circle cx="8.500" cy="14" r="2.500"/><path d="M14 12h4M14 16h4"/></svg><span>Radio</span></button>
   <button type="button" data-tab="bird"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7h3l3 3-3 2-3 5c-2 3-7 4-11 1l-3 2 3-6c-1-4 2-7 6-7z"/></svg><span>Bird</span></button>
-  <button type="button" data-tab="scene"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.400"/><path d="m3 17 5-5 4 4 4-6 5 5"/></svg><span>Backdrop</span></button>
-  <button type="button" data-tab="talk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.500h14a1.500 1.500 0 0 1 1.500 1.500v8a1.500 1.500 0 0 1-1.500 1.500H11l-4.500 3.500v-3.500H5A1.500 1.500 0 0 1 3.500 15V7A1.500 1.500 0 0 1 5 5.500z"/><path d="M8 10h8M8 13h5"/></svg><span>Talk</span></button>
-  <button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg><span>Settings</span></button>
+  <button type="button" data-tab="mix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18M12 3v18M19 3v18"/><path d="M2 8h6M9 16h6M16 9h6"/></svg><span>Mixer</span></button>
+  <button type="button" data-tab="scene"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.400"/><path d="m3 17 5-5 4 4 4-6 5 5"/></svg><span>Scene</span></button>
 </nav>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -1453,8 +1466,13 @@ const makeBird = () => {
       run(a, p, o) { const e = envl(p, 0.15, 0.2), t = p * a.dur, g = 0.5 + 0.5 * Math.sin(t * 2 * PI * a.hz); o.jaw = (0.07 + 0.07 * g) * e; o.hx += 0.25 * Math.sin(t * 2 * PI * a.hz + 1) * e; o.lidAdd = Math.max(o.lidAdd, 0.6 * e); o.fluffAdd += 0.25 * e; o.crest = 1; o.fore = e; o.hy -= 1 * e; o.throat = 0.25 * g * e; } }
   };
   function start(name, arg) { const A = ACTS[name]; if (!A) return; if (act && ACTS[act.name].end) ACTS[act.name].end(); act = Object.assign({name, t0: T}, A.make(arg)); lastAct = name; }
+  // Away: the bird flies off and stays away, and its branch sinks out of the picture, leaving only the backdrop. Coming back, the branch rises
+  // and the bird flies in to land. A sleeping bird rides the branch down and up.
+  let gone = false, goneK = 0, goneAt = 0, backDue = false;
   function update(dt) {
     T += dt;
+    { const tgt = gone && T >= goneAt ? 1 : 0; goneK += (tgt - goneK) * Math.min(1, dt * 2.4); if (!tgt && goneK < 0.003) goneK = 0;
+      if (!gone && backDue && goneK < 0.1) { backDue = false; if (!asleep) { const dir = rnd() < 0.5 ? -1 : 1; queue = []; start('fly', {away: 0.15, dir, back: dir}); act.t0 = T - 1.25; act.pushed = 1; FLY.x = dir * 400; FLY.y = 400; nextIdle = T + 6; } } }
     { const sv = singFn ? singFn() : 0; singX = sv && typeof sv === 'object' ? sv : null; singNow = clamp((singX ? singX.open : sv) || 0, 0, 1); } const env = Math.min(1, getEnv() * 1.3), speaking = env > 0.06, L = lively, c = ch;
     if (!asleep && !held && !act && T > moodUntil) setMood(pickW(MOODS[mood].next, null, k => LIVELY_MOODS[k] ? lively : k === 'sleepy' ? 1 / (lively * lively) : 1));
     const MD = MOODS[mood], idle = !asleep && !held && T > stillUntil;
@@ -3036,6 +3054,7 @@ const makeBird = () => {
     }
   }
   function draw() {
+    const drop = goneK > 0 ? goneK * goneK * (3 - 2 * goneK) * (ch_ * 0.3 + cw * 0.27 + 44 * sc) : 0; cy += drop;   // away: the branch (and anything on it) sinks below the picture
     const an = ch.angle.x * RAD, dpx = SHARED.dip * sc, cyB = cy + dpx; cy += dpx * (1 - clamp(FLY.y / 10, 0, 1));   // a perched bird rides the branch as it gives
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     if (overlay) g.clearRect(0, 0, cw, ch_); else { const bs = Math.max(cw, ch_) * Math.max(1, (1.15 + 0.07 * zoomK) * bgS(camL)); g.drawImage(bgC, (cw - bs) / 2, (ch_ - bs) / 2 + 0.02 * zoomK * ch_, bs, bs);   // the far background hardly changes as the camera comes nearer
@@ -3118,7 +3137,11 @@ const makeBird = () => {
     touch(x, y) { if (asleep || (act && act.name === 'fly')) return; if (act && act.name !== 'bob') act = null; queue = []; gq.length = 0; freezeUntil = 0; gaze.ext = 2; if (mood !== 'social') setMood('curious', rr(8, 14)); gaze.yaw = clamp(x * TOUCH_YAW, -78, 78); gaze.pitch = clamp(y * TOUCH_PITCH, -24, 30); gaze.roll = (x < 0 ? -1 : 1) * rr(6, 16); stillUntil = T + 1.3; sleekUntil = T + 1.6; nextLook = T + 1.5; nextIdle = Math.max(nextIdle, T + 2); ch.by.v += 18; },
     listenUp(sec) { if (asleep) return; gq.length = 0; gaze.ext = 2.5; gaze.yaw = (rnd() < 0.5 ? -1 : 1) * rr(30, 70); gaze.pitch = rr(-12, -2); gaze.roll = rr(-18, 18); stillUntil = Math.max(stillUntil, T + Math.min(sec, 2.5)); sleekUntil = T + sec; },
     dance(d) { if (asleep || !d) return false; queue = []; micro = null; freezeUntil = 0; start('dance', d); return true; }, stopDance() { if (act && act.name === 'dance') { act = null; nextIdle = T + 1.5; } },
-    flyOff(A) { if (asleep) return false; queue = []; start('fly', A); if (A && A.enter) { act.t0 = T - 1.25; act.pushed = 1; FLY.x = (A.dir || 1) * 400; FLY.y = 400; } nextIdle = T + 6; return true; },   // enter: start out of sight and fly in
+    setAway(on) { on = !!on; if (on === gone) return; gone = on;
+      if (on) { backDue = false; if (asleep || (act && act.name === 'fly' && FLY.y > 300)) goneAt = T; else { queue = []; micro = null; freezeUntil = 0; start('fly', {away: 1e8}); goneAt = T + 1.15; } }
+      else backDue = true; },
+    get away() { return gone; },
+    flyOff(A) { if (asleep || gone) return false; queue = []; start('fly', A); if (A && A.enter) { act.t0 = T - 1.25; act.pushed = 1; FLY.x = (A.dir || 1) * 400; FLY.y = 400; } nextIdle = T + 6; return true; },   // enter: start out of sight and fly in
     glance(yaw) { if (asleep || act || held || T < stillUntil) return; gq.length = 0; gaze.yaw = clamp(yaw, -80, 80); gaze.roll = rr(-9, 9); gaze.pitch = rr(-4, 6); gaze.ext = 1.4; nextLook = T + rr(1.3, 2.8); },
     actNow(type, e) { if (asleep || !ACTS[type]) return false; queue = []; start(type, type === 'bob' ? (e || 1) : undefined); nextIdle = T + 6; return true; },
     setSing(fn) { singFn = fn || null; }, quiet(secs) { nextIdle = Math.max(nextIdle, T + secs); queue = []; },
@@ -3663,6 +3686,7 @@ function detect() {
   $('#levelBar').style.width = clamp((Mic.level + 95) / 65 * 100, 0, 100) + '%';
   $('#levelTxt').textContent = suppressed ? 'Perchy is calling' : (active || Mic.cur ? 'hearing something' : 'listening');
   let c = Mic.cur;
+  if (active && bandDb > Mic.floor + margin + 4) stim();          // a clear sound near the cage keeps it awake, or wakes it
   if (active) {
     if (!c) c = Mic.cur = {start: now, last: now, fsum: 0, n: 0, syl: 1, inGap: false, flats: [], pks: [], voice: Mic.lowHist.reduce((a, b) => a + b, 0), nv: 0, va: 0, fr: 0};
     if (c.inGap) { c.syl++; c.inGap = false; }
@@ -3698,11 +3722,23 @@ function finishCall() {
 
 // ---------- conversation ----------
 let recentCalls = [];
+// ---------- nodding off ----------
+// Left alone, a bird dozes. After five minutes with nothing going on (no call from your bird, no other sound near the cage, no touch, no button,
+// no music) Perchy tucks in and sleeps by itself. It is still listening: a call, a sound, a touch or a button wakes it straight away.
+const NAP_AFTER = 5 * 60 * 1000; let lastStim = Date.now(), napping = false;
+function stim() { lastStim = Date.now(); if (!napping) return; napping = false; if (awake) { for (const b of FL) b.setAsleep(false); setCap('Waking up'); nextCallOut = Math.max(nextCallOut, Date.now() + 8000); } setStatus(); }
+function napCheck() {
+  if (!awake || napping) return; const now = Date.now();
+  if (song || staging || now < singing || (radio && radio.el && !radio.el.paused) || performance.now() < outputUntil && now - lastHeardAt < 5000) { lastStim = Math.max(lastStim, now - NAP_AFTER + 60000); return; }   // music or a conversation keeps it up, and for a minute after
+  if (now - lastStim < NAP_AFTER) return;
+  napping = true; hush(); for (const b of FL) b.setAsleep(true); setCap('Dozing'); setStatus();
+}
+document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.side, #actBtns, #callOutBtn, #singBtn, .say-btn, #simBtn, #minBar')) stim(); }, true);
 let awake = false, wakeLock = null, lastReplyAt = 0, pending = null, streak = 0, lastHeardAt = 0, missedCallOuts = 0, nextCallOut = 0, nextFlock = 0;
 function describe(f) { return (isWarble(f) ? 'Warble' : 'Call') + ' · ' + kHz(f.pitch) + ' · ' + f.syl + (f.syl === 1 ? ' note' : ' notes') + ' · ' + f.dur.toFixed(2) + ' s'; }
 function setCap(t) { $('#cap').textContent = t; }
 function onCall(f, pretend) {
-  const now = Date.now();
+  stim(); const now = Date.now();
   Bird.notice(); setCap('Heard your bird');
   $('#lastCall').textContent = describe(f) + (pretend ? ' (pretend)' : '');
   if (!pretend) {
@@ -3813,8 +3849,8 @@ function playFlock() {
 }
 // Once a second: the gentle things Perchy does unprompted.
 function tick() {
-  setStatus();
-  if (!awake || quietNow() || !bufs.size || lifeQuiet()) return;
+  napCheck(); setStatus();
+  if (!awake || napping || quietNow() || !bufs.size || lifeQuiet() || document.body.classList.contains('bird-away')) return;
   const now = Date.now(), busy = performance.now() < outputUntil + 1500 || Mic.cur || now - lastHeardAt < 5000;
   if (busy) return;
   if (S.set.flock && now > nextFlock && !song) { playFlock(); nextFlock = now + rand(150, 300) * 1000; nextCallOut = Math.max(nextCallOut, now + 25000); return; }
@@ -3831,6 +3867,7 @@ async function pretendCall() {
 function setStatus() {
   const p = $('#statusPill'); if (!p) return;
   if (!awake) { p.className = 'pill'; p.textContent = 'Asleep'; return; }
+  if (napping) { p.className = 'pill'; p.textContent = 'Dozing'; return; }
   if (quietNow()) { p.className = 'pill quiet'; p.textContent = 'Quiet hours'; return; }
   p.className = 'pill on'; p.textContent = Mic.on ? 'Listening' : 'Awake, mic off';
 }
@@ -3844,11 +3881,11 @@ function renderTiles() {
 }
 async function wake() {
   if (awake) {
-    awake = false; stopListening(); Bird.setAsleep(true); setCap('Dozing');
+    awake = false; napping = false; stopListening(); for (const b of FL) b.setAsleep(true); setCap('Dozing');
     if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
     $('#wakeBtn').textContent = 'Wake Perchy'; setStatus(); return;
   }
-  ensureAudio(); awake = true; Bird.setAsleep(false);
+  ensureAudio(); awake = true; napping = false; lastStim = Date.now(); for (const b of FL) b.setAsleep(false);
   $('#wakeBtn').textContent = 'Put Perchy to sleep'; setCap('Waking up'); setStatus();
   await loadSounds();
   if (!awake) return;
@@ -4003,6 +4040,8 @@ document.addEventListener('keydown', e => { if (e.key !== 'Escape' || !document.
 let touchBusy = 0, touchDown = null;
 async function touched(e) {
   const r = $('#stage').getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  if (document.body.classList.contains('bird-away')) return;      // backdrop only: there is no bird to touch
+  stim();
   if (!awake) { if (Date.now() > touchBusy) { touchBusy = Date.now() + 1500; wake(); } return; }
   Bird.touch((x - 0.5) * 2, (y - 0.36) * 2);
   if (Date.now() < touchBusy || Date.now() < singing) return;   // mid-song it just looks; the song carries on
@@ -4256,7 +4295,7 @@ function setFlock(n, quiet) {
   while (FL.length < n) {
     const i = FL.length, cv = document.createElement('canvas'), b = Bird.make(); cv.className = 'xbird'; cv.setAttribute('aria-hidden', 'true'); (FL.length > 1 ? FL[FL.length - 1].cv : $('#stage')).after(cv);
     b.cv = cv; b.init(cv, {getEnv: () => 0, spec: slotFor(i).spec, angle: st.angle, lively: st.lively, near: 0, drift: false, overlay: true}); FL.push(b); b.setLens(st.lens || 0); b.setQuick(st.quick !== false);
-    if (awake) b.setAsleep(false); b.setVisible(st.show !== false && $('#stage').style.visibility !== 'hidden');
+    if (awake && !napping) b.setAsleep(false); b.setVisible(st.show !== false && $('#stage').style.visibility !== 'hidden');
   }
   while (FL.length > n) { const b = FL.pop(); b.setVisible(false); b.cv.remove(); }
   FL.forEach((b, i) => b.setPlace(i, n));
@@ -4759,10 +4798,10 @@ function radioBtns() { const b = $('#radioBtn'), n = $('#radioStn'), k = $('#rad
 function stopRadio() { if (!radio) return; radioRemember(radio); const r = radio; radio = null; sleepOff(); clearTimeout(r.wt); clearTimeout(r.gt); clearInterval(r.hb); musicMood(null); try { r.el.pause(); } catch (e) {} radioBtns(); }
 function radioNext() {
   if (!radio) return; const r = radio, stn = stationOf(st.station); if (r.last) (r.hist || (r.hist = [])).push(r.last);
-  if (!r.queue.length) { const l = (st.radioAll ? [...new Set(STATIONS.flatMap(x => x.songs))] : stn.songs).filter(id => radioTrack(id) && radioTrack(id).src && vocalOk(id) && !(st.nope || []).includes(id)); noRepeat(l, r); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (l.length > 1 && l[0] === r.last) l.push(l.shift()); r.queue = l; }
-  const id = r.queue.shift(); if (!id) { const all = st.radioAll ? STATIONS.flatMap(x => x.songs) : stn.songs, any = all.length; stopRadio();
-    if (any && all.every(x => (st.nope || []).includes(x) || !vocalOk(x)) && all.some(x => (st.nope || []).includes(x) && vocalOk(x))) { toast('Every song here is marked "not for me". Bring some back under Radio, Favorites'); return; }
-    vocalEmpty(any); return; }
+  const liked = () => (st.favTr || []).filter(id => radioTrack(id) && radioTrack(id).src && vocalOk(id));
+  if (st.radioFav && !liked().length) { st.radioFav = false; save(); toast('No liked songs to play. Tap ☆ on a song to like it'); }   // shuffle likes with nothing liked falls back to the stations
+  if (!r.queue.length) { const l = (st.radioFav ? liked() : st.radioAll ? [...new Set(STATIONS.flatMap(x => x.songs))] : stn.songs).filter(id => radioTrack(id) && radioTrack(id).src && vocalOk(id)); noRepeat(l, r); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (l.length > 1 && l[0] === r.last) l.push(l.shift()); r.queue = l; }
+  const id = r.queue.shift(); if (!id) { const any = (st.radioAll ? STATIONS.flatMap(x => x.songs) : stn.songs).length; stopRadio(); vocalEmpty(any); return; }
   radioPlay(r, id);
 }
 // back: to the start of this song, or to the one before if this one has only just begun
@@ -4834,7 +4873,7 @@ function playRadio() {
   el.addEventListener('ended', () => { if (radio === r) { r.errs = 0; if (sleepAtEnd()) return; radioNext(); } }); el.addEventListener('error', () => { if (radio !== r) return; if (!navigator.onLine) { netWait(r); return; } if (++r.errs > 3) { stopRadio(); toast('The radio could not load its songs. Check the internet and tap Play'); } else radioNext(); });
   radioWire(r); radioBtns(); musicMic(); if (!radioResume(r)) radioNext(); radioWarble(r); radioGroove(r); radioBang(r);
 }
-function setStation(id) { st.station = stationOf(id).id; save(); radioBtns(); if (radio) { radio.queue = []; radioNext(); } }
+function setStation(id) { st.radioFav = false; st.station = stationOf(id).id; save(); radioBtns(); if (radio) { radio.queue = []; radioNext(); } }
 const songAct = id => allActs().find(a => a.song === id || (TRACKS[id] && TRACKS[id].act === a.act_id)) || null;
 const songActs = () => { const out = []; for (const id of Object.keys(TRACKS)) { const a = songAct(id); if (a && !out.includes(a)) out.push(a); } return out; };
 const songsOf = actId => songList().filter(x => x[0] !== 'jam' && (!actId || (songAct(x[0]) || {}).act_id === actId));
@@ -5013,10 +5052,10 @@ $('#songBtn').onclick = playSong;
   modeBtn.id = 'fsModeBtn'; modeRow.append(modeBtn); wrap.insertBefore(modeRow, tabs.nextSibling);
   const radioRow = document.createElement('div'); radioRow.className = 'row fsradio'; radioRow.id = 'fsRadioRow'; wrap.insertBefore(radioRow, modeRow.nextSibling);
   const tp = document.createElement('div'); tp.id = 'fsTransport';
-  const tAll = mk('', 'shf', () => shuffleMode(true)), tPrev = mk('⏮', '', () => stepMode(-1)), tPlay = mk('▶', 'play', () => playPause()), tNext = mk('⏭', '', () => stepMode(1)), tThis = mk('', 'shf', () => shuffleMode(false));
-  tAll.id = 'tpAll'; tPrev.id = 'tpPrev'; tPlay.id = 'tpPlay'; tNext.id = 'tpNext'; tThis.id = 'tpThis'; tPrev.setAttribute('aria-label', 'Back'); tNext.setAttribute('aria-label', 'Forward'); tPlay.setAttribute('aria-label', 'Play or pause');
+  const tAll = mk('', 'shf', () => shuffleMode(true)), tPrev = mk('⏮', '', () => stepMode(-1)), tPlay = mk('▶', 'play', () => playPause()), tNext = mk('⏭', '', () => stepMode(1)), tThis = mk('', 'shf', () => shuffleMode(false)), tFav = mk('', 'shf', () => shuffleLikes());
+  tAll.id = 'tpAll'; tPrev.id = 'tpPrev'; tPlay.id = 'tpPlay'; tNext.id = 'tpNext'; tThis.id = 'tpThis'; tFav.id = 'tpFav'; tFav.innerHTML = '★<small>Likes</small>'; tFav.setAttribute('aria-label', 'Shuffle the songs you liked'); tPrev.setAttribute('aria-label', 'Back'); tNext.setAttribute('aria-label', 'Forward'); tPlay.setAttribute('aria-label', 'Play or pause');
   for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) tp.addEventListener(ev, e => e.stopPropagation());
-  tp.append(tAll, tPrev, tPlay, tNext, tThis); $('.stage').append(tp);
+  tp.append(tAll, tPrev, tPlay, tNext, tThis, tFav); $('.stage').append(tp);
   function setMode(m) {
     closeAll(); const was = st.fsMode || 'bird'; st.fsMode = m; save();
     if (m !== 'radio' && radio) stopRadio();                     // the radio keeps its station and the place in the song for next time
@@ -5031,9 +5070,16 @@ $('#songBtn').onclick = playSong;
     else if (!song) { if (!staging) playSong(); } else if (song.el) { if (song.el.paused) song.el.play().catch(() => {}); else song.el.pause(); }
     setTimeout(fsBtns, 60);
   }
+  // Shuffle likes: the songs you starred, from every station, in a random order
+  function shuffleLikes() {
+    if (!(st.favTr || []).some(id => radioTrack(id) && radioTrack(id).src && vocalOk(id))) { toast('No liked songs yet. Tap ☆ on a song to like it'); return; }
+    st.radioFav = true; st.radioAll = true; save(); toast('★ Shuffling the songs you liked');
+    if ((st.fsMode || 'bird') !== 'radio') setMode('radio'); else if (radio) { radio.queue = []; radioNext(); } else playRadio();
+    setTimeout(fsBtns, 60);
+  }
   function stepMode(d) { if ((st.fsMode || 'bird') === 'radio') { if (!radio) { playRadio(); return; } if (d > 0) radioNext(); else radioBack(); } else stepSong(d); setTimeout(fsBtns, 60); }
   function shuffleMode(all) {
-    if ((st.fsMode || 'bird') === 'radio') { st.radioAll = !!all; save(); if (radio) { radio.queue = []; radioNext(); } else playRadio(); toast(all ? '🔀 Shuffling every station' : '🔀 Shuffling ' + stationOf(st.station).name); }
+    if ((st.fsMode || 'bird') === 'radio') { st.radioFav = false; st.radioAll = !!all; save(); if (radio) { radio.queue = []; radioNext(); } else playRadio(); toast(all ? '🔀 Shuffling every station' : '🔀 Shuffling ' + stationOf(st.station).name); }
     else { const a = st.act || ((songAct(st.song || 'perch') || {}).act_id) || ''; if (all) startShuffle(''); else if (a) startShuffle(a); else startShuffle(''); }
     setTimeout(fsBtns, 60);
   }
@@ -5053,7 +5099,8 @@ $('#songBtn').onclick = playSong;
     tPlay.textContent = playing ? '⏸' : '▶'; tPlay.classList.toggle('on', playing);
     tAll.innerHTML = '🔀<small>All</small>'; tThis.innerHTML = '🔀<small>' + (m === 'radio' ? 'Station' : 'Act') + '</small>';
     tAll.setAttribute('aria-label', m === 'radio' ? 'Shuffle every station' : 'Shuffle every act'); tThis.setAttribute('aria-label', m === 'radio' ? 'Shuffle this station' : 'Shuffle this act');
-    tAll.classList.toggle('on', m === 'radio' ? !!radio && !!st.radioAll : !!shuf && !shuf.act); tThis.classList.toggle('on', m === 'radio' ? !!radio && !st.radioAll : !!shuf && !!shuf.act);
+    tFav.hidden = m !== 'radio'; tFav.classList.toggle('on', m === 'radio' && !!radio && !!st.radioFav);
+    tAll.classList.toggle('on', m === 'radio' ? !!radio && !!st.radioAll && !st.radioFav : !!shuf && !shuf.act); tThis.classList.toggle('on', m === 'radio' ? !!radio && !st.radioAll : !!shuf && !!shuf.act);
     void el;
   }
   UI = {setMode, fsBtns, closeAll, openP, radioRow, playPause, stepMode, shuffleMode, mixP, actMenu};
@@ -5092,7 +5139,7 @@ $('#actFile').onchange = e => { const f = e.target.files && e.target.files[0]; e
     const m = new Map(st.acts.map(a => [a.act_id, a])); for (const a of acts) m.set(a.act_id, a); st.acts = [...m.values()].slice(-60); save(); renderActs(); const miss = missingWear(acts);
     toast(acts.length + (acts.length > 1 ? ' acts' : ' act') + ' imported' + (miss.length ? '. Wearables not made yet: ' + miss.length : '')); }).catch(() => toast('That file could not be read as acts')); };
 // the Wearing list comes from the bird model, so new items show up by themselves
-window.__perchy = {playRadio, stopRadio, radio: () => radio, STATIONS, startShuffle, shuf: () => shuf, st, allActs, loadAct, actSpecs, cleanActs, missingWear, S, Mic, LIB, Bird, playSong, stopSong, songEl: () => song && song.el, FL, setFlock, editBird, warble, sing, hush, songs: () => SONGS, addSong, chirpRun, reply, callOut, loadSounds, budgify, sayPhrase, phrases: () => PHRASES, out: () => voice, ctx: () => ctx, state: () => ({awake, streak, heard: S.n, answered: S.answered, lastCall: $('#lastCall').textContent, lastReply: $('#lastReply').textContent})};
+window.__perchy = {napping: () => napping, stim, stimAt: t => { lastStim = t; }, playRadio, stopRadio, radio: () => radio, STATIONS, startShuffle, shuf: () => shuf, st, allActs, loadAct, actSpecs, cleanActs, missingWear, S, Mic, LIB, Bird, playSong, stopSong, songEl: () => song && song.el, FL, setFlock, editBird, warble, sing, hush, songs: () => SONGS, addSong, chirpRun, reply, callOut, loadSounds, budgify, sayPhrase, phrases: () => PHRASES, out: () => voice, ctx: () => ctx, state: () => ({awake, streak, heard: S.n, answered: S.answered, lastCall: $('#lastCall').textContent, lastReply: $('#lastReply').textContent})};
 
 // ================= Bird, Radio and Acts (Kyle's spec, 2026-12-06) =================
 // Perchy has three experiences: Bird (the companion), Radio (music while the bird goes about its day) and Acts (bird bands performing).
@@ -5190,12 +5237,12 @@ function radioResume(r) {
 }
 // play one song from a station (from Favorites or Recently played)
 function playRadioTrack(id, stId) {
-  if (!radioTrack(id)) return; st.radioAll = false; if (stId) st.station = stationOf(stId).id; save(); radioBtns();
+  if (!radioTrack(id)) return; st.radioFav = false; st.radioAll = false; if (stId) st.station = stationOf(stId).id; save(); radioBtns();
   if (st.fsMode !== 'radio' && UI) { st.radioResume = {id, pos: 0, station: st.station, all: false}; UI.setMode('radio'); return; }
   if (!radio) { st.radioResume = {id, pos: 0, station: st.station, all: false}; playRadio(); } else { radio.queue = []; radioPlay(radio, id); }
 }
 function pickStation(id) {
-  st.radioAll = id === 'all'; if (id !== 'all') st.station = stationOf(id).id; save(); radioBtns();
+  st.radioFav = false; st.radioAll = id === 'all'; if (id !== 'all') st.station = stationOf(id).id; save(); radioBtns();
   if (st.fsMode !== 'radio' && UI) UI.setMode('radio'); else if (radio) { radio.queue = []; radioNext(); } else playRadio();
   if (UI) UI.fsBtns();
 }
@@ -5249,13 +5296,23 @@ function sleepUi() { for (const b of document.querySelectorAll('.sleepbtn')) { c
 // ---------- what is running: drawing, bird sounds, the microphone, the screen ----------
 // Music Only and a hidden page stop the drawing loop of every bird (no requestAnimationFrame at all), the bird's sounds, its call-outs,
 // the passing flock, the rain, the sound engine (suspended), the microphone (let go) and the screen wake lock. The song plays on.
+// Bird off without the radio: the bird flies away and its branch sinks, leaving only the backdrop (and its sound). The bird makes no sound and
+// does not listen while it is away. With the radio on, Bird off is Music Only, as before.
+function birdAway() { return MODES_READY && (st.fsMode || 'bird') === 'bird' && !!st.birdOff; }
+let awayWas = null;
+function applyAway() {
+  const a = birdAway(); for (const b of FL) b.setAway(a); document.body.classList.toggle('bird-away', a);
+  if (a && Mic.on) { stopListening(); setStatus(); }
+  if (a !== awayWas) { const first = awayWas === null; awayWas = a; if (a) hush(); else if (!first && awake && !st.micOff && !radio && !song && !moOn() && !Mic.on) startListening(); }
+}
+function setBirdOff(on) { st.birdOff = !!on; save(); applyAway(); if (UI) UI.fsBtns(); xpWas = ''; uiTick(); toast(on ? 'Backdrop only. Tap Bird to bring the bird back' : 'The bird is coming back'); }
 function moOn() { return MODES_READY && (st.fsMode || 'bird') === 'radio' && !!st.musicOnly; }
 function lifeQuiet() { return moOn() || (document.hidden && (st.fsMode || 'bird') === 'radio'); }
 function applyLife() {
   if (!MODES_READY) return;
   const draw = st.show !== false && !moOn() && !document.hidden;
   if (draw !== lifeDraw) { lifeDraw = draw; Bird.setVisible(draw); }
-  document.body.classList.toggle('music-only', moOn());
+  document.body.classList.toggle('music-only', moOn()); applyAway();
   if (ctx) { if (lifeQuiet()) { if (ctx.state === 'running') ctx.suspend().catch(() => {}); } else if (ctx.state === 'suspended' && !document.hidden && awake) ctx.resume().catch(() => {}); }
   if (moOn()) { if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; } if (Mic.on) { stopListening(); setStatus(); } }
   else if (awake && !wakeLock && !document.hidden) requestWakeLock();
@@ -5351,13 +5408,14 @@ function vocUi() { for (const b of document.querySelectorAll('.vocbtn')) { const
 // Bird alone: the companion. Tap Radio: music starts and the bird stays. Tap Bird then: the bird and scene switch off (Music Only).
 // Tap Bird again: the bird comes back. Tap Radio off: back to the bird alone. One of the two is always on, so turning both off is not possible:
 // Bird cannot be switched off without the radio. Acts is a show of its own: it turns both off, and Bird or Radio leaves it.
-function xpOn(k) { const m = st.fsMode || 'bird'; return k === 'bird' ? m === 'bird' || (m === 'radio' && !st.musicOnly) : k === 'radio' ? m === 'radio' : m === 'acts'; }
+function xpOn(k) { const m = st.fsMode || 'bird'; return k === 'bird' ? (m === 'bird' && !st.birdOff) || (m === 'radio' && !st.musicOnly) : k === 'radio' ? m === 'radio' : m === 'acts'; }
 function xpTap(k) {
   const m = st.fsMode || 'bird';
   if (k === 'acts') { if (m !== 'acts') goMode('acts'); return; }
-  if (m === 'acts') { if (k === 'radio') st.musicOnly = false; goMode(k); return; }
-  if (k === 'radio') { if (m === 'radio') { st.musicOnly = false; save(); goMode('bird'); } else { st.musicOnly = false; save(); goMode('radio'); } return; }
-  if (m === 'bird') { toast('The bird stays on unless the radio is playing. Tap Radio, then Bird, for music without the bird'); return; }
+  if (m === 'acts') { if (k === 'radio') st.musicOnly = false; else st.birdOff = false; goMode(k); return; }
+  // Bird and Radio are two switches. Bird off stays off when the radio goes on (Music Only) or off (backdrop only).
+  if (k === 'radio') { if (m === 'radio') { st.birdOff = !!st.musicOnly; st.musicOnly = false; save(); goMode('bird'); } else { st.musicOnly = !!st.birdOff; save(); goMode('radio'); } return; }
+  if (m === 'bird') { setBirdOff(!st.birdOff); return; }
   setMusicOnly(!st.musicOnly);
 }
 // ---------- the radio row in full screen: the sleep timer (and the lyrics choice beside the station) ----------
@@ -5416,7 +5474,7 @@ function moTick(force) {
   const id = radio && radio.last, sid = id ? stationFor(id).id : st.radioAll ? 'all' : st.station, tr = id && radioTrack(id), key = id + '|' + sid + '|' + st.radioAll;
   if (force || key !== moLastKey) { moLastKey = key;
     moEl.art.style.background = artCss(sid); moEl.artI.textContent = artIc(sid);
-    moEl.stn.textContent = (st.radioAll ? '🔀 Every station' : stationOf(st.station).name) + ' ▾';
+    moEl.stn.textContent = (st.radioFav ? '★ Your likes' : st.radioAll ? '🔀 Every station' : stationOf(st.station).name) + ' ▾';
     moEl.title.textContent = tr ? tr.title : 'Not playing'; moEl.sub.textContent = tr ? (st.radioAll ? stationOf(sid).name + ' · ' : '') + ((STN_INFO[sid] || {}).genre || '') + ' · ' + VOC_SHORT[vocalOf(id)] : (STN_INFO[st.station] || {}).desc || '';
     const ft = id && isFav('favTr', id); moEl.favT.textContent = ft ? '★' : '☆'; moEl.favT.classList.toggle('on', !!ft); moEl.favT.hidden = !id;
     const fs = isFav('favSt', st.radioAll ? 'all' : st.station); moEl.favS.textContent = (fs ? '★' : '☆') + ' Station'; moEl.favS.classList.toggle('on', fs);
@@ -5438,7 +5496,7 @@ $('.stage').append(moCard);
 let mcKey = '';
 function moCardTick(force) {
   const id = radio && radio.last, sid = id ? stationFor(id).id : st.radioAll ? 'all' : st.station, tr = id && radioTrack(id), k = id + '|' + sid + '|' + st.radioAll + '|' + (id && isFav('favTr', id));
-  if (force || k !== mcKey) { mcKey = k; mcArt.style.background = artCss(sid); mcIc.textContent = artIc(sid); mcStn.textContent = (st.radioAll ? '🔀 Every station' : stationOf(st.station).name) + ' ▾';
+  if (force || k !== mcKey) { mcKey = k; mcArt.style.background = artCss(sid); mcIc.textContent = artIc(sid); mcStn.textContent = (st.radioFav ? '★ Your likes' : st.radioAll ? '🔀 Every station' : stationOf(st.station).name) + ' ▾';
     mcTitle.textContent = tr ? tr.title : 'Not playing'; mcSub.textContent = tr ? (st.radioAll ? stationOf(sid).name + ' · ' : '') + ((STN_INFO[sid] || {}).genre || '') + ' · ' + VOC_SHORT[vocalOf(id)] : moMsg || (STN_INFO[st.station] || {}).desc || '';
     const f = id && isFav('favTr', id); mcFav.textContent = f ? '★' : '☆'; mcFav.classList.toggle('on', !!f); mcFav.hidden = !id;
     document.querySelector('.stage').style.setProperty('--moBg', artCss(sid)); }
@@ -5467,14 +5525,14 @@ function buildStb() {
 let stbNowT = null, stbNowS = null, stbPlay = null;
 function stbNowTick() {
   if (!stbNowT) return; const on = radio && radio.last, tr = on ? radioTrack(radio.last) : null;
-  stbNowT.textContent = tr ? tr.title : 'Nothing playing'; stbNowS.textContent = st.radioAll ? 'Every station' : stationOf(st.station).name;
+  stbNowT.textContent = tr ? tr.title : 'Nothing playing'; stbNowS.textContent = st.radioFav ? 'Your likes' : st.radioAll ? 'Every station' : stationOf(st.station).name;
   const playing = !!(radio && radio.el && !radio.el.paused); stbPlay.textContent = playing ? '⏸' : '▶'; stbPlay.setAttribute('aria-label', playing ? 'Pause the radio' : 'Play the radio');
 }
 function openBrowser() { if (UI) UI.closeAll(); host(stb); stb.hidden = false; stbRender(); stbNowTick(); document.body.classList.add('stb-open'); history.pushState({stb: 1}, ''); setTimeout(() => { const c = stbBody.querySelector('.stc.cur') || stbTabs.querySelector('button'); if (c) c.focus({preventScroll: true}); }, 30); }
 function closeBrowser() { if (stb.hidden) return; stb.hidden = true; document.body.classList.remove('stb-open'); if (history.state && history.state.stb) history.back(); }
 addEventListener('popstate', () => { if (!stb.hidden) { stb.hidden = true; document.body.classList.remove('stb-open'); } });   // the phone's back button closes the browser
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !stb.hidden) { e.stopPropagation(); closeBrowser(); } }, true);
-const playingStn = () => radio && radio.last ? (st.radioAll ? 'all' : st.station) : '';
+const playingStn = () => radio && radio.last && !st.radioFav ? (st.radioAll ? 'all' : st.station) : '';
 function card(id, big) {
   const all = id === 'all', s = all ? {name: 'Every station', songs: STATIONS.flatMap(x => x.songs)} : STATIONS.find(x => x.id === id); if (!s) return null;
   const inf = STN_INFO[id] || {}, c = el('div', 'stc' + (big ? ' big' : '')), cur = playingStn() === id;
@@ -5525,12 +5583,9 @@ function stbRender() {
     const g = el('div', 'stgrid'); [...STATIONS].sort((a, b) => a.name.localeCompare(b.name)).forEach(x => g.append(card(x.id, true))); B.append(g);
   } else if (stbTab === 'fav') {
     const fs = favs('favSt').filter(id => id === 'all' || STATIONS.some(x => x.id === id)), ft = favs('favTr').filter(id => radioTrack(id) && stnOfTrack(id));
-    const np = favs('nope').filter(id => radioTrack(id));
-    if (!fs.length && !ft.length) B.append(el('p', 'stbempty', 'No favorites yet. Tap ☆ on a station or on the song that is playing to keep it here.'));
+    if (!fs.length && !ft.length) { B.append(el('p', 'stbempty', 'No favorites yet. Tap ☆ on a station or on the song that is playing to keep it here.')); return; }
     if (fs.length) { const g = el('div', 'stgrid'); fs.forEach(id => g.append(card(id, true))); B.append(el('h3', '', 'Stations'), g); }
     if (ft.length) { B.append(el('h3', '', 'Songs')); ft.forEach(id => B.append(trackRow(id, stnOfTrack(id)))); }
-    if (np.length) { B.append(el('h3', '', 'Not for me'), el('p', 'stbnote', 'These songs are skipped on every station.'));
-      np.forEach(id => { const r = el('div', 'stt'), tx = el('span', 'stttx'); tx.append(el('b', '', radioTrack(id).title)); const m = el('div', 'sttmain'); m.append(tx); r.append(m, btn('Bring back', '', () => nopeBack(id), 'Bring back ' + radioTrack(id).title)); B.append(r); }); }
   } else {
     const rs = favs('recentSt').filter(id => STATIONS.some(x => x.id === id)), rt = favs('recentTr').filter(x => radioTrack(x.id));
     if (!rs.length && !rt.length) { B.append(el('p', 'stbempty', 'Nothing played yet. Stations and songs you play show up here.')); return; }
@@ -5577,25 +5632,15 @@ function uiTick() {
   sleepCheck(); if (SLEEP.end) sleepUi(); mediaPos(false);
   { const mr = document.querySelector('#songFab .row.fsmode'), fb = mr && mr.offsetParent ? mr : document.querySelector('#songFab .xpsel'); if (fb && document.body.classList.contains('solo')) { const b = Math.round(fb.getBoundingClientRect().bottom); if (b > 0 && b !== fabB) { fabB = b; document.body.style.setProperty('--fabB', b + 'px'); } } }   // the caption and side buttons sit just under the top controls
   if (!st.seenModes && !st.immersive && document.body.classList.contains('solo') && !document.getElementById('intro')) showIntro();   // never over Bird time
-  if (seekFav) { const id = radio && radio.last; seekFav.hidden = !id; if (seekNope) seekNope.hidden = !id; if (id) { const f = isFav('favTr', id); seekFav.textContent = f ? '★' : '☆'; seekFav.classList.toggle('on', f); } }
+  if (seekFav) { const id = radio && radio.last; seekFav.hidden = !id; if (id) { const f = isFav('favTr', id); seekFav.textContent = f ? '★' : '☆'; seekFav.classList.toggle('on', f); } }
   moTick(false);
 }
 function modeChanged(was, m) { SIDE_SHOW.forEach(f => f()); applyLife(); musicMic(); moTick(true); if (m !== 'radio') closeBrowser(); }
 
 // a ☆ beside the song name on the bar along the bottom, for the radio song that is playing
-let seekFav = null, seekNope = null;
-// "Not for me": the song stops now and the radio never picks it again. It can be brought back under Radio, Favorites.
-const isNope = id => favs('nope').includes(id);
-function nopeSong(id) {
-  if (!id || isNope(id)) return; favs('nope').unshift(id); const f = favs('favTr'), i = f.indexOf(id); if (i >= 0) f.splice(i, 1); save();
-  const tr = radioTrack(id); toast('Not for you: ' + (tr ? '“' + tr.title + '” ' : 'this song ') + 'will not play again. Bring it back under Radio, Favorites');
-  if (radio) { radio.queue = radio.queue.filter(x => x !== id); if (radio.last === id) { if (radio.hist) radio.hist = radio.hist.filter(x => x !== id); radio.last = ''; radioNext(); } }
-  if (stb && !stb.hidden) stbRender(); uiTick();
-}
-function nopeBack(id) { const a = favs('nope'), i = a.indexOf(id); if (i >= 0) a.splice(i, 1); save(); if (radio) radio.queue = []; if (stb && !stb.hidden) stbRender(); toast('Back on the radio'); }
-const NOPE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="m6 18 12-12"/></svg>';
-{ const sk = $('#songSeek'); if (sk) { seekFav = btn('☆', 'seekfav', () => { if (radio && radio.last) { const on = favToggle('favTr', radio.last); toast(on ? '★ Song added to your favorites' : 'Song taken out of your favorites'); uiTick(); } }, 'Favorite this song'); seekFav.hidden = true; const nw = sk.querySelector('.now'); if (nw) nw.before(seekFav); else sk.prepend(seekFav);
-  seekNope = btn('', 'seekfav seeknope', () => { if (radio && radio.last) nopeSong(radio.last); }, 'Not for me: skip this song and never play it again'); seekNope.innerHTML = NOPE_SVG; seekNope.title = 'Not for me'; seekNope.hidden = true; seekFav.after(seekNope); } }
+let seekFav = null;
+if (st.nope) { delete st.nope; save(); }   // the short-lived "not for me" list is gone: nothing stays hidden from the radio
+{ const sk = $('#songSeek'); if (sk) { seekFav = btn('☆', 'seekfav', () => { if (radio && radio.last) { const on = favToggle('favTr', radio.last); toast(on ? '★ Song added to your favorites' : 'Song taken out of your favorites'); uiTick(); } }, 'Favorite this song'); seekFav.hidden = true; const nw = sk.querySelector('.now'); if (nw) nw.before(seekFav); else sk.prepend(seekFav); } }
 
 // ---------- the page outside full screen: five sections, the three ways on Home, and Bird time ----------
 function setTab(t) {
@@ -5603,17 +5648,21 @@ function setTab(t) {
   scrollTo(0, 0);
 }
 for (const b of $('#tabs').children) b.addEventListener('click', () => setTab(b.dataset.tab));
-setTab('home');
+setTab('bird');
+// the level sliders live in the page's Mixer section (the Mixer sheet in full screen borrows them from there), and Radio has a way into the station browser
+{ const mp = $('#mixPanel'), mh = $('#mixHome'); if (mp && mh) mh.append(mp); }
+$('#stbOpen').addEventListener('click', () => openBrowser());
 // what is on, in plain words, kept in step with the selector in full screen
 function xpText() {
   const m = st.fsMode || 'bird';
+  if (m === 'bird' && st.birdOff) return 'Now: Backdrop only. The bird is away; tap Bird to bring it back';
   return m === 'acts' ? 'Now: Acts. A show of its own; Bird or Radio leaves it'
     : m === 'radio' ? (st.musicOnly ? 'Now: Radio only. The bird and backdrop are off to save battery' : 'Now: Bird + Radio. Both are on')
     : 'Now: Bird. Your companion, without music';
 }
 let xpWas = '';
 function homeTick() {
-  const key = (st.fsMode || 'bird') + (st.musicOnly ? 1 : 0); if (key === xpWas) return; xpWas = key;
+  const key = (st.fsMode || 'bird') + (st.musicOnly ? 1 : 0) + (st.birdOff ? 'a' : ''); if (key === xpWas) return; xpWas = key;
   for (const b of document.querySelectorAll('.xphb')) b.setAttribute('aria-pressed', String(xpOn(b.dataset.m)));
   $('#xpNow').textContent = xpText();
 }
@@ -5625,8 +5674,9 @@ async function xpHome(m) {
   const cur = st.fsMode || 'bird';
   if (m === 'acts') { if (cur !== 'acts') goMode('acts'); }
   else if (m === 'radio') { if (cur !== 'radio') { st.musicOnly = false; save(); goMode('radio'); } }
-  else if (cur === 'acts') goMode('bird');
-  else if (cur === 'radio' && st.musicOnly) setMusicOnly(false);   // Bird: the bird comes back, and the radio carries on if it was playing
+  else if (cur === 'acts') { st.birdOff = false; goMode('bird'); }
+  else if (cur === 'radio' && st.musicOnly) setMusicOnly(false);
+  else if (cur === 'bird' && st.birdOff) setBirdOff(false);   // Bird: the bird comes back, and the radio carries on if it was playing
   xpWas = ''; homeTick();
 }
 for (const b of document.querySelectorAll('.xphb')) b.addEventListener('click', () => { xpHome(b.dataset.m); });
@@ -5648,7 +5698,7 @@ buildStb(); buildMo(); if (UI) buildRadioRow();
 MODES_READY = true;
 if (st.fsMode === 'radio' && st.musicOnly) moStatus('Tap ▶ to play ' + (st.radioAll ? 'every station' : stationOf(st.station).name));   // Music Only comes back as it was, but never starts the music by itself
 applyLife(); setInterval(applyLife, 1000); if (UI) UI.fsBtns(); moTick(true);
-Object.assign(window.__perchy, {xpTap, xpOn, moOn, applyLife, lifeDraw: () => lifeDraw, openBrowser, closeBrowser, setMusicOnly, setVocal, sleepSet, SLEEP, VOCAL, VOCAL_ST, energyOf, pickStation, playRadioTrack, favToggle, setImmersive, UI: () => UI, showIntro, setTab, birdTime, setView, viewSeg, viewNow, nopeSong, nopeBack, isNope, safeTop});
+Object.assign(window.__perchy, {xpTap, xpOn, moOn, applyLife, lifeDraw: () => lifeDraw, openBrowser, closeBrowser, setMusicOnly, setVocal, sleepSet, SLEEP, VOCAL, VOCAL_ST, energyOf, pickStation, playRadioTrack, favToggle, setImmersive, UI: () => UI, showIntro, setTab, birdTime, setView, viewSeg, viewNow, safeTop, setBirdOff, birdAway});
 safeTop();
 
 })();
