@@ -472,6 +472,12 @@ body.solo.minimal #minBar:not([hidden]){display:flex;align-items:center;gap:8px;
 body.solo.bird-away .side,body.solo.bird-away .stage .cap,body.solo.bird-away .stage .say-btn{display:none!important}
 /* the page keeps its top short so the chosen section starts on the first screen */
 #birdTimeNote,.lead-sub{display:none}.lead{font-size:1.25rem}
+/* the transport: play sits in the middle. Seven equal places (the first left empty to balance Likes on the right), or five in Acts where there is no Likes */
+body.solo.fs-music:not(.sheet-open) #fsTransport{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center;gap:4px;width:min(430px,calc(100vw - 16px))}
+#fsTransport #tpAll{grid-column:2}
+body.solo.fs-music:not(.sheet-open) #fsTransport:has(#tpFav[hidden]){grid-template-columns:repeat(5,minmax(0,1fr));width:min(320px,calc(100vw - 16px))}
+#fsTransport:has(#tpFav[hidden]) #tpAll{grid-column:1}
+@media (min-aspect-ratio:5/4){body.solo.fs-music:not(.sheet-open) #fsTransport{left:50%;width:min(400px,46vw)}body.solo.fs-music:not(.sheet-open) #songSeek{width:min(250px,calc(27vw - 14px))}}
 </style>
 </head>
 <body data-tab="bird">
