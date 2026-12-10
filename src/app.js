@@ -863,7 +863,7 @@ function sceneTop() {
 }
 let openActsFn = null;   // set by the full-screen controls: opens the performers and songs
 const TB_RADIO = $('#tbar [data-t="radio"] svg').innerHTML, TB_MIC = '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>';   // the first bottom button is Radio, or Acts in Acts
-if (!st.sideFold1) { delete st.minL; delete st.minR; delete st.rminL; delete st.rminR; st.sideFold1 = 1; }   // Sounds and Moves start folded away (Kyle, 2026-12-10); a column opened after this stays open
+delete st.minL; delete st.minR; delete st.rminL; delete st.rminR; delete st.sideFold1;   // Sounds and Moves are folded away every time the app opens (Kyle, 2026-12-10); opening one lasts until the app is closed
 const SIDE_SHOW = [];   // re-checks each column's folded state when the mode changes
 for (const [box, list, run] of [['#sideL', FS_SOUNDS, fsSound], ['#sideR', FS_MOVES, doMove]]) {
   { const m = document.createElement('button'), L = box === '#sideL', name = L ? 'Sounds' : 'Moves', key = () => (st.fsMode === 'radio' ? 'r' : '') + (L ? 'minL' : 'minR'), isMin = () => { const v = st[key()]; return v == null ? true : !!v; },
