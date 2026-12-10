@@ -358,11 +358,11 @@ body:not(.solo)[data-tab="bird"] [data-in]:not([data-in~="bird"]),
 body:not(.solo)[data-tab="mix"] [data-in]:not([data-in~="mix"]),
 body:not(.solo)[data-tab="scene"] [data-in]:not([data-in~="scene"]){display:none!important}
 /* the same four buttons as full screen, drawn the same way: Radio, Bird, Mixer, Scene */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:8px max(10px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));background:rgba(15,24,25,.97);border-top:1px solid var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px max(10px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));background:rgba(15,24,25,.97);border-top:1px solid var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:52px;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:700 .72rem var(--body);cursor:pointer}
 .tabs button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabs button[aria-current="page"]{background:var(--green);border-color:var(--green);color:var(--green-ink)}
-@media (min-width:560px){.tabs{justify-content:center;grid-template-columns:repeat(4,minmax(0,112px))}}
+@media (min-width:560px){.tabs{justify-content:center;grid-template-columns:repeat(5,minmax(0,104px))}}
 body.solo .tabs,body.music-only .tabs{display:none}
 #toast{bottom:calc(86px + env(safe-area-inset-bottom,0px))}body.solo #toast{bottom:calc(18px + env(safe-area-inset-bottom,0px))}
 /* on a phone the bird stays in view, smaller, while you change how it looks or what is behind it */
@@ -414,7 +414,7 @@ body.solo:not(.no-side) .stage .say-btn{display:none}
 body.solo.no-side .stage .say-btn{top:calc(max(8px,var(--sat,env(safe-area-inset-top,0px))) + 56px);right:max(8px,env(safe-area-inset-right,0px));width:44px;height:44px}
 body.solo.no-side .stage .sing-btn{top:calc(max(8px,var(--sat,env(safe-area-inset-top,0px))) + 108px)}
 /* the toolbar */
-body.solo .tbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;left:50%;right:auto;transform:translateX(-50%);width:min(460px,calc(100vw - 20px));bottom:max(10px,env(safe-area-inset-bottom,0px))}
+body.solo .tbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;left:50%;right:auto;transform:translateX(-50%);width:min(460px,calc(100vw - 20px));bottom:max(10px,env(safe-area-inset-bottom,0px))}
 .tbar button{width:auto;height:52px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:rgba(16,28,18,.72);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);font:700 .72rem var(--body);touch-action:manipulation;transition:none}
 .tbar button.on{box-shadow:none}
 body.solo:not(.sheet-open) .side{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 68px)}
@@ -487,8 +487,8 @@ body.solo .stage .cap{top:calc(var(--fabB,150px) + 53px);left:50%;transform:tran
 body.solo.mode-acts:not(.sheet-open):not(.minimal):not(.immersive) #actTitle{display:block;position:absolute;z-index:5;left:12px;right:12px;top:calc(var(--fabB,110px) + 8px);text-align:center;color:#fff;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.7),0 0 2px rgba(0,0,0,.5)}
 #actTitle b{display:block;white-space:nowrap;overflow:hidden;line-height:1.15;font-weight:400}#actTitle span{display:block;font:700 1.02rem var(--body);margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 body.solo.mode-acts .stage .cap{display:none}
-body.solo.mode-acts .stage>#actMenu{position:absolute;z-index:8;left:10px;right:10px;bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 66px);max-width:none;max-height:58vh;background:rgba(14,22,16,.94)}
-@media (min-aspect-ratio:5/4){body.solo.mode-acts:not(.sheet-open):not(.minimal):not(.immersive) #actTitle{left:100px;right:100px}body.solo.mode-acts .stage>#actMenu{left:auto;width:min(360px,50vw);right:calc(max(8px,env(safe-area-inset-right,0px)) + 88px);bottom:8px;max-height:calc(100dvh - 80px)}}
+body.solo .stage>#actMenu{position:absolute;z-index:8;left:10px;right:10px;bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 66px);max-width:none;max-height:58vh;background:rgba(14,22,16,.94)}
+@media (min-aspect-ratio:5/4){body.solo.mode-acts:not(.sheet-open):not(.minimal):not(.immersive) #actTitle{left:100px;right:100px}body.solo .stage>#actMenu{left:auto;width:min(360px,50vw);right:calc(max(8px,env(safe-area-inset-right,0px)) + 88px);bottom:8px;max-height:calc(100dvh - 80px)}}
 .stage>#actMenu{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:18px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}.stage>#actMenu[hidden]{display:none}
 .stage>#actMenu button{flex:0 0 auto;border:0;border-radius:11px;min-height:42px;padding:8px 13px;font:700 .9rem var(--body);color:#fff;background:rgba(255,255,255,.1);text-align:left;cursor:pointer}.stage>#actMenu button.cur{background:var(--green);color:var(--green-ink)}
 .stage>#actMenu .lbl{font:700 .8rem var(--body);color:#dfe;opacity:.85;padding:8px 4px 2px}.stage>#actMenu .favrow button.favstar{flex:0 0 44px;padding:0;background:transparent;font-size:1.05rem;text-align:center}.stage>#actMenu .favrow button.favstar.on{color:var(--yellow)}
@@ -503,12 +503,49 @@ body:not(.solo) .layout{display:block}body:not(.solo) .app{padding-bottom:0;gap:
 body:not(.solo) #stage{aspect-ratio:auto;max-height:none;height:calc(100vh - 148px);height:calc(100dvh - var(--sat,env(safe-area-inset-top,0px)) - env(safe-area-inset-bottom,0px) - 148px);min-height:160px}
 .modesw{white-space:nowrap;flex:0 0 auto;display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--surface);color:inherit;border-radius:999px;padding:5px 7px 5px 14px;min-height:42px;font:800 1.08rem var(--display);cursor:pointer}
 .modesw i{font:700 .74rem var(--body);font-style:normal;padding:4px 10px;border-radius:999px;background:rgba(127,127,127,.25)}.modesw[aria-pressed="true"] i{background:var(--green);color:var(--green-ink)}
-.stbhd{flex-wrap:wrap;row-gap:6px}.stbhd h2{order:0;flex:1 1 60%}.stbhd .stbx{order:1}.stbhd>:not(h2):not(.stbx){order:2}
+.stbhd{flex-wrap:wrap;row-gap:6px}.stbhd h2{order:0;flex:1 1 calc(100% - 64px)}.stbhd .stbx{order:1}.stbhd>:not(h2):not(.stbx){order:2}
 /* full screen: the name at the top left and the status at the top right, in the strip above the buttons */
 .fs-brand,.fs-pill{display:none}#statusPill,.fs-pill{cursor:pointer}
 body.solo.top-strip:not(.immersive) .fs-brand,body.solo.top-strip:not(.immersive) .fs-pill{display:inline-flex;position:absolute;z-index:6;top:max(7px,calc(var(--sat,env(safe-area-inset-top,0px)) - 27px));line-height:1.2}
 body.solo .fs-brand{left:max(16px,env(safe-area-inset-left,0px));font:800 1rem var(--display);color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6);letter-spacing:-.01em;pointer-events:none}body.solo .fs-brand .dot{color:var(--green)}
 body.solo .fs-pill{right:max(14px,env(safe-area-inset-right,0px));font-size:.66rem;padding:3px 9px;background:rgba(16,28,18,.6);color:#e6ece4}body.solo .fs-pill.on{color:var(--green)}
+/* five buttons: Radio, Bird, Acts, Mixer, Scene. Acts is no longer a tab at the top */
+#tabActs{display:none!important}
+@media (min-aspect-ratio:5/4){body.solo .tbar{grid-template-rows:repeat(5,minmax(0,1fr))}body.solo .tbar button{height:auto;min-height:0}}
+body:not(.solo) .stage>#actMenu{position:fixed;z-index:29;left:8px;right:8px;bottom:calc(74px + env(safe-area-inset-bottom,0px));max-height:62vh;max-width:none;background:rgba(14,22,16,.97);line-height:1.3}
+.stage>#actMenu .actshd{display:flex;align-items:center;gap:8px;justify-content:space-between;flex:0 0 auto}.stage>#actMenu .actshd button.x{flex:0 0 42px;text-align:center;padding:0}
+.stage>#actMenu select{flex:0 0 auto;min-height:42px;border-radius:11px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font:700 .9rem var(--body);padding:6px 10px;width:100%}.stage>#actMenu select option{color:#111}
+/* three-state controls: a name and its state, or a name and a slider */
+.tri .mc-auto{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}.tri .mc-auto i{font:700 .7rem var(--body);font-style:normal;padding:2px 7px;border-radius:999px;background:rgba(0,0,0,.22)}
+.tri .mc-auto:not(.on) i{background:rgba(255,255,255,.16)}
+.side .tri .mc-auto,.side .tri .mc-name{font-size:.76rem;padding-left:9px;padding-right:6px;gap:5px}.side .tri .mc-auto i{font-size:.62rem;padding:2px 6px}.side .tri input{width:62px}
+/* the top row of the Scene sheet: sound, clock, proximity and branch */
+.scenetop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 4px}.scenetop .modesw{min-height:38px;font:700 .86rem var(--body);padding:4px 6px 4px 11px}.scenetop .modesw[disabled]{opacity:.45}
+.scenetop .tri .mc-auto,.scenetop .tri .mc-name{min-height:38px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:inherit;font:700 .86rem var(--body);padding:4px 8px 4px 11px;cursor:pointer}
+.scenetop .tri .mc-man{background:var(--sunk);border:1px solid var(--line);padding-right:10px}.scenetop .tri .mc-name{border:0;background:var(--green);color:var(--green-ink)}.scenetop .tri .mc-auto.on i{background:var(--green);color:var(--green-ink)}
+.scenetop .tri input{width:96px}
+/* compact sheets: backdrops in one sliding row, the wall colours on one line, bird choices two to a row */
+.sheet .scnpick{display:flex;overflow-x:auto;gap:8px;padding-bottom:6px;scroll-snap-type:x proximity;overscroll-behavior-x:contain;touch-action:pan-x}.sheet .scnpick button{flex:0 0 92px;scroll-snap-align:start}
+.wallrow{display:flex!important;flex-direction:row!important;align-items:center;gap:10px}.wallrow .bgchips{flex-wrap:nowrap;gap:7px}.wallrow .bgchips button{width:34px;height:34px;flex:0 0 auto}
+.sheet .field,.sheet .pickrow .field{font-size:.84rem}.sheet .pickrow{gap:8px}.sheet .pickrow select,.sheet .wearbox select,.sheet select.movepick{min-height:40px;padding:5px 9px}
+.sheet .wearbox{grid-template-columns:1fr 1fr;gap:8px}.sheet .wearbox .bgchips{grid-column:1/-1}
+.sheet #actBtns{display:none}.sheet .dicerow{flex-wrap:nowrap;gap:6px}.sheet .dicerow .btn{flex:1 1 0;min-width:0;padding:8px 6px;font-size:.78rem;white-space:normal;line-height:1.15}
+.sheet .birdhead{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
+/* radio browser: the view, the voice filter and the timer are menus on one row */
+.stbhd select,.stbhd button{min-height:38px}.stbsel{border-radius:999px;border:1px solid var(--line);background:var(--surface);color:inherit;font:700 .8rem var(--body);padding:5px 6px 5px 10px;flex:1 1 0;min-width:0}.stbhd>button:not(.stbx):not(.modesw){flex:1 1 0;min-width:0;font-size:.8rem;padding:5px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stbhd{flex-wrap:wrap}
+.stbtabs{display:none!important}
+body.brand-dark.solo .fs-brand{color:#16201a;text-shadow:0 1px 6px rgba(255,255,255,.55)}
+.sheet-body>*{min-width:0;max-width:100%}
+#sheetBody[data-k="bird"]{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}#sheetBody[data-k="bird"]>*{grid-column:1/-1;margin:0}
+#sheetBody[data-k="bird"]>.pickrow,#sheetBody[data-k="bird"]>.wearbox{display:contents}#sheetBody[data-k="bird"] .wearbox>.bgchips{grid-column:1/-1}
+#sheetBody[data-k="bird"]>.row.between>:first-child{display:none}#sheetBody[data-k="bird"]>.row.between{justify-content:flex-end;order:9}#sheetBody[data-k="bird"]>.dicerow{order:8}#sheetBody[data-k="bird"]>.picklabel{font-size:.84rem;margin:0}
+#sheetBody[data-k="bird"]>label[for="lively"],#sheetBody[data-k="bird"]>select.movepick{grid-column:auto}select.movepick{border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:inherit;font:700 .9rem var(--body);width:100%}
+.stage>#actMenu .favrow{flex:0 0 auto}.stage>#actMenu .favrow>button:first-child{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stbfind{display:flex;gap:8px;align-items:center}.stbfind .stbsel{flex:0 0 38%;min-height:42px}.stbfind .stbq{flex:1 1 auto;min-width:0;margin:0}
+.shrow .stc{flex:0 0 118px}.shrow .stcart{aspect-ratio:3/2}
+.modesw[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--green-ink)}.modesw[aria-pressed="true"] i{background:rgba(0,0,0,.2);color:inherit}
+#stb .stbhd .stbview.on,#stb .stbhd .modesw[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--green-ink)}#stb .stbhd>button:not(.stbx):not(.modesw){font-size:.76rem;padding:5px 6px;text-overflow:clip}#stb .stbhd>.vocbtn{flex:1.25 1 0}
+body #sheetBody [data-in]{display:block!important}
 </style>
 </head>
 <body data-tab="bird">
@@ -534,6 +571,7 @@ body.solo .fs-pill{right:max(14px,env(safe-area-inset-right,0px));font-size:.66r
         <div class="tbar" id="tbar" role="toolbar" aria-label="Controls">
           <button type="button" data-t="radio"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="3"/><path d="m7 8 9-5"/><circle cx="8.500" cy="14" r="2.500"/><path d="M14 12h4M14 16h4"/></svg><span>Radio</span></button>
           <button type="button" data-t="bird"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7h3l3 3-3 2-3 5c-2 3-7 4-11 1l-3 2 3-6c-1-4 2-7 6-7z"/></svg><span>Bird</span></button>
+          <button type="button" data-t="acts"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span>Acts</span></button>
           <button type="button" data-t="mix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18M12 3v18M19 3v18"/><path d="M2 8h6M9 16h6M16 9h6"/></svg><span>Mixer</span></button>
           <button type="button" data-t="bg"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.400"/><path d="m3 17 5-5 4 4 4-6 5 5"/></svg><span>Scene</span></button>
         </div>
@@ -547,7 +585,7 @@ body.solo .fs-pill{right:max(14px,env(safe-area-inset-right,0px));font-size:.66r
 
     <div class="col">
       <div class="ctl" id="ctlA">
-      <div data-topic="sound" class="row wakerow">
+      <div class="row wakerow">
         <button class="btn primary big" id="wakeBtn">Wake Perchy</button>
         <button class="btn big" id="birdTimeBtn" type="button" title="Only the bird and the scene, with the buttons put away">Bird time</button>
         <button class="btn" id="fullBtn">Full screen</button>
@@ -568,7 +606,7 @@ body.solo .fs-pill{right:max(14px,env(safe-area-inset-right,0px));font-size:.66r
       </div>
       <div class="card" data-in="radio">
         <h2>Songs from the acts</h2>
-        <div data-topic="sound" class="row">
+        <div class="row">
           <label class="field songpick" for="songPick">Song<select id="songPick"><option value="perch">Rule the Perch (The Funky Flock)</option><option value="jam">Slow jam (no singing)</option></select></label>
           <div class="row songrow"><button class="btn ghost" id="songPrev" aria-label="Previous song">‹</button><button class="btn" id="songBtn">Play song</button><button class="btn ghost" id="songNext" aria-label="Next song">›</button></div>
         </div>
@@ -590,8 +628,8 @@ body.solo .fs-pill{right:max(14px,env(safe-area-inset-right,0px));font-size:.66r
           <label class="field" for="flockPick">Saved groups of birds<select id="flockPick"></select></label>
         </div>
         <div data-topic="bird" class="row"><input type="text" id="flockName" maxlength="18" placeholder="Name this group" aria-label="Name this group of birds"><button class="btn" id="saveFlock">Save this group</button><button class="btn ghost" id="delFlock" hidden>Delete</button></div>
-        <label class="field" data-topic="bird" for="actPick">Musical acts (puts the act on the branch)<select id="actPick"></select></label>
-        <div data-topic="bird" class="row"><button class="btn ghost" id="actImport">Import acts file</button><input type="file" id="actFile" accept=".json,application/json" hidden></div>
+        <label class="field" for="actPick">Musical acts (puts the act on the branch)<select id="actPick"></select></label>
+        <div class="row"><button class="btn ghost" id="actImport">Import acts file</button><input type="file" id="actFile" accept=".json,application/json" hidden></div>
         <h3 data-topic="bird" data-budgie class="picklabel">Cere colour (the band above the beak)</h3>
         <div data-topic="bird" data-budgie class="bgchips" id="cereChips">
           <button type="button" data-c="#5b86d8" style="background:#5b86d8" aria-label="Blue" title="Blue"></button>
@@ -601,7 +639,7 @@ body.solo .fs-pill{right:max(14px,env(safe-area-inset-right,0px));font-size:.66r
           <label class="bgpick" title="Any colour">Other<input type="color" id="cerePick" value="#5b86d8" aria-label="Any cere colour"></label>
         </div>
         <div data-topic="bird" id="wearBox" class="wearbox"></div>
-        <div data-topic="bird" class="row"><button type="button" class="btn" id="diceBird">🎲 Random bird</button><button type="button" class="btn" id="diceWear">🎲 Random wearables</button><button type="button" class="btn ghost" id="clearWear">Clear wearables</button></div>
+        <div data-topic="bird" class="row dicerow"><button type="button" class="btn" id="diceBird">🎲 Random bird</button><button type="button" class="btn" id="diceWear">🎲 Random wearables</button><button type="button" class="btn ghost" id="clearWear">Clear wearables</button></div>
         <div data-topic="bird" class="design" id="custom" hidden>
           <div class="swatches">
             <label>Body<input type="color" data-k="body"></label>
@@ -624,42 +662,39 @@ body.solo .fs-pill{right:max(14px,env(safe-area-inset-right,0px));font-size:.66r
       <div class="card design" data-in="bird">
         <h2>How it moves</h2>
         <div class="sliders">
-          <label data-topic="move" class="field" for="lively">Liveliness: calm to busy (on top of how lively this kind of bird is)<input type="range" id="lively" min="0.5" max="1.8" step="0.05"></label>
-          <label data-topic="move" class="switch" for="quick"><input type="checkbox" id="quick"><span><b>Quick moves</b><span>Snappy head turns, ducks and stretches with dead-still pauses, close up, like a real lively budgie. How snappy depends on the kind of bird: a canary darts, a macaw moves with more weight. Off is the old smooth style.</span></span></label>
-          <label data-topic="move" class="field" for="near">Distance: far to close<input type="range" id="near" min="0" max="1" step="0.05"></label>
-          <label data-topic="bg" class="field" for="lens2">Camera: far away to close up (wide lens)<input type="range" id="lens2" min="0" max="1" step="0.02"></label>
-          <label data-topic="move" class="switch" for="drift"><input type="checkbox" id="drift"><span><b>Comes closer by itself</b><span>Now and then it comes up to the camera for a look, then backs away again.</span></span></label>
+          <label data-topic="bird" class="field" for="lively">Liveliness: calm to busy<input type="range" id="lively" min="0.5" max="1.8" step="0.05"></label>
+          <label class="switch" for="quick"><input type="checkbox" id="quick"><span><b>Quick moves</b><span>Snappy head turns, ducks and stretches with dead-still pauses, close up, like a real lively budgie. How snappy depends on the kind of bird: a canary darts, a macaw moves with more weight. Off is the old smooth style.</span></span></label>
+          <label class="field" for="near">Distance: far to close<input type="range" id="near" min="0" max="1" step="0.05"></label>
+          <label data-topic="bg" class="field" for="lens2">Camera: far to close<input type="range" id="lens2" min="0" max="1" step="0.02"></label>
+          <label class="switch" for="drift"><input type="checkbox" id="drift"><span><b>Comes closer by itself</b><span>Now and then it comes up to the camera for a look, then backs away again.</span></span></label>
         </div>
       </div>
       <div class="card design" data-in="scene">
         <h2>Backdrop</h2>
         <p class="small muted">What is behind the bird. Changing it never changes the music.</p>
-        <div data-topic="bg" class="field bgrow"><span>Behind the bird</span>
+        <div data-topic="bg" class="field bgrow"><span>Backdrop</span>
           <div class="scnpick" id="roomRow"></div>
         </div>
         <label data-topic="bg" class="field" for="rainAmt" id="rainAmtBox"><span id="rainAmtLbl">Rain: drizzle to downpour</span><input type="range" id="rainAmt" min="0" max="1" step="0.05"></label>
-        <label data-topic="bg" class="switch" for="rainSnd" id="rainSndBox"><input type="checkbox" id="rainSnd"><span><b>Scene sound</b><span>Soft sound of the place in the background (rain for now; more as recordings arrive).</span></span></label>
-        <label data-topic="bg" class="switch" for="clockOn"><input type="checkbox" id="clockOn"><span><b>Clock</b><span>The time, at the top of full screen behind the bird. Light on a dark backdrop, dark on a light one.</span></span></label>
-        <div data-topic="bg" class="field bgrow"><span id="bgLbl">Background colour</span>
+        <label class="switch" for="rainSnd" id="rainSndBox"><input type="checkbox" id="rainSnd"><span><b>Scene sound</b><span>Soft sound of the place in the background (rain for now; more as recordings arrive).</span></span></label>
+        <label class="switch" for="clockOn"><input type="checkbox" id="clockOn"><span><b>Clock</b><span>The time, at the top of full screen behind the bird. Light on a dark backdrop, dark on a light one.</span></span></label>
+        <div data-topic="bg" class="field bgrow wallrow"><span id="bgLbl">Wall</span>
           <div class="bgchips" id="bgChips">
             <button type="button" data-c="" style="background:#93bd95" aria-label="Leafy green" title="Leafy green"></button>
             <button type="button" data-c="#8fc4e8" style="background:#8fc4e8" aria-label="Sky blue" title="Sky blue"></button>
             <button type="button" data-c="#e9d9a8" style="background:#e9d9a8" aria-label="Sand" title="Sand"></button>
-            <button type="button" data-c="#f0b8a4" style="background:#f0b8a4" aria-label="Peach" title="Peach"></button>
-            <button type="button" data-c="#b9a6dc" style="background:#b9a6dc" aria-label="Lilac" title="Lilac"></button>
             <button type="button" data-c="#f2f0e8" style="background:#f2f0e8" aria-label="White" title="White"></button>
-            <button type="button" data-c="#9aa3a8" style="background:#9aa3a8" aria-label="Grey" title="Grey"></button>
             <button type="button" data-c="#2c3440" style="background:#2c3440" aria-label="Dark" title="Dark"></button>
             <label class="bgpick" title="Any colour">Other<input type="color" id="bgPick" value="#93bd95" aria-label="Any background colour"></label>
           </div>
         </div>
-        <label data-topic="bg" class="field" for="angle">Branch angle<input type="range" id="angle" min="-25" max="25" step="1"></label>
+        <label class="field" for="angle">Branch angle<input type="range" id="angle" min="-25" max="25" step="1"></label>
       </div>
       <div class="card design" data-in="bird">
         <h2>Try each movement</h2>
         <p class="small muted">Tap one to see Perchy do it now. Perchy also does all of these unprompted.</p>
-        <div data-topic="move" class="row who" id="whoRow" hidden></div>
-        <div data-topic="move" class="row" id="actBtns"></div>
+        <div data-topic="bird" class="row who" id="whoRow" hidden></div>
+        <div data-topic="bird" class="row" id="actBtns"></div>
       </div>
       <p data-topic="sound" class="note" id="micNote" hidden></p>
       <div class="card" data-in="mix">
@@ -729,6 +764,7 @@ body.solo .fs-pill{right:max(14px,env(safe-area-inset-right,0px));font-size:.66r
 <nav class="tabs" id="tabs" aria-label="Sections">
   <button type="button" data-tab="radio"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="3"/><path d="m7 8 9-5"/><circle cx="8.500" cy="14" r="2.500"/><path d="M14 12h4M14 16h4"/></svg><span>Radio</span></button>
   <button type="button" data-tab="bird"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7h3l3 3-3 2-3 5c-2 3-7 4-11 1l-3 2 3-6c-1-4 2-7 6-7z"/></svg><span>Bird</span></button>
+  <button type="button" data-tab="acts"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span>Acts</span></button>
   <button type="button" data-tab="mix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18M12 3v18M19 3v18"/><path d="M2 8h6M9 16h6M16 9h6"/></svg><span>Mixer</span></button>
   <button type="button" data-tab="scene"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.400"/><path d="m3 17 5-5 4 4 4-6 5 5"/></svg><span>Scene</span></button>
 </nav>
@@ -4033,20 +4069,43 @@ async function fsSound(k) {
 }
 const FS_SOUNDS = [['Chirp', 'chirp'], ['Chatter', 'chatter'], ['Scratch', 'scratch'], ['Warble', 'warble'], ['Talk', 'talk'], ['Long talk', 'long'], ['Sing', 'sing']];
 const FS_MOVES = [['Wing', 'spread'], ['Stretch', 'stretch'], ['Shuffle', 'shuffle'], ['Preen', 'preen'], ['Yawn', 'yawn'], ['Shake', 'shake'], ['Tail wag', 'tailwag'], ['Peer', 'peer'], ['Turn', 'turn'], ['Head bob', 'bob'], ['Grind', 'grind'], ['Forehead', 'puff'], ['Fly', 'fly'], ['Look', 'notice']];
-// The two mode controls at the top of full screen: Closer on the left, Quick on the right. Each is a button while the bird decides for itself;
-// one tap takes over and turns it into a slider, and a tap on the slider's name hands it back (Kyle, 2026-12-09).
-function modeCtl(id) {
-  const N = id === 'nearCtl', w = document.createElement('div'); w.id = id; w.className = 'alone modectl';
-  w.innerHTML = '<button type="button" class="mc-auto"></button><span class="mc-man" hidden><button type="button" class="mc-name on">' + (N ? 'Closer' : 'Quick') + '</button><input type="range" min="0" max="1" step="0.05" aria-label="' + (N ? 'Distance: far to close' : 'Quickness: smooth to quick') + '"></span>';
-  const [auto, name] = w.querySelectorAll('button'), inp = w.querySelector('input'), tap = (b, fn) => b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); fn(); });
-  auto.title = N ? 'Closer: the bird comes up to the camera when it likes. Tap to set the distance yourself.' : 'Quick: as snappy as this kind of bird is. Tap to set it yourself.';
-  name.title = N ? 'Tap to let the bird choose its own distance again' : 'Tap to go back to this kind of bird\'s own quickness';
-  w.addEventListener('click', e => e.stopPropagation());
-  if (N) { tap(auto, () => { if (FL.length > 1) { toast('With more than one bird on the branch they keep their distance'); return; } setDrift(false); }); tap(name, () => setDrift(true));
-    inp.addEventListener('input', () => { st.near = +inp.value; $('#near').value = st.near; Bird.setNear(st.near); save(); }); }
-  else { tap(auto, () => { setQuick(true); setQuickAmt(Bird.pace.quickDef); }); tap(name, () => setQuickAmt(null)); inp.addEventListener('input', () => setQuickAmt(+inp.value)); }
-  return w;
+// Three-state controls (Kyle, 2026-12-10): Proximity, Quickness and Branch. Each is a name with its state while it is left to the bird ("Varies") or switched off,
+// and a name with a slider once you set it yourself. One tap on the name moves on to the next state; sliding sets the amount. Every copy on screen stays in step.
+const flockN = () => { try { return FL.length; } catch (e) { return 1; } };   // the flock is set up further down the file
+const TRI = {
+  near: {name: 'Proximity', order: ['var', 'off', 'set'], lab: {var: 'Varies', off: 'Off'}, min: 0, max: 1, step: 0.05, aria: 'Proximity: far to close',
+    get: () => flockN() > 1 ? 'off' : st.nearMode || (st.drift !== false ? 'var' : 'set'), val: () => st.near,
+    set(m) { st.nearMode = m; st.drift = m === 'var'; Bird.setDrift(st.drift); $('#drift').checked = st.drift; Bird.setNear(m === 'off' ? 0 : st.near); },
+    slide(v) { st.near = v; $('#near').value = v; Bird.setNear(v); }},
+  quick: {name: 'Quickness', order: ['var', 'off', 'set'], lab: {var: 'Varies', off: 'Off'}, min: 0, max: 1, step: 0.05, aria: 'Quickness: smooth to quick',
+    get: () => st.quick === false ? 'off' : st.quickAmt != null ? 'set' : 'var', val: () => st.quickAmt == null ? Bird.pace.quickDef : st.quickAmt,
+    set(m) { if (m === 'off') setQuick(false); else { setQuick(true); setQuickAmt(m === 'set' ? Bird.pace.quickDef : null); } },
+    slide(v) { setQuickAmt(v); }},
+  angle: {name: 'Branch', order: ['off', 'var', 'set'], lab: {off: 'Flat', var: 'Random'}, min: -25, max: 25, step: 1, aria: 'Branch angle',
+    get: () => st.angleMode || (st.angle ? 'set' : 'off'), val: () => st.angle || 0,
+    set(m) { st.angleMode = m; if (m === 'var') st.angleRnd = Math.round(Math.random() * 36 - 18); Bird.setAngle(m === 'off' ? 0 : m === 'var' ? st.angleRnd : st.angle || 0); },
+    slide(v) { st.angle = v; $('#angle').value = v; Bird.setAngle(v); }}
+};
+function triCtl(kind, cls) {
+  const T = TRI[kind], w = document.createElement('div'); w.className = 'modectl tri ' + (cls || ''); w.dataset.tri = kind;
+  w.innerHTML = '<button type="button" class="mc-auto"><span></span><i></i></button><span class="mc-man" hidden><button type="button" class="mc-name on"></button><input type="range"></span>';
+  const [auto, name] = w.querySelectorAll('button'), inp = w.querySelector('input'); inp.min = T.min; inp.max = T.max; inp.step = T.step; inp.setAttribute('aria-label', T.aria); auto.firstChild.textContent = name.textContent = T.name;
+  for (const b of [auto, name]) b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); triNext(kind); });
+  w.addEventListener('click', e => e.stopPropagation()); inp.addEventListener('input', () => { T.slide(+inp.value); save(); triSync(inp); });
+  triSet(w); return w;
 }
+function triNext(kind) { const T = TRI[kind]; if (kind === 'near' && flockN() > 1) { toast('With more than one bird on the branch they keep their distance'); return; } T.set(T.order[(T.order.indexOf(T.get()) + 1) % T.order.length]); save(); triSync(); }
+function triSet(w, skip) { const T = TRI[w.dataset.tri], m = T.get(), auto = w.querySelector('.mc-auto'), inp = w.querySelector('input'); auto.hidden = m === 'set'; w.querySelector('.mc-man').hidden = m !== 'set';
+  auto.lastChild.textContent = T.lab[m] || ''; auto.classList.toggle('on', m === 'var'); auto.setAttribute('aria-label', T.name + ': ' + (T.lab[m] || 'set by you') + '. Tap to change'); w.querySelector('.mc-name').setAttribute('aria-label', T.name + ': set by you. Tap to change'); if (inp !== skip) inp.value = T.val(); }
+function triSync(skip) { for (const w of document.querySelectorAll('.tri')) triSet(w, skip); }
+// The top row of the Scene sheet: scene sound, the clock, proximity and the branch
+function sceneTop() {
+  const w = document.createElement('div'); w.className = 'scenetop sheet-extra';
+  const chip = (txt, box, off) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'modesw'; b.innerHTML = '<span>' + txt + '</span><i></i>'; const set = () => { const on = $(box).checked && !off(); b.setAttribute('aria-pressed', String(on)); b.lastChild.textContent = on ? 'On' : 'Off'; b.disabled = off(); };
+    b.addEventListener('click', e => { e.stopPropagation(); const c = $(box); c.checked = !c.checked; c.dispatchEvent(new Event('change', {bubbles: true})); set(); }); set(); return b; };
+  w.append(chip('🔊 Sound', '#rainSnd', () => $('#rainSndBox').hidden), chip('🕒 Clock', '#clockOn', () => false), triCtl('near'), triCtl('angle')); return w;
+}
+let openActsFn = null;   // set by the full-screen controls: opens the performers and songs
 const TB_RADIO = $('#tbar [data-t="radio"] svg').innerHTML, TB_MIC = '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>';   // the first bottom button is Radio, or Acts in Acts
 const SIDE_SHOW = [];   // re-checks each column's folded state when the mode changes
 for (const [box, list, run] of [['#sideL', FS_SOUNDS, fsSound], ['#sideR', FS_MOVES, doMove]]) {
@@ -4054,7 +4113,7 @@ for (const [box, list, run] of [['#sideL', FS_SOUNDS, fsSound], ['#sideR', FS_MO
       show = () => { const mn = isMin(); $(box).classList.toggle('min', mn); m.textContent = (mn ? '+ ' : '− ') + name; m.setAttribute('aria-expanded', String(!mn)); m.title = mn ? 'Show the ' + name.toLowerCase() + ' buttons' : 'Hide the ' + name.toLowerCase() + ' buttons'; };
     m.type = 'button'; m.className = 'side-min'; m.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); st[key()] = !isMin(); show(); save(); }); $(box).append(m); show(); SIDE_SHOW.push(show);   // each column folds away to this one small button
     if (!L) { const w = document.createElement('div'); w.className = 'who'; w.id = 'whoSide'; w.hidden = true; $(box).append(w); }
-    $(box).prepend(modeCtl(L ? 'nearCtl' : 'quickCtl')); }
+    { const c = triCtl(L ? 'near' : 'quick', 'alone'); c.id = L ? 'nearCtl' : 'quickCtl'; $(box).prepend(c); } }
   for (const [label, k] of list) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (k === 'sing') b.id = 'singSideBtn';
     b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); ensureAudio(); if (!awake) { toast('Tap Perchy to wake it first'); return; } run(k); });
@@ -4068,7 +4127,7 @@ const wideMq = matchMedia('(min-aspect-ratio:5/4)');
 function fitStage() { $('#stage').style.height = ''; }      // the sheet lies over the scene: the bird keeps its size and place
 // Each toolbar button's sheet borrows the controls of one or more topics from the page (they go back when it closes, so there is one of each control).
 // Bird has three parts; the last one shown is remembered.
-const SHEETS = {bird: {name: 'Bird', subs: [['bird', 'Look'], ['move', 'Moves'], ['more', 'Talk and settings']]}, mix: {name: 'Mixer', subs: [['sound', '']]}, bg: {name: 'Scene', subs: [['bg', '']]}};
+const SHEETS = {bird: {name: 'Bird', subs: [['bird', 'Bird'], ['more', 'Talk and settings']]}, mix: {name: 'Mixer', subs: [['sound', '']]}, bg: {name: 'Scene', subs: [['bg', '']]}};
 const sheetSub = {}; let sheetKey = '';
 function borrow(el) { const mark = document.createComment('ctl'); el.before(mark); homes.push([el, mark]); $('#sheetBody').append(el); }
 function setSheet(t, sub) {
@@ -4084,7 +4143,8 @@ function setSheet(t, sub) {
     if (S0.subs.length > 1) { const row = document.createElement('div'); row.className = 'subs'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', S0.name + ' sections');
       for (const [k, nm] of S0.subs) { const b = mkb(nm, '', () => setSheet(t, k)); b.setAttribute('aria-pressed', String(k === sub)); row.append(b); } hd.append(row); }
     if (t === 'mix') { const mp = $('#mixPanel'); if (mp) { borrow(mp); mixBtns(); } }
-    if (t === 'bg' && window.__perchy && window.__perchy.viewSeg) { const v = window.__perchy.viewSeg(); v.classList.add('sheet-extra'); $('#sheetBody').append(v); }
+    if (t === 'bg') $('#sheetBody').prepend(sceneTop());
+    $('#sheetBody').dataset.k = sub;
     for (const el of document.querySelectorAll('[data-topic="' + sub + '"]')) if (!el.closest('#sheetBody')) borrow(el);
   }
   topic = t; document.body.classList.toggle('sheet-open', !!t); $('#sheet').setAttribute('aria-hidden', t ? 'false' : 'true'); $('#sheet').setAttribute('aria-label', t ? S0.name : 'Settings');
@@ -4099,7 +4159,7 @@ addEventListener('resize', fitStage);
 for (const b of $('#tbar').children) {
   for (const ev of ['pointerdown', 'touchstart', 'mousedown']) b.addEventListener(ev, e => e.stopPropagation());
   b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); ensureAudio();
-    if (b.dataset.t === 'radio' && st.fsMode === 'acts' && document.body.classList.contains('solo')) { setSheet(''); $('#fsModeBtn').click(); return; }   // in Acts this button is Acts: performers and songs
+    if (b.dataset.t === 'acts') { setSheet(''); if (openActsFn) openActsFn(); return; }
     if (b.dataset.t === 'radio') { setSheet(''); openBrowser(); return; }
     setSheet(b.dataset.t === topic ? '' : b.dataset.t); });
 }
@@ -4251,20 +4311,19 @@ document.querySelectorAll('#bgChips button').forEach(b => { b.onclick = () => se
 $('#bgPick').oninput = e => setBg(e.target.value);
 for (const id of ['#lens', '#lens2']) { $(id).value = st.lens || 0; $(id).oninput = e => { st.lens = +e.target.value; Bird.setLens(st.lens); $('#lens').value = $('#lens2').value = st.lens; save(); }; }   // the camera: far away, or close up with a wide lens
 $('#near').value = st.near; $('#near').oninput = e => { st.near = +e.target.value; Bird.setNear(st.near); nearSide(); save(); };
-function nearSide() { const w = $('#nearCtl'); if (!w) return; const auto = w.querySelector('.mc-auto'), on = st.drift !== false && FL.length < 2, man = st.drift === false && FL.length < 2;
-  auto.hidden = man; w.querySelector('.mc-man').hidden = !man; auto.textContent = on ? 'Closer ✓' : 'Closer'; auto.classList.toggle('on', on); w.querySelector('input').value = st.near; }
+function nearSide() { triSync(); }
 function setQuick(on) { st.quick = !!on; Bird.setQuick(st.quick); $('#quick').checked = st.quick; quickSide(); save(); }
 function setQuickAmt(v) { st.quickAmt = v == null ? null : Math.max(0, Math.min(1, +v || 0)); Bird.setQuickAmt(st.quickAmt); quickSide(); save(); }   // null: as quick as this kind of bird is
-function quickSide() { const w = $('#quickCtl'); if (!w) return; const auto = w.querySelector('.mc-auto'), on = st.quick !== false, man = on && st.quickAmt != null;
-  auto.hidden = man; w.querySelector('.mc-man').hidden = !man; auto.textContent = on ? 'Quick ✓' : 'Quick'; auto.classList.toggle('on', on); if (man) w.querySelector('input').value = st.quickAmt; }
-$('#quick').onchange = e => setQuick(e.target.checked);
-function setDrift(on) { st.drift = !!on; Bird.setDrift(st.drift); $('#drift').checked = st.drift; nearSide(); save(); }
+function quickSide() { triSync(); }
+function setDrift(on) { st.drift = !!on; st.nearMode = st.drift ? 'var' : 'set'; Bird.setDrift(st.drift); $('#drift').checked = st.drift; nearSide(); save(); }
 $('#drift').onchange = e => setDrift(e.target.checked);
-$('#angle').value = st.angle; $('#angle').oninput = e => { st.angle = +e.target.value; Bird.setAngle(st.angle); save(); };
+$('#angle').value = st.angle; $('#angle').oninput = e => { st.angle = +e.target.value; st.angleMode = 'set'; Bird.setAngle(st.angle); triSync(); save(); };
 
-// A button for every movement, so each can be seen on demand
+// A button for every movement, so each can be seen on demand (the sheet shows them as one menu instead)
+const movePick = document.createElement('select'); movePick.className = 'movepick'; movePick.dataset.topic = 'bird'; movePick.setAttribute('aria-label', 'Do a move now'); movePick.innerHTML = '<option value="">Do a move now…</option>';
+movePick.onchange = () => { const b = [...$('#actBtns').children].find(x => x.textContent === movePick.value); movePick.value = ''; if (b) b.click(); }; $('#actBtns').after(movePick);
 for (const [label, act] of [['Spread wing', 'spread'], ['Stretch', 'stretch'], ['Shuffle', 'shuffle'], ['Preen', 'preen'], ['Yawn', 'yawn'], ['Ruffle and shake', 'shake'], ['Tail wag', 'tailwag'], ['Peer', 'peer'], ['Turn around', 'turn'], ['Head bob', 'bob'], ['Beak grind', 'grind'], ['Raise forehead', 'puff'], ['Fly off and back', 'fly'], ['Look at your bird', 'notice'], ['Chirp', 'chirp']]) {
-  const b = document.createElement('button'); b.className = 'btn'; b.textContent = label; $('#actBtns').append(b);
+  const b = document.createElement('button'); b.className = 'btn'; b.textContent = label; $('#actBtns').append(b); { const o = document.createElement('option'); o.textContent = label; movePick.append(o); }
   b.onclick = async () => {
     if (!awake) { toast('Wake Perchy first'); return; }
     if (act === 'chirp') { await loadSounds(); callOut(true); } else doMove(act);
@@ -4331,7 +4390,7 @@ function setRoom(room, amt) {
   if (st.rainAmt == null) st.rainAmt = 0.5; save(); const a = sceneAmt(id), snd = !!SCENE_SND[id];
   Bird.setRain(id === 'rain', st.rainAmt, st.homeView || 'street', st.homeWx || 'rain'); Bird.setView(id === 'rain' ? '' : id, a); const lbl = id === 'rain' ? homeAmtLbl() : SCENE_AMT[id] || '';
   document.querySelectorAll('.homeView button').forEach(b => b.classList.toggle(b.classList.contains('btn') ? 'on' : 'cur', b.dataset.v === (st.homeView || 'street'))); document.querySelectorAll('.homeWx button').forEach(b => b.classList.toggle(b.classList.contains('btn') ? 'on' : 'cur', b.dataset.v === (st.homeWx || 'rain'))); document.querySelectorAll('.homeOpts').forEach(e => { e.hidden = id !== 'rain'; });
-  document.querySelectorAll('#roomRow button').forEach(b => b.classList.toggle('on', (b.dataset.room || '') === id)); $('#rainAmtBox').hidden = !on; $('#rainAmt').value = a; $('#rainAmtLbl').textContent = lbl; $('#bgLbl').textContent = id === 'rain' ? 'Wall colour' : on ? 'Background colour (with Plain)' : 'Background colour';
+  document.querySelectorAll('#roomRow button').forEach(b => b.classList.toggle('on', (b.dataset.room || '') === id)); $('#rainAmtBox').hidden = !on; $('#rainAmt').value = a; $('#rainAmtLbl').textContent = lbl; $('#bgLbl').textContent = 'Wall';
   const sc = SCENES.find(x => x[0] === id), rt = $('#rainTool'), snd2 = snd && (id !== 'rain' || (st.homeWx || 'rain') === 'rain');
   if (rt) { rt.textContent = (on ? sc[1] + ' ' + sc[2] : '🏞 Scene') + ' ▾'; rt.classList.toggle('on', on); document.querySelectorAll('#rainPanel .scn').forEach(b => b.classList.toggle('cur', (b.dataset.room || '') === id));
     const fs = $('#rainFs'), fl = $('#rainFsLbl'); fs.hidden = fl.hidden = !on; fs.value = a; fl.textContent = lbl; const sb = $('#rainSndFs'); sb.hidden = !snd2; sb.textContent = st.rainSnd !== false ? '🔊 Sound on' : '🔇 Sound off'; sb.setAttribute('aria-pressed', st.rainSnd !== false); }
@@ -4362,7 +4421,7 @@ for (const k of ['setAngle', 'setLens', 'setLively', 'setQuick', 'setQuickAmt', 
 const noticeOne = Bird.notice;
 { const o = Bird.notice; Bird.notice = () => { o(); for (const b of FL.slice(1)) setTimeout(() => b.notice(), 80 + Math.random() * 500); }; }
 { const o = Bird.setNear; Bird.setNear = v => o(FL.length > 1 ? 0 : v); const d = Bird.setDrift; Bird.setDrift = v => d(FL.length > 1 ? false : v); }
-setQuick(st.quick !== false); setQuickAmt(st.quickAmt == null ? null : st.quickAmt); setDrift(st.drift !== false);
+setQuick(st.quick !== false); setQuickAmt(st.quickAmt == null ? null : st.quickAmt); { const nm = st.nearMode; setDrift(st.drift !== false); if (nm) TRI.near.set(nm); TRI.angle.set(TRI.angle.get()); triSync(); }
 { const o = Bird.touch; Bird.touch = (x, y) => { const n = FL.length; if (n < 2) return o(x, y); const u = (x + 1) / 2, i = Math.max(0, Math.min(n - 1, Math.floor(u * n))); (i ? FL[i].touch : o)((u * n - i - 0.5) * 2, y); }; }
 function slotFor(i) {
   let sl = st.slots[i - 1];
@@ -5125,16 +5184,23 @@ $('#songBtn').onclick = playSong;
   tabs.append(tScene, tMute, tVol, tMic, tHide); wrap.insertBefore(tabs, wrap.firstChild); wrap.insertBefore(xp, tabs);
   const modeRow = document.createElement('div'); modeRow.className = 'row fsmode';
   const lbl = t => { const d = document.createElement('div'); d.className = 'lbl'; d.textContent = t; return d; };
+  // The Acts button's panel: a title that is also the Acts switch, the performer as a menu, then that performer's songs
+  const openActs = () => {
+    const was = !actMenu.hidden; closeAll(); if (was) return; actMenu.innerHTML = '';
+    const hd = document.createElement('div'); hd.className = 'actshd'; const x = mk('✕', 'x', () => { actMenu.hidden = true; }); x.setAttribute('aria-label', 'Close'); hd.append(modeSw('acts'), x); actMenu.append(hd);
+    const sel = document.createElement('select'); sel.setAttribute('aria-label', 'Performer'); for (const [v, t] of [['', 'All performers']].concat(songActs().map(a => [a.act_id, a.display_name]))) { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.append(o); }
+    sel.value = st.act || ''; sel.onchange = () => { pickAct(sel.value); fsBtns(); actMenu.hidden = true; openActs(); }; for (const ev of ['pointerdown', 'click']) sel.addEventListener(ev, e => e.stopPropagation()); actMenu.append(sel);
+    actMenu.append(lbl('Songs')); for (const [id, name] of shownSongs()) { const b = mk(name, id === st.song ? 'cur' : '', () => { actMenu.hidden = true; shuf = null; if (song) cutSong(); st.song = id; $('#songPick').value = id; save(); if ((st.fsMode || 'bird') !== 'acts') goMode('acts'); playSong(0); fsBtns(); }); if (id !== 'jam') b.dataset.fs = id; actMenu.append(b); }
+    actMenu.append(mk('Import acts file…', '', () => { actMenu.hidden = true; $('#actFile').click(); }));
+    favMarks(actMenu); if (actMenu.parentNode !== $('.stage')) $('.stage').append(actMenu); actMenu.hidden = false; };
+  openActsFn = openActs;
   const modeBtn = mk('', 'act', () => {
     const m = st.fsMode || 'bird';
     if (m === 'bird') { openP(diceP); return; }
     if (m === 'radio') { closeAll(); openBrowser(); return; }
     if (m === 'radio-list') { const was = !radioMenu.hidden; closeAll(); if (was) return; radioMenu.innerHTML = ''; radioMenu.append(mk('🔀 All genres', st.radioAll ? 'cur' : '', () => { radioMenu.hidden = true; shuffleMode(true); }));
       for (const x of STATIONS) radioMenu.append(mk(x.name, !st.radioAll && x.id === stationOf(st.station).id ? 'cur' : '', () => { radioMenu.hidden = true; st.radioAll = false; setStation(x.id); if (!radio) playRadio(); fsBtns(); })); radioMenu.hidden = false; return; }
-    const was = !actMenu.hidden; closeAll(); if (was) return; actMenu.innerHTML = ''; actMenu.append(lbl('Performers'));
-    for (const [v, t] of [['', 'All performers']].concat(songActs().map(a => [a.act_id, a.display_name]))) { const x = mk(t, v === (st.act || '') ? 'cur' : '', () => { pickAct(v); fsBtns(); }); if (v) x.dataset.fa = v; actMenu.append(x); }
-    actMenu.append(lbl('Songs')); for (const [id, name] of shownSongs()) { const x = mk(name, id === st.song ? 'cur' : '', () => { actMenu.hidden = true; shuf = null; if (song) cutSong(); st.song = id; $('#songPick').value = id; save(); playSong(0); fsBtns(); }); if (id !== 'jam') x.dataset.fs = id; actMenu.append(x); }
-    favMarks(actMenu); if (actMenu.parentNode !== $('.stage')) $('.stage').append(actMenu); actMenu.hidden = false; });   // on the stage itself, so it can sit above the bottom buttons like a sheet
+    openActs(); });   // on the stage itself, so it can sit above the bottom buttons like a sheet
   modeBtn.id = 'fsModeBtn'; modeRow.append(modeBtn); wrap.insertBefore(modeRow, tabs.nextSibling);
   const radioRow = document.createElement('div'); radioRow.className = 'row fsradio'; radioRow.id = 'fsRadioRow'; wrap.insertBefore(radioRow, modeRow.nextSibling);
   const tp = document.createElement('div'); tp.id = 'fsTransport';
@@ -5147,7 +5213,7 @@ $('#songBtn').onclick = playSong;
     closeAll(); const was = st.fsMode || 'bird'; st.fsMode = m; save();
     if (m !== 'radio' && radio) stopRadio();                     // the radio keeps its station and the place in the song for next time
     if (m === 'bird') { if (song) { shuf = null; stopSong(); }
-      else if (staging) { const t0 = Date.now(), w = setInterval(() => { if (st.fsMode !== 'bird' || Date.now() - t0 > 15000) { clearInterval(w); return; } if (song) { clearInterval(w); shuf = null; stopSong(); } }, 250); } }
+      else if (staging) { const t0 = Date.now(), w = setInterval(() => { if (st.fsMode === 'acts' || Date.now() - t0 > 15000) { clearInterval(w); return; } if (song) { clearInterval(w); shuf = null; stopSong(); } }, 250); } }
     else if (m === 'radio') { if (!radio) playRadio(); }
     else if (m === 'acts') { if (!song && !staging) playSong(); }
     fsBtns(); modeChanged(was, m);
@@ -5178,7 +5244,6 @@ $('#songBtn').onclick = playSong;
     tMute.querySelector('.ic').textContent = st.muteAll ? '🔇' : '🔊'; tMute.querySelector('.lb').textContent = st.muteAll ? 'Muted' : 'Mute'; tMute.classList.toggle('red', !!st.muteAll);
     tMic.querySelector('.lb').textContent = st.micOff ? 'Mic off' : 'Mic'; tMic.classList.toggle('red', !!st.micOff);
     modeBtn.textContent = m === 'bird' ? '🎲 Random bird ▾' : m === 'radio' ? (st.radioAll ? '🔀 All genres' : stationOf(st.station).name) + ' ▾' : ((allActs().find(x => x.act_id === st.act) || {}).display_name || 'All performers') + ' ▾';
-    { const rb = $('#tbar [data-t="radio"]'), a = m === 'acts'; if (rb && rb.dataset.acts !== String(a)) { rb.dataset.acts = String(a); rb.querySelector('span').textContent = a ? 'Acts' : 'Radio'; rb.querySelector('svg').innerHTML = a ? TB_MIC : TB_RADIO; } }
     tRep.classList.toggle('on', !!st.repeat); tRep.setAttribute('aria-pressed', String(!!st.repeat));
     document.body.classList.toggle('fs-music', m !== 'bird'); for (const k of ['bird', 'radio', 'acts']) document.body.classList.toggle('mode-' + k, m === k);
     for (const t of [tBird, tRadio, tActs]) { const on = xpOn(t.dataset.m); t.classList.toggle('on', on); t.setAttribute('aria-pressed', String(on)); }   // Bird and Radio are switches: both on is the bird with music, Radio alone is Music Only
@@ -5203,7 +5268,7 @@ $('#songBtn').onclick = playSong;
   b.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); });
   b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (held) { held = false; return; } if (!menu.hidden) { menu.hidden = true; return; } playSong(); });
   for (const ev of ['pointerdown', 'touchstart', 'mousedown']) menu.addEventListener(ev, stop);
-  document.addEventListener('pointerdown', e => { if (!wrap.contains(e.target) && !actMenu.contains(e.target) && !e.target.closest('#tbar')) { menu.hidden = true; actMenu.hidden = true; } }, true);
+  document.addEventListener('pointerdown', e => { if (!wrap.contains(e.target) && !actMenu.contains(e.target) && !e.target.closest('#tbar, #tabs')) { menu.hidden = true; actMenu.hidden = true; } }, true);
   // a bar along the bottom to move to any point in the song; the birds pick up the part that belongs there and ease into it
   // the same bar serves the radio, and above it the name of what is playing; it shows in full screen and in the normal view
   const sk = document.createElement('div'), t0 = document.createElement('span'), rg = document.createElement('input'), t1 = document.createElement('span'), nm = document.createElement('div'); sk.id = 'songSeek'; sk.hidden = true; nm.className = 'now'; rg.type = 'range'; rg.min = 0; rg.max = 1000; rg.value = 0; rg.setAttribute('aria-label', 'Position in the song'); sk.append(nm, t0, rg, t1); $('.stage').append(sk);
@@ -5452,7 +5517,8 @@ function minTick() {
   const txt = cap + (t ? ' · ♪ ' + t : ''); if (minT.textContent !== txt) minT.textContent = txt;
   minPlay.hidden = !e; if (e) { minPlay.textContent = e.paused ? '▶' : '⏸'; minPlay.setAttribute('aria-label', e.paused ? 'Play the music' : 'Pause the music'); }
 }
-const VIEWS = [['all', 'All the buttons'], ['min', 'Minimal'], ['bird', 'Bird time']];
+const VIEWS = [['all', 'All the buttons'], ['bird', 'Bird time']];
+if (st.minimal) { st.minimal = false; save(); }   // the Minimal view is retired
 const viewNow = () => st.immersive ? 'bird' : st.minimal ? 'min' : 'all';
 function viewSync() { for (const b of document.querySelectorAll('.viewseg button')) b.setAttribute('aria-pressed', String(b.dataset.v === viewNow())); }
 function setView(v) {
@@ -5468,7 +5534,7 @@ function viewSeg() {
   box.append(lab, seg); return box;
 }
 { const vb = $('#viewBtn'); for (const ev of ['pointerdown', 'touchstart', 'mousedown']) vb.addEventListener(ev, e => e.stopPropagation());
-  vb._pick = v => { if (v === 'sleep') { wake(); return; } setView(v); }; vb.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); popMenu(vb, [VIEWS[0], VIEWS[1], ['sleep', awake ? 'Put the bird to sleep' : 'Wake the bird'], VIEWS[2]], viewNow()); }); }
+  vb._pick = v => { if (v === 'sleep') { wake(); return; } setView(v); }; vb.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); popMenu(vb, [['sleep', awake ? 'Put the bird to sleep' : 'Wake the bird'], VIEWS[1]], viewNow()); }); }
 
 // ---------- small helpers ----------
 // in true full screen (phones) only the full screen part of the page shows, so the overlays move into it, and back out when it ends
@@ -5597,10 +5663,13 @@ function goMode(m) { if (UI) UI.setMode(m); else { st.fsMode = m; save(); } appl
 // ---------- the station browser ----------
 const stb = el('div'); stb.id = 'stb'; stb.hidden = true; stb.setAttribute('role', 'dialog'); stb.setAttribute('aria-modal', 'true'); stb.setAttribute('aria-label', 'Radio stations');
 for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) stb.addEventListener(ev, e => e.stopPropagation());
-let stbTab = 'discover', stbQ = '', stbBody = null, stbTabs = null, stbSearch = null;
+let stbTab = 'discover', stbQ = '', stbBody = null, stbTabs = null, stbSearch = null, stbSel = null;
 function buildStb() {
   const sh = el('div', 'stbsheet'), hd = el('div', 'stbhd'), h = el('h2', ''), x = btn('✕', 'stbx', closeBrowser, 'Close'); h.append(modeSw('radio'));
-  hd.append(h, vocalBtn(), sleepBtn(), x);
+  // one row of choices: which songs (all, no lyrics, instrumental), then Favorites and Recent as switches (off shows every station again)
+  const view = (k, t) => { const b = btn(t, 'stbview', () => { stbTab = stbTab === k ? 'discover' : k; stbQ = ''; stbSearch.value = ''; stbRender(); stbBody.scrollTop = 0; }); b.dataset.k = k; return b; };
+  stbSel = [view('fav', '★ Favorites'), view('recent', '🕘 Recent')];
+  hd.append(h, vocalBtn(), stbSel[0], stbSel[1], x);
   stbSearch = el('input', 'stbq'); stbSearch.type = 'search'; stbSearch.placeholder = 'Search: jazz, focus, workout, calm…'; stbSearch.setAttribute('aria-label', 'Search stations');
   stbSearch.addEventListener('input', () => { stbQ = stbSearch.value.trim().toLowerCase(); stbRender(); });
   stbTabs = el('div', 'stbtabs'); stbTabs.setAttribute('role', 'tablist');
@@ -5609,7 +5678,9 @@ function buildStb() {
   const now = el('div', 'stbnow'), nt = el('div', 't'); stbNowT = el('b'); stbNowS = el('small'); nt.append(stbNowT, stbNowS);
   stbPlay = btn('▶', 'play', () => { if ((st.fsMode || 'bird') !== 'radio') pickStation(st.radioAll ? 'all' : st.station); else if (UI) UI.playPause(); setTimeout(stbNowTick, 120); }, 'Play or pause the radio');
   now.append(nt, btn('⏮', '', () => { if (radio) radioBack(); }, 'Previous song'), stbPlay, btn('⏭', '', () => { if (radio) radioNext(); }, 'Next song'));
-  sh.append(hd, stbSearch, stbTabs, stbBody, now); stb.append(sh); document.body.append(stb);
+  const find = el('div', 'stbfind'), jump = el('select', 'stbsel'); jump.setAttribute('aria-label', 'Go straight to a station'); { const o = el('option', '', 'Station…'); o.value = ''; jump.append(o); const a = el('option', '', '🔀 Every station'); a.value = 'all'; jump.append(a); for (const x of STATIONS) { const q = el('option', '', x.name); q.value = x.id; jump.append(q); } }
+  jump.onchange = () => { const v = jump.value; jump.value = ''; if (v) { pickStation(v); setTimeout(() => { stbRender(); stbNowTick(); modeSwSync(); }, 200); } }; find.append(jump, stbSearch);
+  sh.append(hd, find, stbTabs, stbBody, now); stb.append(sh); document.body.append(stb);
   stb.addEventListener('pointerdown', e => { if (e.target === stb) closeBrowser(); });
 }
 let stbNowT = null, stbNowS = null, stbPlay = null;
@@ -5618,7 +5689,7 @@ function stbNowTick() {
   stbNowT.textContent = tr ? tr.title : 'Nothing playing'; stbNowS.textContent = st.radioFav ? 'Your likes' : st.radioAll ? 'Every station' : stationOf(st.station).name;
   const playing = !!(radio && radio.el && !radio.el.paused); stbPlay.textContent = playing ? '⏸' : '▶'; stbPlay.setAttribute('aria-label', playing ? 'Pause the radio' : 'Play the radio');
 }
-function openBrowser() { if (UI) UI.closeAll(); host(stb); stb.hidden = false; stbRender(); stbNowTick(); document.body.classList.add('stb-open'); history.pushState({stb: 1}, ''); setTimeout(() => { const c = stbBody.querySelector('.stc.cur') || stbTabs.querySelector('button'); if (c) c.focus({preventScroll: true}); }, 30); }
+function openBrowser() { if (UI) UI.closeAll(); host(stb); stb.hidden = false; stbRender(); stbNowTick(); document.body.classList.add('stb-open'); history.pushState({stb: 1}, ''); setTimeout(() => { const c = stbBody.querySelector('.stc.cur') || stbSearch; if (c) c.focus({preventScroll: true}); }, 30); }
 function closeBrowser() { if (stb.hidden) return; stb.hidden = true; document.body.classList.remove('stb-open'); if (history.state && history.state.stb) history.back(); }
 addEventListener('popstate', () => { if (!stb.hidden) { stb.hidden = true; document.body.classList.remove('stb-open'); } });   // the phone's back button closes the browser
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !stb.hidden) { e.stopPropagation(); closeBrowser(); } }, true);
@@ -5651,6 +5722,7 @@ const hay = id => { const s = STATIONS.find(x => x.id === id), i = STN_INFO[id] 
 function stbRender() {
   if (!stbBody) return; const B = stbBody; B.innerHTML = '';
   for (const b of stbTabs.children) { const on = !stbQ && b.dataset.k === stbTab; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); }
+  if (stbSel) for (const b of stbSel) { const on = !stbQ && b.dataset.k === stbTab; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
   const vb = (st.vocal || 'all') !== 'all';
   if (vb) { const n = el('p', 'stbnote'); n.textContent = '🗣 ' + VOC_NAME[st.vocal] + ' is on: only songs marked that way play. ' + (STATIONS.some(x => stnVocal(x.id).fit) ? '' : 'No songs are marked yet, so nothing can play until they are. Choose All music to hear everything.'); B.append(n); }
   if (stbQ) {   // search: stations by name, kind of music, mood, activity or instrument, and songs by title
@@ -5717,20 +5789,22 @@ const ACT_FONT = {the_funky_flock: ['Bungee', ''], beak_street_boys: ['Righteous
 let actEl = null, actKey = '', actFonts = false;
 // The title of the Radio browser and of the Bird sheet is that mode's switch: tap it to turn Radio or the bird on or off (the way to do it on the small screen)
 function modeSw(m) {
-  const b = btn('', 'modesw', () => { const open = !stb.hidden; xpTap(m); if (open) setTimeout(() => { if (stb.hidden) openBrowser(); modeSwSync(); }, 160); modeSwSync(); setTimeout(modeSwSync, 300); }); b.dataset.m = m; b.innerHTML = '<span>' + (m === 'radio' ? '📻 Radio' : '🐦 Bird') + '</span><i></i>'; modeSwSet(b); return b;
+  const b = btn('', 'modesw', () => { const open = !stb.hidden; if (m === 'acts' && xpOn('acts')) goMode('bird'); else xpTap(m); if (open) setTimeout(() => { if (stb.hidden) openBrowser(); modeSwSync(); }, 160); modeSwSync(); setTimeout(modeSwSync, 300); }); b.dataset.m = m; b.innerHTML = '<span>' + (m === 'radio' ? '📻 Radio' : m === 'acts' ? '🎤 Acts' : '🐦 Bird') + '</span><i></i>'; modeSwSet(b); return b;
 }
-function modeSwSet(b) { const on = MODES_READY && xpOn(b.dataset.m), nm = b.dataset.m === 'radio' ? 'Radio' : 'Bird'; b.setAttribute('aria-pressed', String(!!on)); b.lastChild.textContent = on ? 'On' : 'Off'; b.setAttribute('aria-label', nm + ' is ' + (on ? 'on' : 'off') + '. Tap to turn it ' + (on ? 'off' : 'on')); }
-function modeSwSync() { for (const b of document.querySelectorAll('.modesw')) modeSwSet(b); }
+function modeSwSet(b) { const on = MODES_READY && xpOn(b.dataset.m), nm = b.dataset.m === 'radio' ? 'Radio' : b.dataset.m === 'acts' ? 'Acts' : 'Bird'; b.setAttribute('aria-pressed', String(!!on)); b.lastChild.textContent = on ? 'On' : 'Off'; b.setAttribute('aria-label', nm + ' is ' + (on ? 'on' : 'off') + '. Tap to turn it ' + (on ? 'off' : 'on')); }
+function modeSwSync() { for (const b of document.querySelectorAll('.modesw[data-m]')) modeSwSet(b); }
 // The clock: painted on the backdrop near the top of full screen, so the branch, the bird and every button pass in front of it (Kyle, 2026-12-09: as in Ariosifi)
 { const c = $('#clockOn'); if (c) { c.checked = st.clock !== false; c.onchange = () => { st.clock = c.checked; save(); }; } }
 let clkAt = 0, clkT = 0, clkWant = 0, clkDark = 0;   // when the backdrop was last sampled; dark lettering wanted (1) or light (0); where the eased colour is
 Bird.setBack((g, w, h) => {
   if (st.clock === false || !document.body.classList.contains('solo') || (st.fsMode || 'bird') === 'acts') return;
-  const k = w / Math.max(1, innerWidth), land = innerWidth > innerHeight * 1.25, px = (land ? 32 : 28) * k, y = ((fabB || 70) + 27) * k;   // on the first row, between Closer and Quick (their sliders pass in front of it)
+  const k = w / Math.max(1, innerWidth), land = innerWidth > innerHeight * 1.25, px = (land ? 32 : 25) * k, y = ((fabB || 70) + 27) * k;   // on the first row, between Closer and Quick (their sliders pass in front of it)
   g.font = '200 ' + px.toFixed(1) + 'px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  const t = new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+  const t = new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}).replace(/\s*[ap]\.?\s?m\.?/i, '').trim();
   // light lettering on a dark backdrop, dark on a light one: the backdrop under the clock is sampled about once a second and the change is eased
-  const now = performance.now(); if (now - clkAt > 900) { clkAt = now; try { const bw = Math.max(8, Math.round(120 * k)), bh = Math.max(4, Math.round(26 * k)), d = g.getImageData(Math.round(w / 2 - bw / 2), Math.round(y - bh / 2), bw, bh).data; let L = 0, n = 0; for (let q = 0; q < d.length; q += 16) { L += 0.2126 * d[q] + 0.7152 * d[q + 1] + 0.0722 * d[q + 2]; n++; } clkWant = L / n > (clkWant ? 150 : 170) ? 1 : 0; } catch (e) { clkWant = 0; } }
+  const now = performance.now(); if (now - clkAt > 900) { clkAt = now; try { const bw = Math.max(8, Math.round(120 * k)), bh = Math.max(4, Math.round(26 * k)), d = g.getImageData(Math.round(w / 2 - bw / 2), Math.round(y - bh / 2), bw, bh).data; let L = 0, n = 0; for (let q = 0; q < d.length; q += 16) { L += 0.2126 * d[q] + 0.7152 * d[q + 1] + 0.0722 * d[q + 2]; n++; } clkWant = L / n > (clkWant ? 150 : 170) ? 1 : 0;
+    const e = g.getImageData(Math.round(8 * k), Math.round(6 * k), Math.max(8, Math.round(90 * k)), Math.max(4, Math.round(26 * k))).data; let M = 0, c2 = 0; for (let q = 0; q < e.length; q += 16) { M += 0.2126 * e[q] + 0.7152 * e[q + 1] + 0.0722 * e[q + 2]; c2++; }
+    document.body.classList.toggle('brand-dark', M / c2 > (document.body.classList.contains('brand-dark') ? 150 : 170)); } catch (e) { clkWant = 0; } }
   clkDark += (clkWant - clkDark) * (1 - Math.exp(-Math.min(1000, now - clkT) / 300)); clkT = now; const c = Math.round(255 - 235 * clkDark), sh = Math.round(255 * clkDark);
   g.shadowColor = 'rgba(' + sh + ',' + sh + ',' + sh + ',.5)'; g.shadowBlur = 8 * k; g.fillStyle = 'rgba(' + c + ',' + (c + Math.round(8 * clkDark)) + ',' + c + ',.92)'; g.fillText(t, w / 2, y);
 });
@@ -5790,7 +5864,7 @@ const NOPE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy
 // The page keeps only the four buttons; each opens the same sheet as in full screen (Radio opens the station browser). The settings cards stay in the page as the sheets' store, out of sight.
 function setTab(t) { document.body.dataset.tab = t; }
 for (const b of $('#tabs').children) b.addEventListener('click', e => { e.stopPropagation(); ensureAudio(); const t = b.dataset.tab;
-  if (t === 'radio') { setSheet(''); openBrowser(); return; } const k = t === 'scene' ? 'bg' : t; setSheet(topic === k ? '' : k); });
+  if (t === 'radio') { setSheet(''); openBrowser(); return; } if (t === 'acts') { setSheet(''); if (openActsFn) openActsFn(); return; } const k = t === 'scene' ? 'bg' : t; setSheet(topic === k ? '' : k); });
 setTab('bird');
 // the level sliders live in the page's Mixer section (the Mixer sheet in full screen borrows them from there), and Radio has a way into the station browser
 { const mp = $('#mixPanel'), mh = $('#mixHome'); if (mp && mh) mh.append(mp); }

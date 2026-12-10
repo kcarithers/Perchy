@@ -220,7 +220,8 @@ function minTick() {
   const txt = cap + (t ? ' · ♪ ' + t : ''); if (minT.textContent !== txt) minT.textContent = txt;
   minPlay.hidden = !e; if (e) { minPlay.textContent = e.paused ? '▶' : '⏸'; minPlay.setAttribute('aria-label', e.paused ? 'Play the music' : 'Pause the music'); }
 }
-const VIEWS = [['all', 'All the buttons'], ['min', 'Minimal'], ['bird', 'Bird time']];
+const VIEWS = [['all', 'All the buttons'], ['bird', 'Bird time']];
+if (st.minimal) { st.minimal = false; save(); }   // the Minimal view is retired
 const viewNow = () => st.immersive ? 'bird' : st.minimal ? 'min' : 'all';
 function viewSync() { for (const b of document.querySelectorAll('.viewseg button')) b.setAttribute('aria-pressed', String(b.dataset.v === viewNow())); }
 function setView(v) {
@@ -236,7 +237,7 @@ function viewSeg() {
   box.append(lab, seg); return box;
 }
 { const vb = $('#viewBtn'); for (const ev of ['pointerdown', 'touchstart', 'mousedown']) vb.addEventListener(ev, e => e.stopPropagation());
-  vb._pick = v => { if (v === 'sleep') { wake(); return; } setView(v); }; vb.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); popMenu(vb, [VIEWS[0], VIEWS[1], ['sleep', awake ? 'Put the bird to sleep' : 'Wake the bird'], VIEWS[2]], viewNow()); }); }
+  vb._pick = v => { if (v === 'sleep') { wake(); return; } setView(v); }; vb.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); popMenu(vb, [['sleep', awake ? 'Put the bird to sleep' : 'Wake the bird'], VIEWS[1]], viewNow()); }); }
 
 // ---------- small helpers ----------
 // in true full screen (phones) only the full screen part of the page shows, so the overlays move into it, and back out when it ends
@@ -365,10 +366,13 @@ function goMode(m) { if (UI) UI.setMode(m); else { st.fsMode = m; save(); } appl
 // ---------- the station browser ----------
 const stb = el('div'); stb.id = 'stb'; stb.hidden = true; stb.setAttribute('role', 'dialog'); stb.setAttribute('aria-modal', 'true'); stb.setAttribute('aria-label', 'Radio stations');
 for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) stb.addEventListener(ev, e => e.stopPropagation());
-let stbTab = 'discover', stbQ = '', stbBody = null, stbTabs = null, stbSearch = null;
+let stbTab = 'discover', stbQ = '', stbBody = null, stbTabs = null, stbSearch = null, stbSel = null;
 function buildStb() {
   const sh = el('div', 'stbsheet'), hd = el('div', 'stbhd'), h = el('h2', ''), x = btn('✕', 'stbx', closeBrowser, 'Close'); h.append(modeSw('radio'));
-  hd.append(h, vocalBtn(), sleepBtn(), x);
+  // one row of choices: which songs (all, no lyrics, instrumental), then Favorites and Recent as switches (off shows every station again)
+  const view = (k, t) => { const b = btn(t, 'stbview', () => { stbTab = stbTab === k ? 'discover' : k; stbQ = ''; stbSearch.value = ''; stbRender(); stbBody.scrollTop = 0; }); b.dataset.k = k; return b; };
+  stbSel = [view('fav', '★ Favorites'), view('recent', '🕘 Recent')];
+  hd.append(h, vocalBtn(), stbSel[0], stbSel[1], x);
   stbSearch = el('input', 'stbq'); stbSearch.type = 'search'; stbSearch.placeholder = 'Search: jazz, focus, workout, calm…'; stbSearch.setAttribute('aria-label', 'Search stations');
   stbSearch.addEventListener('input', () => { stbQ = stbSearch.value.trim().toLowerCase(); stbRender(); });
   stbTabs = el('div', 'stbtabs'); stbTabs.setAttribute('role', 'tablist');
@@ -377,7 +381,9 @@ function buildStb() {
   const now = el('div', 'stbnow'), nt = el('div', 't'); stbNowT = el('b'); stbNowS = el('small'); nt.append(stbNowT, stbNowS);
   stbPlay = btn('▶', 'play', () => { if ((st.fsMode || 'bird') !== 'radio') pickStation(st.radioAll ? 'all' : st.station); else if (UI) UI.playPause(); setTimeout(stbNowTick, 120); }, 'Play or pause the radio');
   now.append(nt, btn('⏮', '', () => { if (radio) radioBack(); }, 'Previous song'), stbPlay, btn('⏭', '', () => { if (radio) radioNext(); }, 'Next song'));
-  sh.append(hd, stbSearch, stbTabs, stbBody, now); stb.append(sh); document.body.append(stb);
+  const find = el('div', 'stbfind'), jump = el('select', 'stbsel'); jump.setAttribute('aria-label', 'Go straight to a station'); { const o = el('option', '', 'Station…'); o.value = ''; jump.append(o); const a = el('option', '', '🔀 Every station'); a.value = 'all'; jump.append(a); for (const x of STATIONS) { const q = el('option', '', x.name); q.value = x.id; jump.append(q); } }
+  jump.onchange = () => { const v = jump.value; jump.value = ''; if (v) { pickStation(v); setTimeout(() => { stbRender(); stbNowTick(); modeSwSync(); }, 200); } }; find.append(jump, stbSearch);
+  sh.append(hd, find, stbTabs, stbBody, now); stb.append(sh); document.body.append(stb);
   stb.addEventListener('pointerdown', e => { if (e.target === stb) closeBrowser(); });
 }
 let stbNowT = null, stbNowS = null, stbPlay = null;
@@ -386,7 +392,7 @@ function stbNowTick() {
   stbNowT.textContent = tr ? tr.title : 'Nothing playing'; stbNowS.textContent = st.radioFav ? 'Your likes' : st.radioAll ? 'Every station' : stationOf(st.station).name;
   const playing = !!(radio && radio.el && !radio.el.paused); stbPlay.textContent = playing ? '⏸' : '▶'; stbPlay.setAttribute('aria-label', playing ? 'Pause the radio' : 'Play the radio');
 }
-function openBrowser() { if (UI) UI.closeAll(); host(stb); stb.hidden = false; stbRender(); stbNowTick(); document.body.classList.add('stb-open'); history.pushState({stb: 1}, ''); setTimeout(() => { const c = stbBody.querySelector('.stc.cur') || stbTabs.querySelector('button'); if (c) c.focus({preventScroll: true}); }, 30); }
+function openBrowser() { if (UI) UI.closeAll(); host(stb); stb.hidden = false; stbRender(); stbNowTick(); document.body.classList.add('stb-open'); history.pushState({stb: 1}, ''); setTimeout(() => { const c = stbBody.querySelector('.stc.cur') || stbSearch; if (c) c.focus({preventScroll: true}); }, 30); }
 function closeBrowser() { if (stb.hidden) return; stb.hidden = true; document.body.classList.remove('stb-open'); if (history.state && history.state.stb) history.back(); }
 addEventListener('popstate', () => { if (!stb.hidden) { stb.hidden = true; document.body.classList.remove('stb-open'); } });   // the phone's back button closes the browser
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !stb.hidden) { e.stopPropagation(); closeBrowser(); } }, true);
@@ -419,6 +425,7 @@ const hay = id => { const s = STATIONS.find(x => x.id === id), i = STN_INFO[id] 
 function stbRender() {
   if (!stbBody) return; const B = stbBody; B.innerHTML = '';
   for (const b of stbTabs.children) { const on = !stbQ && b.dataset.k === stbTab; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); }
+  if (stbSel) for (const b of stbSel) { const on = !stbQ && b.dataset.k === stbTab; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
   const vb = (st.vocal || 'all') !== 'all';
   if (vb) { const n = el('p', 'stbnote'); n.textContent = '🗣 ' + VOC_NAME[st.vocal] + ' is on: only songs marked that way play. ' + (STATIONS.some(x => stnVocal(x.id).fit) ? '' : 'No songs are marked yet, so nothing can play until they are. Choose All music to hear everything.'); B.append(n); }
   if (stbQ) {   // search: stations by name, kind of music, mood, activity or instrument, and songs by title
@@ -485,20 +492,22 @@ const ACT_FONT = {the_funky_flock: ['Bungee', ''], beak_street_boys: ['Righteous
 let actEl = null, actKey = '', actFonts = false;
 // The title of the Radio browser and of the Bird sheet is that mode's switch: tap it to turn Radio or the bird on or off (the way to do it on the small screen)
 function modeSw(m) {
-  const b = btn('', 'modesw', () => { const open = !stb.hidden; xpTap(m); if (open) setTimeout(() => { if (stb.hidden) openBrowser(); modeSwSync(); }, 160); modeSwSync(); setTimeout(modeSwSync, 300); }); b.dataset.m = m; b.innerHTML = '<span>' + (m === 'radio' ? '📻 Radio' : '🐦 Bird') + '</span><i></i>'; modeSwSet(b); return b;
+  const b = btn('', 'modesw', () => { const open = !stb.hidden; if (m === 'acts' && xpOn('acts')) goMode('bird'); else xpTap(m); if (open) setTimeout(() => { if (stb.hidden) openBrowser(); modeSwSync(); }, 160); modeSwSync(); setTimeout(modeSwSync, 300); }); b.dataset.m = m; b.innerHTML = '<span>' + (m === 'radio' ? '📻 Radio' : m === 'acts' ? '🎤 Acts' : '🐦 Bird') + '</span><i></i>'; modeSwSet(b); return b;
 }
-function modeSwSet(b) { const on = MODES_READY && xpOn(b.dataset.m), nm = b.dataset.m === 'radio' ? 'Radio' : 'Bird'; b.setAttribute('aria-pressed', String(!!on)); b.lastChild.textContent = on ? 'On' : 'Off'; b.setAttribute('aria-label', nm + ' is ' + (on ? 'on' : 'off') + '. Tap to turn it ' + (on ? 'off' : 'on')); }
-function modeSwSync() { for (const b of document.querySelectorAll('.modesw')) modeSwSet(b); }
+function modeSwSet(b) { const on = MODES_READY && xpOn(b.dataset.m), nm = b.dataset.m === 'radio' ? 'Radio' : b.dataset.m === 'acts' ? 'Acts' : 'Bird'; b.setAttribute('aria-pressed', String(!!on)); b.lastChild.textContent = on ? 'On' : 'Off'; b.setAttribute('aria-label', nm + ' is ' + (on ? 'on' : 'off') + '. Tap to turn it ' + (on ? 'off' : 'on')); }
+function modeSwSync() { for (const b of document.querySelectorAll('.modesw[data-m]')) modeSwSet(b); }
 // The clock: painted on the backdrop near the top of full screen, so the branch, the bird and every button pass in front of it (Kyle, 2026-12-09: as in Ariosifi)
 { const c = $('#clockOn'); if (c) { c.checked = st.clock !== false; c.onchange = () => { st.clock = c.checked; save(); }; } }
 let clkAt = 0, clkT = 0, clkWant = 0, clkDark = 0;   // when the backdrop was last sampled; dark lettering wanted (1) or light (0); where the eased colour is
 Bird.setBack((g, w, h) => {
   if (st.clock === false || !document.body.classList.contains('solo') || (st.fsMode || 'bird') === 'acts') return;
-  const k = w / Math.max(1, innerWidth), land = innerWidth > innerHeight * 1.25, px = (land ? 32 : 28) * k, y = ((fabB || 70) + 27) * k;   // on the first row, between Closer and Quick (their sliders pass in front of it)
+  const k = w / Math.max(1, innerWidth), land = innerWidth > innerHeight * 1.25, px = (land ? 32 : 25) * k, y = ((fabB || 70) + 27) * k;   // on the first row, between Closer and Quick (their sliders pass in front of it)
   g.font = '200 ' + px.toFixed(1) + 'px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  const t = new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+  const t = new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}).replace(/\s*[ap]\.?\s?m\.?/i, '').trim();
   // light lettering on a dark backdrop, dark on a light one: the backdrop under the clock is sampled about once a second and the change is eased
-  const now = performance.now(); if (now - clkAt > 900) { clkAt = now; try { const bw = Math.max(8, Math.round(120 * k)), bh = Math.max(4, Math.round(26 * k)), d = g.getImageData(Math.round(w / 2 - bw / 2), Math.round(y - bh / 2), bw, bh).data; let L = 0, n = 0; for (let q = 0; q < d.length; q += 16) { L += 0.2126 * d[q] + 0.7152 * d[q + 1] + 0.0722 * d[q + 2]; n++; } clkWant = L / n > (clkWant ? 150 : 170) ? 1 : 0; } catch (e) { clkWant = 0; } }
+  const now = performance.now(); if (now - clkAt > 900) { clkAt = now; try { const bw = Math.max(8, Math.round(120 * k)), bh = Math.max(4, Math.round(26 * k)), d = g.getImageData(Math.round(w / 2 - bw / 2), Math.round(y - bh / 2), bw, bh).data; let L = 0, n = 0; for (let q = 0; q < d.length; q += 16) { L += 0.2126 * d[q] + 0.7152 * d[q + 1] + 0.0722 * d[q + 2]; n++; } clkWant = L / n > (clkWant ? 150 : 170) ? 1 : 0;
+    const e = g.getImageData(Math.round(8 * k), Math.round(6 * k), Math.max(8, Math.round(90 * k)), Math.max(4, Math.round(26 * k))).data; let M = 0, c2 = 0; for (let q = 0; q < e.length; q += 16) { M += 0.2126 * e[q] + 0.7152 * e[q + 1] + 0.0722 * e[q + 2]; c2++; }
+    document.body.classList.toggle('brand-dark', M / c2 > (document.body.classList.contains('brand-dark') ? 150 : 170)); } catch (e) { clkWant = 0; } }
   clkDark += (clkWant - clkDark) * (1 - Math.exp(-Math.min(1000, now - clkT) / 300)); clkT = now; const c = Math.round(255 - 235 * clkDark), sh = Math.round(255 * clkDark);
   g.shadowColor = 'rgba(' + sh + ',' + sh + ',' + sh + ',.5)'; g.shadowBlur = 8 * k; g.fillStyle = 'rgba(' + c + ',' + (c + Math.round(8 * clkDark)) + ',' + c + ',.92)'; g.fillText(t, w / 2, y);
 });
@@ -558,7 +567,7 @@ const NOPE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy
 // The page keeps only the four buttons; each opens the same sheet as in full screen (Radio opens the station browser). The settings cards stay in the page as the sheets' store, out of sight.
 function setTab(t) { document.body.dataset.tab = t; }
 for (const b of $('#tabs').children) b.addEventListener('click', e => { e.stopPropagation(); ensureAudio(); const t = b.dataset.tab;
-  if (t === 'radio') { setSheet(''); openBrowser(); return; } const k = t === 'scene' ? 'bg' : t; setSheet(topic === k ? '' : k); });
+  if (t === 'radio') { setSheet(''); openBrowser(); return; } if (t === 'acts') { setSheet(''); if (openActsFn) openActsFn(); return; } const k = t === 'scene' ? 'bg' : t; setSheet(topic === k ? '' : k); });
 setTab('bird');
 // the level sliders live in the page's Mixer section (the Mixer sheet in full screen borrows them from there), and Radio has a way into the station browser
 { const mp = $('#mixPanel'), mh = $('#mixHome'); if (mp && mh) mh.append(mp); }
