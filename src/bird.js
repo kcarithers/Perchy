@@ -539,6 +539,7 @@ const makeBird = () => {
   // and parakeets snap about; big parrots move with weight; a potoo hardly moves at all. The Liveliness slider and the Quick switch are the
   // owner's say on top of this: [pace, quickness].
   const PACE = {budgie: [1, 1], canary: [1.2, 1], love: [1.05, 0.9], caique: [1.15, 0.8], lori: [1.1, 0.85], conure: [1, 0.8], jay: [1, 0.85], tiel: [0.9, 0.75], too: [0.8, 0.4], agrey: [0.75, 0.45], toucan: [0.7, 0.35], macaw: [0.65, 0.3], potoo: [0.3, 0]};
+  const REST = 1.25;   // every pause between unprompted moves is a quarter longer (Kyle, 2026-12-09: how fast she moves is right, how often was about 25% too much)
   let livelyU = 1, qS = 1, qHi = false;      // the slider's own value; this kind's quickness (0 to 1); whether the full quick style applies (darting looks, no idle sway)
   function pace() { const p = PACE[spec.type] || PACE.budgie; lively = clamp(livelyU * p[0], 0.2, 2.2); qS = p[1]; qHi = quick && qS >= 0.6; }
   let quick = false, qk = null;                                                // how far along the branch the bird may wander
@@ -570,7 +571,7 @@ const makeBird = () => {
     gaze.ext = rr(-1.4, 2.2) + (wide ? 1.2 : 0) - 0.05 * gaze.pitch;
     if (Math.abs(gaze.yaw - baseYaw) > 50) baseYaw = clamp(lerp(baseYaw, gaze.yaw, 0.4), -38, 38);
     looks = looks > 0 ? looks - 1 : (rnd() < 0.28 ? 1 + Math.floor(rnd() * 2) : 0);     // birds often look in quick twos and threes
-    nextLook = T + (looks > 0 ? rr(0.22, 0.5) : (rnd() < 0.16 ? rr(3, 6) : rr(0.6, 2.6)) / (lively * MOODS[mood].look));
+    nextLook = T + (looks > 0 ? rr(0.22, 0.5) : (rnd() < 0.16 ? rr(3, 6) : rr(0.6, 2.6)) * REST / (lively * MOODS[mood].look));
     if (!big && rnd() < 0.07) { const sd = rnd() < 0.5 ? -1 : 1; gaze.yaw = sd * rr(98, 122); gaze.pitch = rr(4, 14); gaze.roll = sd * rr(0, 8); gaze.ext = rr(-0.5, 0.8); looks = 0; nextLook = T + rr(2.2, 4.5); }   // the long look back over one shoulder, held
     if (quick && !big && rnd() < qS) quickLook();
     const now = {yaw: gaze.yaw, pitch: gaze.pitch, roll: gaze.roll};
@@ -586,9 +587,9 @@ const makeBird = () => {
     else if (r < 0.82) { gaze.yaw = rr(-12, 12); gaze.pitch = rr(-6, 16); gaze.roll = rr(-8, 8) + (rnd() < 0.3 ? sd * rr(15, 28) : 0); gaze.ext = rr(0.5, 2); }   // straight at you, often with a tilt
     else { gaze.yaw = sd * rr(20, 50); gaze.pitch = rr(-10, 28); gaze.roll = sd * rr(-10, 25); gaze.ext = rr(-1, 1.5); }                                 // three-quarter, often looking down
     if (rnd() < 0.45) { post.byaw = rr(-7, 7); post.broll = rr(-3, 3); post.bpitch = rr(-2, 5); nextPost = T + 2; }                                          // the body swings with the head
-    nextLook = T + (rnd() < 0.1 ? rr(0.7, 1.3) : rr(0.14, 0.45)) / Math.sqrt(lively);
+    nextLook = T + (rnd() < 0.1 ? rr(0.7, 1.3) : rr(0.14, 0.45)) * REST / Math.sqrt(lively);
   }
-  function posture() { const L = lively; post.byaw = rr(-3.5, 3.5) * L; post.bpitch = rr(-1.8, 2.2); post.broll = rr(-1.6, 1.6); post.by = rr(-0.8, 0.5); nextPost = T + rr(3, 9) / L; }
+  function posture() { const L = lively; post.byaw = rr(-3.5, 3.5) * L; post.bpitch = rr(-1.8, 2.2); post.broll = rr(-1.6, 1.6); post.by = rr(-0.8, 0.5); nextPost = T + rr(3, 9) * REST / L; }
   // The small things a resting bird never quite stops doing, picked one at a time at irregular moments.
   const MICRO = [['fore', 1.6], ['toe', 2.2], ['beak', 2], ['tail', 2], ['tilt', 2], ['post', 1.6], ['still', 1.6], ['settle', 1.4], ['neck', 1.2], ['fan', 0.9], ['wing', 0.8], ['slowblink', 0.8]];
   function doMicro() {
@@ -776,12 +777,12 @@ const makeBird = () => {
     // now and then the bird comes up close to the camera for a look, stays a while, and backs away again, as one does in a real video
     if (!drift || asleep) zoomT = near;
     if (quick && !asleep && !overlay && slotN <= 1 && zoomT < 0.3) zoomT = Math.max(near, 0.3);   // close up, like the phone video
-    else if (T > nextDrift && !act) { const r0 = rnd(); zoomT = r0 < 0.4 ? near : r0 < 0.75 ? rr(0.25, 0.6) : rr(0.7, 1); nextDrift = T + (zoomT > 0.65 ? rr(7, 16) : rr(14, 38)) / Math.sqrt(lively);
+    else if (T > nextDrift && !act) { const r0 = rnd(); zoomT = r0 < 0.4 ? near : r0 < 0.75 ? rr(0.25, 0.6) : rr(0.7, 1); nextDrift = T + (zoomT > 0.65 ? rr(7, 16) : rr(14, 38)) * REST / Math.sqrt(lively);
       if (zoomT > c.zoom.x + 0.15) { gq.length = 0; gaze.yaw = rr(-14, 14); gaze.pitch = rr(-4, 6); gaze.roll = rr(-14, 14); gaze.ext = 2; nextLook = T + rr(1.2, 2.4); } }
     while (gq.length && T >= gq[0].t) { const q = gq.shift(); if (!idle && !q.force) continue; if (q.set) { gaze.yaw = q.set.yaw; gaze.pitch = q.set.pitch; gaze.roll = q.set.roll; } else { gaze.yaw = clamp(gaze.yaw + q.d[0], -88, 88); gaze.pitch += q.d[1]; gaze.roll += q.d[2]; } }
     if (idle && T > nextLook && !(act && NOLOOK[act.name])) look(false);
     if (idle && !act && T > nextPost && T > freezeUntil) posture();
-    if (idle && !act && !speaking && T > nextMicro && T > freezeUntil) { nextMicro = T + rr(1.1, 4.2) / ((0.45 + 0.55 * L) * MD.micro); doMicro(); }
+    if (idle && !act && !speaking && T > nextMicro && T > freezeUntil) { nextMicro = T + rr(1.1, 4.2) * REST / ((0.45 + 0.55 * L) * MD.micro); doMicro(); }
     calm += ((T < freezeUntil && !act ? 0 : 1) - calm) * Math.min(1, dt * 3);
     if (!asleep && !held && !act && queue.length) start(...queue.shift());
     if (!asleep && !held && !act && !speaking && T > nextIdle && T > stillUntil && T > freezeUntil) { start(pickW(MD.acts, lastAct)); }
@@ -794,7 +795,7 @@ const makeBird = () => {
     o.hy += MD.ext * (T < stillUntil ? 0.3 : 1); o.lidAdd = MD.lid || 0; o.fluffAdd = MD.fl;
     if (micro) { const p = (T - micro.t0) / micro.dur; if (p >= 1 || act || asleep) micro = null; else { const e = envl(p, 0.25, 0.3); if (micro.k === 'beak') o.jaw = 0.15 * e * (0.5 + 0.5 * Math.sin(T * 2 * PI * micro.hz)); else { o.tfan = 0.5 * e; o.tpitch += 4 * e; } } }
     FAST.byaw = FAST.broll = FAST.hyaw = FAST.hroll = FAST.tyaw = FAST.bx = 0; FLY.x = FLY.y = FLY.flap = 0;
-    if (act) { const p = (T - act.t0) / act.dur; if (p >= 1) { const A = ACTS[act.name], was = act; act = null; if (A.end) A.end(was); nextIdle = T + (rnd() < 0.22 ? rr(0.25, 0.9) : rr(1.8, 6) / (L * MOODS[mood].idle)) * (quick ? 1 + 2 * qS : 1); } else ACTS[act.name].run(act, p, o); }
+    if (act) { const p = (T - act.t0) / act.dur; if (p >= 1) { const A = ACTS[act.name], was = act; act = null; if (A.end) A.end(was); nextIdle = T + (rnd() < 0.22 ? rr(0.25, 0.9) : rr(1.8, 6) / (L * MOODS[mood].idle)) * (quick ? 1 + 2 * qS : 1) * REST; } else ACTS[act.name].run(act, p, o); }
     if (qk && quick && !act && !asleep && !held) { if (qk.k === 'duck') { o.bpitch += qk.lean; o.by -= 1.2; o.hz += 1.5; } else { o.by += 1.4; o.bpitch -= 4; o.tpitch += 4; } } else if (!quick) qk = null;
     // the head keeps its own line of sight while the body moves under it, as a real bird's does
     let gy = gaze.yaw; if (o.hyawW != null && T > stillUntil) gy = lerp(gy, o.hyawW, 0.5);
