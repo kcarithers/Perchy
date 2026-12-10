@@ -497,6 +497,10 @@ body:not(.solo) [data-in]{display:none!important}
 body:not(.solo) .ctl>.wakerow #wakeBtn{display:none}
 body:not(.solo).sheet-open .sheet{display:block;visibility:visible;position:fixed;left:0;right:0;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:29;margin:0 auto;max-width:640px;background:var(--bg);color:var(--ink);font-size:1rem;line-height:1.5;text-align:left;border-radius:16px 16px 0 0;border:1px solid var(--line);border-bottom:0;box-shadow:0 -8px 28px rgba(0,0,0,.45);padding-bottom:8px;-webkit-user-select:auto;user-select:auto}
 body:not(.solo).sheet-open .sheet-body{max-height:50vh;max-height:50dvh}body:not(.solo).sheet-tall .sheet-body{max-height:70vh;max-height:70dvh}
+/* the small screen is the picture from the header down to the four buttons; full screen is the corner button on the picture */
+body:not(.solo) .ctl>.wakerow,body:not(.solo) .leadbox,body:not(.solo) .layout>.col+.col{display:none}
+body:not(.solo) .layout{display:block}body:not(.solo) .app{padding-bottom:0;gap:10px}body:not(.solo) .stagecol{position:static;padding:0;margin:0}
+body:not(.solo) #stage{aspect-ratio:auto;max-height:none;height:calc(100vh - 148px);height:calc(100dvh - var(--sat,env(safe-area-inset-top,0px)) - env(safe-area-inset-bottom,0px) - 148px);min-height:160px}
 </style>
 </head>
 <body data-tab="bird">
