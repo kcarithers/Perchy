@@ -8,6 +8,8 @@ The app is now called Chirpifi; Perchy is the name of the bird on the branch. No
 
 **Backdrop only.** Bird and Radio at the top are two switches. Tap Bird with the radio off and the bird flies away, its branch sinks out of the picture, and only the backdrop (and its sound) is left; the bird makes no sound and does not listen while it is away. Tap Bird again and the branch rises and the bird flies back in. With the radio on, Bird off is Music Only, as before.
 
+**Each kind of bird has its own pace.** A budgie is the yardstick. Canaries, caiques and lorikeets are busier; cockatiels a little calmer; cockatoos, African greys, toucans and macaws move with more weight; a potoo hardly moves. Quick moves follows the kind too: full darting for budgies and canaries, less for the big parrots, none for a potoo. The Liveliness slider and the Quick switch work on top of this (the table is `PACE` in `src/bird.js`). In full screen, Quick and Closer (comes closer by itself) are the two switches at the top of the Moves column.
+
 **Nodding off.** After five minutes with nothing going on (no call from your bird, no clear sound near the cage, no touch, no button, no music) Perchy tucks in and dozes by itself. It is still listening: a call, a sound, a touch or a quick button wakes it straight away.
 
 **Bird time.** A button on Home, and under Display in full screen. Every button is put away so only the bird and the backdrop show; Perchy still answers your bird, your voice and a touch. The strip along the bottom ignores taps and pecks: slide it all the way to the right to bring the buttons back (with a keyboard: Right arrow four times, or End). It fades after a few seconds so it is not the one bright thing to peck at.
