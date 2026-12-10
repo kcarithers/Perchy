@@ -99,7 +99,7 @@ body.solo .stage .cap{max-width:calc(100vw - 372px);min-width:44px;overflow:hidd
 body.solo.song-on .side{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 100px)}body.solo.fs-new:not(.sheet-open) #songSeek{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 140px)}body.solo.fs-new.song-on:not(.sheet-open) .side{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 188px)}
 #songFab .pick button{min-height:34px;padding:6px 11px;font-size:.78rem}#songFab .pick{flex-wrap:nowrap}#songFab .pick button[hidden]{display:none}
 #songMenu button.cur{background:var(--green);color:var(--green-ink)}
-.side.min>:not(.side-min){display:none}.side.min{bottom:auto!important}.side .side-min{background:rgba(16,28,18,.7);font-size:.76rem;min-height:30px;padding:5px 11px}
+.side.min>:not(.side-min):not(.alone){display:none}#nearSide[hidden]{display:none!important}#nearSide{display:flex;align-items:center;gap:5px;background:rgba(16,28,18,.7);border-radius:999px;padding:3px 9px;font-size:.66rem;color:#fff;pointer-events:auto}#nearSide input{width:74px;min-height:26px;margin:0;padding:0}.side.min{bottom:auto!important}.side .side-min{background:rgba(16,28,18,.7);font-size:.76rem;min-height:30px;padding:5px 11px}
 .side .who{display:flex;gap:4px}.side .who[hidden]{display:none}.side .who button{padding:5px 9px;min-height:30px;font-size:.74rem}
 #whoRow{align-items:center;gap:6px;flex-wrap:wrap}#whoRow[hidden]{display:none}#whoRow span{font-weight:700;font-size:.9rem}#whoRow .btn{padding:6px 11px;min-height:36px;font-size:.86rem}#whoRow .btn.on{background:var(--green);color:var(--green-ink)}
 @media (max-height:520px){body.solo .side{gap:5px;top:calc(max(10px,var(--sat,env(safe-area-inset-top,0px))) + 50px)}.side button{min-height:30px;padding:5px 11px;font-size:.76rem}}
@@ -223,7 +223,8 @@ body.solo.mode-acts .side,body.solo.mode-acts .say-btn{display:none}
 body.solo.immersive #songFab,body.solo.immersive .side,body.solo.immersive .tbar,body.solo.immersive #fsTransport,body.solo.immersive #songSeek,body.solo.immersive .say-btn,body.solo.immersive .solo-btn,body.solo.immersive .cap{display:none!important}
 #showUi{display:none}
 #songSeek .seekfav{flex:0 0 auto;margin-right:-8px;border:0;background:transparent;color:#fff;font-size:1.1rem;min-width:36px;min-height:32px;cursor:pointer;padding:0}
-#songSeek .seekfav.on{color:var(--yellow)}#songSeek:has(.seekfav:not([hidden])) .now{flex:1 1 calc(100% - 50px);min-width:0}
+#songSeek .seekfav.on{color:var(--yellow)}#songSeek:has(.seekfav:not([hidden])) .now{flex:1 1 calc(100% - 96px);min-width:0}#songSeek .seeknope{margin-right:-4px;margin-left:-4px;color:rgba(255,255,255,.75)}#songSeek .seeknope svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;vertical-align:middle}
+#sure{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:20px}#sure .surebox{background:var(--surface,#16201a);color:var(--ink,#fff);border:1px solid var(--line,#345);border-radius:18px;padding:18px;max-width:340px;font:600 1rem var(--body)}#sure p{margin:0 0 14px;line-height:1.35}#sure .surerow{display:flex;gap:10px;justify-content:flex-end}#sure button{min-height:44px;padding:8px 16px;border-radius:13px;border:1px solid var(--line,#345);background:transparent;color:inherit;font:700 .92rem var(--body);cursor:pointer}#sure .sureyes{background:#b3402e;border-color:#b3402e;color:#fff}
 /* Music Only: a still player in place of the bird and scene */
 #mo{position:fixed;inset:0;z-index:65;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:calc(10px + var(--sat,env(safe-area-inset-top,0px))) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:#121a14;color:#eef3ea;font-family:var(--body);text-align:center}
 #mo[hidden]{display:none}
@@ -1254,6 +1255,7 @@ const makeBird = () => {
   // and parakeets snap about; big parrots move with weight; a potoo hardly moves at all. The Liveliness slider and the Quick switch are the
   // owner's say on top of this: [pace, quickness].
   const PACE = {budgie: [1, 1], canary: [1.2, 1], love: [1.05, 0.9], caique: [1.15, 0.8], lori: [1.1, 0.85], conure: [1, 0.8], jay: [1, 0.85], tiel: [0.9, 0.75], too: [0.8, 0.4], agrey: [0.75, 0.45], toucan: [0.7, 0.35], macaw: [0.65, 0.3], potoo: [0.3, 0]};
+  const REST = 1.25;   // every pause between unprompted moves is a quarter longer (Kyle, 2026-12-09: how fast she moves is right, how often was about 25% too much)
   let livelyU = 1, qS = 1, qHi = false;      // the slider's own value; this kind's quickness (0 to 1); whether the full quick style applies (darting looks, no idle sway)
   function pace() { const p = PACE[spec.type] || PACE.budgie; lively = clamp(livelyU * p[0], 0.2, 2.2); qS = p[1]; qHi = quick && qS >= 0.6; }
   let quick = false, qk = null;                                                // how far along the branch the bird may wander
@@ -1285,7 +1287,7 @@ const makeBird = () => {
     gaze.ext = rr(-1.4, 2.2) + (wide ? 1.2 : 0) - 0.05 * gaze.pitch;
     if (Math.abs(gaze.yaw - baseYaw) > 50) baseYaw = clamp(lerp(baseYaw, gaze.yaw, 0.4), -38, 38);
     looks = looks > 0 ? looks - 1 : (rnd() < 0.28 ? 1 + Math.floor(rnd() * 2) : 0);     // birds often look in quick twos and threes
-    nextLook = T + (looks > 0 ? rr(0.22, 0.5) : (rnd() < 0.16 ? rr(3, 6) : rr(0.6, 2.6)) / (lively * MOODS[mood].look));
+    nextLook = T + (looks > 0 ? rr(0.22, 0.5) : (rnd() < 0.16 ? rr(3, 6) : rr(0.6, 2.6)) * REST / (lively * MOODS[mood].look));
     if (!big && rnd() < 0.07) { const sd = rnd() < 0.5 ? -1 : 1; gaze.yaw = sd * rr(98, 122); gaze.pitch = rr(4, 14); gaze.roll = sd * rr(0, 8); gaze.ext = rr(-0.5, 0.8); looks = 0; nextLook = T + rr(2.2, 4.5); }   // the long look back over one shoulder, held
     if (quick && !big && rnd() < qS) quickLook();
     const now = {yaw: gaze.yaw, pitch: gaze.pitch, roll: gaze.roll};
@@ -1301,9 +1303,9 @@ const makeBird = () => {
     else if (r < 0.82) { gaze.yaw = rr(-12, 12); gaze.pitch = rr(-6, 16); gaze.roll = rr(-8, 8) + (rnd() < 0.3 ? sd * rr(15, 28) : 0); gaze.ext = rr(0.5, 2); }   // straight at you, often with a tilt
     else { gaze.yaw = sd * rr(20, 50); gaze.pitch = rr(-10, 28); gaze.roll = sd * rr(-10, 25); gaze.ext = rr(-1, 1.5); }                                 // three-quarter, often looking down
     if (rnd() < 0.45) { post.byaw = rr(-7, 7); post.broll = rr(-3, 3); post.bpitch = rr(-2, 5); nextPost = T + 2; }                                          // the body swings with the head
-    nextLook = T + (rnd() < 0.1 ? rr(0.7, 1.3) : rr(0.14, 0.45)) / Math.sqrt(lively);
+    nextLook = T + (rnd() < 0.1 ? rr(0.7, 1.3) : rr(0.14, 0.45)) * REST / Math.sqrt(lively);
   }
-  function posture() { const L = lively; post.byaw = rr(-3.5, 3.5) * L; post.bpitch = rr(-1.8, 2.2); post.broll = rr(-1.6, 1.6); post.by = rr(-0.8, 0.5); nextPost = T + rr(3, 9) / L; }
+  function posture() { const L = lively; post.byaw = rr(-3.5, 3.5) * L; post.bpitch = rr(-1.8, 2.2); post.broll = rr(-1.6, 1.6); post.by = rr(-0.8, 0.5); nextPost = T + rr(3, 9) * REST / L; }
   // The small things a resting bird never quite stops doing, picked one at a time at irregular moments.
   const MICRO = [['fore', 1.6], ['toe', 2.2], ['beak', 2], ['tail', 2], ['tilt', 2], ['post', 1.6], ['still', 1.6], ['settle', 1.4], ['neck', 1.2], ['fan', 0.9], ['wing', 0.8], ['slowblink', 0.8]];
   function doMicro() {
@@ -1491,12 +1493,12 @@ const makeBird = () => {
     // now and then the bird comes up close to the camera for a look, stays a while, and backs away again, as one does in a real video
     if (!drift || asleep) zoomT = near;
     if (quick && !asleep && !overlay && slotN <= 1 && zoomT < 0.3) zoomT = Math.max(near, 0.3);   // close up, like the phone video
-    else if (T > nextDrift && !act) { const r0 = rnd(); zoomT = r0 < 0.4 ? near : r0 < 0.75 ? rr(0.25, 0.6) : rr(0.7, 1); nextDrift = T + (zoomT > 0.65 ? rr(7, 16) : rr(14, 38)) / Math.sqrt(lively);
+    else if (T > nextDrift && !act) { const r0 = rnd(); zoomT = r0 < 0.4 ? near : r0 < 0.75 ? rr(0.25, 0.6) : rr(0.7, 1); nextDrift = T + (zoomT > 0.65 ? rr(7, 16) : rr(14, 38)) * REST / Math.sqrt(lively);
       if (zoomT > c.zoom.x + 0.15) { gq.length = 0; gaze.yaw = rr(-14, 14); gaze.pitch = rr(-4, 6); gaze.roll = rr(-14, 14); gaze.ext = 2; nextLook = T + rr(1.2, 2.4); } }
     while (gq.length && T >= gq[0].t) { const q = gq.shift(); if (!idle && !q.force) continue; if (q.set) { gaze.yaw = q.set.yaw; gaze.pitch = q.set.pitch; gaze.roll = q.set.roll; } else { gaze.yaw = clamp(gaze.yaw + q.d[0], -88, 88); gaze.pitch += q.d[1]; gaze.roll += q.d[2]; } }
     if (idle && T > nextLook && !(act && NOLOOK[act.name])) look(false);
     if (idle && !act && T > nextPost && T > freezeUntil) posture();
-    if (idle && !act && !speaking && T > nextMicro && T > freezeUntil) { nextMicro = T + rr(1.1, 4.2) / ((0.45 + 0.55 * L) * MD.micro); doMicro(); }
+    if (idle && !act && !speaking && T > nextMicro && T > freezeUntil) { nextMicro = T + rr(1.1, 4.2) * REST / ((0.45 + 0.55 * L) * MD.micro); doMicro(); }
     calm += ((T < freezeUntil && !act ? 0 : 1) - calm) * Math.min(1, dt * 3);
     if (!asleep && !held && !act && queue.length) start(...queue.shift());
     if (!asleep && !held && !act && !speaking && T > nextIdle && T > stillUntil && T > freezeUntil) { start(pickW(MD.acts, lastAct)); }
@@ -1509,7 +1511,7 @@ const makeBird = () => {
     o.hy += MD.ext * (T < stillUntil ? 0.3 : 1); o.lidAdd = MD.lid || 0; o.fluffAdd = MD.fl;
     if (micro) { const p = (T - micro.t0) / micro.dur; if (p >= 1 || act || asleep) micro = null; else { const e = envl(p, 0.25, 0.3); if (micro.k === 'beak') o.jaw = 0.15 * e * (0.5 + 0.5 * Math.sin(T * 2 * PI * micro.hz)); else { o.tfan = 0.5 * e; o.tpitch += 4 * e; } } }
     FAST.byaw = FAST.broll = FAST.hyaw = FAST.hroll = FAST.tyaw = FAST.bx = 0; FLY.x = FLY.y = FLY.flap = 0;
-    if (act) { const p = (T - act.t0) / act.dur; if (p >= 1) { const A = ACTS[act.name], was = act; act = null; if (A.end) A.end(was); nextIdle = T + (rnd() < 0.22 ? rr(0.25, 0.9) : rr(1.8, 6) / (L * MOODS[mood].idle)) * (quick ? 1 + 2 * qS : 1); } else ACTS[act.name].run(act, p, o); }
+    if (act) { const p = (T - act.t0) / act.dur; if (p >= 1) { const A = ACTS[act.name], was = act; act = null; if (A.end) A.end(was); nextIdle = T + (rnd() < 0.22 ? rr(0.25, 0.9) : rr(1.8, 6) / (L * MOODS[mood].idle)) * (quick ? 1 + 2 * qS : 1) * REST; } else ACTS[act.name].run(act, p, o); }
     if (qk && quick && !act && !asleep && !held) { if (qk.k === 'duck') { o.bpitch += qk.lean; o.by -= 1.2; o.hz += 1.5; } else { o.by += 1.4; o.bpitch -= 4; o.tpitch += 4; } } else if (!quick) qk = null;
     // the head keeps its own line of sight while the body moves under it, as a real bird's does
     let gy = gaze.yaw; if (o.hyawW != null && T > stillUntil) gy = lerp(gy, o.hyawW, 0.5);
@@ -3991,10 +3993,13 @@ for (const [box, list, run] of [['#sideL', FS_SOUNDS, fsSound], ['#sideR', FS_MO
       show = () => { const mn = isMin(); $(box).classList.toggle('min', mn); m.textContent = (mn ? '+ ' : '− ') + name; m.setAttribute('aria-expanded', String(!mn)); m.title = mn ? 'Show the ' + name.toLowerCase() + ' buttons' : 'Hide the ' + name.toLowerCase() + ' buttons'; };
     m.type = 'button'; m.className = 'side-min'; m.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); st[key()] = !isMin(); show(); save(); }); $(box).append(m); show(); SIDE_SHOW.push(show);   // each column folds away to this one small button
     if (!L) { const w = document.createElement('div'); w.className = 'who'; w.id = 'whoSide'; w.hidden = true; $(box).append(w);
-      const q = document.createElement('button'); q.type = 'button'; q.id = 'quickSide'; q.title = 'Quick: snappy head moves like a real budgie. Off: smooth and slow.';
+      const q = document.createElement('button'); q.type = 'button'; q.id = 'quickSide'; q.className = 'alone'; q.title = 'Quick: snappy head moves like a real budgie. Off: smooth and slow.';
       q.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); setQuick(!(st.quick !== false)); }); $(box).append(q);
-      const d = document.createElement('button'); d.type = 'button'; d.id = 'driftSide'; d.title = 'Closer: now and then it comes up to the camera for a look, then backs away again.';
-      d.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (FL.length > 1) { toast('With more than one bird on the branch they keep their distance'); return; } setDrift(!(st.drift !== false)); }); $(box).append(d); } }
+      const d = document.createElement('button'); d.type = 'button'; d.id = 'driftSide'; d.className = 'alone'; d.title = 'Closer: now and then it comes up to the camera for a look, then backs away again.';
+      d.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (FL.length > 1) { toast('With more than one bird on the branch they keep their distance'); return; } setDrift(!(st.drift !== false)); }); $(box).append(d);
+      // the distance bar: yours to set while the bird is not choosing its own distance
+      const n = document.createElement('label'); n.id = 'nearSide'; n.className = 'alone'; n.hidden = true; n.innerHTML = '<span>Far</span><input type="range" min="0" max="1" step="0.05" aria-label="Distance: far to close"><span>Close</span>';
+      n.addEventListener('click', e => e.stopPropagation()); n.querySelector('input').addEventListener('input', e => { st.near = +e.target.value; $('#near').value = st.near; Bird.setNear(st.near); save(); }); $(box).append(n); } }
   for (const [label, k] of list) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (k === 'sing') b.id = 'singSideBtn';
     b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); ensureAudio(); if (!awake) { toast('Tap Perchy to wake it first'); return; } run(k); });
@@ -4188,10 +4193,11 @@ function setBg(c) { st.bg = c; Bird.setBg(c); save(); document.querySelectorAll(
 document.querySelectorAll('#bgChips button').forEach(b => { b.onclick = () => setBg(b.dataset.c || ''); });
 $('#bgPick').oninput = e => setBg(e.target.value);
 for (const id of ['#lens', '#lens2']) { $(id).value = st.lens || 0; $(id).oninput = e => { st.lens = +e.target.value; Bird.setLens(st.lens); $('#lens').value = $('#lens2').value = st.lens; save(); }; }   // the camera: far away, or close up with a wide lens
-$('#near').value = st.near; $('#near').oninput = e => { st.near = +e.target.value; Bird.setNear(st.near); save(); };
+$('#near').value = st.near; $('#near').oninput = e => { st.near = +e.target.value; Bird.setNear(st.near); nearSide(); save(); };
+function nearSide() { const n = $('#nearSide'); if (!n) return; n.hidden = st.drift !== false || FL.length > 1; n.querySelector('input').value = st.near; }
 function setQuick(on) { st.quick = !!on; Bird.setQuick(st.quick); $('#quick').checked = st.quick; const q = $('#quickSide'); if (q) { q.textContent = st.quick ? 'Quick ✓' : 'Quick'; q.classList.toggle('on', st.quick); q.setAttribute('aria-pressed', String(st.quick)); } save(); }
 $('#quick').onchange = e => setQuick(e.target.checked);
-function setDrift(on) { st.drift = !!on; Bird.setDrift(st.drift); $('#drift').checked = st.drift; const d = $('#driftSide'); if (d) { d.textContent = st.drift ? 'Closer ✓' : 'Closer'; d.classList.toggle('on', st.drift); d.setAttribute('aria-pressed', String(st.drift)); } save(); }
+function setDrift(on) { st.drift = !!on; Bird.setDrift(st.drift); $('#drift').checked = st.drift; const d = $('#driftSide'); if (d) { d.textContent = st.drift ? 'Closer ✓' : 'Closer'; d.classList.toggle('on', st.drift); d.setAttribute('aria-pressed', String(st.drift)); } nearSide(); save(); }
 $('#drift').onchange = e => setDrift(e.target.checked);
 $('#angle').value = st.angle; $('#angle').oninput = e => { st.angle = +e.target.value; Bird.setAngle(st.angle); save(); };
 
@@ -4317,7 +4323,7 @@ function setFlock(n, quiet) {
   FL.forEach((b, i) => b.setPlace(i, n));
   for (const b of FL.slice(1)) b.cv.style.visibility = $('#stage').style.visibility;
   document.body.classList.toggle('flock2', n === 2); document.body.classList.toggle('flock3', n === 3);
-  Bird.setNear(st.near); Bird.setDrift(st.drift !== false); $('#near').disabled = $('#drift').disabled = n > 1;
+  Bird.setNear(st.near); Bird.setDrift(st.drift !== false); $('#near').disabled = $('#drift').disabled = n > 1; nearSide();
   $('#flockN').value = String(n); $('#flockCurBox').hidden = n < 2;
   $('#flockCur').innerHTML = ''; for (let i = 0; i < n; i++) { const o = document.createElement('option'); o.value = String(i); o.textContent = 'Bird ' + (i + 1) + (n === 2 ? [' (left)', ' (right)'][i] : [' (left)', ' (middle)', ' (right)'][i]); $('#flockCur').append(o); }
   editBird(Math.min(FL.indexOf(EB) < 0 ? 0 : FL.indexOf(EB), n - 1)); renderWho(); if (!quiet) save();
@@ -4814,10 +4820,13 @@ function radioBtns() { const b = $('#radioBtn'), n = $('#radioStn'), k = $('#rad
 function stopRadio() { if (!radio) return; radioRemember(radio); const r = radio; radio = null; sleepOff(); clearTimeout(r.wt); clearTimeout(r.gt); clearInterval(r.hb); musicMood(null); try { r.el.pause(); } catch (e) {} radioBtns(); }
 function radioNext() {
   if (!radio) return; const r = radio, stn = stationOf(st.station); if (r.last) (r.hist || (r.hist = [])).push(r.last);
-  const liked = () => (st.favTr || []).filter(id => radioTrack(id) && radioTrack(id).src && vocalOk(id));
+  const nope = id => (st.nope || []).includes(id);   // songs marked "not for me" are never picked
+  const liked = () => (st.favTr || []).filter(id => radioTrack(id) && radioTrack(id).src && vocalOk(id) && !nope(id));
   if (st.radioFav && !liked().length) { st.radioFav = false; save(); toast('No liked songs to play. Tap ☆ on a song to like it'); }   // shuffle likes with nothing liked falls back to the stations
-  if (!r.queue.length) { const l = (st.radioFav ? liked() : st.radioAll ? [...new Set(STATIONS.flatMap(x => x.songs))] : stn.songs).filter(id => radioTrack(id) && radioTrack(id).src && vocalOk(id)); noRepeat(l, r); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (l.length > 1 && l[0] === r.last) l.push(l.shift()); r.queue = l; }
-  const id = r.queue.shift(); if (!id) { const any = (st.radioAll ? STATIONS.flatMap(x => x.songs) : stn.songs).length; stopRadio(); vocalEmpty(any); return; }
+  if (!r.queue.length) { const l = (st.radioFav ? liked() : st.radioAll ? [...new Set(STATIONS.flatMap(x => x.songs))] : stn.songs).filter(id => radioTrack(id) && radioTrack(id).src && vocalOk(id) && !nope(id)); noRepeat(l, r); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (l.length > 1 && l[0] === r.last) l.push(l.shift()); r.queue = l; }
+  const id = r.queue.shift(); if (!id) { const all = st.radioAll ? STATIONS.flatMap(x => x.songs) : stn.songs, any = all.length; stopRadio();
+    if (any && all.every(x => nope(x) || !vocalOk(x)) && all.some(x => nope(x) && vocalOk(x))) { toast('Every song here is marked "not for me". Bring some back under Radio, Favorites'); return; }
+    vocalEmpty(any); return; }
   radioPlay(r, id);
 }
 // back: to the start of this song, or to the one before if this one has only just begun
@@ -5599,9 +5608,12 @@ function stbRender() {
     const g = el('div', 'stgrid'); [...STATIONS].sort((a, b) => a.name.localeCompare(b.name)).forEach(x => g.append(card(x.id, true))); B.append(g);
   } else if (stbTab === 'fav') {
     const fs = favs('favSt').filter(id => id === 'all' || STATIONS.some(x => x.id === id)), ft = favs('favTr').filter(id => radioTrack(id) && stnOfTrack(id));
-    if (!fs.length && !ft.length) { B.append(el('p', 'stbempty', 'No favorites yet. Tap ☆ on a station or on the song that is playing to keep it here.')); return; }
+    const np = favs('nope').filter(id => radioTrack(id));
+    if (!fs.length && !ft.length) B.append(el('p', 'stbempty', 'No favorites yet. Tap ☆ on a station or on the song that is playing to keep it here.'));
     if (fs.length) { const g = el('div', 'stgrid'); fs.forEach(id => g.append(card(id, true))); B.append(el('h3', '', 'Stations'), g); }
     if (ft.length) { B.append(el('h3', '', 'Songs')); ft.forEach(id => B.append(trackRow(id, stnOfTrack(id)))); }
+    if (np.length) { B.append(el('h3', '', 'Not for me'), el('p', 'stbnote', 'These songs are skipped on every station.'));
+      np.forEach(id => { const r = el('div', 'stt'), tx = el('span', 'stttx'); tx.append(el('b', '', radioTrack(id).title)); const m = el('div', 'sttmain'); m.append(tx); r.append(m, btn('Bring back', '', () => nopeBack(id), 'Bring back ' + radioTrack(id).title)); B.append(r); }); }
   } else {
     const rs = favs('recentSt').filter(id => STATIONS.some(x => x.id === id)), rt = favs('recentTr').filter(x => radioTrack(x.id));
     if (!rs.length && !rt.length) { B.append(el('p', 'stbempty', 'Nothing played yet. Stations and songs you play show up here.')); return; }
@@ -5648,15 +5660,32 @@ function uiTick() {
   sleepCheck(); if (SLEEP.end) sleepUi(); mediaPos(false);
   { const mr = document.querySelector('#songFab .row.fsmode'), fb = mr && mr.offsetParent ? mr : document.querySelector('#songFab .xpsel'); if (fb && document.body.classList.contains('solo')) { const b = Math.round(fb.getBoundingClientRect().bottom); if (b > 0 && b !== fabB) { fabB = b; document.body.style.setProperty('--fabB', b + 'px'); } } }   // the caption and side buttons sit just under the top controls
   if (!st.seenModes && !st.immersive && document.body.classList.contains('solo') && !document.getElementById('intro')) showIntro();   // never over Bird time
-  if (seekFav) { const id = radio && radio.last; seekFav.hidden = !id; if (id) { const f = isFav('favTr', id); seekFav.textContent = f ? '★' : '☆'; seekFav.classList.toggle('on', f); } }
+  if (seekFav) { const id = radio && radio.last; seekFav.hidden = !id; if (seekNope) seekNope.hidden = !id; if (id) { const f = isFav('favTr', id); seekFav.textContent = f ? '★' : '☆'; seekFav.classList.toggle('on', f); } }
   moTick(false);
 }
 function modeChanged(was, m) { SIDE_SHOW.forEach(f => f()); applyLife(); musicMic(); moTick(true); if (m !== 'radio') closeBrowser(); }
 
 // a ☆ beside the song name on the bar along the bottom, for the radio song that is playing
-let seekFav = null;
-if (st.nope) { delete st.nope; save(); }   // the short-lived "not for me" list is gone: nothing stays hidden from the radio
-{ const sk = $('#songSeek'); if (sk) { seekFav = btn('☆', 'seekfav', () => { if (radio && radio.last) { const on = favToggle('favTr', radio.last); toast(on ? '★ Song added to your favorites' : 'Song taken out of your favorites'); uiTick(); } }, 'Favorite this song'); seekFav.hidden = true; const nw = sk.querySelector('.now'); if (nw) nw.before(seekFav); else sk.prepend(seekFav); } }
+let seekFav = null, seekNope = null;
+// "Not for me" asks first (Kyle, 2026-12-09). On yes the song stops now and the radio never picks it again; it can be brought back under Radio, Favorites.
+const isNope = id => favs('nope').includes(id);
+function askSure(msg, yes, go) {
+  let d = $('#sure'); if (d) d.remove(); d = el('div', ''); d.id = 'sure'; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', msg);
+  const box = el('div', 'surebox'), row = el('div', 'surerow'), close = () => d.remove();
+  row.append(btn('Cancel', 'sureno', close), btn(yes, 'sureyes', () => { close(); go(); })); box.append(el('p', '', msg), row); d.append(box);
+  d.addEventListener('click', e => { e.stopPropagation(); if (e.target === d) close(); }); (document.fullscreenElement || document.body).append(d);   // inside the full-screen element when there is one, or it would sit underneath
+}
+function nopeAsk(id) { const tr = radioTrack(id); if (!id || !tr || isNope(id)) return; askSure('Never play “' + tr.title + '” again? You can bring it back under Radio, Favorites.', 'Never play it', () => nopeSong(id)); }
+function nopeSong(id) {
+  if (!id || isNope(id)) return; favs('nope').unshift(id); const f = favs('favTr'), i = f.indexOf(id); if (i >= 0) f.splice(i, 1); save();
+  const tr = radioTrack(id); toast((tr ? '“' + tr.title + '” ' : 'This song ') + 'will not play again. Bring it back under Radio, Favorites');
+  if (radio) { radio.queue = radio.queue.filter(x => x !== id); if (radio.last === id) { if (radio.hist) radio.hist = radio.hist.filter(x => x !== id); radio.last = ''; radioNext(); } }
+  if (stb && !stb.hidden) stbRender(); uiTick();
+}
+function nopeBack(id) { const a = favs('nope'), i = a.indexOf(id); if (i >= 0) a.splice(i, 1); save(); if (radio) radio.queue = []; if (stb && !stb.hidden) stbRender(); toast('Back on the radio'); }
+const NOPE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="m6 18 12-12"/></svg>';
+{ const sk = $('#songSeek'); if (sk) { seekFav = btn('☆', 'seekfav', () => { if (radio && radio.last) { const on = favToggle('favTr', radio.last); toast(on ? '★ Song added to your favorites' : 'Song taken out of your favorites'); uiTick(); } }, 'Favorite this song'); seekFav.hidden = true; const nw = sk.querySelector('.now'); if (nw) nw.before(seekFav); else sk.prepend(seekFav);
+  seekNope = btn('', 'seekfav seeknope', () => { if (radio && radio.last) nopeAsk(radio.last); }, 'Not for me: never play this song again (asks first)'); seekNope.innerHTML = NOPE_SVG; seekNope.title = 'Not for me'; seekNope.hidden = true; if (nw) nw.after(seekNope); else seekFav.after(seekNope); } }
 
 // ---------- the page outside full screen: five sections, the three ways on Home, and Bird time ----------
 function setTab(t) {
@@ -5714,7 +5743,7 @@ buildStb(); buildMo(); if (UI) buildRadioRow();
 MODES_READY = true;
 if (st.fsMode === 'radio' && st.musicOnly) moStatus('Tap ▶ to play ' + (st.radioAll ? 'every station' : stationOf(st.station).name));   // Music Only comes back as it was, but never starts the music by itself
 applyLife(); setInterval(applyLife, 1000); if (UI) UI.fsBtns(); moTick(true);
-Object.assign(window.__perchy, {xpTap, xpOn, moOn, applyLife, lifeDraw: () => lifeDraw, openBrowser, closeBrowser, setMusicOnly, setVocal, sleepSet, SLEEP, VOCAL, VOCAL_ST, energyOf, pickStation, playRadioTrack, favToggle, setImmersive, UI: () => UI, showIntro, setTab, birdTime, setView, viewSeg, viewNow, safeTop, setBirdOff, birdAway});
+Object.assign(window.__perchy, {xpTap, xpOn, moOn, applyLife, lifeDraw: () => lifeDraw, openBrowser, closeBrowser, setMusicOnly, setVocal, sleepSet, SLEEP, VOCAL, VOCAL_ST, energyOf, pickStation, playRadioTrack, favToggle, setImmersive, UI: () => UI, showIntro, setTab, birdTime, setView, viewSeg, viewNow, safeTop, setBirdOff, birdAway, nopeSong, nopeBack, nopeAsk, isNope});
 safeTop();
 
 })();
