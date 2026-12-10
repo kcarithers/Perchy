@@ -99,7 +99,7 @@ body.solo .stage .cap{max-width:calc(100vw - 372px);min-width:44px;overflow:hidd
 body.solo.song-on .side{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 100px)}body.solo.fs-new:not(.sheet-open) #songSeek{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 140px)}body.solo.fs-new.song-on:not(.sheet-open) .side{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 188px)}
 #songFab .pick button{min-height:34px;padding:6px 11px;font-size:.78rem}#songFab .pick{flex-wrap:nowrap}#songFab .pick button[hidden]{display:none}
 #songMenu button.cur{background:var(--green);color:var(--green-ink)}
-.side.min>:not(.side-min):not(.alone){display:none}#nearSide[hidden]{display:none!important}#nearSide{display:flex;align-items:center;gap:5px;background:rgba(16,28,18,.7);border-radius:999px;padding:3px 9px;font-size:.66rem;color:#fff;pointer-events:auto}#nearSide input{width:74px;min-height:26px;margin:0;padding:0}.side.min{bottom:auto!important}.side .side-min{background:rgba(16,28,18,.7);font-size:.76rem;min-height:30px;padding:5px 11px}
+.side.min>:not(.side-min):not(.alone){display:none}.side.min{bottom:auto!important}.side .side-min{background:rgba(16,28,18,.7);font-size:.76rem;min-height:30px;padding:5px 11px}
 .side .who{display:flex;gap:4px}.side .who[hidden]{display:none}.side .who button{padding:5px 9px;min-height:30px;font-size:.74rem}
 #whoRow{align-items:center;gap:6px;flex-wrap:wrap}#whoRow[hidden]{display:none}#whoRow span{font-weight:700;font-size:.9rem}#whoRow .btn{padding:6px 11px;min-height:36px;font-size:.86rem}#whoRow .btn.on{background:var(--green);color:var(--green-ink)}
 @media (max-height:520px){body.solo .side{gap:5px;top:calc(max(10px,var(--sat,env(safe-area-inset-top,0px))) + 50px)}.side button{min-height:30px;padding:5px 11px;font-size:.76rem}}
@@ -479,6 +479,11 @@ body.solo.fs-music:not(.sheet-open) #fsTransport{display:grid;grid-template-colu
 body.solo.fs-music:not(.sheet-open) #fsTransport:has(#tpFav[hidden]){grid-template-columns:repeat(5,minmax(0,1fr));width:min(320px,calc(100vw - 16px))}
 #fsTransport:has(#tpFav[hidden]) #tpAll{grid-column:1}
 @media (min-aspect-ratio:5/4){body.solo.fs-music:not(.sheet-open) #fsTransport{left:50%;width:min(400px,46vw)}body.solo.fs-music:not(.sheet-open) #songSeek{width:min(250px,calc(27vw - 14px))}}
+/* full screen, top rows: Closer (left) and Quick (right) on the first, then Sounds, the bird's status in the middle, and Moves */
+.modectl{display:flex;flex:0 0 auto}.modectl [hidden]{display:none!important}.modectl .mc-man{display:flex;align-items:center;gap:6px;background:rgba(16,28,18,.7);border-radius:999px;padding-right:11px;pointer-events:auto}
+.modectl input{width:76px;min-height:30px;margin:0;padding:0}.side-r .modectl .mc-man{flex-direction:row-reverse;padding-right:0;padding-left:11px}
+body.solo .side,body.solo .side-l,body.solo .side-r{top:calc(var(--fabB,150px) + 8px)}
+body.solo .stage .cap{top:calc(var(--fabB,150px) + 53px);left:50%;transform:translateX(-50%);max-width:calc(100vw - 216px);text-align:center}
 </style>
 </head>
 <body data-tab="bird">
