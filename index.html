@@ -519,11 +519,13 @@ body:not(.solo) .stage>#actMenu{position:fixed;z-index:29;left:8px;right:8px;bot
 .tri .mc-auto{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}.tri .mc-auto i{font:700 .7rem var(--body);font-style:normal;padding:2px 7px;border-radius:999px;background:rgba(0,0,0,.22)}
 .tri .mc-auto:not(.on) i{background:rgba(255,255,255,.16)}
 .side .tri .mc-auto,.side .tri .mc-name{font-size:.76rem;padding-left:9px;padding-right:6px;gap:5px}.side .tri .mc-auto i{font-size:.62rem;padding:2px 6px}.side .tri input{width:62px}
-/* the top row of the Scene sheet: sound, clock, proximity and branch */
-.scenetop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 4px}.scenetop .modesw{min-height:38px;font:700 .86rem var(--body);padding:4px 6px 4px 11px}.scenetop .modesw[disabled]{opacity:.45}
-.scenetop .tri .mc-auto,.scenetop .tri .mc-name{min-height:38px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:inherit;font:700 .86rem var(--body);padding:4px 8px 4px 11px;cursor:pointer}
-.scenetop .tri .mc-man{background:var(--sunk);border:1px solid var(--line);padding-right:10px}.scenetop .tri .mc-name{border:0;background:var(--green);color:var(--green-ink)}.scenetop .tri .mc-auto.on i{background:var(--green);color:var(--green-ink)}
-.scenetop .tri input{width:96px}
+/* the top row of the Scene sheet: proximity and branch, drawn as Proximity and Quickness are in full screen */
+.scenetop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 4px}
+.scenetop .tri .mc-auto,.scenetop .tri .mc-name{min-height:36px;border-radius:999px;border:0;background:var(--surface);color:var(--ink);font:700 .76rem var(--body);padding:7px 6px 7px 10px;cursor:pointer}
+.scenetop .tri .mc-auto.on,.scenetop .tri .mc-name{background:var(--green);color:var(--green-ink)}
+.scenetop .tri .mc-man{background:var(--surface);padding-right:10px}.scenetop .tri .mc-name{padding-right:9px}
+.scenetop .tri input{width:86px}
+.pickrow.scnsel{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}.scnsel [hidden]{display:none!important}.scnsel select{padding-left:7px!important;padding-right:4px!important}
 /* compact sheets: backdrops in one sliding row, the wall colours on one line, bird choices two to a row */
 .sheet .scnpick{display:flex;overflow-x:auto;gap:8px;padding-bottom:6px;scroll-snap-type:x proximity;overscroll-behavior-x:contain;touch-action:pan-x}.sheet .scnpick button{flex:0 0 92px;scroll-snap-align:start}
 .wallrow{display:flex!important;flex-direction:row!important;align-items:center;gap:10px}.wallrow .bgchips{flex-wrap:nowrap;gap:7px}.wallrow .bgchips button{width:34px;height:34px;flex:0 0 auto}
@@ -669,19 +671,22 @@ body.solo.on-light .stage .cap{color:#16201a;text-shadow:0 1px 5px rgba(255,255,
           <label data-topic="bird" class="field" for="lively">Liveliness: calm to busy<input type="range" id="lively" min="0.5" max="1.8" step="0.05"></label>
           <label class="switch" for="quick"><input type="checkbox" id="quick"><span><b>Quick moves</b><span>Snappy head turns, ducks and stretches with dead-still pauses, close up, like a real lively budgie. How snappy depends on the kind of bird: a canary darts, a macaw moves with more weight. Off is the old smooth style.</span></span></label>
           <label class="field" for="near">Distance: far to close<input type="range" id="near" min="0" max="1" step="0.05"></label>
-          <label data-topic="bg" class="field" for="lens2">Camera: far to close<input type="range" id="lens2" min="0" max="1" step="0.02"></label>
           <label class="switch" for="drift"><input type="checkbox" id="drift"><span><b>Comes closer by itself</b><span>Now and then it comes up to the camera for a look, then backs away again.</span></span></label>
         </div>
       </div>
       <div class="card design" data-in="scene">
         <h2>Backdrop</h2>
         <p class="small muted">What is behind the bird. Changing it never changes the music.</p>
-        <div data-topic="bg" class="field bgrow"><span>Backdrop</span>
+        <div data-topic="bg" class="pickrow scnsel">
+          <label class="field" for="scnSel">Backdrop<select id="scnSel"></select></label>
+          <label class="field" for="viewSel" id="viewSelBox" hidden>View<select id="viewSel"></select></label>
+          <label class="field" for="wxSel" id="wxSelBox" hidden>Weather<select id="wxSel"></select></label>
+        </div>
+        <div class="field bgrow"><span>Backdrop</span>
           <div class="scnpick" id="roomRow"></div>
         </div>
         <label data-topic="bg" class="field" for="rainAmt" id="rainAmtBox"><span id="rainAmtLbl">Rain: drizzle to downpour</span><input type="range" id="rainAmt" min="0" max="1" step="0.05"></label>
         <label class="switch" for="rainSnd" id="rainSndBox"><input type="checkbox" id="rainSnd"><span><b>Scene sound</b><span>Soft sound of the place in the background (rain for now; more as recordings arrive).</span></span></label>
-        <label class="switch" for="clockOn"><input type="checkbox" id="clockOn"><span><b>Clock</b><span>The time, at the top of full screen behind the bird. Light on a dark backdrop, dark on a light one.</span></span></label>
         <div data-topic="bg" class="field bgrow wallrow"><span id="bgLbl">Wall</span>
           <div class="bgchips" id="bgChips">
             <button type="button" data-c="" style="background:#93bd95" aria-label="Leafy green" title="Leafy green"></button>
@@ -4102,13 +4107,8 @@ function triNext(kind) { const T = TRI[kind]; if (kind === 'near' && flockN() > 
 function triSet(w, skip) { const T = TRI[w.dataset.tri], m = T.get(), auto = w.querySelector('.mc-auto'), inp = w.querySelector('input'); auto.hidden = m === 'set'; w.querySelector('.mc-man').hidden = m !== 'set';
   auto.lastChild.textContent = T.lab[m] || ''; auto.classList.toggle('on', m === 'var'); auto.setAttribute('aria-label', T.name + ': ' + (T.lab[m] || 'set by you') + '. Tap to change'); w.querySelector('.mc-name').setAttribute('aria-label', T.name + ': set by you. Tap to change'); if (inp !== skip) inp.value = T.val(); }
 function triSync(skip) { for (const w of document.querySelectorAll('.tri')) triSet(w, skip); }
-// The top row of the Scene sheet: scene sound, the clock, proximity and the branch
-function sceneTop() {
-  const w = document.createElement('div'); w.className = 'scenetop sheet-extra';
-  const chip = (txt, box, off) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'modesw'; b.innerHTML = '<span>' + txt + '</span><i></i>'; const set = () => { const on = $(box).checked && !off(); b.setAttribute('aria-pressed', String(on)); b.lastChild.textContent = on ? 'On' : 'Off'; b.disabled = off(); };
-    b.addEventListener('click', e => { e.stopPropagation(); const c = $(box); c.checked = !c.checked; c.dispatchEvent(new Event('change', {bubbles: true})); set(); }); set(); return b; };
-  w.append(chip('🔊 Sound', '#rainSnd', () => $('#rainSndBox').hidden), chip('🕒 Clock', '#clockOn', () => false), triCtl('near'), triCtl('angle')); return w;
-}
+// The top row of the Scene sheet: proximity and the branch, drawn as Proximity and Quickness are in full screen
+function sceneTop() { const w = document.createElement('div'); w.className = 'scenetop sheet-extra'; w.append(triCtl('near'), triCtl('angle')); return w; }
 let openActsFn = null;   // set by the full-screen controls: opens the performers and songs
 const TB_RADIO = $('#tbar [data-t="radio"] svg').innerHTML, TB_MIC = '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>';   // the first bottom button is Radio, or Acts in Acts
 delete st.minL; delete st.minR; delete st.rminL; delete st.rminR; delete st.sideFold1;   // Sounds and Moves are folded away every time the app opens (Kyle, 2026-12-10); opening one lasts until the app is closed
@@ -4144,8 +4144,7 @@ function setSheet(t, sub) {
     sheetSub[t] = sub;
     const mkb = (txt, cls, fn, aria) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; if (cls) b.className = cls; if (aria) b.setAttribute('aria-label', aria); b.onclick = fn; return b; };
     const h = document.createElement('h2'); if (t === 'bird') h.append(modeSw('bird')); else h.textContent = S0.name; hd.append(h);   // the Bird sheet's title is the Bird switch
-    const tall = mkb(document.body.classList.contains('sheet-tall') ? 'Smaller' : 'Taller', 'tall', () => { const on = document.body.classList.toggle('sheet-tall'); tall.textContent = on ? 'Smaller' : 'Taller'; });
-    if (t !== 'mix') hd.append(tall); hd.append(mkb('✕', '', () => setSheet(''), 'Close ' + S0.name));
+    hd.append(mkb('✕', '', () => setSheet(''), 'Close ' + S0.name));
     if (S0.subs.length > 1) { const row = document.createElement('div'); row.className = 'subs'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', S0.name + ' sections');
       for (const [k, nm] of S0.subs) { const b = mkb(nm, '', () => setSheet(t, k)); b.setAttribute('aria-pressed', String(k === sub)); row.append(b); } hd.append(row); }
     if (t === 'mix') { const mp = $('#mixPanel'); if (mp) { borrow(mp); mixBtns(); } }
@@ -4315,7 +4314,7 @@ $('#lively').value = st.lively; $('#lively').oninput = e => { st.lively = +e.tar
 function setBg(c) { st.bg = c; Bird.setBg(c); save(); document.querySelectorAll('#bgChips button').forEach(b => b.classList.toggle('on', (b.dataset.c || '') === c)); if (c) $('#bgPick').value = c; }
 document.querySelectorAll('#bgChips button').forEach(b => { b.onclick = () => setBg(b.dataset.c || ''); });
 $('#bgPick').oninput = e => setBg(e.target.value);
-for (const id of ['#lens', '#lens2']) { $(id).value = st.lens || 0; $(id).oninput = e => { st.lens = +e.target.value; Bird.setLens(st.lens); $('#lens').value = $('#lens2').value = st.lens; save(); }; }   // the camera: far away, or close up with a wide lens
+{ const l = $('#lens'); l.value = st.lens || 0; l.oninput = e => { st.lens = +e.target.value; Bird.setLens(st.lens); save(); }; }   // the camera: far away, or close up with a wide lens
 $('#near').value = st.near; $('#near').oninput = e => { st.near = +e.target.value; Bird.setNear(st.near); nearSide(); save(); };
 function nearSide() { triSync(); }
 function setQuick(on) { st.quick = !!on; Bird.setQuick(st.quick); $('#quick').checked = st.quick; quickSide(); save(); }
@@ -4395,7 +4394,7 @@ function setRoom(room, amt) {
   if (amt != null && on) { const a = Math.max(0, Math.min(1, +amt || 0)); if (id === 'rain') st.rainAmt = a; else (st.sceneAmt || (st.sceneAmt = {}))[id] = a; }
   if (st.rainAmt == null) st.rainAmt = 0.5; save(); const a = sceneAmt(id), snd = !!SCENE_SND[id];
   Bird.setRain(id === 'rain', st.rainAmt, st.homeView || 'street', st.homeWx || 'rain'); Bird.setView(id === 'rain' ? '' : id, a); const lbl = id === 'rain' ? homeAmtLbl() : SCENE_AMT[id] || '';
-  document.querySelectorAll('.homeView button').forEach(b => b.classList.toggle(b.classList.contains('btn') ? 'on' : 'cur', b.dataset.v === (st.homeView || 'street'))); document.querySelectorAll('.homeWx button').forEach(b => b.classList.toggle(b.classList.contains('btn') ? 'on' : 'cur', b.dataset.v === (st.homeWx || 'rain'))); document.querySelectorAll('.homeOpts').forEach(e => { e.hidden = id !== 'rain'; });
+  document.querySelectorAll('.homeView button').forEach(b => b.classList.toggle(b.classList.contains('btn') ? 'on' : 'cur', b.dataset.v === (st.homeView || 'street'))); document.querySelectorAll('.homeWx button').forEach(b => b.classList.toggle(b.classList.contains('btn') ? 'on' : 'cur', b.dataset.v === (st.homeWx || 'rain'))); document.querySelectorAll('.homeOpts').forEach(e => { e.hidden = id !== 'rain'; }); { const a = $('#scnSel'); if (a && a.options.length) { a.value = id; $('#viewSel').value = st.homeView || 'street'; $('#wxSel').value = st.homeWx || 'rain'; $('#viewSelBox').hidden = $('#wxSelBox').hidden = id !== 'rain'; } }
   document.querySelectorAll('#roomRow button').forEach(b => b.classList.toggle('on', (b.dataset.room || '') === id)); $('#rainAmtBox').hidden = !on; $('#rainAmt').value = a; $('#rainAmtLbl').textContent = lbl; $('#bgLbl').textContent = 'Wall';
   const sc = SCENES.find(x => x[0] === id), rt = $('#rainTool'), snd2 = snd && (id !== 'rain' || (st.homeWx || 'rain') === 'rain');
   if (rt) { rt.textContent = (on ? sc[1] + ' ' + sc[2] : '🏞 Scene') + ' ▾'; rt.classList.toggle('on', on); document.querySelectorAll('#rainPanel .scn').forEach(b => b.classList.toggle('cur', (b.dataset.room || '') === id));
@@ -4409,12 +4408,17 @@ function sceneArt(id, ic) { const a = document.createElement('span'); a.classNam
 { const rw = $('#roomRow'); rw.innerHTML = ''; for (const [id, ic, name] of SCENES) { const b = document.createElement('button'); b.type = 'button'; b.dataset.room = id; const nm = document.createElement('span'); nm.textContent = name; b.append(sceneArt(id, ic), nm); b.onclick = () => { if (id && SCENE_SND[id] && st.rainSnd !== false) ensureAudio(); setRoom(id); }; rw.append(b); } }
 $('#rainAmt').oninput = e => setRoom(st.room, e.target.value);
 function homeOpts(cls) {                                       // two rows of choices for Home: the view out of the window and the weather
-  const box = document.createElement('div'); box.className = 'homeOpts' + (cls === 'btn' ? ' field' : ''); if (cls === 'btn') { box.dataset.topic = 'bg'; box.dataset.in = 'scene'; }
+  const box = document.createElement('div'); box.className = 'homeOpts' + (cls === 'btn' ? ' field' : ''); if (cls === 'btn') box.dataset.in = 'scene';
   for (const [list, key, rowCls] of [[HOME_VIEWS, 'homeView', 'homeView'], [HOME_WX, 'homeWx', 'homeWx']]) { const row = document.createElement('div'); row.className = 'row ' + rowCls;
     for (const [v, name] of list) { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.dataset.v = v; b.textContent = name; b.onclick = () => { st[key] = v; save(); if (key === 'homeWx' && v === 'rain' && st.rainSnd !== false) ensureAudio(); setRoom('rain'); }; row.append(b); } box.append(row); }
   return box;
 }
 $('#roomRow').parentNode.after(homeOpts('btn'));
+// In the Scene sheet the backdrop, the view from Home's window and its weather are three short menus on one line (Kyle, 2026-12-11)
+{ const fill = (id, list) => { const s = $(id); for (const o of list) { const e = document.createElement('option'); e.value = o[0]; e.textContent = o[1]; s.append(e); } return s; };
+  fill('#scnSel', SCENES.map(x => [x[0], x[2]])).onchange = e => { const id = e.target.value; if (id && SCENE_SND[id] && st.rainSnd !== false) ensureAudio(); setRoom(id); };
+  fill('#viewSel', HOME_VIEWS).onchange = e => { st.homeView = e.target.value; save(); setRoom('rain'); };
+  fill('#wxSel', HOME_WX).onchange = e => { st.homeWx = e.target.value; save(); if (st.homeWx === 'rain' && st.rainSnd !== false) ensureAudio(); setRoom('rain'); }; }
 setRoom(st.room || '');
 fillControls(Bird.getSpec()); renderBirds();
 
@@ -5798,11 +5802,10 @@ function modeSw(m) {
 function modeSwSet(b) { const on = MODES_READY && xpOn(b.dataset.m), nm = b.dataset.m === 'radio' ? 'Radio' : b.dataset.m === 'acts' ? 'Acts' : 'Bird'; b.setAttribute('aria-pressed', String(!!on)); b.lastChild.textContent = on ? 'On' : 'Off'; b.setAttribute('aria-label', nm + ' is ' + (on ? 'on' : 'off') + '. Tap to turn it ' + (on ? 'off' : 'on')); }
 function modeSwSync() { for (const b of document.querySelectorAll('.modesw[data-m]')) modeSwSet(b); }
 // The clock: painted on the backdrop near the top of full screen, so the branch, the bird and every button pass in front of it (Kyle, 2026-12-09: as in Ariosifi)
-{ const c = $('#clockOn'); if (c) { c.checked = st.clock !== false; c.onchange = () => { st.clock = c.checked; save(); }; } }
 let clkGap = null;   // the free stretch of the first row, in page pixels, measured in uiTick
 let clkAt = 0, clkT = 0, clkWant = 0, clkDark = 0;   // when the backdrop was last sampled; dark lettering wanted (1) or light (0); where the eased colour is
 Bird.setBack((g, w, h) => {
-  if (st.clock === false || !document.body.classList.contains('solo') || (st.fsMode || 'bird') === 'acts') return;
+  if (!document.body.classList.contains('solo') || (st.fsMode || 'bird') === 'acts') return;
   const k = w / Math.max(1, innerWidth), land = innerWidth > innerHeight * 1.25, y = ((fabB || 70) + 27) * k; let px = (land ? 32 : 25) * k, cx = w / 2;   // on the first row, between Proximity and Quickness
   g.font = '200 ' + px.toFixed(1) + 'px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   const t = new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}).replace(/\s*[ap]\.?\s?m\.?/i, '').trim();

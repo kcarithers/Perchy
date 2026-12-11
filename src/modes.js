@@ -497,11 +497,10 @@ function modeSw(m) {
 function modeSwSet(b) { const on = MODES_READY && xpOn(b.dataset.m), nm = b.dataset.m === 'radio' ? 'Radio' : b.dataset.m === 'acts' ? 'Acts' : 'Bird'; b.setAttribute('aria-pressed', String(!!on)); b.lastChild.textContent = on ? 'On' : 'Off'; b.setAttribute('aria-label', nm + ' is ' + (on ? 'on' : 'off') + '. Tap to turn it ' + (on ? 'off' : 'on')); }
 function modeSwSync() { for (const b of document.querySelectorAll('.modesw[data-m]')) modeSwSet(b); }
 // The clock: painted on the backdrop near the top of full screen, so the branch, the bird and every button pass in front of it (Kyle, 2026-12-09: as in Ariosifi)
-{ const c = $('#clockOn'); if (c) { c.checked = st.clock !== false; c.onchange = () => { st.clock = c.checked; save(); }; } }
 let clkGap = null;   // the free stretch of the first row, in page pixels, measured in uiTick
 let clkAt = 0, clkT = 0, clkWant = 0, clkDark = 0;   // when the backdrop was last sampled; dark lettering wanted (1) or light (0); where the eased colour is
 Bird.setBack((g, w, h) => {
-  if (st.clock === false || !document.body.classList.contains('solo') || (st.fsMode || 'bird') === 'acts') return;
+  if (!document.body.classList.contains('solo') || (st.fsMode || 'bird') === 'acts') return;
   const k = w / Math.max(1, innerWidth), land = innerWidth > innerHeight * 1.25, y = ((fabB || 70) + 27) * k; let px = (land ? 32 : 25) * k, cx = w / 2;   // on the first row, between Proximity and Quickness
   g.font = '200 ' + px.toFixed(1) + 'px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   const t = new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}).replace(/\s*[ap]\.?\s?m\.?/i, '').trim();
