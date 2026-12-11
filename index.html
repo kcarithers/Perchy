@@ -705,7 +705,6 @@ body.solo.on-light .stage .cap{color:#16201a;text-shadow:0 1px 5px rgba(255,255,
         <h2>Mixer</h2>
         <p class="small muted">Each sound has its own level. Changing one never changes the others.</p>
         <div id="mixHome"></div>
-        <label data-topic="sound" class="field" for="vol">Volume <input type="range" id="vol" min="0" max="100" step="1"></label>
       </div>
       </div>
 
@@ -3304,7 +3303,8 @@ function ensureAudio() {
 const outGain = () => S.set.muteAll ? 0 : Math.pow(S.set.vol / 100, 1.6) * 1.5;
 function radioVol() { return Math.max(0, Math.min(1, 0.6 * outGain() * mixG('radio'))); }
 // the act songs play from the phone's music player too, on the same Music slider as the radio, a little louder as they always were
-function songVol() { const m = st.mix || {}; return Math.max(0, Math.min(1, 0.9 * outGain() * mixG(m.acts != null || m.actsMute ? 'acts' : 'radio'))); }
+function songVol() { return Math.max(0, Math.min(1, 0.9 * outGain() * mixG('radio')));   // act songs and the radio share the one Music level
+ }
 const VOX = (() => { try { return JSON.parse($('#voxData').textContent) || {}; } catch (e) { return {}; } })();
 function voxOf(src) { const d = VOX[src]; if (!d) return null; if (!d.V) { const un = t => { const b = atob(t), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }; d.V = {rate: d.rate, v: un(d.v), c: un(d.c)}; } return d.V; }
 function applyVolume() { try { if (radio) radio.el.volume = radioVol(); if (song && song.el) song.el.volume = songVol(); } catch (e) {} if (!master) return; const g = outGain(); master.gain.value = g; if (bg) bg.gain.value = g; }
@@ -4002,7 +4002,7 @@ const st = S.set;
 $('#wakeBtn').onclick = wake;
 $('#simBtn').onclick = pretendCall;
 $('#callOutBtn').onclick = async () => { await loadSounds(); callOut(true); };
-$('#vol').value = st.vol; $('#vol').oninput = e => { st.vol = +e.target.value; applyVolume(); save(); };
+
 $('#sens').value = st.sens; $('#sens').oninput = e => { st.sens = +e.target.value; save(); };
 const bind = (id, key, after) => { $(id).checked = st[key]; $(id).onchange = e => { st[key] = e.target.checked; save(); if (after) after(st[key]); }; };
 bind('#answerBack', 'answer'); bind('#callOut', 'callOut', on => { if (on) scheduleCallOut(); });
@@ -4145,7 +4145,7 @@ function setSheet(t, sub) {
     const mkb = (txt, cls, fn, aria) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; if (cls) b.className = cls; if (aria) b.setAttribute('aria-label', aria); b.onclick = fn; return b; };
     const h = document.createElement('h2'); if (t === 'bird') h.append(modeSw('bird')); else h.textContent = S0.name; hd.append(h);   // the Bird sheet's title is the Bird switch
     const tall = mkb(document.body.classList.contains('sheet-tall') ? 'Smaller' : 'Taller', 'tall', () => { const on = document.body.classList.toggle('sheet-tall'); tall.textContent = on ? 'Smaller' : 'Taller'; });
-    hd.append(tall, mkb('✕', '', () => setSheet(''), 'Close ' + S0.name));
+    if (t !== 'mix') hd.append(tall); hd.append(mkb('✕', '', () => setSheet(''), 'Close ' + S0.name));
     if (S0.subs.length > 1) { const row = document.createElement('div'); row.className = 'subs'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', S0.name + ' sections');
       for (const [k, nm] of S0.subs) { const b = mkb(nm, '', () => setSheet(t, k)); b.setAttribute('aria-pressed', String(k === sub)); row.append(b); } hd.append(row); }
     if (t === 'mix') { const mp = $('#mixPanel'); if (mp) { borrow(mp); mixBtns(); } }
@@ -4911,9 +4911,9 @@ function applyMix() {
 }
 function mixBtns() {
   const mb = $('#mixBtn'); if (!mb) return; const off = ['bird', 'radio', 'rain'].filter(mixMuted), ma = $('#muteAll');
-  mb.textContent = (st.muteAll ? '🔇 Muted' : off.length ? '🔉 Volume' : '🔊 Volume') + ' ▾'; mb.classList.toggle('mut', !!st.muteAll); ma.textContent = st.muteAll ? '🔇 All muted' : '🔇 Mute all'; ma.classList.toggle('on', !!st.muteAll); ma.setAttribute('aria-pressed', !!st.muteAll); const mc = $('#micBtn'); mc.textContent = st.micOff ? '🎤 Mic off' : (radio || song) ? '🎤 Mic paused' : '🎤 Mic on'; mc.classList.toggle('on', !!st.micOff); mc.setAttribute('aria-pressed', !!st.micOff);
-  for (const k of ['bird', 'radio', 'rain', 'acts']) { const b = $('#mixMute-' + k), r = $('#mixVol-' + k), m = mixMuted(k); if (!b) continue; b.textContent = (m ? '🔇 ' : {bird: '🐦 ', radio: '🎵 ', rain: '🌧 ', acts: '🎤 '}[k]) + {bird: 'Bird', radio: 'Radio', rain: 'Scene', acts: 'Acts'}[k]; b.classList.toggle('cur', m); b.setAttribute('aria-pressed', m); const sm = st.mix || {}; r.value = k === 'acts' && sm.acts == null ? (sm.radio == null ? 100 : sm.radio) : sm[k] == null ? 100 : sm[k]; r.style.opacity = m ? 0.45 : 1; }
-  const mv = $('#mixVol-all'); if (mv) mv.value = st.vol;
+  mb.textContent = (st.muteAll ? '🔇 Muted' : off.length ? '🔉 Volume' : '🔊 Volume') + ' ▾'; mb.classList.toggle('mut', !!st.muteAll); ma.textContent = st.muteAll ? '🔇 All' : '🔊 All'; ma.classList.toggle('on', !!st.muteAll); ma.setAttribute('aria-pressed', !!st.muteAll); const mc = $('#micBtn'); mc.textContent = st.micOff ? '🎤 Mic off' : (radio || song) ? '🎤 Mic paused' : '🎤 Mic on'; mc.classList.toggle('on', !!st.micOff); mc.setAttribute('aria-pressed', !!st.micOff);
+  for (const k of ['bird', 'radio', 'rain']) { const b = $('#mixMute-' + k), r = $('#mixVol-' + k), m = mixMuted(k); if (!b) continue; b.textContent = (m ? '🔇 ' : {bird: '🐦 ', radio: '🎵 ', rain: '🌧 '}[k]) + {bird: 'Bird', radio: 'Music', rain: 'Scene'}[k]; b.classList.toggle('cur', m); b.setAttribute('aria-pressed', m); const sm = st.mix || {}; r.value = sm[k] == null ? 100 : sm[k]; r.style.opacity = m ? 0.45 : 1; }
+  const mv = $('#mixVol-all'); if (mv) { mv.value = st.vol; mv.style.opacity = st.muteAll ? 0.45 : 1; }
 }
 // the microphone switch: off lets go of the microphone altogether (the app stops listening and never answers), on picks it up again
 // While music plays (the radio or an act's song) the microphone is let go. On Android an open microphone puts the whole phone into call mode,
@@ -5161,11 +5161,10 @@ $('#songBtn').onclick = playSong;
   // sound: mute everything, and a slider with its own mute for the bird, the music and the rain
   const mxb = mk('🔊 Volume ▾', '', () => openP(mixP)), mab = mk('🔇 Mute all', '', () => { st.muteAll = !st.muteAll; save(); applyMix(); toast(st.muteAll ? 'Everything is muted' : 'Sound is back on'); });
   const mcb = mk('🎤 Mic on', '', () => { setMic(!!st.micOff); toast(st.micOff ? 'Microphone off: Perchy is not listening' : 'Microphone on: Perchy is listening'); }); mxb.id = 'mixBtn'; mab.id = 'muteAll'; mcb.id = 'micBtn'; mcb.setAttribute('aria-label', 'Microphone on or off');
-  mixP.append(mab);
-  { const ln = document.createElement('div'), l = document.createElement('span'), r = document.createElement('input'); ln.className = 'mixln'; l.className = 'mixall'; l.textContent = '🔊 All'; r.id = 'mixVol-all'; r.type = 'range'; r.min = 0; r.max = 100; r.step = 2; r.setAttribute('aria-label', 'Overall volume');
+  { const ln = document.createElement('div'), l = mab, r = document.createElement('input'); ln.className = 'mixln'; r.id = 'mixVol-all'; r.type = 'range'; r.min = 0; r.max = 100; r.step = 2; r.setAttribute('aria-label', 'Overall volume');
     for (const ev of ['pointerdown', 'touchstart', 'mousedown']) r.addEventListener(ev, e => e.stopPropagation());
-    r.oninput = () => { st.vol = +r.value; const v = $('#vol'); if (v) v.value = st.vol; save(); applyVolume(); }; ln.append(l, r); mixP.append(ln); }   // the overall volume, the same as the Volume slider on the page
-  for (const k of ['bird', 'radio', 'rain', 'acts']) { const ln = document.createElement('div'), b = mk('', '', () => mixMute(k)), r = document.createElement('input'); ln.className = 'mixln'; b.id = 'mixMute-' + k; b.setAttribute('aria-label', 'Mute the ' + (k === 'radio' ? 'radio music' : k === 'acts' ? 'acts music' : k)); r.id = 'mixVol-' + k; r.type = 'range'; r.min = 0; r.max = 150; r.step = 5; r.setAttribute('aria-label', (k === 'radio' ? 'radio music' : k === 'acts' ? 'acts music' : k) + ' volume');
+    r.oninput = () => { st.vol = +r.value; save(); applyVolume(); }; ln.append(l, r); mixP.append(ln); }   // All: one tap mutes everything, the slider is the overall volume
+  for (const k of ['bird', 'radio', 'rain']) { const ln = document.createElement('div'), b = mk('', '', () => mixMute(k)), r = document.createElement('input'); ln.className = 'mixln'; b.id = 'mixMute-' + k; b.setAttribute('aria-label', 'Mute the ' + (k === 'radio' ? 'music' : k)); r.id = 'mixVol-' + k; r.type = 'range'; r.min = 0; r.max = 150; r.step = 5; r.setAttribute('aria-label', (k === 'radio' ? 'music' : k) + ' volume');
     for (const ev of ['pointerdown', 'touchstart', 'mousedown']) r.addEventListener(ev, e => e.stopPropagation());
     r.oninput = () => { (st.mix || (st.mix = {}))[k] = +r.value; save(); applyMix(); }; ln.append(b, r); mixP.append(ln); }
   // the dice: a random bird, random things to wear, and take everything off (the panel stays open to roll again)
