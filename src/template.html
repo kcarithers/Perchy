@@ -561,9 +561,9 @@ body.solo.on-light .stage .cap{color:#16201a;text-shadow:0 1px 5px rgba(255,255,
 .scnrow2.cols>.colbtn:not(.on){display:none}
 .colrow{flex:1 1 auto;display:flex;gap:7px;align-items:center;min-width:0;overflow-x:auto}.colrow button{flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.8);box-shadow:0 0 0 1px rgba(0,0,0,.35);padding:0;cursor:pointer}
 .colrow button.on{outline:3px solid var(--green);outline-offset:1px}.colrow label{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;font:700 .8rem var(--body)}.colrow input[type=color]{width:34px;height:32px;padding:0;border:0;background:none}
-/* the Scene sheet has no panel behind it, so the backdrop being chosen shows through */
+/* the Scene sheet's panel is half see-through, so the backdrop being chosen shows through it */
 @media (max-aspect-ratio:5/4){
-#sheet[data-t="bg"]{background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+#sheet[data-t="bg"]{background:rgba(14,22,17,.5)!important;border-color:rgba(255,255,255,.14)!important;box-shadow:0 -6px 22px rgba(0,0,0,.25)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 #sheet[data-t="bg"] .sheet-head h2,#sheet[data-t="bg"] .field,#sheet[data-t="bg"] .colrow label{color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.8),0 0 2px rgba(0,0,0,.6)}
 #sheet[data-t="bg"] select,#sheet[data-t="bg"] .colbtn:not(.on),#sheet[data-t="bg"] .sheet-head button{background:rgba(16,24,18,.78);color:#fff;border-color:rgba(255,255,255,.28);text-shadow:none}
 #sheet[data-t="bg"] .scenetop .tri .mc-auto,#sheet[data-t="bg"] .scenetop .tri .mc-man{background:rgba(16,24,18,.78);color:#fff;border-color:rgba(255,255,255,.28)}#sheet[data-t="bg"] .scenetop .tri .mc-auto.on{background:var(--green);color:var(--green-ink);border-color:var(--green)}
