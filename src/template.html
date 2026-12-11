@@ -520,7 +520,8 @@ body:not(.solo) .stage>#actMenu{position:fixed;z-index:29;left:8px;right:8px;bot
 .tri .mc-auto:not(.on) i{background:rgba(255,255,255,.16)}
 .side .tri .mc-auto,.side .tri .mc-name{font-size:.76rem;padding-left:9px;padding-right:6px;gap:5px}.side .tri .mc-auto i{font-size:.62rem;padding:2px 6px}.side .tri input{width:62px}
 /* the top row of the Scene sheet: proximity and branch, drawn as Proximity and Quickness are in full screen */
-.scenetop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 4px}
+.scenetop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:0 0 4px}
+.scenetop .tri[data-tri="angle"] .mc-man{flex-direction:row-reverse;padding-right:0;padding-left:10px}   /* Branch sits at the right edge, the mirror of Proximity */
 .scenetop .tri .mc-auto,.scenetop .tri .mc-name{min-height:36px;border-radius:999px;border:0;background:var(--surface);color:var(--ink);font:700 .76rem var(--body);padding:7px 6px 7px 10px;cursor:pointer}
 .scenetop .tri .mc-auto.on,.scenetop .tri .mc-name{background:var(--green);color:var(--green-ink)}
 .scenetop .tri .mc-man{background:var(--surface);padding-right:10px}.scenetop .tri .mc-name{padding-right:9px}
