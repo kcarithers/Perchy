@@ -886,6 +886,7 @@ function borrow(el) { const mark = document.createComment('ctl'); el.before(mark
 function setSheet(t, sub) {
   t = SHEETS[t] ? t : ''; const S0 = SHEETS[t]; sub = t ? (sub || sheetSub[t] || S0.subs[0][0]) : ''; if (t + '/' + sub === sheetKey) return; sheetKey = t + '/' + sub;
   while (homes.length) { const [el, mark] = homes.pop(); mark.replaceWith(el); }
+  $('#sheet').dataset.t = t || ''; colOpen = '';
   { const am = $('#actMenu'); if (am && t) am.hidden = true; }   // a sheet takes over from the Acts panel, which would otherwise sit on top of it
   const hd = $('#sheetHead'); hd.innerHTML = ''; $('#sheetBody').querySelectorAll('.sheet-extra').forEach(e => e.remove());
   if (t) {
@@ -1086,6 +1087,26 @@ for (const [label, act] of [['Spread wing', 'spread'], ['Stretch', 'stretch'], [
 if (st.spec) st.spec.cere = st.cere;
 Bird.init($('#stage'), {getEnv: voiceEnv, spec: st.spec || Object.assign({}, allBirds().find(b => b.id === st.bird) || Bird.PRESETS[0], {cere: st.cere}), angle: st.angle, lively: st.lively, near: st.near, drift: st.drift !== false});
 setBg(st.bg || ''); Bird.setLens(st.lens || 0);
+// Home's wall and curtains have their own colours, apart from the plain backdrop's (Kyle, 2026-12-11). A wall colour chosen before this carries over to Home once.
+if (st.homeWall == null) st.homeWall = st.bg || ''; if (st.homeCurt == null) st.homeCurt = '';
+Bird.setHome(st.homeWall, st.homeCurt);
+const COLS = {
+  plain: {name: 'Wall', list: [['', '#93bd95', 'Leafy green'], ['#8fc4e8', '', 'Sky blue'], ['#e9d9a8', '', 'Sand'], ['#f2f0e8', '', 'White'], ['#2c3440', '', 'Dark']], get: () => st.bg || '', set: c => setBg(c)},
+  wall: {name: 'Wall', list: [['', '#b59a84', 'Warm tan'], ['#8fa6b8', '', 'Blue grey'], ['#93bd95', '', 'Leafy green'], ['#e9d9a8', '', 'Sand'], ['#f2f0e8', '', 'White'], ['#3a4048', '', 'Dark']], get: () => st.homeWall || '', set: c => { st.homeWall = c; Bird.setHome(st.homeWall, st.homeCurt); save(); }},
+  curt: {name: 'Curtain', list: [['', '#9c503e', 'Brick red'], ['#3f5f8a', '', 'Blue'], ['#4f7a55', '', 'Green'], ['#e8dcc0', '', 'Cream'], ['#6a4a7a', '', 'Plum'], ['#c9a03a', '', 'Mustard']], get: () => st.homeCurt || '', set: c => { st.homeCurt = c; Bird.setHome(st.homeWall, st.homeCurt); save(); }}
+};
+let colOpen = '';   // which colour button's swatches are showing in row two: '' | 'wall' | 'curt'
+const colKey = b => b === 'curt' ? 'curt' : st.room === 'rain' ? 'wall' : 'plain';
+function sceneCols() {
+  const id = st.room || '', row = $('#scnRow2'), wb = $('#wallBtn'), cb = $('#curtBtn'), cr = $('#colRow'); if (!row) return;
+  wb.hidden = id !== ''; /* wall colours are for the Plain backdrop only; Home's wall is always light beige (Kyle, 2026-12-11) */ cb.hidden = id !== 'rain'; if ((colOpen === 'wall' && wb.hidden) || (colOpen === 'curt' && cb.hidden)) colOpen = '';
+  for (const b of [wb, cb]) { const C = COLS[colKey(b.dataset.col)], v = C.get(), sw = C.list.find(x => x[0] === v); b.lastElementChild.style.background = v || C.list[0][1]; b.classList.toggle('on', colOpen === b.dataset.col); b.setAttribute('aria-expanded', String(colOpen === b.dataset.col)); b.setAttribute('aria-label', C.name + ' colour: ' + (sw ? sw[2] : 'your own') + '. Tap to ' + (colOpen === b.dataset.col ? 'close' : 'choose')); }
+  row.classList.toggle('cols', !!colOpen); cr.hidden = !colOpen; cr.innerHTML = ''; if (!colOpen) return;
+  const C = COLS[colKey(colOpen)], cur = C.get();
+  for (const [v, show, name] of C.list) { const s = document.createElement('button'); s.type = 'button'; s.style.background = show || v; s.title = name; s.setAttribute('aria-label', name); s.classList.toggle('on', v === cur); s.onclick = e => { e.stopPropagation(); C.set(v); sceneCols(); }; cr.append(s); }
+  const l = document.createElement('label'), inp = document.createElement('input'); inp.type = 'color'; inp.value = cur || C.list[0][1]; inp.setAttribute('aria-label', 'Any ' + C.name.toLowerCase() + ' colour'); inp.oninput = () => { C.set(inp.value); for (const b of [wb, cb]) if (b.dataset.col === colOpen) b.lastElementChild.style.background = inp.value; }; l.append('Other', inp); cr.append(l);
+}
+for (const b of [$('#wallBtn'), $('#curtBtn')]) b.addEventListener('click', e => { e.stopPropagation(); colOpen = colOpen === b.dataset.col ? '' : b.dataset.col; sceneCols(); });
 // a window behind the bird with rain outside: on or off, and how hard it rains
 // rain heard from inside the room, made of three real recordings that loop without a seam: light, medium and heavy rain. All three run
 // together on their own rain bus, apart from the music; the slider crossfades between them with equal-power gains and opens a low-pass
@@ -1147,6 +1168,7 @@ function setRoom(room, amt) {
   const sc = SCENES.find(x => x[0] === id), rt = $('#rainTool'), snd2 = snd && (id !== 'rain' || (st.homeWx || 'rain') === 'rain');
   if (rt) { rt.textContent = (on ? sc[1] + ' ' + sc[2] : '🏞 Scene') + ' ▾'; rt.classList.toggle('on', on); document.querySelectorAll('#rainPanel .scn').forEach(b => b.classList.toggle('cur', (b.dataset.room || '') === id));
     const fs = $('#rainFs'), fl = $('#rainFsLbl'); fs.hidden = fl.hidden = !on; fs.value = a; fl.textContent = lbl; const sb = $('#rainSndFs'); sb.hidden = !snd2; sb.textContent = st.rainSnd !== false ? '🔊 Sound on' : '🔇 Sound off'; sb.setAttribute('aria-pressed', st.rainSnd !== false); }
+  sceneCols();
   $('#rainSndBox').hidden = !snd2; $('#rainSnd').checked = st.rainSnd !== false; rainSound(); mixBtns();
 }
 $('#rainSnd').onchange = e => setRainSnd(e.target.checked);

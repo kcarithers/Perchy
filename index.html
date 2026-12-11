@@ -553,6 +553,26 @@ body #sheetBody [data-in]{display:block!important}
 body.solo .stage .cap{background:none;box-shadow:none;border:0;padding:0;font:600 .86rem var(--body);color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.75),0 0 2px rgba(0,0,0,.5);pointer-events:none;letter-spacing:.01em}
 body.solo.on-light .stage .cap{color:#16201a;text-shadow:0 1px 5px rgba(255,255,255,.7)}
 .side .tri .mc-auto,.side .tri .mc-name{font-size:.72rem;padding-left:8px;padding-right:5px;gap:4px}.side .tri .mc-auto i{font-size:.6rem;padding:2px 5px}.side .tri input{width:52px}.side .tri .mc-man{gap:4px;padding-right:8px}.side-r .tri .mc-man{padding-left:8px}
+/* Scene sheet (Kyle, 2026-12-11): the same height for every backdrop. Row one is the backdrop (a third) and how strong it is; row two is Home's view and weather and the colour buttons, which turn into the swatches */
+.scnrow1{display:grid;grid-template-columns:1fr 2fr;gap:10px;align-items:end;min-height:66px}.scnrow1 .field{margin:0;min-width:0}.scnrow1 #rainAmtBox[hidden]{display:block!important;visibility:hidden}
+.scnrow2{display:flex;gap:8px;align-items:flex-end;min-height:66px}.scnrow2 .field{margin:0;flex:1 1 0;min-width:0}.scnrow2 select,.scnrow1 select{width:100%;min-height:40px;padding:5px 8px}
+.scnrow2 [hidden]{display:none!important}.scnrow2.cols>.field{display:none}
+.colbtn{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:5px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:inherit;font:700 .84rem var(--body);cursor:pointer}
+.colbtn i{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.75);box-shadow:0 0 0 1px rgba(0,0,0,.35)}.colbtn.on{background:var(--green);border-color:var(--green);color:var(--green-ink)}
+.scnrow2.cols>.colbtn:not(.on){display:none}
+.colrow{flex:1 1 auto;display:flex;gap:7px;align-items:center;min-width:0;overflow-x:auto}.colrow button{flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.8);box-shadow:0 0 0 1px rgba(0,0,0,.35);padding:0;cursor:pointer}
+.colrow button.on{outline:3px solid var(--green);outline-offset:1px}.colrow label{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;font:700 .8rem var(--body)}.colrow input[type=color]{width:34px;height:32px;padding:0;border:0;background:none}
+/* the Scene sheet's panel is half see-through, so the backdrop being chosen shows through it */
+@media (max-aspect-ratio:5/4){
+#sheet[data-t="bg"]{background:rgba(14,22,17,.5)!important;border-color:rgba(255,255,255,.14)!important;box-shadow:0 -6px 22px rgba(0,0,0,.25)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#sheet[data-t="bg"] .sheet-head h2,#sheet[data-t="bg"] .field,#sheet[data-t="bg"] .colrow label{color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.8),0 0 2px rgba(0,0,0,.6)}
+#sheet[data-t="bg"] select,#sheet[data-t="bg"] .colbtn:not(.on),#sheet[data-t="bg"] .sheet-head button{background:rgba(16,24,18,.78);color:#fff;border-color:rgba(255,255,255,.28);text-shadow:none}
+#sheet[data-t="bg"] .scenetop .tri .mc-auto,#sheet[data-t="bg"] .scenetop .tri .mc-man{background:rgba(16,24,18,.78);color:#fff;border-color:rgba(255,255,255,.28)}#sheet[data-t="bg"] .scenetop .tri .mc-auto.on{background:var(--green);color:var(--green-ink);border-color:var(--green)}
+}
+/* Proximity on the left, Branch on the right, each growing inward */
+.scenetop{justify-content:space-between;flex-wrap:nowrap}.scenetop [data-tri="angle"] .mc-man{flex-direction:row-reverse;padding-right:0;padding-left:10px}.scenetop .tri input{width:84px}
+.scnrow2{gap:6px}.scnrow2 select{font-size:.78rem;padding:5px 0 5px 6px}.scnrow2 .field{flex:1.5 1 0;font-size:.78rem}.scnrow2 #wxSelBox{flex:1.1 1 0}.scnrow2 .colbtn{gap:5px;padding:5px 7px;font-size:.78rem}.colbtn i{width:16px;height:16px}
+.colrow{gap:5px}.colrow button{width:28px;height:28px}.colrow input[type=color]{width:28px;height:28px}.colrow label{font-size:.74rem;gap:3px}
 
 /* 2026-12-11 (Kyle): every sheet drawn the way Scene is: gold pills for what is on, short menus, no long explanations */
 .sheet-body .mixln,#mixHome .mixln{gap:8px;background:var(--surface);border-radius:999px;padding-right:14px}
@@ -700,17 +720,22 @@ body.solo.on-light .stage .cap{color:#16201a;text-shadow:0 1px 5px rgba(255,255,
       <div class="card design" data-in="scene">
         <h2>Backdrop</h2>
         <p class="small muted">What is behind the bird. Changing it never changes the music.</p>
-        <div data-topic="bg" class="pickrow scnsel">
+        <div data-topic="bg" class="scnrow1">
           <label class="field" for="scnSel">Backdrop<select id="scnSel"></select></label>
+          <label class="field" for="rainAmt" id="rainAmtBox"><span id="rainAmtLbl">Rain: drizzle to downpour</span><input type="range" id="rainAmt" min="0" max="1" step="0.05"></label>
+        </div>
+        <div data-topic="bg" class="scnrow2" id="scnRow2">
           <label class="field" for="viewSel" id="viewSelBox" hidden>View<select id="viewSel"></select></label>
           <label class="field" for="wxSel" id="wxSelBox" hidden>Weather<select id="wxSel"></select></label>
+          <button type="button" class="colbtn" id="wallBtn" data-col="wall"><span>Wall</span><i></i></button>
+          <button type="button" class="colbtn" id="curtBtn" data-col="curt" hidden><span>Curtain</span><i></i></button>
+          <div class="colrow" id="colRow" hidden></div>
         </div>
         <div class="field bgrow"><span>Backdrop</span>
           <div class="scnpick" id="roomRow"></div>
         </div>
-        <label data-topic="bg" class="field" for="rainAmt" id="rainAmtBox"><span id="rainAmtLbl">Rain: drizzle to downpour</span><input type="range" id="rainAmt" min="0" max="1" step="0.05"></label>
         <label class="switch" for="rainSnd" id="rainSndBox"><input type="checkbox" id="rainSnd"><span><b>Scene sound</b><span>Soft sound of the place in the background (rain for now; more as recordings arrive).</span></span></label>
-        <div data-topic="bg" class="field bgrow wallrow"><span id="bgLbl">Wall</span>
+        <div class="field bgrow wallrow"><span id="bgLbl">Wall</span>
           <div class="bgchips" id="bgChips">
             <button type="button" data-c="" style="background:#93bd95" aria-label="Leafy green" title="Leafy green"></button>
             <button type="button" data-c="#8fc4e8" style="background:#8fc4e8" aria-label="Sky blue" title="Sky blue"></button>
@@ -2430,7 +2455,7 @@ const makeBird = () => {
     c.fillStyle = gr; c.fillRect(0, 0, L, Hh); c.restore();
     branchC = {c: c0, L, H: Hh}; SHARED.branch = branchC;
   }
-  let bgCol = '';
+  let bgCol = '', homeWall = '', homeCurt = '';   // the plain backdrop's colour; Home's wall and curtains have their own
   const SCENE = {img: null, a: 0, t: 0};                         // a picture that fades in over the usual background, as a stage for a song
   // ---- a window behind the bird: rain falls outside, beads on the glass and runs down it. All of it is drawn live, so it never loops ----
   const RAIN = {on: false, amt: 0.5, view: 'street', wx: 'rain', a: 0, key: '', t0: 0, beads: [], run: [], str: [], acc: 0, racc: 0, G: null};
@@ -2512,7 +2537,7 @@ const makeBird = () => {
       for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (pr() - 0.5) * 2.2, l = (30 + pr() * 30) * u; c.strokeStyle = '#3e6a30'; c.lineWidth = 1.6 * u; c.beginPath(); c.moveTo(px, sy - ph); c.quadraticCurveTo(px + Math.cos(a) * l * 0.4, sy - ph - l * 0.6, px + Math.cos(a) * l, sy - ph + Math.sin(a) * l * 0.8); c.stroke(); leafCluster(c, px + Math.cos(a) * l, sy - ph + Math.sin(a) * l * 0.8, 9 * u, [62, 118, 52], pr, 6); }
       const lg = c.createLinearGradient(0, sy, 0, sy + sh); lg.addColorStop(0, 'rgba(255,255,250,.35)'); lg.addColorStop(1, 'rgba(255,255,250,0)'); c.fillStyle = lg; c.fillRect(X, sy, FW, sh); }
     // curtains on a rod, drawn back to either side: the plainest sign that this is a room
-    const ry = Y - 30 * u, cwd = ft + 0.15 * ww + 34 * u, cc = [156, 80, 62];
+    const ry = Y - 30 * u, cwd = ft + 0.15 * ww + 34 * u, cc = homeCurt ? hex(homeCurt) : [156, 80, 62];
     for (const sd of [-1, 1]) {
       const xo = sd < 0 ? X - 34 * u : X + FW + 34 * u, dir = -sd, nf = 6, fw = cwd / nf;                      // from the outer edge in towards the glass
       c.save(); c.shadowColor = 'rgba(20,12,14,.45)'; c.shadowBlur = 14 * u * rm.width / W; c.fillStyle = css(cc); c.fillRect(Math.min(xo, xo + dir * cwd), ry, cwd, H - ry + 20); c.restore();
@@ -2533,7 +2558,7 @@ const makeBird = () => {
   }
   function rainDraw() {
     const now = performance.now() / 1000, dt = clamp(now - RAIN.t0, 0, 0.05); RAIN.t0 = now; RAIN.a = clamp(RAIN.a + (RAIN.on ? 1 : -1) * dt * 1.1, 0, 1); if (RAIN.a <= 0 || SCENE.a > 0.985) return;
-    const key = cw + 'x' + ch_ + bgCol + RAIN.view + RAIN.wx; if (RAIN.key !== key) { RAIN.key = key; rainBuild(); }
+    const key = cw + 'x' + ch_ + homeWall + homeCurt + RAIN.view + RAIN.wx; if (RAIN.key !== key) { RAIN.key = key; rainBuild(); }
     const G = RAIN.G, u = G.u * 1.7, amt = RAIN.amt, k = 1 + 0.08 * zoomK, R = Math.random, fade = RAIN.a * RAIN.a * (3 - 2 * RAIN.a), beads = RAIN.beads, run = RAIN.run;
     g.save(); g.setTransform(k, 0, 0, k, cw / 2 * (1 - k), ch_ * 0.45 * (1 - k)); g.globalAlpha = fade;
     g.drawImage(RAIN.out, G.x, G.y, G.w, G.h);
@@ -3231,7 +3256,7 @@ const makeBird = () => {
     setMusic(m) { musicMode = m === 'intense' || m === 'calm' ? m : null; },
     setView(id, amt) { VIEW.want = SCN[id] ? id : ''; if (amt != null) VIEW.amt = clamp(+amt || 0, 0, 1); },
     setRain(on, amt, view, wx) { RAIN.on = !!on; if (amt != null) RAIN.amt = clamp(+amt || 0, 0, 1); if (view) RAIN.view = view; if (wx) RAIN.wx = wx; },
-    setBg(c) { bgCol = /^#[0-9a-f]{6}$/i.test(c || '') ? c : ''; paintBg(); }, setAngle(a) { branchAngle = clamp(+a || 0, -30, 30); }, setLively(l) { livelyU = clamp(+l || 1, 0.4, 2); pace(); }, setQuickAmt(v) { quickU = v == null ? null : clamp(+v || 0, 0, 1); pace(); }, setNear(n) { near = clamp(+n || 0, 0, 1); zoomT = near; nextDrift = T + 10; }, setLens(v) { camL = clamp(+v || 0, 0, 1); lensAt = performance.now(); }, get lens() { return camL; }, setDrift(d) { drift = !!d; nextDrift = T + rr(6, 12); }, setQuick(q) { quick = !!q; qk = null; pace(); nextLook = Math.min(nextLook, T + 0.2); }, get quick() { return quick; },
+    setBg(c) { bgCol = /^#[0-9a-f]{6}$/i.test(c || '') ? c : ''; paintBg(); }, setHome(wall, curt) { const ok = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : ''; homeWall = ok(wall); homeCurt = ok(curt); }, setAngle(a) { branchAngle = clamp(+a || 0, -30, 30); }, setLively(l) { livelyU = clamp(+l || 1, 0.4, 2); pace(); }, setQuickAmt(v) { quickU = v == null ? null : clamp(+v || 0, 0, 1); pace(); }, setNear(n) { near = clamp(+n || 0, 0, 1); zoomT = near; nextDrift = T + 10; }, setLens(v) { camL = clamp(+v || 0, 0, 1); lensAt = performance.now(); }, get lens() { return camL; }, setDrift(d) { drift = !!d; nextDrift = T + rr(6, 12); }, setQuick(q) { quick = !!q; qk = null; pace(); nextLook = Math.min(nextLook, T + 0.2); }, get quick() { return quick; },
     setVisible(on) { visible = on; if (on && !raf && !manual) { last = 0; raf = requestAnimationFrame(frame); } },
     setAsleep(a) { if (a === asleep) return; asleep = a; act = null; queue = []; gq.length = 0; micro = null; freezeUntil = 0; if (a) { sleepSide = rnd() < 0.5 ? -1 : 1; sleptAt = T; tuckSide = rnd() < 0.5 ? 0 : 1; } else { setMood('relaxed', rr(8, 14)); look(true); gaze.yaw = rr(-10, 10); nextIdle = T + 1.2; queue.push(['shake']); nextBlink = T + 0.6; } },
     // the real bird called: stop, turn to face it, cock the head, pull the feathers in
@@ -4161,6 +4186,7 @@ function borrow(el) { const mark = document.createComment('ctl'); el.before(mark
 function setSheet(t, sub) {
   t = SHEETS[t] ? t : ''; const S0 = SHEETS[t]; sub = t ? (sub || sheetSub[t] || S0.subs[0][0]) : ''; if (t + '/' + sub === sheetKey) return; sheetKey = t + '/' + sub;
   while (homes.length) { const [el, mark] = homes.pop(); mark.replaceWith(el); }
+  $('#sheet').dataset.t = t || ''; colOpen = '';
   { const am = $('#actMenu'); if (am && t) am.hidden = true; }   // a sheet takes over from the Acts panel, which would otherwise sit on top of it
   const hd = $('#sheetHead'); hd.innerHTML = ''; $('#sheetBody').querySelectorAll('.sheet-extra').forEach(e => e.remove());
   if (t) {
@@ -4361,6 +4387,26 @@ for (const [label, act] of [['Spread wing', 'spread'], ['Stretch', 'stretch'], [
 if (st.spec) st.spec.cere = st.cere;
 Bird.init($('#stage'), {getEnv: voiceEnv, spec: st.spec || Object.assign({}, allBirds().find(b => b.id === st.bird) || Bird.PRESETS[0], {cere: st.cere}), angle: st.angle, lively: st.lively, near: st.near, drift: st.drift !== false});
 setBg(st.bg || ''); Bird.setLens(st.lens || 0);
+// Home's wall and curtains have their own colours, apart from the plain backdrop's (Kyle, 2026-12-11). A wall colour chosen before this carries over to Home once.
+if (st.homeWall == null) st.homeWall = st.bg || ''; if (st.homeCurt == null) st.homeCurt = '';
+Bird.setHome(st.homeWall, st.homeCurt);
+const COLS = {
+  plain: {name: 'Wall', list: [['', '#93bd95', 'Leafy green'], ['#8fc4e8', '', 'Sky blue'], ['#e9d9a8', '', 'Sand'], ['#f2f0e8', '', 'White'], ['#2c3440', '', 'Dark']], get: () => st.bg || '', set: c => setBg(c)},
+  wall: {name: 'Wall', list: [['', '#b59a84', 'Warm tan'], ['#8fa6b8', '', 'Blue grey'], ['#93bd95', '', 'Leafy green'], ['#e9d9a8', '', 'Sand'], ['#f2f0e8', '', 'White'], ['#3a4048', '', 'Dark']], get: () => st.homeWall || '', set: c => { st.homeWall = c; Bird.setHome(st.homeWall, st.homeCurt); save(); }},
+  curt: {name: 'Curtain', list: [['', '#9c503e', 'Brick red'], ['#3f5f8a', '', 'Blue'], ['#4f7a55', '', 'Green'], ['#e8dcc0', '', 'Cream'], ['#6a4a7a', '', 'Plum'], ['#c9a03a', '', 'Mustard']], get: () => st.homeCurt || '', set: c => { st.homeCurt = c; Bird.setHome(st.homeWall, st.homeCurt); save(); }}
+};
+let colOpen = '';   // which colour button's swatches are showing in row two: '' | 'wall' | 'curt'
+const colKey = b => b === 'curt' ? 'curt' : st.room === 'rain' ? 'wall' : 'plain';
+function sceneCols() {
+  const id = st.room || '', row = $('#scnRow2'), wb = $('#wallBtn'), cb = $('#curtBtn'), cr = $('#colRow'); if (!row) return;
+  wb.hidden = id !== ''; /* wall colours are for the Plain backdrop only; Home's wall is always light beige (Kyle, 2026-12-11) */ cb.hidden = id !== 'rain'; if ((colOpen === 'wall' && wb.hidden) || (colOpen === 'curt' && cb.hidden)) colOpen = '';
+  for (const b of [wb, cb]) { const C = COLS[colKey(b.dataset.col)], v = C.get(), sw = C.list.find(x => x[0] === v); b.lastElementChild.style.background = v || C.list[0][1]; b.classList.toggle('on', colOpen === b.dataset.col); b.setAttribute('aria-expanded', String(colOpen === b.dataset.col)); b.setAttribute('aria-label', C.name + ' colour: ' + (sw ? sw[2] : 'your own') + '. Tap to ' + (colOpen === b.dataset.col ? 'close' : 'choose')); }
+  row.classList.toggle('cols', !!colOpen); cr.hidden = !colOpen; cr.innerHTML = ''; if (!colOpen) return;
+  const C = COLS[colKey(colOpen)], cur = C.get();
+  for (const [v, show, name] of C.list) { const s = document.createElement('button'); s.type = 'button'; s.style.background = show || v; s.title = name; s.setAttribute('aria-label', name); s.classList.toggle('on', v === cur); s.onclick = e => { e.stopPropagation(); C.set(v); sceneCols(); }; cr.append(s); }
+  const l = document.createElement('label'), inp = document.createElement('input'); inp.type = 'color'; inp.value = cur || C.list[0][1]; inp.setAttribute('aria-label', 'Any ' + C.name.toLowerCase() + ' colour'); inp.oninput = () => { C.set(inp.value); for (const b of [wb, cb]) if (b.dataset.col === colOpen) b.lastElementChild.style.background = inp.value; }; l.append('Other', inp); cr.append(l);
+}
+for (const b of [$('#wallBtn'), $('#curtBtn')]) b.addEventListener('click', e => { e.stopPropagation(); colOpen = colOpen === b.dataset.col ? '' : b.dataset.col; sceneCols(); });
 // a window behind the bird with rain outside: on or off, and how hard it rains
 // rain heard from inside the room, made of three real recordings that loop without a seam: light, medium and heavy rain. All three run
 // together on their own rain bus, apart from the music; the slider crossfades between them with equal-power gains and opens a low-pass
@@ -4422,6 +4468,7 @@ function setRoom(room, amt) {
   const sc = SCENES.find(x => x[0] === id), rt = $('#rainTool'), snd2 = snd && (id !== 'rain' || (st.homeWx || 'rain') === 'rain');
   if (rt) { rt.textContent = (on ? sc[1] + ' ' + sc[2] : '🏞 Scene') + ' ▾'; rt.classList.toggle('on', on); document.querySelectorAll('#rainPanel .scn').forEach(b => b.classList.toggle('cur', (b.dataset.room || '') === id));
     const fs = $('#rainFs'), fl = $('#rainFsLbl'); fs.hidden = fl.hidden = !on; fs.value = a; fl.textContent = lbl; const sb = $('#rainSndFs'); sb.hidden = !snd2; sb.textContent = st.rainSnd !== false ? '🔊 Sound on' : '🔇 Sound off'; sb.setAttribute('aria-pressed', st.rainSnd !== false); }
+  sceneCols();
   $('#rainSndBox').hidden = !snd2; $('#rainSnd').checked = st.rainSnd !== false; rainSound(); mixBtns();
 }
 $('#rainSnd').onchange = e => setRainSnd(e.target.checked);

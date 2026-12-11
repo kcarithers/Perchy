@@ -1615,7 +1615,7 @@ const makeBird = () => {
     c.fillStyle = gr; c.fillRect(0, 0, L, Hh); c.restore();
     branchC = {c: c0, L, H: Hh}; SHARED.branch = branchC;
   }
-  let bgCol = '';
+  let bgCol = '', homeWall = '', homeCurt = '';   // the plain backdrop's colour; Home's wall and curtains have their own
   const SCENE = {img: null, a: 0, t: 0};                         // a picture that fades in over the usual background, as a stage for a song
   // ---- a window behind the bird: rain falls outside, beads on the glass and runs down it. All of it is drawn live, so it never loops ----
   const RAIN = {on: false, amt: 0.5, view: 'street', wx: 'rain', a: 0, key: '', t0: 0, beads: [], run: [], str: [], acc: 0, racc: 0, G: null};
@@ -1697,7 +1697,7 @@ const makeBird = () => {
       for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (pr() - 0.5) * 2.2, l = (30 + pr() * 30) * u; c.strokeStyle = '#3e6a30'; c.lineWidth = 1.6 * u; c.beginPath(); c.moveTo(px, sy - ph); c.quadraticCurveTo(px + Math.cos(a) * l * 0.4, sy - ph - l * 0.6, px + Math.cos(a) * l, sy - ph + Math.sin(a) * l * 0.8); c.stroke(); leafCluster(c, px + Math.cos(a) * l, sy - ph + Math.sin(a) * l * 0.8, 9 * u, [62, 118, 52], pr, 6); }
       const lg = c.createLinearGradient(0, sy, 0, sy + sh); lg.addColorStop(0, 'rgba(255,255,250,.35)'); lg.addColorStop(1, 'rgba(255,255,250,0)'); c.fillStyle = lg; c.fillRect(X, sy, FW, sh); }
     // curtains on a rod, drawn back to either side: the plainest sign that this is a room
-    const ry = Y - 30 * u, cwd = ft + 0.15 * ww + 34 * u, cc = [156, 80, 62];
+    const ry = Y - 30 * u, cwd = ft + 0.15 * ww + 34 * u, cc = homeCurt ? hex(homeCurt) : [156, 80, 62];
     for (const sd of [-1, 1]) {
       const xo = sd < 0 ? X - 34 * u : X + FW + 34 * u, dir = -sd, nf = 6, fw = cwd / nf;                      // from the outer edge in towards the glass
       c.save(); c.shadowColor = 'rgba(20,12,14,.45)'; c.shadowBlur = 14 * u * rm.width / W; c.fillStyle = css(cc); c.fillRect(Math.min(xo, xo + dir * cwd), ry, cwd, H - ry + 20); c.restore();
@@ -1718,7 +1718,7 @@ const makeBird = () => {
   }
   function rainDraw() {
     const now = performance.now() / 1000, dt = clamp(now - RAIN.t0, 0, 0.05); RAIN.t0 = now; RAIN.a = clamp(RAIN.a + (RAIN.on ? 1 : -1) * dt * 1.1, 0, 1); if (RAIN.a <= 0 || SCENE.a > 0.985) return;
-    const key = cw + 'x' + ch_ + bgCol + RAIN.view + RAIN.wx; if (RAIN.key !== key) { RAIN.key = key; rainBuild(); }
+    const key = cw + 'x' + ch_ + homeWall + homeCurt + RAIN.view + RAIN.wx; if (RAIN.key !== key) { RAIN.key = key; rainBuild(); }
     const G = RAIN.G, u = G.u * 1.7, amt = RAIN.amt, k = 1 + 0.08 * zoomK, R = Math.random, fade = RAIN.a * RAIN.a * (3 - 2 * RAIN.a), beads = RAIN.beads, run = RAIN.run;
     g.save(); g.setTransform(k, 0, 0, k, cw / 2 * (1 - k), ch_ * 0.45 * (1 - k)); g.globalAlpha = fade;
     g.drawImage(RAIN.out, G.x, G.y, G.w, G.h);
@@ -2416,7 +2416,7 @@ const makeBird = () => {
     setMusic(m) { musicMode = m === 'intense' || m === 'calm' ? m : null; },
     setView(id, amt) { VIEW.want = SCN[id] ? id : ''; if (amt != null) VIEW.amt = clamp(+amt || 0, 0, 1); },
     setRain(on, amt, view, wx) { RAIN.on = !!on; if (amt != null) RAIN.amt = clamp(+amt || 0, 0, 1); if (view) RAIN.view = view; if (wx) RAIN.wx = wx; },
-    setBg(c) { bgCol = /^#[0-9a-f]{6}$/i.test(c || '') ? c : ''; paintBg(); }, setAngle(a) { branchAngle = clamp(+a || 0, -30, 30); }, setLively(l) { livelyU = clamp(+l || 1, 0.4, 2); pace(); }, setQuickAmt(v) { quickU = v == null ? null : clamp(+v || 0, 0, 1); pace(); }, setNear(n) { near = clamp(+n || 0, 0, 1); zoomT = near; nextDrift = T + 10; }, setLens(v) { camL = clamp(+v || 0, 0, 1); lensAt = performance.now(); }, get lens() { return camL; }, setDrift(d) { drift = !!d; nextDrift = T + rr(6, 12); }, setQuick(q) { quick = !!q; qk = null; pace(); nextLook = Math.min(nextLook, T + 0.2); }, get quick() { return quick; },
+    setBg(c) { bgCol = /^#[0-9a-f]{6}$/i.test(c || '') ? c : ''; paintBg(); }, setHome(wall, curt) { const ok = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : ''; homeWall = ok(wall); homeCurt = ok(curt); }, setAngle(a) { branchAngle = clamp(+a || 0, -30, 30); }, setLively(l) { livelyU = clamp(+l || 1, 0.4, 2); pace(); }, setQuickAmt(v) { quickU = v == null ? null : clamp(+v || 0, 0, 1); pace(); }, setNear(n) { near = clamp(+n || 0, 0, 1); zoomT = near; nextDrift = T + 10; }, setLens(v) { camL = clamp(+v || 0, 0, 1); lensAt = performance.now(); }, get lens() { return camL; }, setDrift(d) { drift = !!d; nextDrift = T + rr(6, 12); }, setQuick(q) { quick = !!q; qk = null; pace(); nextLook = Math.min(nextLook, T + 0.2); }, get quick() { return quick; },
     setVisible(on) { visible = on; if (on && !raf && !manual) { last = 0; raf = requestAnimationFrame(frame); } },
     setAsleep(a) { if (a === asleep) return; asleep = a; act = null; queue = []; gq.length = 0; micro = null; freezeUntil = 0; if (a) { sleepSide = rnd() < 0.5 ? -1 : 1; sleptAt = T; tuckSide = rnd() < 0.5 ? 0 : 1; } else { setMood('relaxed', rr(8, 14)); look(true); gaze.yaw = rr(-10, 10); nextIdle = T + 1.2; queue.push(['shake']); nextBlink = T + 0.6; } },
     // the real bird called: stop, turn to face it, cock the head, pull the feathers in
