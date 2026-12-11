@@ -1099,7 +1099,7 @@ let colOpen = '';   // which colour button's swatches are showing in row two: ''
 const colKey = b => b === 'curt' ? 'curt' : st.room === 'rain' ? 'wall' : 'plain';
 function sceneCols() {
   const id = st.room || '', row = $('#scnRow2'), wb = $('#wallBtn'), cb = $('#curtBtn'), cr = $('#colRow'); if (!row) return;
-  wb.hidden = !(id === '' || id === 'rain'); cb.hidden = id !== 'rain'; if ((colOpen === 'wall' && wb.hidden) || (colOpen === 'curt' && cb.hidden)) colOpen = '';
+  wb.hidden = id !== ''; /* wall colours are for the Plain backdrop only; Home's wall is always light beige (Kyle, 2026-12-11) */ cb.hidden = id !== 'rain'; if ((colOpen === 'wall' && wb.hidden) || (colOpen === 'curt' && cb.hidden)) colOpen = '';
   for (const b of [wb, cb]) { const C = COLS[colKey(b.dataset.col)], v = C.get(), sw = C.list.find(x => x[0] === v); b.lastElementChild.style.background = v || C.list[0][1]; b.classList.toggle('on', colOpen === b.dataset.col); b.setAttribute('aria-expanded', String(colOpen === b.dataset.col)); b.setAttribute('aria-label', C.name + ' colour: ' + (sw ? sw[2] : 'your own') + '. Tap to ' + (colOpen === b.dataset.col ? 'close' : 'choose')); }
   row.classList.toggle('cols', !!colOpen); cr.hidden = !colOpen; cr.innerHTML = ''; if (!colOpen) return;
   const C = COLS[colKey(colOpen)], cur = C.get();
@@ -1164,7 +1164,7 @@ function setRoom(room, amt) {
   if (st.rainAmt == null) st.rainAmt = 0.5; save(); const a = sceneAmt(id), snd = !!SCENE_SND[id];
   Bird.setRain(id === 'rain', st.rainAmt, st.homeView || 'street', st.homeWx || 'rain'); Bird.setView(id === 'rain' ? '' : id, a); const lbl = id === 'rain' ? homeAmtLbl() : SCENE_AMT[id] || '';
   document.querySelectorAll('.homeView button').forEach(b => b.classList.toggle(b.classList.contains('btn') ? 'on' : 'cur', b.dataset.v === (st.homeView || 'street'))); document.querySelectorAll('.homeWx button').forEach(b => b.classList.toggle(b.classList.contains('btn') ? 'on' : 'cur', b.dataset.v === (st.homeWx || 'rain'))); document.querySelectorAll('.homeOpts').forEach(e => { e.hidden = id !== 'rain'; }); { const a = $('#scnSel'); if (a && a.options.length) { a.value = id; $('#viewSel').value = st.homeView || 'street'; $('#wxSel').value = st.homeWx || 'rain'; $('#viewSelBox').hidden = $('#wxSelBox').hidden = id !== 'rain'; } }
-  document.querySelectorAll('#roomRow button').forEach(b => b.classList.toggle('on', (b.dataset.room || '') === id)); $('#rainAmtBox').hidden = !on; $('#rainAmt').value = a; $('#rainAmtLbl').textContent = lbl; $('#bgLbl').textContent = 'Wall';
+  document.querySelectorAll('#roomRow button').forEach(b => b.classList.toggle('on', (b.dataset.room || '') === id)); $('#rainAmtBox').hidden = !on; $('#rainAmt').value = a; $('#rainAmtLbl').textContent = lbl; $('#bgLbl').textContent = 'Wall'; $('#bgLbl').parentNode.hidden = on;   // the wall colours are for the Plain backdrop only
   const sc = SCENES.find(x => x[0] === id), rt = $('#rainTool'), snd2 = snd && (id !== 'rain' || (st.homeWx || 'rain') === 'rain');
   if (rt) { rt.textContent = (on ? sc[1] + ' ' + sc[2] : '🏞 Scene') + ' ▾'; rt.classList.toggle('on', on); document.querySelectorAll('#rainPanel .scn').forEach(b => b.classList.toggle('cur', (b.dataset.room || '') === id));
     const fs = $('#rainFs'), fl = $('#rainFsLbl'); fs.hidden = fl.hidden = !on; fs.value = a; fl.textContent = lbl; const sb = $('#rainSndFs'); sb.hidden = !snd2; sb.textContent = st.rainSnd !== false ? '🔊 Sound on' : '🔇 Sound off'; sb.setAttribute('aria-pressed', st.rainSnd !== false); }

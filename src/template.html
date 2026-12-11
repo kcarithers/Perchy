@@ -529,7 +529,7 @@ body:not(.solo) .stage>#actMenu{position:fixed;z-index:29;left:8px;right:8px;bot
 .pickrow.scnsel{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}.scnsel [hidden]{display:none!important}.scnsel select{padding-left:7px!important;padding-right:4px!important}
 /* compact sheets: backdrops in one sliding row, the wall colours on one line, bird choices two to a row */
 .sheet .scnpick{display:flex;overflow-x:auto;gap:8px;padding-bottom:6px;scroll-snap-type:x proximity;overscroll-behavior-x:contain;touch-action:pan-x}.sheet .scnpick button{flex:0 0 92px;scroll-snap-align:start}
-.wallrow{display:flex!important;flex-direction:row!important;align-items:center;gap:10px}.wallrow .bgchips{flex-wrap:nowrap;gap:7px}.wallrow .bgchips button{width:34px;height:34px;flex:0 0 auto}
+.wallrow[hidden]{display:none!important}.wallrow{display:flex!important;flex-direction:row!important;align-items:center;gap:10px}.wallrow .bgchips{flex-wrap:nowrap;gap:7px}.wallrow .bgchips button{width:34px;height:34px;flex:0 0 auto}
 .sheet .field,.sheet .pickrow .field{font-size:.84rem}.sheet .pickrow{gap:8px}.sheet .pickrow select,.sheet .wearbox select,.sheet select.movepick{min-height:40px;padding:5px 9px}
 .sheet .wearbox{grid-template-columns:1fr 1fr;gap:8px}.sheet .wearbox .bgchips{grid-column:1/-1}
 .sheet #actBtns{display:none}.sheet .dicerow{flex-wrap:nowrap;gap:6px}.sheet .dicerow .btn{flex:1 1 0;min-width:0;padding:8px 6px;font-size:.78rem;white-space:normal;line-height:1.15}
@@ -573,6 +573,28 @@ body.solo.on-light .stage .cap{color:#16201a;text-shadow:0 1px 5px rgba(255,255,
 .scenetop{justify-content:space-between;flex-wrap:nowrap}.scenetop [data-tri="angle"] .mc-man{flex-direction:row-reverse;padding-right:0;padding-left:10px}.scenetop .tri input{width:84px}
 .scnrow2{gap:6px}.scnrow2 select{font-size:.78rem;padding:5px 0 5px 6px}.scnrow2 .field{flex:1.5 1 0;font-size:.78rem}.scnrow2 #wxSelBox{flex:1.1 1 0}.scnrow2 .colbtn{gap:5px;padding:5px 7px;font-size:.78rem}.colbtn i{width:16px;height:16px}
 .colrow{gap:5px}.colrow button{width:28px;height:28px}.colrow input[type=color]{width:28px;height:28px}.colrow label{font-size:.74rem;gap:3px}
+
+/* 2026-12-11 (Kyle): every sheet drawn the way Scene is: gold pills for what is on, short menus, no long explanations */
+.sheet-body .mixln,#mixHome .mixln{gap:8px;background:var(--surface);border-radius:999px;padding-right:14px}
+.sheet-body #mixPanel .mixln button,#mixHome #mixPanel .mixln button{flex:0 0 104px;border:0;border-radius:999px;min-height:36px;padding:7px 10px;font:700 .78rem var(--body);background:var(--green);color:var(--green-ink)}
+.sheet-body #mixPanel .mixln button.cur,.sheet-body #mixPanel .mixln #muteAll.on,#mixHome #mixPanel .mixln button.cur,#mixHome #mixPanel .mixln #muteAll.on{background:rgba(255,255,255,.14);color:var(--ink)}
+.sheet-body #ctlB{display:flex;flex-direction:column;gap:14px}
+.sheet-body #ctlB .card{border:0;background:transparent;padding:0;margin:0;box-shadow:none;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sheet-body #ctlB .card>*{flex:1 1 100%;margin:0}
+.sheet-body #ctlB .card>h2{font:400 .84rem var(--body);color:var(--muted)}
+.sheet-body #ctlB .card>p.small.muted{display:none}
+.sheet-body #ctlB label.switch{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:7px 6px 7px 11px;border-radius:999px;background:var(--surface);color:var(--ink);position:relative}
+.sheet-body #ctlB label.switch input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.sheet-body #ctlB label.switch>span>span{display:none}
+.sheet-body #ctlB label.switch>span{color:inherit;font-size:inherit}
+.sheet-body #ctlB label.switch b{font:700 .78rem var(--body);color:inherit}
+.sheet-body #ctlB label.switch::after{content:'Off';font:700 .7rem var(--body);padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.16)}
+.sheet-body #ctlB label.switch:has(input:checked){background:var(--green);color:var(--green-ink)}
+.sheet-body #ctlB label.switch:has(input:checked)::after{content:'On';background:rgba(0,0,0,.22)}
+.sheet-body #ctlB label.switch:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+.sheet-body .btn,.sheet-body #actBtns button{border-radius:999px;min-height:36px;padding:7px 13px;font-size:.78rem}
+.stage>#actMenu select{border:1.5px solid var(--line);border-radius:12px;background:var(--surface);min-height:40px}
+.stage>#actMenu button{border-radius:999px;min-height:38px;font-size:.84rem}
 </style>
 </head>
 <body data-tab="bird">
