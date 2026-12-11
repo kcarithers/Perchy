@@ -529,7 +529,7 @@ body:not(.solo) .stage>#actMenu{position:fixed;z-index:29;left:8px;right:8px;bot
 .pickrow.scnsel{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}.scnsel [hidden]{display:none!important}.scnsel select{padding-left:7px!important;padding-right:4px!important}
 /* compact sheets: backdrops in one sliding row, the wall colours on one line, bird choices two to a row */
 .sheet .scnpick{display:flex;overflow-x:auto;gap:8px;padding-bottom:6px;scroll-snap-type:x proximity;overscroll-behavior-x:contain;touch-action:pan-x}.sheet .scnpick button{flex:0 0 92px;scroll-snap-align:start}
-.wallrow{display:flex!important;flex-direction:row!important;align-items:center;gap:10px}.wallrow .bgchips{flex-wrap:nowrap;gap:7px}.wallrow .bgchips button{width:34px;height:34px;flex:0 0 auto}
+.wallrow[hidden]{display:none!important}.wallrow{display:flex!important;flex-direction:row!important;align-items:center;gap:10px}.wallrow .bgchips{flex-wrap:nowrap;gap:7px}.wallrow .bgchips button{width:34px;height:34px;flex:0 0 auto}
 .sheet .field,.sheet .pickrow .field{font-size:.84rem}.sheet .pickrow{gap:8px}.sheet .pickrow select,.sheet .wearbox select,.sheet select.movepick{min-height:40px;padding:5px 9px}
 .sheet .wearbox{grid-template-columns:1fr 1fr;gap:8px}.sheet .wearbox .bgchips{grid-column:1/-1}
 .sheet #actBtns{display:none}.sheet .dicerow{flex-wrap:nowrap;gap:6px}.sheet .dicerow .btn{flex:1 1 0;min-width:0;padding:8px 6px;font-size:.78rem;white-space:normal;line-height:1.15}
@@ -2465,7 +2465,7 @@ const makeBird = () => {
     RAIN.bough = b0;
     // the room: a wall, and the window frame and sill, with the panes cut clear
     const rm = mk(W / 2, H / 2); c = rm.getContext('2d'); c.scale(rm.width / W, rm.height / H);
-    const wb = bgCol ? mixc(hex(bgCol), [58, 46, 44], 0.42) : [142, 120, 104], rr = rng(5);   // indoors on a wet day the wall is dimmer than the daylight in the window
+    const wb = [222, 208, 180], rr = rng(5);   // Home's wall is always a light beige (Kyle, 2026-12-11); the wall colours belong to the Plain backdrop only
     gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, css(mixc(wb, [255, 250, 240], 0.1))); gr.addColorStop(0.55, css(wb)); gr.addColorStop(1, css(mixc(wb, [30, 24, 30], 0.32))); c.fillStyle = gr; c.fillRect(0, 0, W, H);
     for (let i = 0; i < 30; i++) { const col = mixc(wb, rr() < 0.5 ? [255, 246, 228] : [40, 32, 36], 0.4).map(Math.round).join(','); blob(c, rr() * W, rr() * H, (0.1 + rr() * 0.24) * Math.max(W, H), col + ',.1'); }
     gr = c.createRadialGradient(W / 2, y0 + wh * 0.5, ww * 0.45, W / 2, y0 + wh * 0.5, Math.max(W, H) * 0.95); gr.addColorStop(0, 'rgba(24,18,24,0)'); gr.addColorStop(1, 'rgba(24,18,24,.5)'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
@@ -4396,7 +4396,7 @@ function setRoom(room, amt) {
   if (st.rainAmt == null) st.rainAmt = 0.5; save(); const a = sceneAmt(id), snd = !!SCENE_SND[id];
   Bird.setRain(id === 'rain', st.rainAmt, st.homeView || 'street', st.homeWx || 'rain'); Bird.setView(id === 'rain' ? '' : id, a); const lbl = id === 'rain' ? homeAmtLbl() : SCENE_AMT[id] || '';
   document.querySelectorAll('.homeView button').forEach(b => b.classList.toggle(b.classList.contains('btn') ? 'on' : 'cur', b.dataset.v === (st.homeView || 'street'))); document.querySelectorAll('.homeWx button').forEach(b => b.classList.toggle(b.classList.contains('btn') ? 'on' : 'cur', b.dataset.v === (st.homeWx || 'rain'))); document.querySelectorAll('.homeOpts').forEach(e => { e.hidden = id !== 'rain'; }); { const a = $('#scnSel'); if (a && a.options.length) { a.value = id; $('#viewSel').value = st.homeView || 'street'; $('#wxSel').value = st.homeWx || 'rain'; $('#viewSelBox').hidden = $('#wxSelBox').hidden = id !== 'rain'; } }
-  document.querySelectorAll('#roomRow button').forEach(b => b.classList.toggle('on', (b.dataset.room || '') === id)); $('#rainAmtBox').hidden = !on; $('#rainAmt').value = a; $('#rainAmtLbl').textContent = lbl; $('#bgLbl').textContent = 'Wall';
+  document.querySelectorAll('#roomRow button').forEach(b => b.classList.toggle('on', (b.dataset.room || '') === id)); $('#rainAmtBox').hidden = !on; $('#rainAmt').value = a; $('#rainAmtLbl').textContent = lbl; $('#bgLbl').textContent = 'Wall'; $('#bgLbl').parentNode.hidden = on;   // the wall colours are for the Plain backdrop only
   const sc = SCENES.find(x => x[0] === id), rt = $('#rainTool'), snd2 = snd && (id !== 'rain' || (st.homeWx || 'rain') === 'rain');
   if (rt) { rt.textContent = (on ? sc[1] + ' ' + sc[2] : '🏞 Scene') + ' ▾'; rt.classList.toggle('on', on); document.querySelectorAll('#rainPanel .scn').forEach(b => b.classList.toggle('cur', (b.dataset.room || '') === id));
     const fs = $('#rainFs'), fl = $('#rainFsLbl'); fs.hidden = fl.hidden = !on; fs.value = a; fl.textContent = lbl; const sb = $('#rainSndFs'); sb.hidden = !snd2; sb.textContent = st.rainSnd !== false ? '🔊 Sound on' : '🔇 Sound off'; sb.setAttribute('aria-pressed', st.rainSnd !== false); }

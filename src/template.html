@@ -529,7 +529,7 @@ body:not(.solo) .stage>#actMenu{position:fixed;z-index:29;left:8px;right:8px;bot
 .pickrow.scnsel{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}.scnsel [hidden]{display:none!important}.scnsel select{padding-left:7px!important;padding-right:4px!important}
 /* compact sheets: backdrops in one sliding row, the wall colours on one line, bird choices two to a row */
 .sheet .scnpick{display:flex;overflow-x:auto;gap:8px;padding-bottom:6px;scroll-snap-type:x proximity;overscroll-behavior-x:contain;touch-action:pan-x}.sheet .scnpick button{flex:0 0 92px;scroll-snap-align:start}
-.wallrow{display:flex!important;flex-direction:row!important;align-items:center;gap:10px}.wallrow .bgchips{flex-wrap:nowrap;gap:7px}.wallrow .bgchips button{width:34px;height:34px;flex:0 0 auto}
+.wallrow[hidden]{display:none!important}.wallrow{display:flex!important;flex-direction:row!important;align-items:center;gap:10px}.wallrow .bgchips{flex-wrap:nowrap;gap:7px}.wallrow .bgchips button{width:34px;height:34px;flex:0 0 auto}
 .sheet .field,.sheet .pickrow .field{font-size:.84rem}.sheet .pickrow{gap:8px}.sheet .pickrow select,.sheet .wearbox select,.sheet select.movepick{min-height:40px;padding:5px 9px}
 .sheet .wearbox{grid-template-columns:1fr 1fr;gap:8px}.sheet .wearbox .bgchips{grid-column:1/-1}
 .sheet #actBtns{display:none}.sheet .dicerow{flex-wrap:nowrap;gap:6px}.sheet .dicerow .btn{flex:1 1 0;min-width:0;padding:8px 6px;font-size:.78rem;white-space:normal;line-height:1.15}

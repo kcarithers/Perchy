@@ -1672,7 +1672,7 @@ const makeBird = () => {
     RAIN.bough = b0;
     // the room: a wall, and the window frame and sill, with the panes cut clear
     const rm = mk(W / 2, H / 2); c = rm.getContext('2d'); c.scale(rm.width / W, rm.height / H);
-    const wb = bgCol ? mixc(hex(bgCol), [58, 46, 44], 0.42) : [142, 120, 104], rr = rng(5);   // indoors on a wet day the wall is dimmer than the daylight in the window
+    const wb = [222, 208, 180], rr = rng(5);   // Home's wall is always a light beige (Kyle, 2026-12-11); the wall colours belong to the Plain backdrop only
     gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, css(mixc(wb, [255, 250, 240], 0.1))); gr.addColorStop(0.55, css(wb)); gr.addColorStop(1, css(mixc(wb, [30, 24, 30], 0.32))); c.fillStyle = gr; c.fillRect(0, 0, W, H);
     for (let i = 0; i < 30; i++) { const col = mixc(wb, rr() < 0.5 ? [255, 246, 228] : [40, 32, 36], 0.4).map(Math.round).join(','); blob(c, rr() * W, rr() * H, (0.1 + rr() * 0.24) * Math.max(W, H), col + ',.1'); }
     gr = c.createRadialGradient(W / 2, y0 + wh * 0.5, ww * 0.45, W / 2, y0 + wh * 0.5, Math.max(W, H) * 0.95); gr.addColorStop(0, 'rgba(24,18,24,0)'); gr.addColorStop(1, 'rgba(24,18,24,.5)'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
