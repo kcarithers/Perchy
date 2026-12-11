@@ -553,6 +553,26 @@ body #sheetBody [data-in]{display:block!important}
 body.solo .stage .cap{background:none;box-shadow:none;border:0;padding:0;font:600 .86rem var(--body);color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.75),0 0 2px rgba(0,0,0,.5);pointer-events:none;letter-spacing:.01em}
 body.solo.on-light .stage .cap{color:#16201a;text-shadow:0 1px 5px rgba(255,255,255,.7)}
 .side .tri .mc-auto,.side .tri .mc-name{font-size:.72rem;padding-left:8px;padding-right:5px;gap:4px}.side .tri .mc-auto i{font-size:.6rem;padding:2px 5px}.side .tri input{width:52px}.side .tri .mc-man{gap:4px;padding-right:8px}.side-r .tri .mc-man{padding-left:8px}
+/* Scene sheet (Kyle, 2026-12-11): the same height for every backdrop. Row one is the backdrop (a third) and how strong it is; row two is Home's view and weather and the colour buttons, which turn into the swatches */
+.scnrow1{display:grid;grid-template-columns:1fr 2fr;gap:10px;align-items:end;min-height:66px}.scnrow1 .field{margin:0;min-width:0}.scnrow1 #rainAmtBox[hidden]{display:block!important;visibility:hidden}
+.scnrow2{display:flex;gap:8px;align-items:flex-end;min-height:66px}.scnrow2 .field{margin:0;flex:1 1 0;min-width:0}.scnrow2 select,.scnrow1 select{width:100%;min-height:40px;padding:5px 8px}
+.scnrow2 [hidden]{display:none!important}.scnrow2.cols>.field{display:none}
+.colbtn{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:5px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:inherit;font:700 .84rem var(--body);cursor:pointer}
+.colbtn i{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.75);box-shadow:0 0 0 1px rgba(0,0,0,.35)}.colbtn.on{background:var(--green);border-color:var(--green);color:var(--green-ink)}
+.scnrow2.cols>.colbtn:not(.on){display:none}
+.colrow{flex:1 1 auto;display:flex;gap:7px;align-items:center;min-width:0;overflow-x:auto}.colrow button{flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.8);box-shadow:0 0 0 1px rgba(0,0,0,.35);padding:0;cursor:pointer}
+.colrow button.on{outline:3px solid var(--green);outline-offset:1px}.colrow label{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;font:700 .8rem var(--body)}.colrow input[type=color]{width:34px;height:32px;padding:0;border:0;background:none}
+/* the Scene sheet's panel is half see-through, so the backdrop being chosen shows through it */
+@media (max-aspect-ratio:5/4){
+#sheet[data-t="bg"]{background:rgba(14,22,17,.5)!important;border-color:rgba(255,255,255,.14)!important;box-shadow:0 -6px 22px rgba(0,0,0,.25)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#sheet[data-t="bg"] .sheet-head h2,#sheet[data-t="bg"] .field,#sheet[data-t="bg"] .colrow label{color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.8),0 0 2px rgba(0,0,0,.6)}
+#sheet[data-t="bg"] select,#sheet[data-t="bg"] .colbtn:not(.on),#sheet[data-t="bg"] .sheet-head button{background:rgba(16,24,18,.78);color:#fff;border-color:rgba(255,255,255,.28);text-shadow:none}
+#sheet[data-t="bg"] .scenetop .tri .mc-auto,#sheet[data-t="bg"] .scenetop .tri .mc-man{background:rgba(16,24,18,.78);color:#fff;border-color:rgba(255,255,255,.28)}#sheet[data-t="bg"] .scenetop .tri .mc-auto.on{background:var(--green);color:var(--green-ink);border-color:var(--green)}
+}
+/* Proximity on the left, Branch on the right, each growing inward */
+.scenetop{justify-content:space-between;flex-wrap:nowrap}.scenetop [data-tri="angle"] .mc-man{flex-direction:row-reverse;padding-right:0;padding-left:10px}.scenetop .tri input{width:84px}
+.scnrow2{gap:6px}.scnrow2 select{font-size:.78rem;padding:5px 0 5px 6px}.scnrow2 .field{flex:1.5 1 0;font-size:.78rem}.scnrow2 #wxSelBox{flex:1.1 1 0}.scnrow2 .colbtn{gap:5px;padding:5px 7px;font-size:.78rem}.colbtn i{width:16px;height:16px}
+.colrow{gap:5px}.colrow button{width:28px;height:28px}.colrow input[type=color]{width:28px;height:28px}.colrow label{font-size:.74rem;gap:3px}
 </style>
 </head>
 <body data-tab="bird">
@@ -678,17 +698,22 @@ body.solo.on-light .stage .cap{color:#16201a;text-shadow:0 1px 5px rgba(255,255,
       <div class="card design" data-in="scene">
         <h2>Backdrop</h2>
         <p class="small muted">What is behind the bird. Changing it never changes the music.</p>
-        <div data-topic="bg" class="pickrow scnsel">
+        <div data-topic="bg" class="scnrow1">
           <label class="field" for="scnSel">Backdrop<select id="scnSel"></select></label>
+          <label class="field" for="rainAmt" id="rainAmtBox"><span id="rainAmtLbl">Rain: drizzle to downpour</span><input type="range" id="rainAmt" min="0" max="1" step="0.05"></label>
+        </div>
+        <div data-topic="bg" class="scnrow2" id="scnRow2">
           <label class="field" for="viewSel" id="viewSelBox" hidden>View<select id="viewSel"></select></label>
           <label class="field" for="wxSel" id="wxSelBox" hidden>Weather<select id="wxSel"></select></label>
+          <button type="button" class="colbtn" id="wallBtn" data-col="wall"><span>Wall</span><i></i></button>
+          <button type="button" class="colbtn" id="curtBtn" data-col="curt" hidden><span>Curtain</span><i></i></button>
+          <div class="colrow" id="colRow" hidden></div>
         </div>
         <div class="field bgrow"><span>Backdrop</span>
           <div class="scnpick" id="roomRow"></div>
         </div>
-        <label data-topic="bg" class="field" for="rainAmt" id="rainAmtBox"><span id="rainAmtLbl">Rain: drizzle to downpour</span><input type="range" id="rainAmt" min="0" max="1" step="0.05"></label>
         <label class="switch" for="rainSnd" id="rainSndBox"><input type="checkbox" id="rainSnd"><span><b>Scene sound</b><span>Soft sound of the place in the background (rain for now; more as recordings arrive).</span></span></label>
-        <div data-topic="bg" class="field bgrow wallrow"><span id="bgLbl">Wall</span>
+        <div class="field bgrow wallrow"><span id="bgLbl">Wall</span>
           <div class="bgchips" id="bgChips">
             <button type="button" data-c="" style="background:#93bd95" aria-label="Leafy green" title="Leafy green"></button>
             <button type="button" data-c="#8fc4e8" style="background:#8fc4e8" aria-label="Sky blue" title="Sky blue"></button>
