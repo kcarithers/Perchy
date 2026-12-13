@@ -440,11 +440,11 @@ function stbRender() {
     for (const o of opts) { if (o.length === 1) { grp = el('optgroup'); grp.label = o[0]; sel.append(grp); continue; } const e = el('option', '', o[1]); e.value = o[0]; if (o[2]) e.disabled = true; grp.append(e); }
     sel.value = val; sel.onchange = () => { fn(sel.value); stbRender(); }; return sel; };
   const nAll = stbSongs('', '').length, cnt = g => stbSongs(g, '').length;
-  const gOpts = [['', 'Everything (' + nAll + ')'], ['fav', '★ Favorites'], ['recent', '🕘 Recent']].concat(cols.length ? [['Collections']] : [], cols.map(c => ['c:' + c.name, (c.ic ? c.ic + ' ' : '') + c.name + ' (' + cnt('c:' + c.name) + ')']), nopes ? [['Hidden'], ['nope', 'Not for me (' + nopes + ')']] : []);
+  const gOpts = [['', 'Everything'], ['fav', '★ Favorites'], ['recent', '🕘 Recent']].concat(cols.length ? [['Collections']] : [], cols.map(c => ['c:' + c.name, (c.ic ? c.ic + ' ' : '') + c.name]), nopes ? [['Hidden'], ['nope', 'Not for me']] : []);
   const gSel = menuOf('Group', gOpts, stbG, v => { stbG = v; stbS = ''; stbT = ''; });
-  const sSel = menuOf('Station', [['', stbG === 'nope' ? 'Any station' : 'All stations (' + stns.length + ')']].concat(stns.map(id => [id, (isFav('favSt', id) ? '★ ' : '') + stationOf(id).name])), stbS, v => { stbS = v; stbT = ''; });
+  const sSel = menuOf('Station', [['', stbG === 'nope' ? 'Any station' : 'All stations']].concat(stns.map(id => [id, (isFav('favSt', id) ? '★ ' : '') + stationOf(id).name])), stbS, v => { stbS = v; stbT = ''; });
   const many = songs.length > 60, vb = (st.vocal || 'all') !== 'all';
-  const tSel = menuOf('Song', [['', 'All songs (' + songs.length + ')']].concat(many ? [['-', 'Choose a station to pick one song', 1]] : songs.map(x => [x[0], (isFav('favTr', x[0]) ? '★ ' : '') + radioTrack(x[0]).title + (vb && !vocalOk(x[0]) ? ' · not “' + VOC_NAME[st.vocal] + '”' : '')])), stbT, v => { stbT = v; });
+  const tSel = menuOf('Song', [['', 'All songs']].concat(many ? [['-', 'Choose a station to pick one song', 1]] : songs.map(x => [x[0], (isFav('favTr', x[0]) ? '★ ' : '') + radioTrack(x[0]).title + (vb && !vocalOk(x[0]) ? ' · not “' + VOC_NAME[st.vocal] + '”' : '')])), stbT, v => { stbT = v; });
   const r1 = el('div', 'actsrow two'), r2 = el('div', 'actsrow');
   const favOf = stbG === 'nope' ? null : stbT ? ['favTr', stbT] : stbS ? ['favSt', stbS] : null, fOn = favOf && isFav(favOf[0], favOf[1]);
   const star = btn(fOn ? '★' : '☆', 'actstar' + (fOn ? ' on' : '') + (favOf ? '' : ' dim'), () => { if (!favOf) { toast('Choose a station or a song to keep as a favorite'); return; } favToggle(favOf[0], favOf[1]); stbRender(); moTick(true); }, favOf ? (fOn ? 'Take out of your favorites' : 'Add to your favorites') : 'Favorite');
