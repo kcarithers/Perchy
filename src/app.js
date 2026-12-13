@@ -886,7 +886,7 @@ const wideMq = matchMedia('(min-aspect-ratio:5/4)');
 function fitStage() { $('#stage').style.height = ''; }      // the sheet lies over the scene: the bird keeps its size and place
 // Each toolbar button's sheet borrows the controls of one or more topics from the page (they go back when it closes, so there is one of each control).
 // Bird has three parts; the last one shown is remembered.
-const SHEETS = {bird: {name: 'Bird', subs: [['b1', 'Bird 1'], ['b2', 'Bird 2'], ['b3', 'Bird 3'], ['talk', 'Talk'], ['stats', 'Stats']]}, mix: {name: 'Mixer', subs: [['sound', '']]}, bg: {name: 'Scene', subs: [['bg', '']]}};
+const SHEETS = {bird: {name: 'Bird', subs: [['b1', 'Bird 1'], ['b2', 'Bird 2'], ['b3', 'Bird 3'], ['talk', 'Talk'], ['stats', 'Stats'], ['req', 'Request']]}, mix: {name: 'Mixer', subs: [['sound', '']]}, bg: {name: 'Scene', subs: [['bg', '']]}};
 const sheetSub = {}; let sheetKey = '';
 function borrow(el) { const mark = document.createComment('ctl'); el.before(mark); homes.push([el, mark]); $('#sheetBody').append(el); }
 function setSheet(t, sub) {
@@ -910,7 +910,7 @@ function setSheet(t, sub) {
       const tabs = hd.querySelectorAll('.subs button'); for (let i = 0; i < 3; i++) { const have = i < FL.length; tabs[i].textContent = (have ? '' : '+ ') + 'Bird ' + (i + 1); tabs[i].classList.toggle('absent', !have); }
       if (FL.length > 1 && n === FL.length) { const rm = mkb('Remove bird ' + n, 'btn rmbird sheet-extra', () => { setFlock(n - 1); setSheet('bird', 'b' + (n - 1)); }); $('#sheetBody').append(rm); }
     } else if (t === 'bird') { const tabs = hd.querySelectorAll('.subs button'); for (let i = 0; i < 3; i++) { const have = i < FL.length; tabs[i].textContent = (have ? '' : '+ ') + 'Bird ' + (i + 1); tabs[i].classList.toggle('absent', !have); } }
-    $('#sheetBody').dataset.k = tp;
+    $('#sheetBody').dataset.k = tp; if (tp === 'req') renderReq();
     for (const el of document.querySelectorAll('[data-topic="' + tp + '"]')) if (!el.closest('#sheetBody')) borrow(el);
   }
   topic = t; document.body.classList.toggle('sheet-open', !!t); $('#sheet').setAttribute('aria-hidden', t ? 'false' : 'true'); $('#sheet').setAttribute('aria-label', t ? S0.name : 'Settings');
@@ -2109,3 +2109,58 @@ $('#actFile').onchange = e => { const f = e.target.files && e.target.files[0]; e
     toast(acts.length + (acts.length > 1 ? ' acts' : ' act') + ' imported' + (miss.length ? '. Wearables not made yet: ' + miss.length : '')); }).catch(() => toast('That file could not be read as acts')); };
 // the Wearing list comes from the bird model, so new items show up by themselves
 window.__perchy = {pace: () => Bird.pace, napping: () => napping, stim, stimAt: t => { lastStim = t; }, playRadio, stopRadio, radio: () => radio, STATIONS, startShuffle, shuf: () => shuf, st, allActs, loadAct, actSpecs, cleanActs, missingWear, S, Mic, LIB, Bird, playSong, stopSong, songEl: () => song && song.el, FL, setFlock, editBird, warble, sing, hush, songs: () => SONGS, addSong, chirpRun, reply, callOut, loadSounds, budgify, sayPhrase, phrases: () => PHRASES, out: () => voice, ctx: () => ctx, state: () => ({awake, streak, heard: S.n, answered: S.answered, lastCall: $('#lastCall').textContent, lastReply: $('#lastReply').textContent})};
+// ---------- request a bird ----------
+// A long list of birds people can ask for (src/wishes.json): perching birds whose feet grip a branch, nothing web-footed, nothing eagle-sized.
+// Filter by type and by where the bird lives, or search; Other takes a typed name. A bird drops off the list by itself once it is offered
+// in the bird type menu (its `k` matches a type there). Sent requests are remembered on this device so the same bird is not asked twice.
+// REQ_URL is where a request goes; while it is empty requests are only kept on this device.
+const REQ_URL = '';
+const WISH = JSON.parse($('#wishData').textContent || '[]');
+const REGIONS = {Am: 'Americas', Af: 'Africa', As: 'Asia', Au: 'Australia', Eu: 'Europe'};
+const REQ_KEY = 'chirpifi-requests';
+let reqSent = []; try { reqSent = JSON.parse(localStorage.getItem(REQ_KEY) || '[]'); } catch (e) { reqSent = []; }
+const reqPick = new Set();
+const released = () => new Set([...$('#typePick').options].map(o => o.value));
+function reqWishes() { const out = released(); return WISH.filter(w => !(w.k && out.has(w.k))); }
+function renderReq() {
+  const list = reqWishes(), ty = $('#reqType'), wh = $('#reqWhere');
+  if (!ty.options.length) {
+    const opt = (box, v, txt) => { const o = document.createElement('option'); o.value = v; o.textContent = txt; box.append(o); };
+    opt(ty, '', 'All types'); for (const g of [...new Set(WISH.map(w => w.g))]) opt(ty, g, g);
+    opt(wh, '', 'Anywhere'); for (const [k, v] of Object.entries(REGIONS)) opt(wh, k, v);
+    ty.onchange = wh.onchange = renderReq; $('#reqFind').oninput = renderReq;
+    $('#reqOther').oninput = reqReady; $('#reqGo').onclick = sendReq;
+  }
+  for (const o of ty.options) if (o.value) o.hidden = !list.some(w => w.g === o.value);
+  const q = $('#reqFind').value.trim().toLowerCase(), box = $('#reqList'); box.innerHTML = '';
+  const shown = list.filter(w => (!ty.value || w.g === ty.value) && (!wh.value || w.r.includes(wh.value)) && (!q || w.n.toLowerCase().includes(q)));
+  for (const w of shown) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = w.n;
+    const sent = reqSent.includes(w.n); b.classList.toggle('sent', sent); b.setAttribute('aria-pressed', String(reqPick.has(w.n)));
+    if (sent) b.title = 'Already requested';
+    b.onclick = () => { if (reqPick.has(w.n)) reqPick.delete(w.n); else reqPick.add(w.n); b.setAttribute('aria-pressed', String(reqPick.has(w.n))); reqReady(); };
+    box.append(b);
+  }
+  if (!shown.length) { const p = document.createElement('span'); p.className = 'none'; p.textContent = 'No birds match. Type it under Other.'; box.append(p); }
+  reqReady();
+}
+function reqReady() {
+  const n = reqPick.size + ($('#reqOther').value.trim() ? 1 : 0);
+  $('#reqGo').disabled = !n; $('#reqGo').textContent = n > 1 ? 'Send ' + n : 'Send';
+}
+async function sendReq() {
+  const birds = [...reqPick], other = $('#reqOther').value.trim().slice(0, 60);
+  if (!birds.length && !other) return;
+  const msg = $('#reqMsg');
+  if (REQ_URL) {
+    try { await fetch(REQ_URL, {method: 'POST', mode: 'no-cors', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify({birds, other, at: new Date().toISOString()})}); }
+    catch (e) { msg.textContent = 'Could not send just now. Try again later.'; return; }
+  }
+  for (const n of birds) if (!reqSent.includes(n)) reqSent.push(n);
+  if (other && !reqSent.includes(other)) reqSent.push(other);
+  try { localStorage.setItem(REQ_KEY, JSON.stringify(reqSent)); } catch (e) { /* private mode: nothing kept */ }
+  reqPick.clear(); $('#reqOther').value = '';
+  msg.textContent = 'Thanks! ' + (birds.length + (other ? 1 : 0) > 1 ? 'Your birds are' : 'Your bird is') + ' on the wish list.';
+  renderReq(); setTimeout(() => { if (msg.textContent.startsWith('Thanks')) msg.textContent = ''; }, 6000);
+}
+renderReq();
