@@ -883,7 +883,7 @@ const wideMq = matchMedia('(min-aspect-ratio:5/4)');
 function fitStage() { $('#stage').style.height = ''; }      // the sheet lies over the scene: the bird keeps its size and place
 // Each toolbar button's sheet borrows the controls of one or more topics from the page (they go back when it closes, so there is one of each control).
 // Bird has three parts; the last one shown is remembered.
-const SHEETS = {bird: {name: 'Bird', subs: [['grp', 'Group'], ['b1', 'Bird 1'], ['b2', 'Bird 2'], ['b3', 'Bird 3'], ['talk', 'Talk'], ['stats', 'Stats']]}, mix: {name: 'Mixer', subs: [['sound', '']]}, bg: {name: 'Scene', subs: [['bg', '']]}};
+const SHEETS = {bird: {name: 'Bird', subs: [['grp', 'Group'], ['b1', 'Bird 1'], ['b2', 'Bird 2'], ['b3', 'Bird 3'], ['talk', 'Talk'], ['stats', 'Stats'], ['req', 'Request']]}, mix: {name: 'Mixer', subs: [['sound', '']]}, bg: {name: 'Scene', subs: [['bg', '']]}};
 const sheetSub = {}; let sheetKey = '';
 function borrow(el) { const mark = document.createComment('ctl'); el.before(mark); homes.push([el, mark]); $('#sheetBody').append(el); }
 function setSheet(t, sub) {
@@ -937,7 +937,7 @@ function setSheet(t, sub) {
         const bs = mkb('+ Sounds', 'btn', () => show('s')), bm = mkb('+ Moves', 'btn', () => show('m'));
         lv.before(mark); homes.push([lv, mark]); lsm.append(bs, lv, bm); body.append(pan, lsm); }
     }
-    $('#sheetBody').dataset.k = tp;
+    $('#sheetBody').dataset.k = tp; if (tp === 'req') renderReq();
     for (const el of document.querySelectorAll('[data-topic="' + tp + '"]')) if (!el.closest('#sheetBody')) borrow(el);
   }
   topic = t; document.body.classList.toggle('sheet-open', !!t); $('#sheet').setAttribute('aria-hidden', t ? 'false' : 'true'); $('#sheet').setAttribute('aria-label', t ? S0.name : 'Settings');
@@ -1259,7 +1259,7 @@ function slotSpec(k) { const t = k ? slotFor(k) : st; return t.spec || Object.as
 function applyBirds(quiet) { const A = onIdx(); setFlock(A.length, true); FL.forEach((b, j) => b.setSpec(slotSpec(A[j]))); editBird(Math.max(0, FL.indexOf(EB))); if (!quiet) save(); }
 // Solo is one bird (Bird 1) with the group's switches kept for later; Group is whichever of the three are switched on
 function setSolo1(on) { on = !!on; if (on === !!st.solo) return; if (on) { st.bonG = bon().slice(); st.bon = [true, false, false]; } else st.bon = Array.isArray(st.bonG) && st.bonG.length === 3 && st.bonG.some(Boolean) ? st.bonG.slice() : [true, true, false]; st.solo = on; applyBirds(); }
-function birdSecs() { return st.solo ? [['b1', 'Bird'], ['talk', 'Talk'], ['stats', 'Stats']] : [['grp', 'Group'], ...onIdx().map(i => ['b' + (i + 1), 'Bird ' + (i + 1)]), ['talk', 'Talk'], ['stats', 'Stats']]; }
+function birdSecs() { return st.solo ? [['b1', 'Bird'], ['talk', 'Talk'], ['stats', 'Stats'], ['req', 'Request']] : [['grp', 'Group'], ...onIdx().map(i => ['b' + (i + 1), 'Bird ' + (i + 1)]), ['talk', 'Talk'], ['stats', 'Stats'], ['req', 'Request']]; }
 function editBird(i) {
   i = Math.max(0, Math.min(FL.length - 1, i | 0)); EB = FL[i]; { const k = castBack ? i : (onIdx()[i] == null ? i : onIdx()[i]); es = k ? slotFor(k) : st; }
   $('#flockCur').value = String(i); fillControls(EB.getSpec()); const mine = st.birds.find(b => b.id === es.bird && !es.edited); $('#birdName').value = mine ? mine.name : ''; renderBirds();
@@ -1362,9 +1362,9 @@ function cleanActs(data) {
   }
   return out;
 }
-let ACTS_BUILTIN = []; try { ACTS_BUILTIN = cleanActs(JSON.parse($('#actsData').textContent)); } catch (e) {}
+let ACTS_BUILTIN = [], ACTS_HIDDEN = new Set(); try { const d = JSON.parse($('#actsData').textContent); ACTS_BUILTIN = cleanActs(d); ACTS_HIDDEN = new Set(Array.isArray(d.hidden) ? d.hidden : []); } catch (e) {}   // hidden: acts held back for now (see acts.json launch)
 if (!Array.isArray(st.acts)) st.acts = [];
-const allActs = () => { const m = new Map(); for (const a of ACTS_BUILTIN) m.set(a.act_id, a); for (const a of st.acts) m.set(a.act_id, Object.assign({}, a, a.song || !m.get(a.act_id) ? {} : {song: m.get(a.act_id).song})); return [...m.values()]; };
+const allActs = () => { const m = new Map(); for (const a of ACTS_BUILTIN) m.set(a.act_id, a); for (const a of st.acts) if (!ACTS_HIDDEN.has(a.act_id)) m.set(a.act_id, Object.assign({}, a, a.song || !m.get(a.act_id) ? {} : {song: m.get(a.act_id).song})); return [...m.values()]; };
 const wearFor = q => q.wearables.map(w => PREFAB[w.prefab_id] || (Bird.WEARS.some(x => x[0] === w.prefab_id) ? w.prefab_id : '')).filter(Boolean);
 const missingWear = acts => [...new Set([].concat(...acts.map(a => [].concat(...a.performers.map(q => q.wearables.map(w => w.prefab_id).filter(p => !PREFAB[p] && !Bird.WEARS.some(x => x[0] === p)))))))];
 // the settings for each bird of an act, left to right
@@ -2150,3 +2150,65 @@ $('#actFile').onchange = e => { const f = e.target.files && e.target.files[0]; e
     toast(acts.length + (acts.length > 1 ? ' acts' : ' act') + ' imported' + (miss.length ? '. Wearables not made yet: ' + miss.length : '')); }).catch(() => toast('That file could not be read as acts')); };
 // the Wearing list comes from the bird model, so new items show up by themselves
 window.__perchy = {pace: () => Bird.pace, napping: () => napping, stim, stimAt: t => { lastStim = t; }, playRadio, stopRadio, radio: () => radio, STATIONS, startShuffle, shuf: () => shuf, st, allActs, loadAct, actSpecs, cleanActs, missingWear, S, Mic, LIB, Bird, playSong, stopSong, songEl: () => song && song.el, FL, setFlock, editBird, warble, sing, hush, songs: () => SONGS, addSong, chirpRun, reply, callOut, loadSounds, budgify, sayPhrase, phrases: () => PHRASES, out: () => voice, ctx: () => ctx, state: () => ({awake, streak, heard: S.n, answered: S.answered, lastCall: $('#lastCall').textContent, lastReply: $('#lastReply').textContent})};
+// ---------- request a bird ----------
+// A long list of birds people can ask for (src/wishes.json): perching birds whose feet grip a branch, nothing web-footed, nothing eagle-sized.
+// Filter by type and by where the bird lives, or search; Other takes a typed name. A bird drops off the list by itself once it is offered
+// in the bird type menu (its `k` matches a type there). Sent requests are remembered on this device so the same bird is not asked twice.
+// Requests go to the Chirpifi Supabase project (table bird_requests, through the function request_birds, which keeps one row per person per bird;
+// a repeat is ignored). Until sign-in exists a person is this device: a random id kept on it. The key below is the public one, meant to be in the page.
+const REQ_API = 'https://ikmtjvcvkrwavnggdbhr.supabase.co/rest/v1/rpc/request_birds', REQ_PUB = 'sb_publishable_JLdlWo4FhXfvfcAl4_FHJw_oiTG38mu';
+function reqDevice() {
+  let id = ''; try { id = localStorage.getItem('chirpifi-device') || ''; } catch (e) { /* no storage */ }
+  if (!/^[0-9a-f-]{36}$/.test(id)) { id = crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16)); try { localStorage.setItem('chirpifi-device', id); } catch (e) { /* no storage */ } }
+  return id;
+}
+const WISH = JSON.parse($('#wishData').textContent || '[]');
+const REGIONS = {Am: 'Americas', Af: 'Africa', As: 'Asia', Au: 'Australia', Eu: 'Europe'};
+const REQ_KEY = 'chirpifi-requests';
+let reqSent = []; try { reqSent = JSON.parse(localStorage.getItem(REQ_KEY) || '[]'); } catch (e) { reqSent = []; }
+const reqPick = new Set();
+const released = () => new Set([...$('#typePick').options].map(o => o.value).filter(v => v !== '__saved'));   // the types offered now; Saved is not a type
+function reqWishes() { const out = released(); return WISH.filter(w => !(w.k && out.has(w.k))); }
+function renderReq() {
+  const list = reqWishes(), ty = $('#reqType'), wh = $('#reqWhere');
+  if (!ty.options.length) {
+    const opt = (box, v, txt) => { const o = document.createElement('option'); o.value = v; o.textContent = txt; box.append(o); };
+    opt(ty, '', 'All types'); for (const g of [...new Set(WISH.map(w => w.g))]) opt(ty, g, g);
+    opt(wh, '', 'Anywhere'); for (const [k, v] of Object.entries(REGIONS)) opt(wh, k, v);
+    ty.onchange = wh.onchange = renderReq; $('#reqFind').oninput = renderReq;
+    $('#reqOther').oninput = reqReady; $('#reqGo').onclick = sendReq;
+  }
+  for (const o of ty.options) if (o.value) o.hidden = !list.some(w => w.g === o.value);
+  const q = $('#reqFind').value.trim().toLowerCase(), box = $('#reqList'); box.innerHTML = '';
+  const shown = list.filter(w => (!ty.value || w.g === ty.value) && (!wh.value || w.r.includes(wh.value)) && (!q || w.n.toLowerCase().includes(q)));
+  for (const w of shown) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = w.n;
+    const sent = reqSent.includes(w.n); b.classList.toggle('sent', sent); b.setAttribute('aria-pressed', String(reqPick.has(w.n)));
+    if (sent) b.title = 'Already requested';
+    b.onclick = () => { if (reqPick.has(w.n)) reqPick.delete(w.n); else reqPick.add(w.n); b.setAttribute('aria-pressed', String(reqPick.has(w.n))); reqReady(); };
+    box.append(b);
+  }
+  if (!shown.length) { const p = document.createElement('span'); p.className = 'none'; p.textContent = 'No birds match. Type it under Other.'; box.append(p); }
+  reqReady();
+}
+function reqReady() {
+  const n = reqPick.size + ($('#reqOther').value.trim() ? 1 : 0);
+  $('#reqGo').disabled = !n; $('#reqGo').textContent = n > 1 ? 'Send ' + n : 'Send';
+}
+async function sendReq() {
+  const birds = [...reqPick], other = $('#reqOther').value.trim().slice(0, 60);
+  if (!birds.length && !other) return;
+  const msg = $('#reqMsg');
+  $('#reqGo').disabled = true;
+  try {
+    const r = await fetch(REQ_API, {method: 'POST', headers: {'Content-Type': 'application/json', apikey: REQ_PUB}, body: JSON.stringify({p_device: reqDevice(), p_birds: birds, p_other: other || null})});
+    if (!r.ok) throw new Error(r.status);
+  } catch (e) { msg.textContent = 'Could not send just now. Try again later.'; toast(msg.textContent); reqReady(); return; }
+  for (const n of birds) if (!reqSent.includes(n)) reqSent.push(n);
+  if (other && !reqSent.includes(other)) reqSent.push(other);
+  try { localStorage.setItem(REQ_KEY, JSON.stringify(reqSent)); } catch (e) { /* private mode: nothing kept */ }
+  reqPick.clear(); $('#reqOther').value = '';
+  msg.textContent = 'Thanks! ' + (birds.length + (other ? 1 : 0) > 1 ? 'Your birds are' : 'Your bird is') + ' on the wish list.'; toast(msg.textContent);
+  renderReq(); setTimeout(() => { if (msg.textContent.startsWith('Thanks')) msg.textContent = ''; }, 6000);
+}
+renderReq();

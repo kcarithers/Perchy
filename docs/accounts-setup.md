@@ -31,14 +31,17 @@ and a lock card covers the bird with a "See chirpifi Plus" button. The Account c
 
 ## Steps that need Kyle (in order)
 
-1. **Supabase** (supabase.com, free plan): a new project "chirpifi" (one per app, like the song buckets).
-   SQL editor: run `supabase/migrations/0001_accounts.sql`, then `0002_delete_my_account.sql`.
+1. **Supabase**: use the existing **chirpifi** project (`ikmtjvcvkrwavnggdbhr`, on Kyle's Pro plan), which already
+   holds Request a bird (`bird_requests`, with a `user_id` column waiting for sign-in). Do not make a second one.
+   SQL editor: run `supabase/migrations/0001_accounts.sql`, then `0002_delete_my_account.sql` (not applied yet).
    Auth → Providers: Email on. Auth → Email templates → "Magic link": include `{{ .Token }}` so the email shows
    the 6-digit code. Auth → URL configuration: Site URL `https://chirpifi.app`, redirect URLs
    `https://chirpifi.app/**` and `https://kcarithers.github.io/Perchy/**`.
    Custom email sender (Resend or similar, from `no-reply@chirpifi.app`) before launch; Supabase's built-in email is rate-limited.
    Optional: Google provider (Google Cloud sign-in client), then set `google: true`.
-   Free projects pause after a week with no use; that stops once people use it daily.
+   Keys: `supabaseUrl` = `https://ikmtjvcvkrwavnggdbhr.supabase.co`, `supabaseAnonKey` = the publishable key
+   (the same one Request a bird uses, `REQ_PUB` in `src/app.js`).
+   Later: once someone signs in, fill `bird_requests.user_id` from the per-phone id so requests join the account.
 2. **RevenueCat** (free under $2.5k a month): a project "chirpifi" with a **Web Billing** app connected to
    Stripe (the same Stripe account as Ariosifi works). A $9.99 yearly product with **no free trial**
    (the app already gives 7 days, or people would get 14). Entitlement **`plus`**, offering **`default`**

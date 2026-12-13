@@ -3,6 +3,7 @@ create or replace function public.delete_my_account() returns void language plpg
 declare uid uuid := auth.uid();
 begin
   if uid is null then raise exception 'not signed in'; end if;
+  delete from public.bird_requests where user_id = uid;   -- Request a bird rows tied to the account go too
   delete from auth.users where id = uid;
 end $$;
 revoke execute on function public.delete_my_account() from public, anon;
