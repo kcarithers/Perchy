@@ -662,19 +662,65 @@ body.fsword .side .small-btn{width:auto;flex:0 0 auto;display:flex;align-items:c
 #statusPill,.fs-pill{min-height:28px}#cap:empty{display:none}
 body.solo .stage .cap{top:calc(var(--fabB,150px) + 60px)}
 
+/* Birds sheet, 2026-12-13: no On/Off words (gold = on, dark = off), a tab per bird that is also its switch, groups beside Birds */
+.modesw i{display:none}.modesw{padding:5px 16px}
+#sheet[data-t="bird"] .sheet-head h2{display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto}#sheet[data-t="bird"] .sheet-head h2 #flockPick{flex:1 1 0;min-width:0;min-height:40px;border-radius:999px;font:700 .8rem var(--body);padding:4px 4px 4px 11px}
+#sheet[data-t="bird"] .sheet-head .grpsave{flex:0 0 auto;min-height:40px;padding:0 13px;font-size:.8rem;border-radius:999px}
+#sheet[data-t="bird"] .sheet-head .subs button{background:rgba(16,24,18,.78)!important;color:#fff!important;border:2px solid rgba(255,255,255,.22)!important}
+#sheet[data-t="bird"] .sheet-head .subs button.lit{background:var(--green)!important;color:var(--green-ink)!important;border-color:var(--green)!important}
+#sheet[data-t="bird"] .sheet-head .subs button[aria-pressed="true"]{border-color:#fff!important;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.saverow{display:flex;gap:4px;min-width:0}.saverow select{flex:1 1 0;min-width:0}.saverow .btn{flex:0 0 auto;min-height:38px;padding:0 9px;font-size:.76rem}
+#sheet[data-t="bird"] .sheet-head h2{flex:1 1 0;max-width:calc(100% - 52px)}
+
+/* Birds sheet, thinner (2026-12-13): Group has its own tab; a bird tab shows Type, or Wearables, or More */
+.vseg{grid-column:1/-1;order:-1;display:flex;gap:0;border-radius:999px;overflow:hidden;border:1.5px solid rgba(255,255,255,.28);background:rgba(16,24,18,.78)}
+.vseg button{flex:1 1 0;min-height:38px;border:0;background:none;color:#fff;font:700 .84rem var(--body);cursor:pointer}.vseg button[aria-pressed="true"]{background:var(--green);color:var(--green-ink)}
+#sheetBody[data-k="bird"][data-v="wear"]>:not(#wearBox):not(.dicerow):not(.vseg){display:none!important}#sheetBody[data-v="wear"] #diceBird{display:none}
+#sheetBody[data-k="bird"][data-v="more"]>.pickrow,#sheetBody[data-k="bird"][data-v="more"]>#wearBox{display:none!important}#sheetBody[data-v="more"] #diceWear,#sheetBody[data-v="more"] #clearWear{display:none}
+#sheetBody[data-k="bird"]{gap:10px 8px}#sheetBody[data-k="bird"] select{min-height:44px;font-size:.88rem}#sheetBody[data-k="bird"] .field{font-size:.8rem}.saverow .btn{min-height:44px;padding:0 12px;font-size:.84rem}
+#sheetBody[data-k="bird"][data-v="wear"]{grid-template-columns:1fr 1fr}
+#sheetBody[data-k="group"]{display:flex;flex-direction:column;gap:10px}#sheetBody[data-k="group"]>*{margin:0}#sheetBody[data-k="group"] select,#sheetBody[data-k="group"] input[type=text]{min-height:44px;width:100%}#sheetBody[data-k="group"]>.row{display:flex;gap:6px;flex-wrap:nowrap}#sheetBody[data-k="group"]>.row input{flex:1 1 0;min-width:0}#sheetBody[data-k="group"]>.row .btn{flex:0 0 auto;min-height:44px;white-space:nowrap}
+#sheet[data-t="bird"] .sheet-head .subs{gap:5px}#sheet[data-t="bird"] .sheet-head .subs button{padding:0 9px;font-size:.78rem}
+.vseg{min-height:40px;flex:none}
+#sheetBody[data-k="bird"][data-v="type"]{grid-template-columns:1fr 1fr}#sheetBody[data-k="bird"][data-v="type"] label[for="myPick"]{grid-column:1/-1}
+#sheetBody[data-k="group"]>.pickrow{display:block}#sheetBody[data-k="group"] .field{display:block;width:100%}
+
+/* Birds sheet, two menus (Kyle, 2026-12-13 afternoon) */
+#sheet[data-t="bird"] .sheet-head{display:flex;flex-wrap:nowrap;align-items:center;gap:6px}#sheet[data-t="bird"] .sheet-head h2{flex:0 0 auto;max-width:none}
+.bsel{flex:1 1 0;min-width:0;min-height:42px;border-radius:999px;border:1.5px solid rgba(255,255,255,.28);background:rgba(16,24,18,.78);color:#fff;font:700 .86rem var(--body);padding:4px 4px 4px 12px}
+.bswrow{display:flex;gap:6px;order:-1}.bswrow button{flex:1 1 0;min-height:42px;border-radius:999px;border:1.5px solid rgba(255,255,255,.28);background:rgba(16,24,18,.78);color:#fff;font:700 .88rem var(--body);cursor:pointer}.bswrow button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--green-ink)}
+#sheetBody #whoRow,#sheetBody #actBtns,#sheetBody .movepick,#sheetBody[data-k="bird"]>.row.between{display:none!important}
+#sheetBody[data-k="bird"]>#custom{display:block!important;grid-column:1/-1;order:5;background:none;border:0;padding:0;margin:0}
+#sheetBody[data-k="bird"][data-v="type"]>:not(.pickrow):not(.vseg):not(#custom):not(.picklabel):not(#cereChips):not(.dicerow){display:none!important}
+#sheetBody[data-k="bird"][data-v="type"] #custom>.row,#sheetBody[data-v="type"] #diceWear,#sheetBody[data-v="type"] #clearWear{display:none}
+#sheetBody[data-k="bird"][data-v="type"] label[for="myPick"]{grid-column:auto}
+#sheetBody[data-sv="0"] label[for="myPick"],#sheetBody[data-sv="1"] label[for="birdPick"]{display:none!important}
+#sheetBody[data-k="bird"][data-v="more"]>:not(.vseg):not(#custom):not(.lsm):not(.lsmp){display:none!important}
+#sheetBody[data-k="bird"][data-v="more"] #custom>.swatches,#sheetBody[data-k="bird"][data-v="more"] #custom>.sliders{display:none}
+#sheetBody[data-k="bird"]:not([data-v="more"])>.lsm,#sheetBody[data-k="bird"]:not([data-v="more"])>.lsmp{display:none!important}
+#sheetBody[data-k="bird"][data-v="more"]{display:flex;flex-direction:column;gap:8px}#sheetBody[data-v="more"]>.lsm{margin-top:auto!important}
+#sheetBody[data-v="more"].lsm-open>#custom{display:none!important}
+#sheetBody[data-v="more"] #custom>.row{display:flex;gap:6px;flex-wrap:nowrap;margin:0}#sheetBody[data-v="more"] #custom>.row input{flex:1 1 0;min-width:0;min-height:44px}#sheetBody[data-v="more"] #custom>.row .btn{flex:0 0 auto;min-height:44px;white-space:nowrap}
+.lsm{display:flex;align-items:flex-end;gap:8px}.lsm>.btn{flex:0 0 auto;min-height:40px;padding:0 12px;font-size:.82rem;border-radius:999px;white-space:nowrap}.lsm>label{flex:1 1 0;min-width:0;margin:0;text-align:center}
+.lsmp{display:flex;flex-wrap:wrap;gap:5px;align-content:flex-end;flex:1 1 auto;overflow-y:auto}.lsmp[hidden]{display:none!important}.lsmp button{min-height:34px;padding:0 10px;border-radius:999px;border:1.5px solid rgba(255,255,255,.28);background:rgba(16,24,18,.78);color:#fff;font:700 .78rem var(--body);cursor:pointer}
+#sheetBody[data-k="bird"] #custom .swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 8px}#sheetBody[data-k="bird"] #custom .swatches label{color:#fff;font-size:.76rem;display:flex;flex-direction:column;gap:3px;text-shadow:0 1px 5px rgba(0,0,0,.8)}#sheetBody[data-k="bird"] #custom .swatches input{width:100%;height:36px;padding:0;border-radius:10px}
+#sheetBody[data-k="bird"] #custom .sliders{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}#sheetBody[data-k="bird"] #custom .sliders .field{color:#fff}
+#sheetBody[data-k="bird"][data-v="more"]{align-items:stretch}#sheetBody[data-k="bird"][data-v="more"]>#custom{order:0}#sheetBody[data-v="more"]>.lsmp{order:8;align-content:flex-start}#sheetBody[data-v="more"]>.lsm{order:9}#sheetBody[data-v="more"]>.vseg{flex:0 0 40px}
+#sheet[data-t="bird"] .sheet-body{height:254px;max-height:254px!important}
+#sheetBody[data-k="bird"][data-v="type"]>.dicerow{grid-column:1/-1;order:8}#sheetBody[data-k="bird"][data-v="type"]>.picklabel,#sheetBody[data-k="bird"][data-v="type"]>#cereChips{order:4}
 /* Request a bird (Kyle, 2026-12-13): a long list of perching birds, filtered by type and where they live, with Other typed in. Released birds drop off by themselves */
 #sheetBody[data-k="req"]{display:block;overflow:hidden}
 #sheetBody[data-k="req"]>#reqCard{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:6px}
 #sheetBody[data-k="req"]>#reqCard>h2{display:none}
 .reqf{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.reqf input{border-radius:12px}.reqf select,.reqf input{min-height:36px;padding:4px 2px 4px 7px;font-size:.8rem;min-width:0;width:100%}
 .reqlist{display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start;overflow-y:auto;max-height:260px}
-#sheetBody[data-k="req"] .reqlist{flex:0 0 auto;height:118px;max-height:none}
+#sheetBody[data-k="req"] .reqlist{flex:0 0 auto;height:160px;max-height:none}
 .reqlist button{min-height:32px;padding:3px 11px;font-size:.8rem;border-radius:999px;flex:0 0 auto}
 .reqlist button[aria-pressed="true"]{background:var(--yellow)!important;color:#2b2205!important;border-color:var(--yellow)!important}
 .reqlist button.sent{opacity:.55}.reqlist button.sent::after{content:" ✓"}
 .reqlist .none{font-size:.8rem;opacity:.8;padding:4px}
 .reqsend{display:flex;gap:6px}.reqsend input{flex:1 1 auto;min-width:0;min-height:36px;font-size:.85rem}.reqsend .btn{flex:0 0 auto;min-height:36px;padding:0 16px}
-.reqmsg{min-height:0;margin:0}#sheetBody[data-k="req"] .reqmsg{display:none}#sheet[data-t="bird"] .sheet-head .subs{gap:5px}.reqmsg:empty{display:none}
+.reqmsg{min-height:0;margin:0}#sheetBody[data-k="req"] .reqmsg{display:none}.reqmsg:empty{display:none}
 #sheet[data-t="bird"] .reqmsg{color:var(--yellow);text-shadow:0 1px 5px rgba(0,0,0,.8)}
 @media (max-aspect-ratio:5/4){#sheet[data-t="bird"] .reqlist button:not([aria-pressed="true"]),#sheet[data-t="bird"] input[type=search]{background:rgba(16,24,18,.78);color:#fff;border:1px solid rgba(255,255,255,.28)}}
 </style>
@@ -749,16 +795,16 @@ body.solo .stage .cap{top:calc(var(--fabB,150px) + 60px)}
         </div>
         <div data-topic="bird" class="pickrow">
           <label class="field" for="birdPick">Variety<select id="birdPick"></select></label>
-          <label class="field" for="myPick">Your saved birds<select id="myPick"></select></label>
+          <label class="field" for="myPick">Saved<select id="myPick"></select></label>
         </div>
         <div class="pickrow">
           <label class="field" for="flockN">Birds on screen<select id="flockN"><option value="1">1 bird</option><option value="2">2 birds</option><option value="3">3 birds</option></select></label>
           <label class="field" for="flockCur" id="flockCurBox" hidden>You are changing<select id="flockCur"></select></label>
         </div>
-        <div data-topic="bird" class="pickrow">
+        <div data-topic="group" class="pickrow">
           <label class="field" for="flockPick">Saved groups of birds<select id="flockPick"></select></label>
         </div>
-        <div data-topic="bird" class="row"><input type="text" id="flockName" maxlength="18" placeholder="Name this group" aria-label="Name this group of birds"><button class="btn" id="saveFlock">Save this group</button><button class="btn ghost" id="delFlock" hidden>Delete</button></div>
+        <div data-topic="group" class="row"><input type="text" id="flockName" maxlength="18" placeholder="Name this group" aria-label="Name this group of birds"><button class="btn" id="saveFlock">Save group</button><button class="btn ghost" id="delFlock" hidden>Delete</button></div>
         <label class="field" for="actPick">Musical acts (puts the act on the branch)<select id="actPick"></select></label>
         <div class="row"><button class="btn ghost" id="actImport">Import acts file</button><input type="file" id="actFile" accept=".json,application/json" hidden></div>
         <h3 data-topic="bird" data-budgie class="picklabel">Cere colour (the band above the beak)</h3>
@@ -787,7 +833,7 @@ body.solo .stage .cap{top:calc(var(--fabB,150px) + 60px)}
             <label class="field" data-budgie>Head barring: young to older<input type="range" data-k="barStart" min="0" max="1" step="0.05"></label>
             <label class="field" data-budgie>Forehead: slim to show bird<input type="range" data-k="cap" min="0" max="1" step="0.05"></label>
           </div>
-          <div class="row"><input type="text" id="birdName" maxlength="18" placeholder="Name this bird" aria-label="Name this bird"><button class="btn" id="saveBird">Save as a new bird</button><button class="btn ghost" id="delBird" hidden>Delete</button></div>
+          <div class="row"><input type="text" id="birdName" maxlength="18" placeholder="Name this bird" aria-label="Name this bird"><button class="btn" id="saveBird">Save bird</button><button class="btn ghost" id="delBird" hidden>Delete</button></div>
         </div>
       </div>
       <div class="card design" data-in="bird">
@@ -4279,11 +4325,11 @@ const wideMq = matchMedia('(min-aspect-ratio:5/4)');
 function fitStage() { $('#stage').style.height = ''; }      // the sheet lies over the scene: the bird keeps its size and place
 // Each toolbar button's sheet borrows the controls of one or more topics from the page (they go back when it closes, so there is one of each control).
 // Bird has three parts; the last one shown is remembered.
-const SHEETS = {bird: {name: 'Bird', subs: [['b1', 'Bird 1'], ['b2', 'Bird 2'], ['b3', 'Bird 3'], ['talk', 'Talk'], ['stats', 'Stats'], ['req', 'Request']]}, mix: {name: 'Mixer', subs: [['sound', '']]}, bg: {name: 'Scene', subs: [['bg', '']]}};
+const SHEETS = {bird: {name: 'Bird', subs: [['grp', 'Group'], ['b1', 'Bird 1'], ['b2', 'Bird 2'], ['b3', 'Bird 3'], ['talk', 'Talk'], ['stats', 'Stats'], ['req', 'Request']]}, mix: {name: 'Mixer', subs: [['sound', '']]}, bg: {name: 'Scene', subs: [['bg', '']]}};
 const sheetSub = {}; let sheetKey = '';
 function borrow(el) { const mark = document.createComment('ctl'); el.before(mark); homes.push([el, mark]); $('#sheetBody').append(el); }
 function setSheet(t, sub) {
-  t = SHEETS[t] ? t : ''; const S0 = SHEETS[t]; sub = t ? (sub || sheetSub[t] || S0.subs[0][0]) : ''; if (t + '/' + sub === sheetKey) return; sheetKey = t + '/' + sub;
+  t = SHEETS[t] ? t : ''; const S0 = SHEETS[t]; sub = t ? (sub || sheetSub[t] || (t === 'bird' ? 'b1' : S0.subs[0][0])) : ''; if (t === 'bird' && !birdSecs().some(x => x[0] === sub)) sub = st.solo ? 'b1' : /^b/.test(sub) ? 'b' + (onIdx()[0] + 1) : 'grp'; if (t + '/' + sub === sheetKey) return; sheetKey = t + '/' + sub;
   while (homes.length) { const [el, mark] = homes.pop(); mark.replaceWith(el); }
   $('#sheet').dataset.t = t || ''; colOpen = '';
   { const am = $('#actMenu'); if (am && t) am.hidden = true; }   // a sheet takes over from the Acts panel, which would otherwise sit on top of it
@@ -4293,16 +4339,35 @@ function setSheet(t, sub) {
     const mkb = (txt, cls, fn, aria) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; if (cls) b.className = cls; if (aria) b.setAttribute('aria-label', aria); b.onclick = fn; return b; };
     const h = document.createElement('h2'); if (t === 'bird') h.append(modeSw('bird')); else h.textContent = S0.name; hd.append(h);   // the Bird sheet's title is the Bird switch
     hd.append(mkb('✕', '', () => setSheet(''), 'Close ' + S0.name));
-    if (S0.subs.length > 1) { const row = document.createElement('div'); row.className = 'subs'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', S0.name + ' sections');
+    if (S0.subs.length > 1 && t !== 'bird') { const row = document.createElement('div'); row.className = 'subs'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', S0.name + ' sections');
       for (const [k, nm] of S0.subs) { const b = mkb(nm, '', () => setSheet(t, k)); b.setAttribute('aria-pressed', String(k === sub)); row.append(b); } hd.append(row); }
     if (t === 'mix') { const mp = $('#mixPanel'); if (mp) { borrow(mp); mixBtns(); } }
     if (t === 'bg') $('#sheetBody').prepend(sceneTop());
     let tp = sub;
-    if (t === 'bird' && /^b[123]$/.test(sub)) {   // Bird 1, 2 and 3 each have a tab (Kyle, 2026-12-13): opening one adds that bird if needed and edits it
-      const n = +sub[1]; tp = 'bird'; if (FL.length < n) setFlock(n); editBird(n - 1);
-      const tabs = hd.querySelectorAll('.subs button'); for (let i = 0; i < 3; i++) { const have = i < FL.length; tabs[i].textContent = (have ? '' : '+ ') + 'Bird ' + (i + 1); tabs[i].classList.toggle('absent', !have); }
-      if (FL.length > 1 && n === FL.length) { const rm = mkb('Remove bird ' + n, 'btn rmbird sheet-extra', () => { setFlock(n - 1); setSheet('bird', 'b' + (n - 1)); }); $('#sheetBody').append(rm); }
-    } else if (t === 'bird') { const tabs = hd.querySelectorAll('.subs button'); for (let i = 0; i < 3; i++) { const have = i < FL.length; tabs[i].textContent = (have ? '' : '+ ') + 'Bird ' + (i + 1); tabs[i].classList.toggle('absent', !have); } }
+    if (t === 'bird') {   // Birds sheet (Kyle, 2026-12-13): two menus beside the close button, Group or Solo and the page; no row of tabs
+      const body = $('#sheetBody'), busy = () => { if (song || staging || castBack) { toast('The birds can be changed when the song is over'); return true; } return false; };
+      const mode = document.createElement('select'), sec = document.createElement('select'); mode.className = 'bsel'; sec.className = 'bsel'; mode.setAttribute('aria-label', 'Group or solo'); sec.setAttribute('aria-label', 'Page');
+      mode.innerHTML = '<option value="g">Group</option><option value="s">Solo</option>'; mode.value = st.solo ? 's' : 'g';
+      for (const [k, nm] of birdSecs()) { const o = document.createElement('option'); o.value = k; o.textContent = nm; sec.append(o); } sec.value = sub;
+      mode.onchange = () => { if (busy()) { mode.value = st.solo ? 's' : 'g'; return; } setSolo1(mode.value === 's'); sheetKey = ''; setSheet('bird', st.solo ? 'b1' : 'grp'); };
+      sec.onchange = () => setSheet('bird', sec.value);
+      hd.lastChild.before(mode, sec);
+      if (sub === 'grp') { tp = 'group';   // the group page: a switch per bird (gold on, dark off), then the saved groups
+        const row = document.createElement('div'); row.className = 'bswrow sheet-extra'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Birds in the group');
+        for (let i = 0; i < 3; i++) { const b = mkb('Bird ' + (i + 1), '', () => { const B = bon(); if (busy()) return; if (B[i] && onIdx().length < 2) { toast('This is the last bird. Tap Birds to hide it'); return; } B[i] = !B[i]; applyBirds(); sheetKey = ''; setSheet('bird', 'grp'); }); b.setAttribute('aria-pressed', String(!!bon()[i])); row.append(b); }
+        body.append(row); }
+      if (/^b[123]$/.test(sub)) { tp = 'bird'; editBird(Math.max(0, onIdx().indexOf(+sub[1] - 1)));
+        // one small set of controls at a time: the type with its colours and shape, or the wearables, or More (save, liveliness, sounds, moves)
+        const seg = document.createElement('div'), cur = ['type', 'wear', 'more'].includes(st.birdView) ? st.birdView : 'type'; seg.className = 'vseg sheet-extra'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'What to change');
+        for (const [v, nm] of [['type', 'Type'], ['wear', 'Wearables'], ['more', 'More']]) { const q = mkb(nm, '', () => { st.birdView = v; save(); body.dataset.v = v; for (const x of seg.children) x.setAttribute('aria-pressed', String(x === q)); body.scrollTop = 0; }); q.setAttribute('aria-pressed', String(v === cur)); seg.append(q); }
+        body.dataset.v = cur; body.prepend(seg); body.classList.remove('lsm-open');
+        // More: Sounds on the left and Moves on the right of Liveliness, as in full screen; each opens upward, and a move is done by this page's bird only
+        const lsm = document.createElement('div'), pan = document.createElement('div'), lv = $('label[for="lively"]'), mark = document.createComment('ctl'); lsm.className = 'lsm sheet-extra'; pan.className = 'lsmp sheet-extra'; pan.hidden = true; let open = '';
+        const show = k => { open = open === k ? '' : k; pan.hidden = !open; pan.innerHTML = ''; body.classList.toggle('lsm-open', !!open); bs.textContent = (open === 's' ? '− ' : '+ ') + 'Sounds'; bm.textContent = (open === 'm' ? '− ' : '+ ') + 'Moves'; bs.setAttribute('aria-expanded', String(open === 's')); bm.setAttribute('aria-expanded', String(open === 'm'));
+          for (const [label, key] of open === 's' ? FS_SOUNDS : open === 'm' ? FS_MOVES : []) pan.append(mkb(label, '', () => { ensureAudio(); if (open === 's') fsSound(key); else if (key === 'notice') (EB === Bird ? noticeOne : EB.notice)(); else EB.actNow(key); })); };
+        const bs = mkb('+ Sounds', 'btn', () => show('s')), bm = mkb('+ Moves', 'btn', () => show('m'));
+        lv.before(mark); homes.push([lv, mark]); lsm.append(bs, lv, bm); body.append(pan, lsm); }
+    }
     $('#sheetBody').dataset.k = tp; if (tp === 'req') renderReq();
     for (const el of document.querySelectorAll('[data-topic="' + tp + '"]')) if (!el.closest('#sheetBody')) borrow(el);
   }
@@ -4380,6 +4445,8 @@ function renderBirds() {
     for (const b of list) { const o = document.createElement('option'); o.value = b.id; o.textContent = b.name; box.append(o); }
     box.value = here ? es.bird : ''; box.classList.toggle('on', here); box.disabled = !list.length;
   }
+  { const tp = $('#typePick'); if (!tp.querySelector('option[value="__saved"]')) { const o = document.createElement('option'); o.value = '__saved'; o.textContent = 'Saved'; tp.append(o); }
+    const sv = savedView || (!es.edited && mine0.some(b => b.id === es.bird)); if (sv) tp.value = '__saved'; $('#sheetBody').dataset.sv = sv ? '1' : '0'; document.body.dataset.sv = sv ? '1' : '0'; }
   const mine = st.birds.some(b => b.id === es.bird); $('#delBird').hidden = !mine;
   document.querySelectorAll('#cereChips button').forEach(b => b.classList.toggle('on', b.dataset.c.toLowerCase() === es.cere.toLowerCase())); $('#cerePick').value = es.cere;
 }
@@ -4391,7 +4458,8 @@ function chooseBird(id) {
   es.bird = b.id; es.spec = Object.assign({}, b, keep, {cere: es.cere}); es.edited = false; EB.setSpec(es.spec); fillControls(EB.getSpec()); $('#birdName').value = own ? b.name : '';
   if (es === st) $('#stage').setAttribute('aria-label', 'Perchy, a ' + b.name.toLowerCase() + ({jay: '', too: ' cockatoo', tiel: ' cockatiel', love: ' lovebird', agrey: ' African grey parrot', conure: '', canary: ' canary', macaw: ' macaw', caique: ' caique', lori: ' lorikeet', potoo: '', toucan: ''}[b.type] ?? ' budgie') + ' on a branch'); renderBirds(); save();
 }
-$('#typePick').onchange = e => { const first = Bird.PRESETS.find(b => !b.own && (b.type || 'budgie') === e.target.value); if (first && typeOf(es) !== e.target.value) chooseBird(first.id); };   // the kind of bird comes first; its varieties are listed under it
+let savedView = false;   // Bird type "Saved": the menu beside it lists the saved birds in place of the varieties
+$('#typePick').onchange = e => { if (e.target.value === '__saved') { savedView = true; renderBirds(); return; } const was = savedView || $('#sheetBody').dataset.sv === '1'; savedView = false; const first = Bird.PRESETS.find(b => !b.own && (b.type || 'budgie') === e.target.value); if (first && (was || typeOf(es) !== e.target.value)) chooseBird(first.id); else renderBirds(); };   // the kind of bird comes first; its varieties are listed under it
 for (const sel of ['#birdPick', '#myPick']) $(sel).onchange = e => { if (e.target.value) chooseBird(e.target.value); };
 function setCere(c) { es.cere = c; es.spec = Object.assign({}, EB.getSpec(), es.spec || {}, {cere: c}); EB.setSpec(es.spec); renderBirds(); save(); }
 document.querySelectorAll('#cereChips button').forEach(b => { b.onclick = () => setCere(b.dataset.c); });
@@ -4460,7 +4528,7 @@ document.querySelectorAll('#custom [data-k]').forEach(el => { el.oninput = () =>
 }; });
 $('#custBtn').onclick = () => { const open = $('#custom').hidden; $('#custom').hidden = !open; $('#custBtn').setAttribute('aria-expanded', String(open)); $('#custBtn').textContent = open ? 'Done' : 'Customize'; };
 $('#saveBird').onclick = () => {
-  const name = $('#birdName').value.trim() || 'My bird ' + (st.birds.length + 1), b = Object.assign({}, EB.getSpec(), {name, id: 'my' + Date.now().toString(36)});
+  let name = $('#birdName').value.trim(); if (!name) { const base = EB.getSpec().name || 'My bird'; let q = 2; name = base; while ([...Bird.PRESETS, ...st.birds].some(x => x.name === name)) name = base + ' ' + q++; name = name.slice(0, 18); } const b = Object.assign({}, EB.getSpec(), {name, id: 'my' + Date.now().toString(36)});
   st.birds.push(b); if (st.birds.length > 12) st.birds.shift(); chooseBird(b.id); toast(name + ' saved');
 };
 $('#delBird').onclick = () => { st.birds = st.birds.filter(b => b.id !== es.bird); chooseBird('sky'); };
@@ -4613,8 +4681,17 @@ function slotFor(i) {
   if (!sl || !sl.spec) { const d = FL_DEF[i - 1], pr = Bird.PRESETS.find(b => b.id === d.bird) || Bird.PRESETS[i % Bird.PRESETS.length]; sl = st.slots[i - 1] = {bird: pr.id, cere: i === 1 ? CERE0 : '#d6a391', edited: false}; sl.spec = Object.assign({}, pr, {cere: sl.cere, wear: d.wear}); }
   return sl;
 }
+// Each of the three birds can be on or off (st.bon). The birds on the branch (FL) are the ones that are on, in order, so one or two birds left
+// alone sit nearer the middle and are drawn bigger, exactly as a group of that size always was.
+function bon() { if (!Array.isArray(st.bon) || st.bon.length !== 3) st.bon = [0, 1, 2].map(i => i < (st.count || 1)); if (!st.bon.some(Boolean)) st.bon[0] = true; return st.bon; }
+function onIdx() { return bon().map((v, i) => v ? i : -1).filter(i => i >= 0); }
+function slotSpec(k) { const t = k ? slotFor(k) : st; return t.spec || Object.assign({}, allBirds().find(b => b.id === t.bird) || Bird.PRESETS[0], {cere: t.cere}); }
+function applyBirds(quiet) { const A = onIdx(); setFlock(A.length, true); FL.forEach((b, j) => b.setSpec(slotSpec(A[j]))); editBird(Math.max(0, FL.indexOf(EB))); if (!quiet) save(); }
+// Solo is one bird (Bird 1) with the group's switches kept for later; Group is whichever of the three are switched on
+function setSolo1(on) { on = !!on; if (on === !!st.solo) return; if (on) { st.bonG = bon().slice(); st.bon = [true, false, false]; } else st.bon = Array.isArray(st.bonG) && st.bonG.length === 3 && st.bonG.some(Boolean) ? st.bonG.slice() : [true, true, false]; st.solo = on; applyBirds(); }
+function birdSecs() { return st.solo ? [['b1', 'Bird'], ['talk', 'Talk'], ['stats', 'Stats'], ['req', 'Request']] : [['grp', 'Group'], ...onIdx().map(i => ['b' + (i + 1), 'Bird ' + (i + 1)]), ['talk', 'Talk'], ['stats', 'Stats'], ['req', 'Request']]; }
 function editBird(i) {
-  i = Math.max(0, Math.min(FL.length - 1, i | 0)); EB = FL[i]; es = i ? slotFor(i) : st;
+  i = Math.max(0, Math.min(FL.length - 1, i | 0)); EB = FL[i]; { const k = castBack ? i : (onIdx()[i] == null ? i : onIdx()[i]); es = k ? slotFor(k) : st; }
   $('#flockCur').value = String(i); fillControls(EB.getSpec()); const mine = st.birds.find(b => b.id === es.bird && !es.edited); $('#birdName').value = mine ? mine.name : ''; renderBirds();
 }
 function setFlock(n, quiet) {
@@ -4654,17 +4731,18 @@ if (!Array.isArray(st.flocks)) st.flocks = [];
 function renderFlocks() {
   const box = $('#flockPick'); box.innerHTML = ''; const o0 = document.createElement('option'); o0.value = ''; o0.textContent = st.flocks.length ? 'Choose a saved group' : 'None saved yet'; o0.disabled = st.flocks.length > 0; box.append(o0);
   for (const f of st.flocks) { const o = document.createElement('option'); o.value = f.id; o.textContent = f.name + ' (' + f.birds.length + (f.birds.length > 1 ? ' birds)' : ' bird)'); box.append(o); }
-  const here = st.flocks.some(f => f.id === st.flock); box.value = here ? st.flock : ''; box.disabled = !st.flocks.length; box.classList.toggle('on', here); $('#delFlock').hidden = !here;
+  const here = st.flocks.some(f => f.id === st.flock); if (0) { for (const [v, tx] of [['__new', '＋ Save as a new group'], ['__del', '✕ Delete this group']]) { const o = document.createElement('option'); o.value = v; o.textContent = tx; box.append(o); } }
+  box.value = here ? st.flock : ''; box.disabled = !st.flocks.length; box.classList.toggle('on', here); $('#delFlock').hidden = !here;
 }
 function loadFlock(id) {
   const f = st.flocks.find(x => x.id === id); if (!f) return; const c = x => JSON.parse(JSON.stringify(x));
   f.birds.forEach((b, i) => { const t = i ? (st.slots[i - 1] = {}) : st; t.bird = b.bird; t.spec = c(b.spec); t.cere = b.cere || b.spec.cere || CERE0; t.edited = !!b.edited; if (FL[i]) FL[i].setSpec(t.spec); });
-  st.flock = id; EB = Bird; es = st; setFlock(f.birds.length, true); FL.forEach((b, i) => { if (i) b.setSpec(st.slots[i - 1].spec); }); $('#flockName').value = f.name; renderFlocks(); save();
+  st.flock = id; EB = Bird; es = st; st.solo = false; st.bon = [0, 1, 2].map(i => i < f.birds.length); setFlock(f.birds.length, true); FL.forEach((b, i) => { if (i) b.setSpec(st.slots[i - 1].spec); }); $('#flockName').value = f.name; renderFlocks(); save();
 }
-$('#flockPick').onchange = e => { if (e.target.value) loadFlock(e.target.value); };
+$('#flockPick').onchange = e => { const v = e.target.value; if (v === '__del') { $('#delFlock').click(); toast('Group deleted'); } else if (v === '__new') { st.flock = ''; $('#flockName').value = ''; renderFlocks(); $('#saveFlock').click(); } else if (v) { loadFlock(v); sheetKey = ''; if (topic === 'bird') setSheet('bird', 'grp'); } };
 $('#saveFlock').onclick = () => {
-  const name = $('#flockName').value.trim() || 'My group ' + (st.flocks.length + 1), birds = FL.map((b, i) => { const t = i ? slotFor(i) : st; return {bird: t.bird, spec: b.getSpec(), cere: t.cere, edited: !!t.edited}; });
-  const same = st.flocks.find(f => f.name === name), f = same || {id: 'fl' + Date.now().toString(36), name}; f.birds = JSON.parse(JSON.stringify(birds)); if (!same) st.flocks.push(f); if (st.flocks.length > 12) st.flocks.shift();
+  const A = onIdx(), name = $('#flockName').value.trim() || FL.map(b => b.getSpec().name || 'Bird').join(' + ').slice(0, 26) || 'My group ' + (st.flocks.length + 1), birds = FL.map((b, i) => { const k = A[i] == null ? i : A[i], t = k ? slotFor(k) : st; return {bird: t.bird, spec: b.getSpec(), cere: t.cere, edited: !!t.edited}; });
+  const same = st.flocks.find(f => f.name === name) || (!$('#flockName').value.trim() && st.flocks.find(f => f.id === st.flock)), f = same || {id: 'fl' + Date.now().toString(36), name}; f.birds = JSON.parse(JSON.stringify(birds)); if (!same) st.flocks.push(f); if (st.flocks.length > 12) st.flocks.shift();
   st.flock = f.id; renderFlocks(); save(); toast(name + ' saved');
 };
 $('#delFlock').onclick = () => { st.flocks = st.flocks.filter(f => f.id !== st.flock); st.flock = ''; $('#flockName').value = ''; renderFlocks(); save(); };
@@ -4741,7 +4819,7 @@ function finale() { if (castBack) { const u = castBack; castBack = null; swapBir
 function loadAct(id) {
   const act = allActs().find(a => a.act_id === id); if (!act || staging || song) return; const specs = actSpecs(act);
   specs.forEach((sp, i) => { const t = i ? (st.slots[i - 1] = {}) : st; t.bird = 'sky'; t.spec = sp; t.cere = sp.cere; t.edited = true; if (FL[i]) FL[i].setSpec(sp); });
-  st.flock = ''; EB = Bird; es = st; setFlock(specs.length, true); FL.forEach((b, i) => { if (i) b.setSpec(st.slots[i - 1].spec); }); renderFlocks(); renderBirds(); save();
+  st.flock = ''; EB = Bird; es = st; st.solo = specs.length < 2; st.bon = [0, 1, 2].map(i => i < specs.length); setFlock(specs.length, true); FL.forEach((b, i) => { if (i) b.setSpec(st.slots[i - 1].spec); }); renderFlocks(); renderBirds(); save();
   const miss = missingWear([act]); toast(act.display_name + ' is on the branch' + (miss.length ? '. ' + miss.length + ' of its wearables are not made yet' : ''));
 }
 function renderActs() { const box = $('#actPick'); box.innerHTML = ''; const o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Choose an act'; box.append(o0);
@@ -5489,9 +5567,9 @@ $('#songBtn').onclick = playSong;
   rg.addEventListener('change', seek); for (const ev of ['pointerup', 'pointercancel']) rg.addEventListener(ev, () => { if (drag) seek(); });
   setInterval(() => { songBar(); const L = len(), e = curEl(); if (!L || !e || sk.hidden) return; t1.textContent = mmss(L); if (!drag) { rg.value = Math.round(e.currentTime / L * 1000); t0.textContent = mmss(e.currentTime); } }, 250);
   songBtns(); }
-$('#flockN').onchange = e => setFlock(+e.target.value);
+$('#flockN').onchange = e => { st.bon = [0, 1, 2].map(i => i < +e.target.value); applyBirds(); };
 $('#flockCur').onchange = e => editBird(+e.target.value);
-setFlock(st.count || 1, true);
+applyBirds(true);
 showBird(st.show); renderTiles(); setStatus();
 setInterval(tick, 1000);
 renderActs(); $('#actPick').onchange = e => { if (e.target.value) loadAct(e.target.value); e.target.value = ''; };
@@ -6053,7 +6131,7 @@ const ACT_FONT = {the_funky_flock: ['Bungee', ''], beak_street_boys: ['Righteous
 let actEl = null, actKey = '', actFonts = false;
 // The title of the Radio browser and of the Bird sheet is that mode's switch: tap it to turn Radio or the bird on or off (the way to do it on the small screen)
 function modeSw(m) {
-  const b = btn('', 'modesw', () => { const open = !stb.hidden; if (m === 'acts' && xpOn('acts')) goMode('bird'); else xpTap(m); if (open) setTimeout(() => { if (stb.hidden) openBrowser(); modeSwSync(); }, 160); modeSwSync(); setTimeout(modeSwSync, 300); }); b.dataset.m = m; b.innerHTML = '<span>' + (m === 'radio' ? '📻 Radio' : m === 'acts' ? '🎤 Acts' : '🐦 Bird') + '</span><i></i>'; modeSwSet(b); return b;
+  const b = btn('', 'modesw', () => { const open = !stb.hidden; if (m === 'acts' && xpOn('acts')) goMode('bird'); else xpTap(m); if (open) setTimeout(() => { if (stb.hidden) openBrowser(); modeSwSync(); }, 160); modeSwSync(); setTimeout(modeSwSync, 300); }); b.dataset.m = m; b.innerHTML = '<span>' + (m === 'radio' ? '📻 Radio' : m === 'acts' ? '🎤 Acts' : '🐦 Birds') + '</span><i></i>'; modeSwSet(b); return b;
 }
 function modeSwSet(b) { const on = MODES_READY && xpOn(b.dataset.m), nm = b.dataset.m === 'radio' ? 'Radio' : b.dataset.m === 'acts' ? 'Acts' : 'Bird'; b.setAttribute('aria-pressed', String(!!on)); b.lastChild.textContent = on ? 'On' : 'Off'; b.setAttribute('aria-label', nm + ' is ' + (on ? 'on' : 'off') + '. Tap to turn it ' + (on ? 'off' : 'on')); }
 function modeSwSync() { for (const b of document.querySelectorAll('.modesw[data-m]')) modeSwSet(b); }
