@@ -493,7 +493,7 @@ const ACT_FONT = {the_funky_flock: ['Bungee', ''], beak_street_boys: ['Righteous
 let actEl = null, actKey = '', actFonts = false;
 // The title of the Radio browser and of the Bird sheet is that mode's switch: tap it to turn Radio or the bird on or off (the way to do it on the small screen)
 function modeSw(m) {
-  const b = btn('', 'modesw', () => { const open = !stb.hidden; if (m === 'acts' && xpOn('acts')) goMode('bird'); else xpTap(m); if (open) setTimeout(() => { if (stb.hidden) openBrowser(); modeSwSync(); }, 160); modeSwSync(); setTimeout(modeSwSync, 300); }); b.dataset.m = m; b.innerHTML = '<span>' + (m === 'radio' ? '📻 Radio' : m === 'acts' ? '🎤 Acts' : '🐦 Bird') + '</span><i></i>'; modeSwSet(b); return b;
+  const b = btn('', 'modesw', () => { const open = !stb.hidden; if (m === 'acts' && xpOn('acts')) goMode('bird'); else xpTap(m); if (open) setTimeout(() => { if (stb.hidden) openBrowser(); modeSwSync(); }, 160); modeSwSync(); setTimeout(modeSwSync, 300); }); b.dataset.m = m; b.innerHTML = '<span>' + (m === 'radio' ? '📻 Radio' : m === 'acts' ? '🎤 Acts' : '🐦 Birds') + '</span><i></i>'; modeSwSet(b); return b;
 }
 function modeSwSet(b) { const on = MODES_READY && xpOn(b.dataset.m), nm = b.dataset.m === 'radio' ? 'Radio' : b.dataset.m === 'acts' ? 'Acts' : 'Bird'; b.setAttribute('aria-pressed', String(!!on)); b.lastChild.textContent = on ? 'On' : 'Off'; b.setAttribute('aria-label', nm + ' is ' + (on ? 'on' : 'off') + '. Tap to turn it ' + (on ? 'off' : 'on')); }
 function modeSwSync() { for (const b of document.querySelectorAll('.modesw[data-m]')) modeSwSet(b); }
