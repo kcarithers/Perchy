@@ -637,7 +637,7 @@ body.solo.on-light .stage .cap{color:#16201a;text-shadow:0 1px 5px rgba(255,255,
 body:not(.solo) .small-btn{display:none}
 /* Bird sheet (Kyle, 2026-12-13): tabs for bird 1, 2 and 3, then Talk and Stats; see-through and one height for every tab, about that of Scene and Mixer */
 #sheet[data-t="bird"] .sheet-body{height:212px;max-height:212px!important;overflow-y:auto}
-#sheet[data-t="bird"] .sheet-head .subs button{min-height:36px;padding:0 11px;font-size:.8rem;flex:0 0 auto}
+#sheet[data-t="bird"] .sheet-head .subs button{min-height:36px;padding:0 8px;font-size:.8rem;flex:0 0 auto}
 #sheetBody[data-k="bird"]{grid-template-columns:1fr 1fr 1fr;gap:6px 8px;align-content:start}
 #sheetBody[data-k="bird"] .field{font-size:.76rem;min-width:0}#sheetBody[data-k="bird"] select{min-height:38px;padding:4px 2px 4px 7px;font-size:.8rem;min-width:0;width:100%}
 #sheetBody[data-k="bird"] label[for="flockPick"],#sheetBody[data-k="bird"]>.row:has(#flockName){order:10}#sheetBody[data-k="bird"]>.row.between{order:11}#sheetBody[data-k="bird"]>.rmbird{order:12;justify-self:start;grid-column:1/-1}
@@ -661,6 +661,109 @@ body.fsword .side .small-btn{width:auto;flex:0 0 auto;display:flex;align-items:c
 .pill.mic,body.solo .fs-pill.mic{background:#2f9e5b;color:#fff}.pill.mic::before,.pill.micoff::before{display:none}.pill.micoff,body.solo .fs-pill.micoff{color:#e6ece4;background:rgba(60,66,62,.85)}
 #statusPill,.fs-pill{min-height:28px}#cap:empty{display:none}
 body.solo .stage .cap{top:calc(var(--fabB,150px) + 60px)}
+
+/* Birds sheet, 2026-12-13: no On/Off words (gold = on, dark = off), a tab per bird that is also its switch, groups beside Birds */
+.modesw i{display:none}.modesw{padding:5px 16px}
+#sheet[data-t="bird"] .sheet-head h2{display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto}#sheet[data-t="bird"] .sheet-head h2 #flockPick{flex:1 1 0;min-width:0;min-height:40px;border-radius:999px;font:700 .8rem var(--body);padding:4px 4px 4px 11px}
+#sheet[data-t="bird"] .sheet-head .grpsave{flex:0 0 auto;min-height:40px;padding:0 13px;font-size:.8rem;border-radius:999px}
+#sheet[data-t="bird"] .sheet-head .subs button{background:rgba(16,24,18,.78)!important;color:#fff!important;border:2px solid rgba(255,255,255,.22)!important}
+#sheet[data-t="bird"] .sheet-head .subs button.lit{background:var(--green)!important;color:var(--green-ink)!important;border-color:var(--green)!important}
+#sheet[data-t="bird"] .sheet-head .subs button[aria-pressed="true"]{border-color:#fff!important;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.saverow{display:flex;gap:4px;min-width:0}.saverow select{flex:1 1 0;min-width:0}.saverow .btn{flex:0 0 auto;min-height:38px;padding:0 9px;font-size:.76rem}
+#sheet[data-t="bird"] .sheet-head h2{flex:1 1 0;max-width:calc(100% - 52px)}
+
+/* Birds sheet, thinner (2026-12-13): Group has its own tab; a bird tab shows Type, or Wearables, or More */
+.vseg{grid-column:1/-1;order:-1;display:flex;gap:0;border-radius:999px;overflow:hidden;border:1.5px solid rgba(255,255,255,.28);background:rgba(16,24,18,.78)}
+.vseg button{flex:1 1 0;min-height:38px;border:0;background:none;color:#fff;font:700 .84rem var(--body);cursor:pointer}.vseg button[aria-pressed="true"]{background:var(--green);color:var(--green-ink)}
+#sheetBody[data-k="bird"][data-v="wear"]>:not(#wearBox):not(.dicerow):not(.vseg){display:none!important}#sheetBody[data-v="wear"] #diceBird{display:none}
+#sheetBody[data-k="bird"][data-v="more"]>.pickrow,#sheetBody[data-k="bird"][data-v="more"]>#wearBox{display:none!important}#sheetBody[data-v="more"] #diceWear,#sheetBody[data-v="more"] #clearWear{display:none}
+#sheetBody[data-k="bird"]{gap:10px 8px}#sheetBody[data-k="bird"] select{min-height:44px;font-size:.88rem}#sheetBody[data-k="bird"] .field{font-size:.8rem}.saverow .btn{min-height:44px;padding:0 12px;font-size:.84rem}
+#sheetBody[data-k="bird"][data-v="wear"]{grid-template-columns:1fr 1fr}
+#sheetBody[data-k="group"]{display:flex;flex-direction:column;gap:10px}#sheetBody[data-k="group"]>*{margin:0}#sheetBody[data-k="group"] select,#sheetBody[data-k="group"] input[type=text]{min-height:44px;width:100%}#sheetBody[data-k="group"]>.row{display:flex;gap:6px;flex-wrap:nowrap}#sheetBody[data-k="group"]>.row input{flex:1 1 0;min-width:0}#sheetBody[data-k="group"]>.row .btn{flex:0 0 auto;min-height:44px;white-space:nowrap}
+#sheet[data-t="bird"] .sheet-head .subs{gap:5px}#sheet[data-t="bird"] .sheet-head .subs button{padding:0 9px;font-size:.78rem}
+.vseg{min-height:40px;flex:none}
+#sheetBody[data-k="bird"][data-v="type"]{grid-template-columns:1fr 1fr}#sheetBody[data-k="bird"][data-v="type"] label[for="myPick"]{grid-column:1/-1}
+#sheetBody[data-k="group"]>.pickrow{display:block}#sheetBody[data-k="group"] .field{display:block;width:100%}
+
+/* Birds sheet, two menus (Kyle, 2026-12-13 afternoon) */
+#sheet[data-t="bird"] .sheet-head{display:flex;flex-wrap:nowrap;align-items:center;gap:6px}#sheet[data-t="bird"] .sheet-head h2{flex:0 0 auto;max-width:none}
+.bsel{flex:1 1 0;min-width:0;min-height:42px;border-radius:999px;border:1.5px solid rgba(255,255,255,.28);background:rgba(16,24,18,.78);color:#fff;font:700 .86rem var(--body);padding:4px 4px 4px 12px}
+.bswrow{display:flex;gap:6px;order:-1}.bswrow button{flex:1 1 0;min-height:42px;border-radius:999px;border:1.5px solid rgba(255,255,255,.28);background:rgba(16,24,18,.78);color:#fff;font:700 .88rem var(--body);cursor:pointer}.bswrow button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--green-ink)}
+#sheetBody #whoRow,#sheetBody #actBtns,#sheetBody .movepick,#sheetBody[data-k="bird"]>.row.between{display:none!important}
+#sheetBody[data-k="bird"]>#custom{display:block!important;grid-column:1/-1;order:5;background:none;border:0;padding:0;margin:0}
+#sheetBody[data-k="bird"][data-v="type"]>:not(.pickrow):not(.vseg):not(.cbar){display:none!important}
+#sheetBody[data-k="bird"][data-v="type"] #custom>.row,#sheetBody[data-v="type"] #diceWear,#sheetBody[data-v="type"] #clearWear{display:none}
+#sheetBody[data-k="bird"][data-v="type"] label[for="myPick"]{grid-column:auto}
+#sheetBody[data-sv="0"] label[for="myPick"],#sheetBody[data-sv="1"] label[for="birdPick"]{display:none!important}
+#sheetBody[data-k="bird"][data-v="more"]>:not(.vseg):not(#custom):not(.lsm):not(.lsmp){display:none!important}
+#sheetBody[data-k="bird"][data-v="more"] #custom>.swatches,#sheetBody[data-k="bird"][data-v="more"] #custom>.sliders{display:none}
+#sheetBody[data-k="bird"]:not([data-v="more"])>.lsm,#sheetBody[data-k="bird"]:not([data-v="more"])>.lsmp{display:none!important}
+#sheetBody[data-k="bird"][data-v="more"]{display:flex;flex-direction:column;gap:8px}#sheetBody[data-v="more"]>.lsm{margin-top:auto!important}
+#sheetBody[data-v="more"].lsm-open>#custom{display:none!important}
+#sheetBody[data-v="more"] #custom>.row{display:flex;gap:6px;flex-wrap:nowrap;margin:0}#sheetBody[data-v="more"] #custom>.row input{flex:1 1 0;min-width:0;min-height:44px}#sheetBody[data-v="more"] #custom>.row .btn{flex:0 0 auto;min-height:44px;white-space:nowrap}
+.lsm{display:flex;align-items:flex-end;gap:8px}.lsm>.btn{flex:0 0 auto;min-height:40px;padding:0 12px;font-size:.82rem;border-radius:999px;white-space:nowrap}.lsm>label{flex:1 1 0;min-width:0;margin:0;text-align:center}
+.lsmp{display:flex;flex-wrap:wrap;gap:5px;align-content:flex-end;flex:1 1 auto;overflow-y:auto}.lsmp[hidden]{display:none!important}.lsmp button{min-height:34px;padding:0 10px;border-radius:999px;border:1.5px solid rgba(255,255,255,.28);background:rgba(16,24,18,.78);color:#fff;font:700 .78rem var(--body);cursor:pointer}
+#sheetBody[data-k="bird"] #custom .swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 8px}#sheetBody[data-k="bird"] #custom .swatches label{color:#fff;font-size:.76rem;display:flex;flex-direction:column;gap:3px;text-shadow:0 1px 5px rgba(0,0,0,.8)}#sheetBody[data-k="bird"] #custom .swatches input{width:100%;height:36px;padding:0;border-radius:10px}
+#sheetBody[data-k="bird"] #custom .sliders{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}#sheetBody[data-k="bird"] #custom .sliders .field{color:#fff}
+#sheetBody[data-k="bird"][data-v="more"]{align-items:stretch}#sheetBody[data-k="bird"][data-v="more"]>#custom{order:0}#sheetBody[data-v="more"]>.lsmp{order:8;align-content:flex-start}#sheetBody[data-v="more"]>.lsm{order:9}#sheetBody[data-v="more"]>.vseg{flex:0 0 40px}
+#sheet[data-t="bird"] .sheet-body{height:254px;max-height:254px!important}
+#sheetBody[data-k="bird"][data-v="type"]>.dicerow{grid-column:1/-1;order:8}#sheetBody[data-k="bird"][data-v="type"]>.picklabel,#sheetBody[data-k="bird"][data-v="type"]>#cereChips{order:4}
+
+/* Save with Delete above it, on the Group page and on a bird's More page (Kyle, 2026-12-13) */
+#sheetBody[data-k="group"]{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;align-content:start}#sheetBody[data-k="group"]>.bswrow{grid-column:1/-1}
+#sheetBody[data-k="group"]>.pickrow{grid-column:1;grid-row:2}#sheetBody[data-k="group"]>.row{display:contents}
+#sheetBody[data-k="group"] #flockName{grid-column:1;grid-row:3}#sheetBody[data-k="group"] #saveFlock{grid-column:2;grid-row:3}#sheetBody[data-k="group"] #delFlock{grid-column:2;grid-row:2}
+#sheetBody #delFlock,#sheetBody #delBird,#sheetBody #saveFlock,#sheetBody #saveBird{display:block!important;min-height:44px;min-width:84px;padding:0 14px;border-radius:999px}
+#sheetBody #delFlock[hidden],#sheetBody #delBird[hidden]{opacity:.4;pointer-events:none}
+#sheetBody[data-v="more"] #custom>.row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+#sheetBody[data-v="more"] #custom #delBird{grid-column:2;grid-row:1}#sheetBody[data-v="more"] #custom #birdName{grid-column:1;grid-row:2}#sheetBody[data-v="more"] #custom #saveBird{grid-column:2;grid-row:2}
+
+/* Shape page beside Type (Kyle, 2026-12-13): the size and shape sliders live there, colours stay with Type */
+#sheetBody[data-k="bird"][data-v="type"] #custom>.sliders{display:none}
+#sheetBody[data-k="bird"][data-v="shape"]>:not(.vseg):not(#custom){display:none!important}#sheetBody[data-k="bird"][data-v="shape"] #custom>.swatches,#sheetBody[data-k="bird"][data-v="shape"] #custom>.row{display:none}
+.vseg button{font-size:.8rem;padding:0 2px}
+
+/* Random page left of More (Kyle, 2026-12-13): both random buttons live there */
+#sheetBody[data-k="bird"][data-v="type"]>.dicerow{display:none!important}#sheetBody[data-v="wear"] #diceWear{display:none}
+#sheetBody[data-k="bird"][data-v="rand"]>:not(.vseg):not(.dicerow){display:none!important}#sheetBody[data-v="rand"] #clearWear{display:none}
+#sheetBody[data-k="bird"][data-v="rand"]>.dicerow{display:flex!important;flex-direction:column;gap:10px;grid-column:1/-1}#sheetBody[data-v="rand"] .dicerow .btn{min-height:52px;font-size:.95rem;width:100%}
+#sheetBody[data-v="wear"]>.dicerow{grid-column:1/-1}#sheetBody[data-v="wear"] #clearWear{width:100%}
+.vseg button{font-size:.76rem;padding:0 1px}.vseg button:nth-child(3){flex:1.35 1 0}
+#sheetBody[data-k="bird"][data-v="rand"]>#custom{display:none!important}
+
+/* Plain: round colour dots again, enough of them to fill the two rows, Other last (Kyle, 2026-12-13) */
+.scnrow2.plain .colrow{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:auto;gap:12px 6px;justify-items:center;align-content:center;overflow:visible}
+.scnrow2.plain .colrow button{width:42px;height:42px;min-height:0;border-radius:50%}
+.scnrow2.plain .colrow label{width:auto;min-height:42px;height:42px;border:0;background:none;padding:0;gap:4px;font-size:.74rem;text-shadow:0 1px 5px rgba(0,0,0,.8)!important}.scnrow2.plain .colrow label input{width:30px;height:30px;border-radius:50%}
+
+/* Colour buttons wear their colour; a tap lays the swatches over the row above (Kyle, 2026-12-13): Wall, Curtain, and the bird's Cere, Body, Face, Markings, Cheek */
+.scnrow2{position:relative}.scnrow2:not(.plain) .colrow,.cbar .cpop{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:4;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:8px 12px;border-radius:999px;background:#0c120e;border:1.5px solid rgba(255,255,255,.3);box-shadow:0 6px 18px rgba(0,0,0,.45);overflow:visible}
+.scnrow2:not(.plain) .colrow[hidden],.cbar .cpop[hidden]{display:none!important}
+.scnrow2:not(.plain) .colrow button,.cbar .cpop button{width:32px;height:32px;min-height:0;flex:0 0 auto;border-radius:50%;border:2px solid rgba(255,255,255,.8);padding:0}.cbar .cpop button.on{outline:3px solid var(--green);outline-offset:1px}
+.cbar .cpop label{color:#fff;font:700 .76rem var(--body);display:inline-flex;align-items:center;gap:4px}.cbar .cpop input[type=color]{width:30px;height:30px;padding:0;border:0;background:none}
+.colbtn{border:2px solid rgba(255,255,255,.7)!important}.colbtn.on{outline:3px solid var(--green);outline-offset:1px}
+.cbar{position:relative;grid-column:1/-1;order:3;display:flex;gap:6px}.cbar .colbtn{flex:1 1 0;min-width:0;justify-content:center;min-height:44px;padding:0 4px;font-size:.8rem;border-radius:12px}
+#sheetBody[data-k="bird"]:not([data-v="type"])>.cbar{display:none!important}
+#sheetBody[data-k="bird"][data-v="type"]>#custom,#sheetBody[data-k="bird"][data-v="type"]>.picklabel,#sheetBody[data-k="bird"][data-v="type"]>#cereChips{display:none!important}
+#sheetBody[data-k="bird"][data-v="type"]{overflow:visible}
+
+/* 2026-12-13: the small view's button says what it does; full screen's top-right button is a plain menu (three dots) that also leads back to the small screen */
+body:not(.solo) .stage .solo-btn{width:auto;height:44px;border-radius:999px;display:flex;align-items:center;gap:7px;padding:0 14px 0 11px;font:700 .86rem var(--body)}body:not(.solo) .solo-btn span{display:inline}
+/* Request a bird (Kyle, 2026-12-13): a long list of perching birds, filtered by type and where they live, with Other typed in. Released birds drop off by themselves */
+#sheetBody[data-k="req"]{display:block;overflow:hidden}
+#sheetBody[data-k="req"]>#reqCard{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:6px}
+#sheetBody[data-k="req"]>#reqCard>h2{display:none}
+.reqf{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.reqf input{border-radius:12px}.reqf select,.reqf input{min-height:36px;padding:4px 2px 4px 7px;font-size:.8rem;min-width:0;width:100%}
+.reqlist{display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start;overflow-y:auto;max-height:260px}
+#sheetBody[data-k="req"] .reqlist{flex:0 0 auto;height:160px;max-height:none}
+.reqlist button{min-height:32px;padding:3px 11px;font-size:.8rem;border-radius:999px;flex:0 0 auto}
+.reqlist button[aria-pressed="true"]{background:var(--yellow)!important;color:#2b2205!important;border-color:var(--yellow)!important}
+.reqlist button.sent{opacity:.55}.reqlist button.sent::after{content:" ✓"}
+.reqlist .none{font-size:.8rem;opacity:.8;padding:4px}
+.reqsend{display:flex;gap:6px}.reqsend input{flex:1 1 auto;min-width:0;min-height:36px;font-size:.85rem}.reqsend .btn{flex:0 0 auto;min-height:36px;padding:0 16px}
+.reqmsg{min-height:0;margin:0}#sheetBody[data-k="req"] .reqmsg{display:none}.reqmsg:empty{display:none}
+#sheet[data-t="bird"] .reqmsg{color:var(--yellow);text-shadow:0 1px 5px rgba(0,0,0,.8)}
+@media (max-aspect-ratio:5/4){#sheet[data-t="bird"] .reqlist button:not([aria-pressed="true"]),#sheet[data-t="bird"] input[type=search]{background:rgba(16,24,18,.78);color:#fff;border:1px solid rgba(255,255,255,.28)}}
 </style>
 </head>
 <body data-tab="bird">
@@ -682,7 +785,7 @@ body.solo .stage .cap{top:calc(var(--fabB,150px) + 60px)}
         <button class="say-btn sing-btn" id="singFsBtn" type="button" aria-label="Sing, or stop singing" title="Sing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.500l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></svg></button>
         <button class="say-btn" id="sayBtn" type="button" aria-label="Say one of your phrases" title="Say a phrase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.500h14a1.500 1.500 0 0 1 1.500 1.500v8a1.500 1.500 0 0 1-1.500 1.500H11l-4.500 3.500v-3.500H5A1.500 1.500 0 0 1 3.500 15V7A1.500 1.500 0 0 1 5 5.500z"/><path d="M8 10h8M8 13h5"/></svg></button>
         <button class="solo-btn" id="soloBtn" aria-label="Show only the bird, full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span></button>
-        <button class="view-btn" id="viewBtn" type="button" aria-label="Display: all buttons, minimal, or Bird time" title="Display"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        <button class="view-btn" id="viewBtn" type="button" aria-label="Menu: small screen, sleep, Bird time" title="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.9" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.900" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.900" fill="currentColor" stroke="none"/></svg></button>
         <div class="tbar" id="tbar" role="toolbar" aria-label="Controls">
           <button type="button" data-t="radio"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="3"/><path d="m7 8 9-5"/><circle cx="8.500" cy="14" r="2.500"/><path d="M14 12h4M14 16h4"/></svg><span>Radio</span></button>
           <button type="button" data-t="bird"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7h3l3 3-3 2-3 5c-2 3-7 4-11 1l-3 2 3-6c-1-4 2-7 6-7z"/></svg><span>Bird</span></button>
@@ -733,16 +836,16 @@ body.solo .stage .cap{top:calc(var(--fabB,150px) + 60px)}
         </div>
         <div data-topic="bird" class="pickrow">
           <label class="field" for="birdPick">Variety<select id="birdPick"></select></label>
-          <label class="field" for="myPick">Your saved birds<select id="myPick"></select></label>
+          <label class="field" for="myPick">Saved<select id="myPick"></select></label>
         </div>
         <div class="pickrow">
           <label class="field" for="flockN">Birds on screen<select id="flockN"><option value="1">1 bird</option><option value="2">2 birds</option><option value="3">3 birds</option></select></label>
           <label class="field" for="flockCur" id="flockCurBox" hidden>You are changing<select id="flockCur"></select></label>
         </div>
-        <div data-topic="bird" class="pickrow">
+        <div data-topic="group" class="pickrow">
           <label class="field" for="flockPick">Saved groups of birds<select id="flockPick"></select></label>
         </div>
-        <div data-topic="bird" class="row"><input type="text" id="flockName" maxlength="18" placeholder="Name this group" aria-label="Name this group of birds"><button class="btn" id="saveFlock">Save this group</button><button class="btn ghost" id="delFlock" hidden>Delete</button></div>
+        <div data-topic="group" class="row"><input type="text" id="flockName" maxlength="18" placeholder="Name this group" aria-label="Name this group of birds"><button class="btn" id="saveFlock">Save</button><button class="btn ghost" id="delFlock" hidden>Delete</button></div>
         <label class="field" for="actPick">Musical acts (puts the act on the branch)<select id="actPick"></select></label>
         <div class="row"><button class="btn ghost" id="actImport">Import acts file</button><input type="file" id="actFile" accept=".json,application/json" hidden></div>
         <h3 data-topic="bird" data-budgie class="picklabel">Cere colour (the band above the beak)</h3>
@@ -771,7 +874,7 @@ body.solo .stage .cap{top:calc(var(--fabB,150px) + 60px)}
             <label class="field" data-budgie>Head barring: young to older<input type="range" data-k="barStart" min="0" max="1" step="0.05"></label>
             <label class="field" data-budgie>Forehead: slim to show bird<input type="range" data-k="cap" min="0" max="1" step="0.05"></label>
           </div>
-          <div class="row"><input type="text" id="birdName" maxlength="18" placeholder="Name this bird" aria-label="Name this bird"><button class="btn" id="saveBird">Save as a new bird</button><button class="btn ghost" id="delBird" hidden>Delete</button></div>
+          <div class="row"><input type="text" id="birdName" maxlength="18" placeholder="Name this bird" aria-label="Name this bird"><button class="btn" id="saveBird">Save</button><button class="btn ghost" id="delBird" hidden>Delete</button></div>
         </div>
       </div>
       <div class="card design" data-in="bird">
@@ -874,6 +977,14 @@ body.solo .stage .cap{top:calc(var(--fabB,150px) + 60px)}
         <label class="field" for="sens">Listening sensitivity <input type="range" id="sens" min="0" max="100"></label>
       </div>
 
+      <div class="card" data-in="bird" data-topic="req" id="reqCard">
+        <h2>Request a bird</h2>
+        <div class="reqf"><select id="reqType" aria-label="Type of bird"></select><select id="reqWhere" aria-label="Where it lives"></select><input type="search" id="reqFind" placeholder="Search" aria-label="Search birds"></div>
+        <div class="reqlist" id="reqList" role="group" aria-label="Birds you can ask for"></div>
+        <div class="reqsend"><input type="text" id="reqOther" maxlength="60" placeholder="Other bird" aria-label="Another bird, typed in"><button type="button" class="btn primary" id="reqGo" disabled>Send</button></div>
+        <p class="small reqmsg" id="reqMsg" aria-live="polite"></p>
+      </div>
+
       <div class="card" data-in="bird" data-topic="stats">
         <h2>So far</h2>
         <div class="tiles" id="tiles"></div>
@@ -896,6 +1007,7 @@ body.solo .stage .cap{top:calc(var(--fabB,150px) + 60px)}
 
 <script type="application/json" id="actsData">/*ACTS*/</script>
 <script type="application/json" id="tracksData">/*TRACKS*/</script>
+<script type="application/json" id="wishData">/*WISH*/</script>
 <script type="application/json" id="rainData">/*RAIN*/</script>
 <script type="application/json" id="voxData">/*VOX*/</script>
 <script type="application/json" id="tempoData">/*TEMPO*/</script>

@@ -15,6 +15,7 @@ hidden = [a['act_id'] for a in acts['acts'] if a['act_id'] not in launch]
 tracks = json.loads((src / 'tracks.json').read_text()); tracks['tracks'] = [t for t in tracks['tracks'] if t.get('act_id') in launch]
 html = html.replace('/*ACTS*/', json.dumps({'acts': shown, 'hidden': hidden}, separators=(',', ':')).replace('</', '<\\/'))
 html = html.replace('/*TRACKS*/', json.dumps(tracks, separators=(',', ':')).replace('</', '<\\/'))
+html = html.replace('/*WISH*/', (src / 'wishes.json').read_text().replace('</', '<\\/'))   # birds people can ask for (Request a bird)
 html = html.replace('/*VOX*/', (src / 'vox.json').read_text())   # the singing in each act song, measured ahead (tools/vox.py)
 html = html.replace('/*TEMPO*/', (src / 'tempo.json').read_text())   # the beat of each radio song (tools/tempo.py)
 html = html.replace('/*RAIN*/', (src / 'rain.json').read_text())   # three looping rain recordings, as base64 mp3
