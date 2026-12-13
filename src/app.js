@@ -2153,8 +2153,14 @@ window.__perchy = {pace: () => Bird.pace, napping: () => napping, stim, stimAt: 
 // A long list of birds people can ask for (src/wishes.json): perching birds whose feet grip a branch, nothing web-footed, nothing eagle-sized.
 // Filter by type and by where the bird lives, or search; Other takes a typed name. A bird drops off the list by itself once it is offered
 // in the bird type menu (its `k` matches a type there). Sent requests are remembered on this device so the same bird is not asked twice.
-// REQ_URL is where a request goes; while it is empty requests are only kept on this device.
-const REQ_URL = '';
+// Requests go to the Chirpifi Supabase project (table bird_requests, through the function request_birds, which keeps one row per person per bird;
+// a repeat is ignored). Until sign-in exists a person is this device: a random id kept on it. The key below is the public one, meant to be in the page.
+const REQ_API = 'https://ikmtjvcvkrwavnggdbhr.supabase.co/rest/v1/rpc/request_birds', REQ_PUB = 'sb_publishable_JLdlWo4FhXfvfcAl4_FHJw_oiTG38mu';
+function reqDevice() {
+  let id = ''; try { id = localStorage.getItem('chirpifi-device') || ''; } catch (e) { /* no storage */ }
+  if (!/^[0-9a-f-]{36}$/.test(id)) { id = crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16)); try { localStorage.setItem('chirpifi-device', id); } catch (e) { /* no storage */ } }
+  return id;
+}
 const WISH = JSON.parse($('#wishData').textContent || '[]');
 const REGIONS = {Am: 'Americas', Af: 'Africa', As: 'Asia', Au: 'Australia', Eu: 'Europe'};
 const REQ_KEY = 'chirpifi-requests';
@@ -2192,10 +2198,11 @@ async function sendReq() {
   const birds = [...reqPick], other = $('#reqOther').value.trim().slice(0, 60);
   if (!birds.length && !other) return;
   const msg = $('#reqMsg');
-  if (REQ_URL) {
-    try { await fetch(REQ_URL, {method: 'POST', mode: 'no-cors', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify({birds, other, at: new Date().toISOString()})}); }
-    catch (e) { msg.textContent = 'Could not send just now. Try again later.'; return; }
-  }
+  $('#reqGo').disabled = true;
+  try {
+    const r = await fetch(REQ_API, {method: 'POST', headers: {'Content-Type': 'application/json', apikey: REQ_PUB}, body: JSON.stringify({p_device: reqDevice(), p_birds: birds, p_other: other || null})});
+    if (!r.ok) throw new Error(r.status);
+  } catch (e) { msg.textContent = 'Could not send just now. Try again later.'; toast(msg.textContent); reqReady(); return; }
   for (const n of birds) if (!reqSent.includes(n)) reqSent.push(n);
   if (other && !reqSent.includes(other)) reqSent.push(other);
   try { localStorage.setItem(REQ_KEY, JSON.stringify(reqSent)); } catch (e) { /* private mode: nothing kept */ }
