@@ -542,7 +542,8 @@ const makeBird = () => {
   const REST = 1.25;   // every pause between unprompted moves is a quarter longer (Kyle, 2026-12-09: how fast she moves is right, how often was about 25% too much)
   let backHook = null;
   let livelyU = 1, qS = 1, qHi = false, quickU = null;   // quickU: your own quickness (0 to 1), or null to go by the kind of bird      // the slider's own value; this kind's quickness (0 to 1); whether the full quick style applies (darting looks, no idle sway)
-  function pace() { const p = PACE[spec.type] || PACE.budgie; lively = clamp(livelyU * p[0], 0.2, 2.2); qS = quickU == null ? p[1] : quickU; qHi = quick && qS >= 0.6; }
+  function pace() { const p = PACE[spec.type] || PACE.budgie; lively = clamp(livelyU * p[0], 0.2, 2.2); qS = quickU == null ? (spec.quick != null && spec.quick !== '' && isFinite(+spec.quick) ? clamp(+spec.quick, 0, 1) : p[1]) : quickU;   // spec.quick: this bird's own default quickness (More page)
+    qHi = quick && qS >= 0.6; }
   let quick = false, qk = null;                                                // how far along the branch the bird may wander
 
   // Moods: what the bird feels like doing. Each one sets how it carries itself and which movements are likely next,

@@ -43,8 +43,9 @@ const VOCAL_ST = {};
 const VOCAL = {};
 const stnOfTrack = id => (STATIONS.find(x => x.songs.includes(id)) || {}).id || '';
 const vocalOf = id => VOCAL[id] || VOCAL_ST[stnOfTrack(id)] || 'unknown';
-function vocalOk(id) { const v = vocalOf(id), want = st.vocal || 'all'; return want === 'all' || (want === 'instr' ? v === 'instr' : v === 'instr' || v === 'wordless'); }
-const VOC_NAME = {all: 'All music', nolyrics: 'No lyrics', instr: 'Instrumental only'};
+function vocalOk(id) { const v = vocalOf(id), want = st.vocal || 'all'; return want === 'all' || (want === 'lyrics' ? v === 'lyrics' : v === 'instr' || v === 'wordless'); }   // Lyrics: songs with words; Instrumental: no words (wordless voices count)
+if (st.vocal === 'nolyrics') { st.vocal = 'instr'; save(); }
+const VOC_NAME = {all: 'All music', lyrics: 'Lyrics', instr: 'Instrumental'};
 const VOC_SHORT = {instr: 'Instrumental', wordless: 'Wordless voices', lyrics: 'Has lyrics', unknown: 'Lyrics not marked yet'};
 function stnVocal(id) { const s = STATIONS.find(x => x.id === id); if (!s) return {fit: 0, n: 0, kinds: {}}; const kinds = {}; let fit = 0; for (const t of s.songs) { const v = vocalOf(t); kinds[v] = (kinds[v] || 0) + 1; if (vocalOk(t)) fit++; } return {fit, n: s.songs.length, kinds}; }
 function vocalEmpty(any) {
@@ -257,12 +258,12 @@ const SLEEP_OPTS = [[15, '15 minutes'], [30, '30 minutes'], [45, '45 minutes'], 
 function sleepBtn() { const b = btn('⏾', 'sleepbtn', () => popMenu(b, SLEEP_OPTS, SLEEP.atEnd ? 'end' : SLEEP.end ? -1 : 0), 'Sleep timer'); b._pick = sleepSet; return b; }
 function vocalBtn(cls) { const b = btn('', 'vocbtn ' + (cls || ''), () => popMenu(b, Object.entries(VOC_NAME), st.vocal || 'all'), 'Lyrics: ' + VOC_NAME[st.vocal || 'all']); b._pick = setVocal; return b; }
 function setVocal(v) {
-  st.vocal = v; save(); vocUi(); moStatus(''); toast('🗣 ' + VOC_NAME[v] + (v === 'all' ? '' : ': only songs marked that way play'));
+  st.vocal = v; save(); vocUi(); moStatus(''); toast(VOC_NAME[v] + (v === 'all' ? '' : ': only songs marked that way play'));
   if (radio && radio.last && !vocalOk(radio.last)) { radio.queue = []; radioNext(); }   // a song that no longer fits ends, and the next one that fits plays (or a note says none fit)
   else if (radio) radio.queue = radio.queue.filter(vocalOk);
   if (stb && !stb.hidden) stbRender();
 }
-function vocUi() { for (const b of document.querySelectorAll('.vocbtn')) { const v = st.vocal || 'all'; b.textContent = '🗣 ' + VOC_NAME[v] + ' ▾'; b.classList.toggle('on', v !== 'all'); b.setAttribute('aria-label', 'Lyrics: ' + VOC_NAME[v]); } }
+function vocUi() { for (const b of document.querySelectorAll('.vocbtn')) { const v = st.vocal || 'all'; b.textContent = VOC_NAME[v] + ' ▾'; b.classList.toggle('on', v !== 'all'); b.setAttribute('aria-label', 'Lyrics: ' + VOC_NAME[v]); } }
 
 // ---------- Bird and Radio are switches (Kyle, 2026-12-06) ----------
 // Bird alone: the companion. Tap Radio: music starts and the bird stays. Tap Bird then: the bird and scene switch off (Music Only).
@@ -372,7 +373,7 @@ let stbTab = 'discover', stbQ = '', stbBody = null, stbTabs = null, stbSearch = 
 let stbG = '', stbS = '', stbT = '';
 function buildStb() {
   const sh = el('div', 'stbsheet'), hd = el('div', 'stbhd'), h = el('h2', ''), x = btn('✕', 'stbx', closeBrowser, 'Close'); h.append(modeSw('radio'));
-  hd.append(h, vocalBtn(), x);
+  hd.append(h, x);   // stations only: no lyrics choice and no Group here (Kyle, 2026-12-13)
   stbBody = el('div', 'stbbody');
   const now = el('div', 'stbnow'), nt = el('div', 't'); stbNowT = el('b'); stbNowS = el('small'); nt.append(stbNowT, stbNowS);
   stbPlay = btn('▶', 'play', () => { if ((st.fsMode || 'bird') !== 'radio') pickStation(st.radioAll ? 'all' : st.station); else if (UI) UI.playPause(); setTimeout(stbNowTick, 120); }, 'Play or pause the radio');
@@ -399,7 +400,7 @@ function stbNowTick() {
   stbNowT.textContent = tr ? tr.title : 'Nothing playing'; stbNowS.textContent = st.radioFav ? 'Your likes' : st.radioSet ? st.radioSetName || 'Several stations' : st.radioAll ? 'Every station' : stationOf(st.station).name;
   const playing = !!(radio && radio.el && !radio.el.paused); stbPlay.textContent = playing ? '⏸' : '▶'; stbPlay.setAttribute('aria-label', playing ? 'Pause the radio' : 'Play the radio');
 }
-function openBrowser() { if (!stb.hidden) { closeBrowser(); return; } if (UI) UI.closeAll(); host(stb); stb.hidden = false; if (radio && radio.last && !st.radioAll && !st.radioFav) { stbG = ''; stbS = st.station; stbT = radio.last; } stbRender(); stbNowTick(); document.body.classList.add('stb-open'); history.pushState({stb: 1}, ''); }
+function openBrowser() { if (!stb.hidden) { closeBrowser(); return; } if (UI) UI.closeAll(); host(stb); stb.hidden = false; stbT = ''; if (radio && radio.last) stbS = st.radioFav ? 'fav' : st.radioAll ? (st.radioSetName === 'Recent' && st.radioSet ? 'recent' : '') : st.station; stbRender(); stbNowTick(); document.body.classList.add('stb-open'); history.pushState({stb: 1}, ''); }
 function closeBrowser() { if (stb.hidden) return; stb.hidden = true; document.body.classList.remove('stb-open'); if (history.state && history.state.stb) history.back(); }
 addEventListener('popstate', () => { if (!stb.hidden) { stb.hidden = true; document.body.classList.remove('stb-open'); } });   // the phone's back button closes the browser
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !stb.hidden) { e.stopPropagation(); closeBrowser(); } }, true);
@@ -429,38 +430,45 @@ function trackRow(id, sid, extra) {
 }
 const shelf = (title, nodes, ic) => { const s = el('section', 'shelf'), h = el('h3', '', (ic ? ic + ' ' : '') + title), row = el('div', 'shrow'); nodes.filter(Boolean).forEach(n => row.append(n)); s.append(h, row); return s; };
 const hay = id => { const s = STATIONS.find(x => x.id === id), i = STN_INFO[id] || {}; return [s.name, i.genre, i.desc, i.tags, ...COLLECTIONS.filter(c => c.st.includes(id)).map(c => c.name + ' ' + c.tags)].join(' ').toLowerCase(); };
+// Kyle, 2026-12-13: stations only. One Station menu (All stations, Favorites, Recent, then each station) and one Song menu. A choice plays at once, so there
+// is no Play button. Beside each menu a favorite star and a "not for me" thumb; what was marked not for me is listed last in its menu, to be brought back.
+const nopeSt = () => favs('nopeSt');
+function stbPlayFav() {
+  if (favs('favTr').some(id => radioTrack(id) && !isNope(id))) { st.radioSet = null; st.radioFav = true; st.radioAll = true; save(); radioBtns(); if (st.fsMode !== 'radio' && UI) UI.setMode('radio'); else if (radio) { radio.queue = []; radioNext(); } else playRadio(); if (UI) UI.fsBtns(); return; }
+  const fs = favs('favSt').filter(stbOk); if (fs.length) stbPlaySet(fs, 'Favorite stations'); else toast('No favorites yet. Tap ☆ beside a station or a song');
+}
 function stbRender() {
   if (!stbBody) return; const B = stbBody; B.innerHTML = '';
-  const cols = COLLECTIONS.filter(c => c.st.some(stbOk)), nopes = favs('nope').filter(id => radioTrack(id)).length;
-  if (stbG && stbG !== 'fav' && stbG !== 'recent' && !(stbG === 'nope' && nopes) && !cols.some(c => 'c:' + c.name === stbG)) stbG = '';
-  const stns = stbStations(stbG); if (stbS && !stns.includes(stbS)) stbS = '';
-  const songs = stbSongs(stbG, stbS); if (stbT && !songs.some(x => x[0] === stbT)) stbT = '';
+  const out = nopeSt().filter(stbOk), ins = STATIONS.map(x => x.id).filter(id => !out.includes(id));
+  if (stbS && stbS !== 'fav' && stbS !== 'recent' && !stbOk(stbS)) stbS = '';
+  const isSt = stbOk(stbS), songs = stbS === 'fav' ? stbSongs('fav', '') : stbS === 'recent' ? stbSongs('recent', '') : isSt ? stbSongs('', stbS) : [];
+  const hid = isSt ? stationOf(stbS).songs.filter(t => radioTrack(t) && isNope(t)) : [], shown = songs.filter(x => !isNope(x[0]));
+  const now = radio && radio.last && radioTrack(radio.last) ? radio.last : '';
+  if (stbT && !hid.includes(stbT)) stbT = '';                 // only a song marked not for me stays chosen by hand; otherwise the menu shows what is playing
+  const cur = stbT || (now && (shown.some(x => x[0] === now) || !stbS) ? now : '');
   const field = (name, sel) => { const l = el('label', 'field'); l.append(name, sel); return l; };
   const menuOf = (aria, opts, val, fn) => { const sel = el('select'); sel.setAttribute('aria-label', aria); let grp = sel;
-    for (const o of opts) { if (o.length === 1) { grp = el('optgroup'); grp.label = o[0]; sel.append(grp); continue; } const e = el('option', '', o[1]); e.value = o[0]; if (o[2]) e.disabled = true; grp.append(e); }
-    sel.value = val; sel.onchange = () => { fn(sel.value); stbRender(); }; return sel; };
-  const nAll = stbSongs('', '').length, cnt = g => stbSongs(g, '').length;
-  const gOpts = [['', 'Everything'], ['fav', '★ Favorites'], ['recent', '🕘 Recent']].concat(cols.length ? [['Collections']] : [], cols.map(c => ['c:' + c.name, (c.ic ? c.ic + ' ' : '') + c.name]), nopes ? [['Hidden'], ['nope', 'Not for me']] : []);
-  const gSel = menuOf('Group', gOpts, stbG, v => { stbG = v; stbS = ''; stbT = ''; });
-  const sSel = menuOf('Station', [['', stbG === 'nope' ? 'Any station' : 'All stations']].concat(stns.map(id => [id, (isFav('favSt', id) ? '★ ' : '') + stationOf(id).name])), stbS, v => { stbS = v; stbT = ''; });
-  const many = songs.length > 60, vb = (st.vocal || 'all') !== 'all';
-  const tSel = menuOf('Song', [['', 'All songs']].concat(many ? [['-', 'Choose a station to pick one song', 1]] : songs.map(x => [x[0], (isFav('favTr', x[0]) ? '★ ' : '') + radioTrack(x[0]).title + (vb && !vocalOk(x[0]) ? ' · not “' + VOC_NAME[st.vocal] + '”' : '')])), stbT, v => { stbT = v; });
-  const r1 = el('div', 'actsrow two'), r2 = el('div', 'actsrow');
-  const favOf = stbG === 'nope' ? null : stbT ? ['favTr', stbT] : stbS ? ['favSt', stbS] : null, fOn = favOf && isFav(favOf[0], favOf[1]);
-  const star = btn(fOn ? '★' : '☆', 'actstar' + (fOn ? ' on' : '') + (favOf ? '' : ' dim'), () => { if (!favOf) { toast('Choose a station or a song to keep as a favorite'); return; } favToggle(favOf[0], favOf[1]); stbRender(); moTick(true); }, favOf ? (fOn ? 'Take out of your favorites' : 'Add to your favorites') : 'Favorite');
-  const done = () => setTimeout(() => { stbNowTick(); modeSwSync(); }, 200);
-  const play = stbG === 'nope'
-    ? btn('Bring back', 'actsplay', () => { if (!stbT) { toast('Choose the song to bring back'); return; } nopeBack(stbT); stbT = ''; stbRender(); })
-    : btn('▶ Play', 'actsplay', () => {
-      if (!songs.length) { toast(stbG === 'fav' ? 'No favorites yet. Choose a station or song and tap ☆' : 'Nothing to play there yet'); return; }
-      const pair = stbT ? songs.find(x => x[0] === stbT) : null; closeBrowser();
-      if (pair) playRadioTrack(pair[0], pair[1]);
-      else if (stbS) pickStation(stbS);
-      else if (!stbG) pickStation('all');
-      else if (stbG === 'fav' && favs('favTr').some(id => radioTrack(id))) { st.radioSet = null; st.radioFav = true; st.radioAll = true; save(); radioBtns(); toast('★ Playing the songs you liked'); if (st.fsMode !== 'radio' && UI) UI.setMode('radio'); else if (radio) { radio.queue = []; radioNext(); } else playRadio(); if (UI) UI.fsBtns(); }
-      else stbPlaySet(stns.length ? stns : [...new Set(songs.map(x => x[1]))], stbG === 'fav' ? 'Favorite stations' : stbG === 'recent' ? 'Recent stations' : stbG.slice(2));
-      done(); });
-  r1.append(field('Group', gSel), field('Station', sSel)); r2.append(field('Song', tSel), star, play); B.append(r1, r2);
+    for (const o of opts) { if (o.length === 1) { grp = el('optgroup'); grp.label = o[0]; sel.append(grp); continue; } const e = el('option', '', o[1]); e.value = o[0]; grp.append(e); }
+    sel.value = val; sel.onchange = () => { fn(sel.value); stbRender(); setTimeout(() => { stbNowTick(); modeSwSync(); }, 200); }; return sel; };
+  const sSel = menuOf('Station', [['', 'All stations'], ['fav', 'Favorites'], ['recent', 'Recent']].concat(ins.map(id => [id, stationOf(id).name]), out.length ? [['Not for me']] : [], out.map(id => [id, stationOf(id).name])), stbS, v => {
+    stbS = v; stbT = '';
+    if (v === 'fav') stbPlayFav(); else if (v === 'recent') { const rs = favs('recentSt').filter(stbOk); if (rs.length) stbPlaySet(rs, 'Recent'); else toast('Nothing played yet'); }
+    else pickStation(v || 'all'); });
+  const tOpts = [['', 'All songs']].concat(stbS ? shown.map(x => [x[0], radioTrack(x[0]).title]) : cur ? [[cur, radioTrack(cur).title]] : [], hid.length ? [['Not for me']] : [], hid.map(t => [t, radioTrack(t).title]));
+  const tSel = menuOf('Song', tOpts, cur, v => {
+    if (!v) { stbT = ''; if (stbS === 'fav') stbPlayFav(); else if (isSt) pickStation(stbS); return; }
+    if (isNope(v)) { stbT = v; return; }                      // chosen to be brought back, not played
+    stbT = ''; const pair = songs.find(x => x[0] === v); playRadioTrack(v, pair ? pair[1] : stnOfTrack(v)); });
+  const mk = (ch, on, dim, fn, aria) => btn(ch, 'actstar' + (on ? ' on' : '') + (dim ? ' dim' : ''), fn, aria);
+  const sFav = isSt && isFav('favSt', stbS), sNo = isSt && out.includes(stbS);
+  const sStar = mk(sFav ? '★' : '☆', sFav, !isSt, () => { if (!isSt) { toast('Choose one station to keep as a favorite'); return; } if (favToggle('favSt', stbS)) { const a = nopeSt(), i = a.indexOf(stbS); if (i >= 0) a.splice(i, 1); save(); } stbRender(); moTick(true); }, isSt ? (sFav ? 'Take this station out of your favorites' : 'Add this station to your favorites') : 'Favorite station');
+  const sDown = mk('👎', sNo, !isSt, () => { if (!isSt) { toast('Choose one station to mark as not for you'); return; } const a = nopeSt(), i = a.indexOf(stbS);
+    if (i >= 0) { a.splice(i, 1); toast(stationOf(stbS).name + ' is back in All stations'); } else { a.unshift(stbS); const f = favs('favSt'), j = f.indexOf(stbS); if (j >= 0) f.splice(j, 1); toast(stationOf(stbS).name + ' will not play in All stations'); }
+    save(); if (radio && st.radioAll) radio.queue = []; stbRender(); }, isSt ? (sNo ? 'Bring this station back' : 'Not for me: leave this station out of All stations') : 'Not for me');
+  const tFav = cur && isFav('favTr', cur), tNo = cur && isNope(cur);
+  const tStar = mk(tFav ? '★' : '☆', tFav, !cur || tNo, () => { if (!cur || tNo) { toast('Choose a song to keep as a favorite'); return; } favToggle('favTr', cur); stbRender(); moTick(true); }, cur ? (tFav ? 'Take this song out of your favorites' : 'Add this song to your favorites') : 'Favorite song');
+  const tDown = mk('👎', tNo, !cur, () => { if (!cur) { toast('Choose a song to mark as not for you'); return; } if (tNo) { stbT = ''; nopeBack(cur); } else nopeSong(cur); stbRender(); }, cur ? (tNo ? 'Bring this song back' : 'Not for me: never play this song') : 'Not for me');
+  const r1 = el('div', 'actsrow'), r2 = el('div', 'actsrow'); r1.append(field('Station', sSel), sStar, sDown); r2.append(field('Song', tSel), tStar, tDown); B.append(r1, r2);
 }
 
 // ---------- Acts: favorite performers and songs, marked and listed first ----------
@@ -556,10 +564,10 @@ function askSure(msg, yes, go) {
   row.append(btn('Cancel', 'sureno', close), btn(yes, 'sureyes', () => { close(); go(); })); box.append(el('p', '', msg), row); d.append(box);
   d.addEventListener('click', e => { e.stopPropagation(); if (e.target === d) close(); }); (document.fullscreenElement || document.body).append(d);   // inside the full-screen element when there is one, or it would sit underneath
 }
-function nopeAsk(id) { const tr = radioTrack(id); if (!id || !tr || isNope(id)) return; askSure('Never play “' + tr.title + '” again? You can bring it back under Radio, Favorites.', 'Never play it', () => nopeSong(id)); }
+function nopeAsk(id) { const tr = radioTrack(id); if (!id || !tr || isNope(id)) return; askSure('Never play “' + tr.title + '” again? You can bring it back from the Radio panel.', 'Never play it', () => nopeSong(id)); }
 function nopeSong(id) {
   if (!id || isNope(id)) return; favs('nope').unshift(id); const f = favs('favTr'), i = f.indexOf(id); if (i >= 0) f.splice(i, 1); save();
-  const tr = radioTrack(id); toast((tr ? '“' + tr.title + '” ' : 'This song ') + 'will not play again. Bring it back under Radio, Favorites');
+  const tr = radioTrack(id); toast((tr ? '“' + tr.title + '” ' : 'This song ') + 'will not play again. Bring it back at the end of its station\'s song list');
   if (radio) { radio.queue = radio.queue.filter(x => x !== id); if (radio.last === id) { if (radio.hist) radio.hist = radio.hist.filter(x => x !== id); radio.last = ''; radioNext(); } }
   if (stb && !stb.hidden) stbRender(); uiTick();
 }

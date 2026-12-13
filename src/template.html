@@ -784,6 +784,29 @@ body:not(.solo) .stage .solo-btn{width:auto;height:44px;border-radius:999px;disp
 .reqmsg{min-height:0;margin:0}#sheetBody[data-k="req"] .reqmsg{display:none}.reqmsg:empty{display:none}
 #sheet[data-t="bird"] .reqmsg{color:var(--yellow);text-shadow:0 1px 5px rgba(0,0,0,.8)}
 @media (max-aspect-ratio:5/4){#sheet[data-t="bird"] .reqlist button:not([aria-pressed="true"]),#sheet[data-t="bird"] input[type=search]{background:rgba(16,24,18,.78);color:#fff;border:1px solid rgba(255,255,255,.28)}}
+
+/* Wearables that come in colours: a colour dot right of the menu, its choices pop up over the row above */
+.wfield{position:relative;display:flex;flex-direction:column;gap:3px}.wrow{display:flex;gap:6px;align-items:center;min-width:0}.wrow select{flex:1 1 0;min-width:0}
+.wdot{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(0,0,0,.4);padding:0;cursor:pointer}.wdot[aria-expanded="true"]{outline:3px solid var(--green);outline-offset:1px}
+.wfield .wpop{position:absolute;bottom:calc(100% + 4px);right:auto;justify-content:flex-start;gap:8px;box-sizing:border-box;overflow-x:auto}
+.wfield .wpop button{width:32px;height:32px;min-height:0;flex:0 0 auto;border-radius:50%;border:2px solid rgba(255,255,255,.8);padding:0}.wfield .wpop button.on{outline:3px solid var(--green);outline-offset:1px}
+#sheetBody[data-k="bird"] #wearBox>.wfield{color:#fff;font-size:.8rem;text-shadow:0 1px 5px rgba(0,0,0,.8)}
+.wfield .wpop{display:flex;align-items:center;z-index:5;padding:8px 14px;border-radius:999px;background:#0c120e;border:1.5px solid rgba(255,255,255,.3);box-shadow:0 6px 18px rgba(0,0,0,.45);left:0;gap:10px}
+#sheetBody[data-k="bird"]:not([data-v="rand"]) #diceShape{display:none}#sheetBody[data-v="rand"] .dicerow .btn{min-height:46px}#sheetBody[data-k="bird"][data-v="rand"]>.dicerow{gap:8px}
+
+/* Random page: six half-width buttons (Kyle, 2026-12-13) */
+#sheetBody[data-k="bird"]:not([data-v="rand"]) #diceSpec,#sheetBody[data-k="bird"]:not([data-v="rand"]) #diceCol{display:none}
+#sheetBody[data-k="bird"][data-v="rand"]>.dicerow{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
+#sheetBody[data-k="bird"][data-v="rand"] .dicerow #clearWear{display:block!important;width:100%}
+#sheetBody[data-k="bird"][data-v="rand"] .dicerow .btn{min-height:52px;font-size:.92rem;width:100%;margin:0}
+
+/* More page: saved birds menu beside Delete, and this bird's default quickness (Kyle, 2026-12-13) */
+#custom>.qfield,#custom #myPick2{display:none}
+#sheetBody[data-k="bird"][data-v="more"] #custom>.qfield{display:flex;align-items:center;gap:10px;margin:6px 0 0;white-space:nowrap}#sheetBody[data-v="more"] #custom>.qfield input{flex:1 1 0;min-width:0;margin:0}#sheetBody[data-v="more"] #custom>.row{gap:6px}
+#sheetBody[data-v="more"] #custom #myPick2{display:block;grid-column:1;grid-row:1;min-width:0;width:100%;min-height:44px}
+
+/* Radio panel: Station and Song menus, each with a favorite star and a not-for-me thumb (Kyle, 2026-12-13) */
+#stb .actsrow>.field{flex:1 1 0;min-width:0}#stb button.actstar{font-size:1rem}#stb button.actstar.on{border-color:var(--yellow)}
 </style>
 </head>
 <body data-tab="bird">
@@ -877,7 +900,7 @@ body:not(.solo) .stage .solo-btn{width:auto;height:44px;border-radius:999px;disp
           <label class="bgpick" title="Any colour">Other<input type="color" id="cerePick" value="#5b86d8" aria-label="Any cere colour"></label>
         </div>
         <div data-topic="bird" id="wearBox" class="wearbox"></div>
-        <div data-topic="bird" class="row dicerow"><button type="button" class="btn" id="diceBird">🎲 Random bird</button><button type="button" class="btn" id="diceWear">🎲 Random wearables</button><button type="button" class="btn ghost" id="clearWear">Clear wearables</button></div>
+        <div data-topic="bird" class="row dicerow"><button type="button" class="btn" id="diceBird">Random bird</button><button type="button" class="btn" id="diceSpec">Random species</button><button type="button" class="btn" id="diceCol">Random color</button><button type="button" class="btn" id="diceShape">Random shape</button><button type="button" class="btn" id="diceWear">Random wearables</button><button type="button" class="btn ghost" id="clearWear">Clear wearables</button></div>
         <div data-topic="bird" class="design" id="custom" hidden>
           <div class="swatches">
             <label>Body<input type="color" data-k="body"></label>
@@ -894,7 +917,8 @@ body:not(.solo) .stage .solo-btn{width:auto;height:44px;border-radius:999px;disp
             <label class="field" data-budgie>Head barring: young to older<input type="range" data-k="barStart" min="0" max="1" step="0.05"></label>
             <label class="field" data-budgie>Forehead: slim to show bird<input type="range" data-k="cap" min="0" max="1" step="0.05"></label>
           </div>
-          <div class="row"><input type="text" id="birdName" maxlength="18" placeholder="Name this bird" aria-label="Name this bird"><button class="btn" id="saveBird">Save</button><button class="btn ghost" id="delBird" hidden>Delete</button></div>
+          <div class="row"><select id="myPick2" aria-label="Saved birds"></select><input type="text" id="birdName" maxlength="18" placeholder="Name this bird" aria-label="Name this bird"><button class="btn" id="saveBird">Save</button><button class="btn ghost" id="delBird" hidden>Delete</button></div>
+          <label class="field qfield">Default quickness<input type="range" data-k="quick" min="0" max="1" step="0.05"></label>
         </div>
       </div>
       <div class="card design" data-in="bird">
