@@ -595,6 +595,21 @@ body.solo.on-light .stage .cap{color:#16201a;text-shadow:0 1px 5px rgba(255,255,
 .sheet-body .btn,.sheet-body #actBtns button{border-radius:999px;min-height:36px;padding:7px 13px;font-size:.78rem}
 .stage>#actMenu select{border:1.5px solid var(--line);border-radius:12px;background:var(--surface);min-height:40px}
 .stage>#actMenu button{border-radius:999px;min-height:38px;font-size:.84rem}
+/* Scene sheet (Kyle, 2026-12-13): Backdrop is half the width; the strength slider sits under it; Plain's colours fill the two rows under Backdrop, Other last; Wall and Curtain are words only */
+.scnrow1{grid-template-columns:1fr 1fr;min-height:0}
+.scnrowS{min-height:58px}.scnrowS .field{margin:0}.scnrowS #rainAmtBox[hidden]{display:none!important}.scnrowS:has(#rainAmtBox[hidden]){display:none}
+.colbtn i{display:none}.scnrow2 .colbtn{padding:5px 11px}
+.scnrow2.plain{min-height:134px;align-items:stretch}
+.scnrow2.plain .colrow{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:8px;overflow:visible}
+.scnrow2.plain .colrow button,.scnrow2.plain .colrow label{width:auto;height:auto;min-height:52px;border-radius:14px}
+.scnrow2.plain .colrow label{justify-content:center;gap:8px;font-size:.84rem;border:1.5px solid rgba(255,255,255,.28);background:rgba(16,24,18,.78);text-shadow:none!important}
+.scnrow2.plain .colrow label.on{outline:3px solid var(--green);outline-offset:1px}
+/* the Mixer sheet is half see-through like Scene (Kyle, 2026-12-13) */
+@media (max-aspect-ratio:5/4){
+#sheet[data-t="mix"]{background:rgba(14,22,17,.5)!important;border-color:rgba(255,255,255,.14)!important;box-shadow:0 -6px 22px rgba(0,0,0,.25)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#sheet[data-t="mix"] .sheet-head h2{color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.8),0 0 2px rgba(0,0,0,.6)}
+#sheet[data-t="mix"] .sheet-head button,#sheet[data-t="mix"] .mixln{background:rgba(16,24,18,.78);color:#fff;border-color:rgba(255,255,255,.28)}
+}
 </style>
 </head>
 <body data-tab="bird">
@@ -722,6 +737,8 @@ body.solo.on-light .stage .cap{color:#16201a;text-shadow:0 1px 5px rgba(255,255,
         <p class="small muted">What is behind the bird. Changing it never changes the music.</p>
         <div data-topic="bg" class="scnrow1">
           <label class="field" for="scnSel">Backdrop<select id="scnSel"></select></label>
+        </div>
+        <div data-topic="bg" class="scnrowS">
           <label class="field" for="rainAmt" id="rainAmtBox"><span id="rainAmtLbl">Rain: drizzle to downpour</span><input type="range" id="rainAmt" min="0" max="1" step="0.05"></label>
         </div>
         <div data-topic="bg" class="scnrow2" id="scnRow2">

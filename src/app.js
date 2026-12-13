@@ -1088,23 +1088,23 @@ if (st.spec) st.spec.cere = st.cere;
 Bird.init($('#stage'), {getEnv: voiceEnv, spec: st.spec || Object.assign({}, allBirds().find(b => b.id === st.bird) || Bird.PRESETS[0], {cere: st.cere}), angle: st.angle, lively: st.lively, near: st.near, drift: st.drift !== false});
 setBg(st.bg || ''); Bird.setLens(st.lens || 0);
 // Home's wall and curtains have their own colours, apart from the plain backdrop's (Kyle, 2026-12-11). A wall colour chosen before this carries over to Home once.
-if (st.homeWall == null) st.homeWall = st.bg || ''; if (st.homeCurt == null) st.homeCurt = '';
+if (st.homeWall == null || !st.homeWallV2) { st.homeWall = ''; st.homeWallV2 = 1; }   /* Home's wall starts light beige for everyone (Kyle, 2026-12-11); a colour is chosen with the Wall button */ if (st.homeCurt == null) st.homeCurt = '';
 Bird.setHome(st.homeWall, st.homeCurt);
 const COLS = {
   plain: {name: 'Wall', list: [['', '#93bd95', 'Leafy green'], ['#8fc4e8', '', 'Sky blue'], ['#e9d9a8', '', 'Sand'], ['#f2f0e8', '', 'White'], ['#2c3440', '', 'Dark']], get: () => st.bg || '', set: c => setBg(c)},
-  wall: {name: 'Wall', list: [['', '#b59a84', 'Warm tan'], ['#8fa6b8', '', 'Blue grey'], ['#93bd95', '', 'Leafy green'], ['#e9d9a8', '', 'Sand'], ['#f2f0e8', '', 'White'], ['#3a4048', '', 'Dark']], get: () => st.homeWall || '', set: c => { st.homeWall = c; Bird.setHome(st.homeWall, st.homeCurt); save(); }},
+  wall: {name: 'Wall', list: [['', '#ded0b4', 'Light beige'], ['#8fa6b8', '', 'Blue grey'], ['#93bd95', '', 'Leafy green'], ['#e9d9a8', '', 'Sand'], ['#f2f0e8', '', 'White'], ['#3a4048', '', 'Dark']], get: () => st.homeWall || '', set: c => { st.homeWall = c; Bird.setHome(st.homeWall, st.homeCurt); save(); }},
   curt: {name: 'Curtain', list: [['', '#9c503e', 'Brick red'], ['#3f5f8a', '', 'Blue'], ['#4f7a55', '', 'Green'], ['#e8dcc0', '', 'Cream'], ['#6a4a7a', '', 'Plum'], ['#c9a03a', '', 'Mustard']], get: () => st.homeCurt || '', set: c => { st.homeCurt = c; Bird.setHome(st.homeWall, st.homeCurt); save(); }}
 };
 let colOpen = '';   // which colour button's swatches are showing in row two: '' | 'wall' | 'curt'
 const colKey = b => b === 'curt' ? 'curt' : st.room === 'rain' ? 'wall' : 'plain';
 function sceneCols() {
   const id = st.room || '', row = $('#scnRow2'), wb = $('#wallBtn'), cb = $('#curtBtn'), cr = $('#colRow'); if (!row) return;
-  wb.hidden = id !== ''; /* wall colours are for the Plain backdrop only; Home's wall is always light beige (Kyle, 2026-12-11) */ cb.hidden = id !== 'rain'; if ((colOpen === 'wall' && wb.hidden) || (colOpen === 'curt' && cb.hidden)) colOpen = '';
+  const plain = id === ''; wb.hidden = cb.hidden = id !== 'rain'; if (colOpen && wb.hidden) colOpen = '';   /* Plain has no Wall button: its colours fill the two rows under Backdrop (Kyle, 2026-12-13) */
   for (const b of [wb, cb]) { const C = COLS[colKey(b.dataset.col)], v = C.get(), sw = C.list.find(x => x[0] === v); b.lastElementChild.style.background = v || C.list[0][1]; b.classList.toggle('on', colOpen === b.dataset.col); b.setAttribute('aria-expanded', String(colOpen === b.dataset.col)); b.setAttribute('aria-label', C.name + ' colour: ' + (sw ? sw[2] : 'your own') + '. Tap to ' + (colOpen === b.dataset.col ? 'close' : 'choose')); }
-  row.classList.toggle('cols', !!colOpen); cr.hidden = !colOpen; cr.innerHTML = ''; if (!colOpen) return;
-  const C = COLS[colKey(colOpen)], cur = C.get();
+  const show = plain ? 'wall' : colOpen; row.classList.toggle('plain', plain); row.classList.toggle('cols', !plain && !!colOpen); cr.hidden = !show; cr.innerHTML = ''; if (!show) return;
+  const C = COLS[colKey(show)], cur = C.get();
   for (const [v, show, name] of C.list) { const s = document.createElement('button'); s.type = 'button'; s.style.background = show || v; s.title = name; s.setAttribute('aria-label', name); s.classList.toggle('on', v === cur); s.onclick = e => { e.stopPropagation(); C.set(v); sceneCols(); }; cr.append(s); }
-  const l = document.createElement('label'), inp = document.createElement('input'); inp.type = 'color'; inp.value = cur || C.list[0][1]; inp.setAttribute('aria-label', 'Any ' + C.name.toLowerCase() + ' colour'); inp.oninput = () => { C.set(inp.value); for (const b of [wb, cb]) if (b.dataset.col === colOpen) b.lastElementChild.style.background = inp.value; }; l.append('Other', inp); cr.append(l);
+  const l = document.createElement('label'), inp = document.createElement('input'); inp.type = 'color'; inp.value = cur || C.list[0][1]; inp.setAttribute('aria-label', 'Any ' + C.name.toLowerCase() + ' colour'); inp.oninput = () => { C.set(inp.value); for (const b of [wb, cb]) if (b.dataset.col === colOpen) b.lastElementChild.style.background = inp.value; }; l.append('Other', inp); l.classList.toggle('on', !!cur && !C.list.some(x => x[0] === cur)); cr.append(l);
 }
 for (const b of [$('#wallBtn'), $('#curtBtn')]) b.addEventListener('click', e => { e.stopPropagation(); colOpen = colOpen === b.dataset.col ? '' : b.dataset.col; sceneCols(); });
 // a window behind the bird with rain outside: on or off, and how hard it rains
