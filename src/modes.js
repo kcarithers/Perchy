@@ -43,8 +43,9 @@ const VOCAL_ST = {};
 const VOCAL = {};
 const stnOfTrack = id => (STATIONS.find(x => x.songs.includes(id)) || {}).id || '';
 const vocalOf = id => VOCAL[id] || VOCAL_ST[stnOfTrack(id)] || 'unknown';
-function vocalOk(id) { const v = vocalOf(id), want = st.vocal || 'all'; return want === 'all' || (want === 'instr' ? v === 'instr' : v === 'instr' || v === 'wordless'); }
-const VOC_NAME = {all: 'All music', nolyrics: 'No lyrics', instr: 'Instrumental only'};
+function vocalOk(id) { const v = vocalOf(id), want = st.vocal || 'all'; return want === 'all' || (want === 'lyrics' ? v === 'lyrics' : v === 'instr' || v === 'wordless'); }   // Lyrics: songs with words; Instrumental: no words (wordless voices count)
+if (st.vocal === 'nolyrics') { st.vocal = 'instr'; save(); }
+const VOC_NAME = {all: 'All music', lyrics: 'Lyrics', instr: 'Instrumental'};
 const VOC_SHORT = {instr: 'Instrumental', wordless: 'Wordless voices', lyrics: 'Has lyrics', unknown: 'Lyrics not marked yet'};
 function stnVocal(id) { const s = STATIONS.find(x => x.id === id); if (!s) return {fit: 0, n: 0, kinds: {}}; const kinds = {}; let fit = 0; for (const t of s.songs) { const v = vocalOf(t); kinds[v] = (kinds[v] || 0) + 1; if (vocalOk(t)) fit++; } return {fit, n: s.songs.length, kinds}; }
 function vocalEmpty(any) {
@@ -257,12 +258,12 @@ const SLEEP_OPTS = [[15, '15 minutes'], [30, '30 minutes'], [45, '45 minutes'], 
 function sleepBtn() { const b = btn('⏾', 'sleepbtn', () => popMenu(b, SLEEP_OPTS, SLEEP.atEnd ? 'end' : SLEEP.end ? -1 : 0), 'Sleep timer'); b._pick = sleepSet; return b; }
 function vocalBtn(cls) { const b = btn('', 'vocbtn ' + (cls || ''), () => popMenu(b, Object.entries(VOC_NAME), st.vocal || 'all'), 'Lyrics: ' + VOC_NAME[st.vocal || 'all']); b._pick = setVocal; return b; }
 function setVocal(v) {
-  st.vocal = v; save(); vocUi(); moStatus(''); toast('🗣 ' + VOC_NAME[v] + (v === 'all' ? '' : ': only songs marked that way play'));
+  st.vocal = v; save(); vocUi(); moStatus(''); toast(VOC_NAME[v] + (v === 'all' ? '' : ': only songs marked that way play'));
   if (radio && radio.last && !vocalOk(radio.last)) { radio.queue = []; radioNext(); }   // a song that no longer fits ends, and the next one that fits plays (or a note says none fit)
   else if (radio) radio.queue = radio.queue.filter(vocalOk);
   if (stb && !stb.hidden) stbRender();
 }
-function vocUi() { for (const b of document.querySelectorAll('.vocbtn')) { const v = st.vocal || 'all'; b.textContent = '🗣 ' + VOC_NAME[v] + ' ▾'; b.classList.toggle('on', v !== 'all'); b.setAttribute('aria-label', 'Lyrics: ' + VOC_NAME[v]); } }
+function vocUi() { for (const b of document.querySelectorAll('.vocbtn')) { const v = st.vocal || 'all'; b.textContent = VOC_NAME[v] + ' ▾'; b.classList.toggle('on', v !== 'all'); b.setAttribute('aria-label', 'Lyrics: ' + VOC_NAME[v]); } }
 
 // ---------- Bird and Radio are switches (Kyle, 2026-12-06) ----------
 // Bird alone: the companion. Tap Radio: music starts and the bird stays. Tap Bird then: the bird and scene switch off (Music Only).
@@ -440,7 +441,7 @@ function stbRender() {
     for (const o of opts) { if (o.length === 1) { grp = el('optgroup'); grp.label = o[0]; sel.append(grp); continue; } const e = el('option', '', o[1]); e.value = o[0]; if (o[2]) e.disabled = true; grp.append(e); }
     sel.value = val; sel.onchange = () => { fn(sel.value); stbRender(); }; return sel; };
   const nAll = stbSongs('', '').length, cnt = g => stbSongs(g, '').length;
-  const gOpts = [['', 'Everything'], ['fav', '★ Favorites'], ['recent', '🕘 Recent']].concat(cols.length ? [['Collections']] : [], cols.map(c => ['c:' + c.name, (c.ic ? c.ic + ' ' : '') + c.name]), nopes ? [['Hidden'], ['nope', 'Not for me']] : []);
+  const gOpts = [['', 'Everything'], ['fav', 'Favorites'], ['recent', 'Recent']].concat(cols.length ? [['Collections']] : [], cols.map(c => ['c:' + c.name, c.name]), nopes ? [['Hidden'], ['nope', 'Not for me']] : []);
   const gSel = menuOf('Group', gOpts, stbG, v => { stbG = v; stbS = ''; stbT = ''; });
   const sSel = menuOf('Station', [['', stbG === 'nope' ? 'Any station' : 'All stations']].concat(stns.map(id => [id, (isFav('favSt', id) ? '★ ' : '') + stationOf(id).name])), stbS, v => { stbS = v; stbT = ''; });
   const many = songs.length > 60, vb = (st.vocal || 'all') !== 'all';
@@ -453,7 +454,7 @@ function stbRender() {
     ? btn('Bring back', 'actsplay', () => { if (!stbT) { toast('Choose the song to bring back'); return; } nopeBack(stbT); stbT = ''; stbRender(); })
     : btn('▶ Play', 'actsplay', () => {
       if (!songs.length) { toast(stbG === 'fav' ? 'No favorites yet. Choose a station or song and tap ☆' : 'Nothing to play there yet'); return; }
-      const pair = stbT ? songs.find(x => x[0] === stbT) : null; closeBrowser();
+      const pair = stbT ? songs.find(x => x[0] === stbT) : null;   /* Play leaves the Radio panel open (Kyle, 2026-12-13) */
       if (pair) playRadioTrack(pair[0], pair[1]);
       else if (stbS) pickStation(stbS);
       else if (!stbG) pickStation('all');
