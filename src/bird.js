@@ -31,12 +31,12 @@ const makeBird = () => {
     // a sulphur-crested cockatoo: white all over, a long yellow crest, a dark hooked beak and a short square tail (its "cheek" colour is the crest's yellow)
     {id: 'too', type: 'too', name: 'Sulphur-crested', body: '#f3f2ec', face: '#fbfaf5', marks: '#3a3a42', cheek: '#f4d84a', cere: '#e6e5e0', size: 0.95, build: 0.5, fluff: 0.3, tailLen: 1, barStart: 0, markAmt: 0},
     // a cockatiel: slim and grey, a yellow face, an orange cheek patch, a wispy upswept crest, a white bar down the wing and a long pointed tail
-    {id: 'tiel', type: 'tiel', name: 'Grey', body: '#8a8d93', face: '#f0dd6a', marks: '#3a3c42', cheek: '#ee8a30', cere: '#a9a9ae', size: 0.98, build: 0.4, fluff: 0.2, tailLen: 1.12, barStart: 0.85, markAmt: 0},
+    {id: 'tiel', type: 'tiel', name: 'Grey', body: '#74767c', face: '#f0dd6a', marks: '#3a3c42', cheek: '#ec7426', cere: '#a9a9ae', size: 1.02, build: 0.35, fluff: 0.15, tailLen: 1.32, barStart: 0.85, markAmt: 0},
     {id: 'love', type: 'love', name: 'Peach-faced', body: '#5cb84a', face: '#f29a84', marks: '#1d1d24', cheek: '#e2564c', cere: '#e4d0a4', size: 0.9, build: 0.5, fluff: 0.25, tailLen: 1, barStart: 0, markAmt: 0},
     {id: 'agrey', type: 'agrey', name: 'Congo grey', body: '#7d8188', face: '#efede8', marks: '#1d1d24', cheek: '#cc2c28', cere: '#cecccb', size: 1.04, build: 0.5, fluff: 0.2, tailLen: 1, barStart: 0, markAmt: 0},
     {id: 'conure', type: 'conure', name: 'Sun conure', body: '#f8cc30', face: '#f28c24', marks: '#1d1d24', cheek: '#e4521c', cere: '#d8d2ca', size: 0.98, build: 0.45, fluff: 0.2, tailLen: 1, barStart: 0, markAmt: 0},
     {id: 'canary', type: 'canary', name: 'Yellow', body: '#f6da3c', face: '#f8de44', marks: '#1d1d24', cheek: '#f8de44', cere: '#eecebc', size: 0.86, build: 0.5, fluff: 0.3, tailLen: 1, barStart: 0, markAmt: 0},
-    {id: 'macaw', type: 'macaw', name: 'Blue and gold', body: '#2f86d6', face: '#f6f4f0', marks: '#1d1d24', cheek: '#f6ba20', cere: '#eeece8', size: 1.02, build: 0.5, fluff: 0.15, tailLen: 1, barStart: 0, markAmt: 0},
+    {id: 'macaw', type: 'macaw', name: 'Blue and gold', body: '#2f86d6', face: '#f6f4f0', marks: '#1d1d24', cheek: '#f6ba20', cere: '#eeece8', size: 1.12, build: 0.5, fluff: 0.15, tailLen: 1, barStart: 0, markAmt: 0},
     {id: 'caique', type: 'caique', name: 'Black-headed', body: '#3fa650', face: '#f4b43c', marks: '#1d1d24', cheek: '#ee8a2c', cere: '#48464a', size: 0.92, build: 0.55, fluff: 0.25, tailLen: 1, barStart: 0, markAmt: 0},
     {id: 'potoo', type: 'potoo', name: 'Common potoo', body: '#857869', face: '#c2b5a2', marks: '#1d1d24', cheek: '#c2b5a2', cere: '#5a5048', size: 1, build: 0.4, fluff: 0.2, tailLen: 1, barStart: 0, markAmt: 0},
     {id: 'toucan', type: 'toucan', name: 'Toco toucan', body: '#1c1c22', face: '#f6f3ea', marks: '#1d1d24', cheek: '#f39a1e', cere: '#1e1c1e', size: 0.86, build: 0.5, fluff: 0.15, tailLen: 1, barStart: 0, markAmt: 0},
@@ -193,7 +193,7 @@ const makeBird = () => {
   let HS = 1.0, BK = 1, BKX = 1, NKW = 1, BUD = true; const BCY = -1, BCZ = 13.5;   // head scale; beak scale (about a point at its root) and the neck's girth: each kind of bird sets its own
   const HC = [0, 97.5, 14], HPIV = [0, -9.5, -3.2], HR = [16.6, 16.7, 17.6];                        // head centre, the point it turns about, its radii
   const PROF_T = [[-0.05, 0], [0.03, 12], [0.15, 23], [0.3, 28], [0.45, 30.2], [0.6, 30], [0.8, 26.8], [0.9, 23.6], [1, 20.4], [1.1, 18]];   // a cockatoo: deep-chested and heavy all the way down
-  const PROF_C = [[-0.05, 0], [0.03, 8], [0.15, 16.4], [0.3, 20.6], [0.45, 22.6], [0.6, 22.2], [0.8, 19.6], [0.9, 17.4], [1, 15.2], [1.1, 13.4]];   // a cockatiel: slender, long in the body
+  const PROF_C = [[-0.05, 0], [0.03, 7.4], [0.15, 14.6], [0.3, 18.2], [0.45, 19.8], [0.6, 19.6], [0.8, 17.6], [0.9, 15.8], [1, 14.2], [1.1, 12.8]];   // a cockatiel: slender, long in the body
   const PROF_J = [[-0.05, 0], [0.03, 8.5], [0.15, 17.5], [0.3, 22], [0.45, 24.2], [0.6, 23.6], [0.8, 20.4], [0.9, 17.8], [1, 15.4], [1.1, 13.6]];   // a jay: longer and sleeker than a budgie, with a flatter belly
   const PROF_B = [[-0.05, 0], [0.03, 9.5], [0.15, 19.5], [0.3, 24], [0.45, 26.8], [0.6, 26.6], [0.8, 22.8], [0.9, 19.6], [1, 16.6], [1.1, 14.5]];
   let S = [], NS = 0;                                           // the feathers ("surfels")
@@ -243,16 +243,16 @@ const makeBird = () => {
       head: () => 'body',
       wing: (k, u, r) => r() < 0.5 ? 'mantle' : 'body'},
     // a blue-and-gold macaw: a huge black beak, bare white cheeks lined with fine black feathers, a green forehead, blue above, gold below, and a very long tail
-    macaw: {big: 1, prof: pr(10, 20.5, 26, 29, 29.6, 27, 24.2, 21, 18.5), HS: 1.2, BK: 1.6, BKX: 1.4, NKW: 1.14, hx: 1.04, hy: 1.06, hz: 1.02, eyeR: 2.0, skin: [246, 244, 240], skinD: [214, 210, 204], iris: IRY, foot: FT_D,
+    macaw: {big: 1, lean: 5, prof: pr(8.4, 17, 21.4, 23.8, 24.4, 22.6, 20.8, 18.6, 16.6), HS: 1.16, BK: 1.6, BKX: 1.4, NKW: 1.14, hx: 1.04, hy: 1.06, hz: 1.02, eyeR: 2.0, skin: [246, 244, 240], skinD: [214, 210, 204], iris: IRY, foot: FT_D,
       beakU: [34, 34, 40], beakT: [66, 66, 74], beakL: [28, 28, 34], cere: [238, 236, 232], tail: tails(150, 128, 98, 70, 6.5), tailW: 10,
-      cols: (b, f, c) => ({body: b, mantle: mixc(b, [30, 60, 150], 0.2), belly: c, cheek: c, face: {c: f, soft: 1}, green: {c: [86, 172, 112], soft: 1}, black: K3}),
+      cols: (b, f, c) => ({body: b, mantle: mixc(b, [30, 60, 150], 0.2), belly: c, cheek: c, face: {c: f, plush: 1}, green: {c: [86, 172, 112], soft: 1}, black: K3}),
       blades: b => ({tail: [b, mixc(b, [20, 40, 120], 0.3)], prim: [mixc(b, [20, 30, 110], 0.4), b], second: [b, mixc(b, [90, 180, 230], 0.3)]}),
-      body: (t, cs, back) => back ? 'mantle' : cs > -0.15 ? 'belly' : 'body',
-      neck: (y, cl) => cl < -0.3 ? 'body' : y > 89 && cl > 0.55 ? 'black' : 'belly',
+      body: (t, cs, back, r) => back ? 'mantle' : cs > 0.3 + 0.12 * (r() - 0.5) ? 'belly' : 'body',
+      neck: (y, cl) => cl < -0.1 ? 'body' : y > 97 && cl > 0.8 ? 'black' : 'belly',
       head: p => { const n = 0.5 * noise(p[1], p[0]);
         if (p[2] > -1 + n && p[1] < 6.8 && p[1] > -10) return p[1] < 1.6 && p[2] < 12 && p[2] > 1.5 && ((p[1] + 0.3 * p[2] + 40) % 3.8) < 0.42 ? 'black' : 'face';
-        if (p[1] <= -10 && p[2] > 3 && Math.abs(p[0]) < 9) return 'black';
-        if (p[1] > 5 && p[2] > 7) return 'green';
+        if (p[1] <= -12.5 && p[2] > 7 && Math.abs(p[0]) < 4.8) return 'black';
+        if (p[1] > 6.5 + 0.8 * n && p[2] > 9.5) return 'green';
         return p[1] < 1 && p[2] > -9 ? 'belly' : 'body'; },
       wing: (k, u, r) => r() < 0.3 ? 'body' : 'mantle'},
     // a black-headed caique: stocky and short-tailed; a black cap, orange-yellow cheeks and nape, a white breast and belly, green back and wings, yellow thighs
@@ -275,7 +275,7 @@ const makeBird = () => {
       wing: (k, u, r) => r() < 0.3 ? 'body' : 'mantle'}    ,
     // a potoo: a night bird that sits bolt upright like a broken branch. A broad flat head with no neck to speak of, enormous yellow eyes, bark-patterned
     // grey-brown feathers, a long barred tail, and a mouth as wide as its head
-    potoo: {wide: 1, prof: pr(8.5, 16.5, 20.5, 22.8, 23.4, 22.4, 20.8, 19, 17.4), HS: 1.16, BK: 1, BKX: 1, NKW: 1.16, hx: 1.2, hy: 0.84, hz: 1.02, eyeR: 4.9, skin: [70, 60, 50], skinD: [36, 30, 26], iris: ['#4a3a08', '#f4cc20', '#eab616', '#a2720c'], foot: FT_G,
+    potoo: {wide: 1, lean: -10, prof: pr(7.6, 15, 18.6, 20.2, 20.6, 20.2, 19.4, 18.6, 17.8), HS: 1.02, BK: 1, BKX: 1, NKW: 1.1, hx: 1.14, hy: 0.76, hz: 1.02, eyeR: 3.7, skin: [70, 60, 50], skinD: [36, 30, 26], iris: ['#4a3a08', '#f4cc20', '#eab616', '#a2720c'], foot: FT_G,
       beakU: [58, 50, 44], beakT: [58, 50, 44], beakL: [70, 60, 52], cere: [70, 60, 52], tail: tails(92, 90, 86, 80, 6.4), tailW: 11,
       cols: (b, f) => ({body: {c: mixc(b, f, 0.55), p: 'bar', dark: mixc(b, K3, 0.6)}, mott: {c: f, p: 'scallop', dark: mixc(b, K3, 0.4)}, pale: mixc(f, W3, 0.12), dk: mixc(b, K3, 0.45), mantle: {c: mixc(b, f, 0.3), p: 'scallop', dark: mixc(b, K3, 0.62)},
         belly: {c: mixc(f, W3, 0.18), p: 'bar', dark: mixc(b, K3, 0.4)}, face: {c: mixc(b, f, 0.6), p: 'bar', dark: mixc(b, K3, 0.5)}}),
@@ -374,7 +374,7 @@ const makeBird = () => {
       for (const q of shoulderF) if (q.sd === sd) { const k = clamp((1.03 - q.tt) / 0.43, 0, 1); add(bone, {p: [q.f.p[0] + q.f.n[0] * 0.8, q.f.p[1] + q.f.n[1] * 0.8, q.f.p[2] + q.f.n[2] * 0.8], n: q.f.n, t: q.f.t}, q.w, q.l, 'mantle', Object.assign({bias: 1.5, br: 0.4}, open(0.01 + 0.12 * k, 0.04 + 0.22 * noise(q.tt * 31, q.f.p[2] * 0.7 + 3), 0.1, 3), {sw: q.w * 1.15, sl: q.l * 1.15})); }
       for (let t = 0.83; t > (BUD ? 0.53 : 0.2);) {              // a budgie's small patterned coverts cover the shoulder only; below them the long flight feathers show (Kyle, 2026-12-05)
         const k = (0.83 - t) / 0.63, l = BUD ? 5 + 7 * k : 5.5 + 10.5 * k, w = l * 0.86, rad = prof(t, B) + 3, a0 = (88 - 30 * Math.sin(PI * Math.pow(Math.min(1, k * 1.15), 0.6))) * RAD, a1 = 179 * RAD, n = Math.max(2, Math.round((a1 - a0) * rad / (w * 0.52)));
-        for (let i = 0; i <= n; i++) { const phi = a0 + (i + (r() - 0.5) * 0.4) / n * (a1 - a0); add(bone, bodyFrame(t + (r() - 0.5) * 0.01, sd * phi, 1 + 2.8 * Math.min(1, k * 2.5), B), k < 0.3 && r() > k / 0.3 ? w * 0.9 : w, k < 0.3 && r() > k / 0.3 ? l * 0.8 : l, G ? G.wing(k, i / n, r) : TIEL && i / n < 0.5 && k > 0.12 ? 'white' : r() > k / (JAY ? 0.62 : 0.26) ? 'bar' : 'scallop', Object.assign({bias: 3, lift: 0.1, fl: 0.6, br: 0.3}, open(0.02 + k * 0.84 + (r() - 0.5) * 0.05, (i / n) * 0.5, k * 0.6, 2.4 - (i / n) * 1.6), {sw: w * 1.25, sl: l * 1.25})); }
+        for (let i = 0; i <= n; i++) { const phi = a0 + (i + (r() - 0.5) * 0.4) / n * (a1 - a0); add(bone, bodyFrame(t + (r() - 0.5) * 0.01, sd * phi, 1 + 2.8 * Math.min(1, k * 2.5), B), k < 0.3 && r() > k / 0.3 ? w * 0.9 : w, k < 0.3 && r() > k / 0.3 ? l * 0.8 : l, G ? G.wing(k, i / n, r) : TIEL && i / n < 0.32 && k > 0.22 ? 'white' : r() > k / (JAY ? 0.62 : 0.26) ? 'bar' : 'scallop', Object.assign({bias: 3, lift: 0.1, fl: 0.6, br: 0.3}, open(0.02 + k * 0.84 + (r() - 0.5) * 0.05, (i / n) * 0.5, k * 0.6, 2.4 - (i / n) * 1.6), {sw: w * 1.25, sl: l * 1.25})); }
         t -= l * 0.4 / AXL;
       }
       for (let i = 0; i < (BUD ? 13 : 10); i++) {                              // secondaries
@@ -433,13 +433,13 @@ const makeBird = () => {
         const ps = o0 + (i + (r() - 0.5) * 0.35) * 2 * PI / n, cp = Math.cos(ps), tj = th + (r() - 0.5) * 0.008 + 0.03 * noise(ps * 4.3 + ring * 1.7, ring * 0.37) * sstep(0.9, 1.15, th), deg = tj / RAD;
         const lim = barLim(cp, ps);
         const f = headFrame(tj, ps, 0); if (f.p[1] < -18.5 && f.p[2] < 3) continue;              // buried in the neck
-        if (G && G.wide) { const hd = headDir(tj, ps); if (hd[2] > 0.1 && hd[1] < YR + 0.02 && hd[1] > YR - 0.24) continue; }
+        if (G && G.wide) { const hd = headDir(tj, ps); if (hd[2] > 0.1 && hd[1] < YR + 0.012 && hd[1] > YR - 0.13) continue; }
         else if (G && G.tou) { if (Math.abs(f.p[0]) < 6.6 && f.p[1] > -13.4 && f.p[1] < 12.6 && f.p[2] > 7) continue; }
         else if (Math.abs(f.p[0]) < 4.4 * BKX && f.p[1] > BCY - (G && G.cone ? 5.2 : 9.6) * BK && f.p[1] < BCY + 0.5 * BK && f.p[2] > 8) continue;      // the beak's own ground: no feathers across it or in the mouth
         let mat = 'face', l = l0, w = l0 * 0.86;
         if (deg > lim) { if (cp < -0.8) { mat = 'face'; l = 6; w = 5; } else mat = 'bar'; }
         const ap = Math.abs(((ps % (2 * PI)) + 3 * PI) % (2 * PI) - PI) / RAD;                 // 0 = up ... 180 = down
-        const cd = TIEL ? Math.hypot((deg - 74) / 13, (ap - 104) * Math.sin(tj) / 15) : Math.hypot((deg - 62) / (9 * CK), (ap - 124) * Math.sin(tj) / (13 * CK));
+        const cd = TIEL ? Math.hypot((deg - 64) / 15, (ap - 94) * Math.sin(tj) / 17) : Math.hypot((deg - 62) / (9 * CK), (ap - 124) * Math.sin(tj) / (13 * CK));
         if (cd < 1 && (deg < lim + 4 || TIEL) && !JAY && !G) { mat = 'cheek'; l = 5.2; w = 4; }
         if (mat === 'bar') continue;
         if (G) mat = G.head(G.tou ? [f.p[0] + f.t[0] * 1.2, f.p[1] + f.t[1] * 1.2, f.p[2] + f.t[2] * 1.2] : f.p, r);   // a toucan's colours meet on crisp lines (Kyle): each feather takes the colour of the spot its visible half covers
@@ -471,7 +471,7 @@ const makeBird = () => {
     for (let th = 14 * RAD; th < 176 * RAD; th += 0.2) for (let i = 0, n = Math.max(5, Math.round(2 * PI * Math.sin(th) * 17 / 3.6)); i < n; i++) {
       const ps = (i + 0.5 * (Math.round(th * 5) % 2)) * 2 * PI / n, cp = Math.cos(ps), f = headFrame(th, ps, -1.3);
       if (f.p[1] < -18.5 && f.p[2] < 3) continue;
-      if (G && G.wide) { const hd = headDir(th, ps); if (hd[2] > 0.1 && hd[1] < YR + 0.02 && hd[1] > YR - 0.24) continue; }
+      if (G && G.wide) { const hd = headDir(th, ps); if (hd[2] > 0.1 && hd[1] < YR + 0.012 && hd[1] > YR - 0.13) continue; }
       const blue = JAY && th / RAD > barLim(cp, ps); add(1, f, 8, 8, G ? G.head(f.p, () => 0.9) + 'U' : blue ? 'bodyU' : 'faceU', {kind: 1, anchor: 0.5, lift: 0, fl: 0.7, bias: -2.5, hu: 1});
     }
     if (TOO) {                                                    // a cockatoo's crest: long narrow yellow plumes rooted from the forehead to the crown. Each is three lengths, every one bent a little further
@@ -1032,9 +1032,9 @@ const makeBird = () => {
     // the floor of the mouth and the tongue, riding on the jaw
     grid(2, 40, 6, (u, q) => { const a = (2 * u - 1) * SPAN * 0.95, [p] = at(a, YR - 0.03, 0.4), k = 1 - q; return [p[0] * (1 - 0.8 * q), p[1] - 3.2 * Math.sin(PI * q * 0.8), lerp(p[2], 1, q * 0.85), 0, 1, 0.25]; }, (u, q) => mixc([238, 170, 168], [150, 62, 78], clamp(0.2 + q * 0.9, 0, 1)), {inner: 1});
     // the lower lip and chin: the front of the jaw
-    grid(2, 44, 7, (u, q) => { const a = (2 * u - 1) * SPAN, k = tipK(a), [p, d] = at(a, lerp(YR - 0.012, YR - 0.27, q), lerp(1.0, 0.1, q) + 0.8 * k * (1 - q)); return [p[0], p[1], p[2], d[0], d[1] - 0.25 * (1 - q), d[2]]; }, (u, q) => q < 0.14 ? mixc(bark(u, q, 0), [40, 32, 28], 0.6) : bark(u, q, 0));
+    grid(2, 44, 7, (u, q) => { const a = (2 * u - 1) * SPAN, k = tipK(a), [p, d] = at(a, lerp(YR - 0.012, YR - 0.14, q), lerp(1.0, 0.1, q) + 0.8 * k * (1 - q)); return [p[0], p[1], p[2], d[0], d[1] - 0.25 * (1 - q), d[2]]; }, (u, q) => q < 0.14 ? mixc(bark(u, q, 0), [40, 32, 28], 0.6) : bark(u, q, 0));
     // the upper lip, with the little hooked bill at its middle
-    grid(1, 44, 7, (u, q) => { const a = (2 * u - 1) * SPAN, k = tipK(a), [p, d] = at(a, lerp(YR, YR + 0.12, q), lerp(1.5, 0.1, q) + 3.4 * k * (1 - q) * (1 - q)); return [p[0], p[1] - 2.6 * k * (1 - q) * (1 - q), p[2], d[0], d[1] + 0.25 * (1 - q), d[2]]; }, (u, q) => { const k = tipK((2 * u - 1) * SPAN) * (1 - 0.5 * q); return q < 0.14 ? mixc(bark(u, q, k), [34, 28, 24], 0.65) : bark(u, q, k); });
+    grid(1, 44, 7, (u, q) => { const a = (2 * u - 1) * SPAN, k = tipK(a), [p, d] = at(a, lerp(YR, YR + 0.06, q), lerp(1.5, 0.1, q) + 3.4 * k * (1 - q) * (1 - q)); return [p[0], p[1] - 2.6 * k * (1 - q) * (1 - q), p[2], d[0], d[1] + 0.25 * (1 - q), d[2]]; }, (u, q) => { const k = tipK((2 * u - 1) * SPAN) * (1 - 0.5 * q); return q < 0.14 ? mixc(bark(u, q, k), [34, 28, 24], 0.65) : bark(u, q, k); });
     return out;
   }
   // A toucan's bill: far longer than its head, deep and narrow like a blade, gently curving down to a blunt tip. Orange, redder along the ridge and on the lower half,
