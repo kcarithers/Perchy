@@ -717,6 +717,11 @@ body.solo .stage .cap{top:calc(var(--fabB,150px) + 60px)}
 #sheetBody #delFlock[hidden],#sheetBody #delBird[hidden]{opacity:.4;pointer-events:none}
 #sheetBody[data-v="more"] #custom>.row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
 #sheetBody[data-v="more"] #custom #delBird{grid-column:2;grid-row:1}#sheetBody[data-v="more"] #custom #birdName{grid-column:1;grid-row:2}#sheetBody[data-v="more"] #custom #saveBird{grid-column:2;grid-row:2}
+
+/* Shape page beside Type (Kyle, 2026-12-13): the size and shape sliders live there, colours stay with Type */
+#sheetBody[data-k="bird"][data-v="type"] #custom>.sliders{display:none}
+#sheetBody[data-k="bird"][data-v="shape"]>:not(.vseg):not(#custom){display:none!important}#sheetBody[data-k="bird"][data-v="shape"] #custom>.swatches,#sheetBody[data-k="bird"][data-v="shape"] #custom>.row{display:none}
+.vseg button{font-size:.8rem;padding:0 2px}
 </style>
 </head>
 <body data-tab="bird">
@@ -4343,8 +4348,8 @@ function setSheet(t, sub) {
         body.append(row); }
       if (/^b[123]$/.test(sub)) { tp = 'bird'; editBird(Math.max(0, onIdx().indexOf(+sub[1] - 1)));
         // one small set of controls at a time: the type with its colours and shape, or the wearables, or More (save, liveliness, sounds, moves)
-        const seg = document.createElement('div'), cur = ['type', 'wear', 'more'].includes(st.birdView) ? st.birdView : 'type'; seg.className = 'vseg sheet-extra'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'What to change');
-        for (const [v, nm] of [['type', 'Type'], ['wear', 'Wearables'], ['more', 'More']]) { const q = mkb(nm, '', () => { st.birdView = v; save(); body.dataset.v = v; for (const x of seg.children) x.setAttribute('aria-pressed', String(x === q)); body.scrollTop = 0; }); q.setAttribute('aria-pressed', String(v === cur)); seg.append(q); }
+        const seg = document.createElement('div'), cur = ['type', 'shape', 'wear', 'more'].includes(st.birdView) ? st.birdView : 'type'; seg.className = 'vseg sheet-extra'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'What to change');
+        for (const [v, nm] of [['type', 'Type'], ['shape', 'Shape'], ['wear', 'Wearables'], ['more', 'More']]) { const q = mkb(nm, '', () => { st.birdView = v; save(); body.dataset.v = v; for (const x of seg.children) x.setAttribute('aria-pressed', String(x === q)); body.scrollTop = 0; }); q.setAttribute('aria-pressed', String(v === cur)); seg.append(q); }
         body.dataset.v = cur; body.prepend(seg); body.classList.remove('lsm-open');
         // More: Sounds on the left and Moves on the right of Liveliness, as in full screen; each opens upward, and a move is done by this page's bird only
         const lsm = document.createElement('div'), pan = document.createElement('div'), lv = $('label[for="lively"]'), mark = document.createComment('ctl'); lsm.className = 'lsm sheet-extra'; pan.className = 'lsmp sheet-extra'; pan.hidden = true; let open = '';
