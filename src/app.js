@@ -1361,9 +1361,9 @@ function cleanActs(data) {
   }
   return out;
 }
-let ACTS_BUILTIN = []; try { ACTS_BUILTIN = cleanActs(JSON.parse($('#actsData').textContent)); } catch (e) {}
+let ACTS_BUILTIN = [], ACTS_HIDDEN = new Set(); try { const d = JSON.parse($('#actsData').textContent); ACTS_BUILTIN = cleanActs(d); ACTS_HIDDEN = new Set(Array.isArray(d.hidden) ? d.hidden : []); } catch (e) {}   // hidden: acts held back for now (see acts.json launch)
 if (!Array.isArray(st.acts)) st.acts = [];
-const allActs = () => { const m = new Map(); for (const a of ACTS_BUILTIN) m.set(a.act_id, a); for (const a of st.acts) m.set(a.act_id, Object.assign({}, a, a.song || !m.get(a.act_id) ? {} : {song: m.get(a.act_id).song})); return [...m.values()]; };
+const allActs = () => { const m = new Map(); for (const a of ACTS_BUILTIN) m.set(a.act_id, a); for (const a of st.acts) if (!ACTS_HIDDEN.has(a.act_id)) m.set(a.act_id, Object.assign({}, a, a.song || !m.get(a.act_id) ? {} : {song: m.get(a.act_id).song})); return [...m.values()]; };
 const wearFor = q => q.wearables.map(w => PREFAB[w.prefab_id] || (Bird.WEARS.some(x => x[0] === w.prefab_id) ? w.prefab_id : '')).filter(Boolean);
 const missingWear = acts => [...new Set([].concat(...acts.map(a => [].concat(...a.performers.map(q => q.wearables.map(w => w.prefab_id).filter(p => !PREFAB[p] && !Bird.WEARS.some(x => x[0] === p)))))))];
 // the settings for each bird of an act, left to right
