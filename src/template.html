@@ -671,6 +671,20 @@ body.solo .stage .cap{top:calc(var(--fabB,150px) + 60px)}
 #sheet[data-t="bird"] .sheet-head .subs button[aria-pressed="true"]{border-color:#fff!important;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
 .saverow{display:flex;gap:4px;min-width:0}.saverow select{flex:1 1 0;min-width:0}.saverow .btn{flex:0 0 auto;min-height:38px;padding:0 9px;font-size:.76rem}
 #sheet[data-t="bird"] .sheet-head h2{flex:1 1 0;max-width:calc(100% - 52px)}
+
+/* Birds sheet, thinner (2026-12-13): Group has its own tab; a bird tab shows Type, or Wearables, or More */
+.vseg{grid-column:1/-1;order:-1;display:flex;gap:0;border-radius:999px;overflow:hidden;border:1.5px solid rgba(255,255,255,.28);background:rgba(16,24,18,.78)}
+.vseg button{flex:1 1 0;min-height:38px;border:0;background:none;color:#fff;font:700 .84rem var(--body);cursor:pointer}.vseg button[aria-pressed="true"]{background:var(--green);color:var(--green-ink)}
+#sheetBody[data-k="bird"][data-v="type"]>:not(.pickrow):not(.vseg){display:none!important}
+#sheetBody[data-k="bird"][data-v="wear"]>:not(#wearBox):not(.dicerow):not(.vseg){display:none!important}#sheetBody[data-v="wear"] #diceBird{display:none}
+#sheetBody[data-k="bird"][data-v="more"]>.pickrow,#sheetBody[data-k="bird"][data-v="more"]>#wearBox{display:none!important}#sheetBody[data-v="more"] #diceWear,#sheetBody[data-v="more"] #clearWear{display:none}
+#sheetBody[data-k="bird"]{gap:10px 8px}#sheetBody[data-k="bird"] select{min-height:44px;font-size:.88rem}#sheetBody[data-k="bird"] .field{font-size:.8rem}.saverow .btn{min-height:44px;padding:0 12px;font-size:.84rem}
+#sheetBody[data-k="bird"][data-v="wear"]{grid-template-columns:1fr 1fr}
+#sheetBody[data-k="group"]{display:flex;flex-direction:column;gap:10px}#sheetBody[data-k="group"]>*{margin:0}#sheetBody[data-k="group"] select,#sheetBody[data-k="group"] input[type=text]{min-height:44px;width:100%}#sheetBody[data-k="group"]>.row{display:flex;gap:6px;flex-wrap:nowrap}#sheetBody[data-k="group"]>.row input{flex:1 1 0;min-width:0}#sheetBody[data-k="group"]>.row .btn{flex:0 0 auto;min-height:44px;white-space:nowrap}
+#sheet[data-t="bird"] .sheet-head .subs{gap:5px}#sheet[data-t="bird"] .sheet-head .subs button{padding:0 9px;font-size:.78rem}
+.vseg{min-height:40px;flex:none}
+#sheetBody[data-k="bird"][data-v="type"]{grid-template-columns:1fr 1fr}#sheetBody[data-k="bird"][data-v="type"] label[for="myPick"]{grid-column:1/-1}
+#sheetBody[data-k="group"]>.pickrow{display:block}#sheetBody[data-k="group"] .field{display:block;width:100%}
 </style>
 </head>
 <body data-tab="bird">
@@ -749,10 +763,10 @@ body.solo .stage .cap{top:calc(var(--fabB,150px) + 60px)}
           <label class="field" for="flockN">Birds on screen<select id="flockN"><option value="1">1 bird</option><option value="2">2 birds</option><option value="3">3 birds</option></select></label>
           <label class="field" for="flockCur" id="flockCurBox" hidden>You are changing<select id="flockCur"></select></label>
         </div>
-        <div class="pickrow">
+        <div data-topic="group" class="pickrow">
           <label class="field" for="flockPick">Saved groups of birds<select id="flockPick"></select></label>
         </div>
-        <div class="row"><input type="text" id="flockName" maxlength="18" placeholder="Name this group" aria-label="Name this group of birds"><button class="btn" id="saveFlock">Save this group</button><button class="btn ghost" id="delFlock" hidden>Delete</button></div>
+        <div data-topic="group" class="row"><input type="text" id="flockName" maxlength="18" placeholder="Name this group" aria-label="Name this group of birds"><button class="btn" id="saveFlock">Save this group</button><button class="btn ghost" id="delFlock" hidden>Delete</button></div>
         <label class="field" for="actPick">Musical acts (puts the act on the branch)<select id="actPick"></select></label>
         <div class="row"><button class="btn ghost" id="actImport">Import acts file</button><input type="file" id="actFile" accept=".json,application/json" hidden></div>
         <h3 data-topic="bird" data-budgie class="picklabel">Cere colour (the band above the beak)</h3>

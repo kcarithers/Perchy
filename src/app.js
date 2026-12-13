@@ -886,11 +886,11 @@ const wideMq = matchMedia('(min-aspect-ratio:5/4)');
 function fitStage() { $('#stage').style.height = ''; }      // the sheet lies over the scene: the bird keeps its size and place
 // Each toolbar button's sheet borrows the controls of one or more topics from the page (they go back when it closes, so there is one of each control).
 // Bird has three parts; the last one shown is remembered.
-const SHEETS = {bird: {name: 'Bird', subs: [['b1', 'Bird 1'], ['b2', 'Bird 2'], ['b3', 'Bird 3'], ['talk', 'Talk'], ['stats', 'Stats']]}, mix: {name: 'Mixer', subs: [['sound', '']]}, bg: {name: 'Scene', subs: [['bg', '']]}};
+const SHEETS = {bird: {name: 'Bird', subs: [['grp', 'Group'], ['b1', 'Bird 1'], ['b2', 'Bird 2'], ['b3', 'Bird 3'], ['talk', 'Talk'], ['stats', 'Stats']]}, mix: {name: 'Mixer', subs: [['sound', '']]}, bg: {name: 'Scene', subs: [['bg', '']]}};
 const sheetSub = {}; let sheetKey = '';
 function borrow(el) { const mark = document.createComment('ctl'); el.before(mark); homes.push([el, mark]); $('#sheetBody').append(el); }
 function setSheet(t, sub) {
-  t = SHEETS[t] ? t : ''; const S0 = SHEETS[t]; sub = t ? (sub || sheetSub[t] || S0.subs[0][0]) : ''; if (t === 'bird' && /^b[123]$/.test(sub) && !bon()[+sub[1] - 1]) sub = 'b' + (onIdx()[0] + 1); if (t + '/' + sub === sheetKey) return; sheetKey = t + '/' + sub;
+  t = SHEETS[t] ? t : ''; const S0 = SHEETS[t]; sub = t ? (sub || sheetSub[t] || (t === 'bird' ? 'b1' : S0.subs[0][0])) : ''; if (t === 'bird' && /^b[123]$/.test(sub) && !bon()[+sub[1] - 1]) sub = 'b' + (onIdx()[0] + 1); if (t + '/' + sub === sheetKey) return; sheetKey = t + '/' + sub;
   while (homes.length) { const [el, mark] = homes.pop(); mark.replaceWith(el); }
   $('#sheet').dataset.t = t || ''; colOpen = '';
   { const am = $('#actMenu'); if (am && t) am.hidden = true; }   // a sheet takes over from the Acts panel, which would otherwise sit on top of it
@@ -907,13 +907,17 @@ function setSheet(t, sub) {
     let tp = sub;
     if (t === 'bird') {   // Birds sheet (Kyle, 2026-12-13): a tab per bird, gold when that bird is on and dark when it is off; the ring marks the tab you are on
       const tabs = hd.querySelectorAll('.subs button'), busy = () => { if (song || staging || castBack) { toast('The birds can be changed when the song is over'); return true; } return false; };
-      for (let i = 0; i < 3; i++) { const b = tabs[i], on = bon()[i], key = 'b' + (i + 1); b.classList.add('btab'); b.classList.toggle('lit', !!on); b.setAttribute('aria-label', 'Bird ' + (i + 1) + (on ? ', on' : ', off') + (key === sub ? '. Tap to turn it off' : ''));
+      for (let i = 0; i < 3; i++) { const b = tabs[i + 1], on = bon()[i], key = 'b' + (i + 1); b.classList.add('btab'); b.classList.toggle('lit', !!on); b.setAttribute('aria-label', 'Bird ' + (i + 1) + (on ? ', on' : ', off') + (key === sub ? '. Tap to turn it off' : ''));
         b.onclick = () => { const B = bon();
           if (!B[i]) { if (busy()) return; B[i] = true; applyBirds(); sheetKey = ''; setSheet('bird', key); }
           else if (key === sub) { if (busy()) return; if (onIdx().length < 2) { toast('This is the last bird. Tap Birds to hide it'); return; } B[i] = false; applyBirds(); sheetKey = ''; setSheet('bird', 'b' + (onIdx()[0] + 1)); }
           else setSheet('bird', key); }; }
-      { const fp = $('#flockPick'), mark = document.createComment('ctl'), sv = mkb('Save', 'btn grpsave', () => $('#saveFlock').click(), 'Save these birds as a group'); fp.before(mark); homes.push([fp, mark]); fp.setAttribute('aria-label', 'Saved groups of birds'); h.append(fp, sv); }
-      if (/^b[123]$/.test(sub)) { tp = 'bird'; editBird(Math.max(0, onIdx().indexOf(+sub[1] - 1))); }
+      if (sub === 'grp') tp = 'group';
+      if (/^b[123]$/.test(sub)) { tp = 'bird'; editBird(Math.max(0, onIdx().indexOf(+sub[1] - 1)));
+        // one small set of controls at a time (Kyle, 2026-12-13: "still too much"): the type and Save, or the wearables; the rest waits under More
+        const seg = document.createElement('div'), body = $('#sheetBody'), cur = ['type', 'wear', 'more'].includes(st.birdView) ? st.birdView : 'type'; seg.className = 'vseg sheet-extra'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'What to change');
+        for (const [v, nm] of [['type', 'Type'], ['wear', 'Wearables'], ['more', 'More']]) { const q = mkb(nm, '', () => { st.birdView = v; save(); body.dataset.v = v; for (const x of seg.children) x.setAttribute('aria-pressed', String(x === q)); body.scrollTop = 0; }); q.setAttribute('aria-pressed', String(v === cur)); seg.append(q); }
+        body.dataset.v = cur; body.prepend(seg); }
     }
     $('#sheetBody').dataset.k = tp;
     for (const el of document.querySelectorAll('[data-topic="' + tp + '"]')) if (!el.closest('#sheetBody')) borrow(el);
@@ -1271,9 +1275,9 @@ function renderWho() {
 // A group is the whole set on screen: how many birds, and each one's look and outfit. Saved on this device, like single birds.
 if (!Array.isArray(st.flocks)) st.flocks = [];
 function renderFlocks() {
-  const box = $('#flockPick'); box.innerHTML = ''; const o0 = document.createElement('option'); o0.value = ''; o0.textContent = st.flocks.length ? 'Groups' : 'No groups yet'; o0.disabled = st.flocks.length > 0; box.append(o0);
+  const box = $('#flockPick'); box.innerHTML = ''; const o0 = document.createElement('option'); o0.value = ''; o0.textContent = st.flocks.length ? 'Choose a saved group' : 'None saved yet'; o0.disabled = st.flocks.length > 0; box.append(o0);
   for (const f of st.flocks) { const o = document.createElement('option'); o.value = f.id; o.textContent = f.name + ' (' + f.birds.length + (f.birds.length > 1 ? ' birds)' : ' bird)'); box.append(o); }
-  const here = st.flocks.some(f => f.id === st.flock); if (here) { for (const [v, tx] of [['__new', '＋ Save as a new group'], ['__del', '✕ Delete this group']]) { const o = document.createElement('option'); o.value = v; o.textContent = tx; box.append(o); } }
+  const here = st.flocks.some(f => f.id === st.flock); if (0) { for (const [v, tx] of [['__new', '＋ Save as a new group'], ['__del', '✕ Delete this group']]) { const o = document.createElement('option'); o.value = v; o.textContent = tx; box.append(o); } }
   box.value = here ? st.flock : ''; box.disabled = !st.flocks.length; box.classList.toggle('on', here); $('#delFlock').hidden = !here;
 }
 function loadFlock(id) {
@@ -1281,7 +1285,7 @@ function loadFlock(id) {
   f.birds.forEach((b, i) => { const t = i ? (st.slots[i - 1] = {}) : st; t.bird = b.bird; t.spec = c(b.spec); t.cere = b.cere || b.spec.cere || CERE0; t.edited = !!b.edited; if (FL[i]) FL[i].setSpec(t.spec); });
   st.flock = id; EB = Bird; es = st; st.bon = [0, 1, 2].map(i => i < f.birds.length); setFlock(f.birds.length, true); FL.forEach((b, i) => { if (i) b.setSpec(st.slots[i - 1].spec); }); $('#flockName').value = f.name; renderFlocks(); save();
 }
-$('#flockPick').onchange = e => { const v = e.target.value; if (v === '__del') { $('#delFlock').click(); toast('Group deleted'); } else if (v === '__new') { st.flock = ''; $('#flockName').value = ''; renderFlocks(); $('#saveFlock').click(); } else if (v) { loadFlock(v); sheetKey = ''; if (topic === 'bird') setSheet('bird', 'b1'); } };
+$('#flockPick').onchange = e => { const v = e.target.value; if (v === '__del') { $('#delFlock').click(); toast('Group deleted'); } else if (v === '__new') { st.flock = ''; $('#flockName').value = ''; renderFlocks(); $('#saveFlock').click(); } else if (v) { loadFlock(v); sheetKey = ''; if (topic === 'bird') setSheet('bird', 'grp'); } };
 $('#saveFlock').onclick = () => {
   const A = onIdx(), name = $('#flockName').value.trim() || FL.map(b => b.getSpec().name || 'Bird').join(' + ').slice(0, 26) || 'My group ' + (st.flocks.length + 1), birds = FL.map((b, i) => { const k = A[i] == null ? i : A[i], t = k ? slotFor(k) : st; return {bird: t.bird, spec: b.getSpec(), cere: t.cere, edited: !!t.edited}; });
   const same = st.flocks.find(f => f.name === name), f = same || {id: 'fl' + Date.now().toString(36), name}; f.birds = JSON.parse(JSON.stringify(birds)); if (!same) st.flocks.push(f); if (st.flocks.length > 12) st.flocks.shift();
