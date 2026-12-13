@@ -749,6 +749,14 @@ body.solo .stage .cap{top:calc(var(--fabB,150px) + 60px)}
 
 /* 2026-12-13: the small view's button says what it does; full screen's top-right button is a plain menu (three dots) that also leads back to the small screen */
 body:not(.solo) .stage .solo-btn{width:auto;height:44px;border-radius:999px;display:flex;align-items:center;gap:7px;padding:0 14px 0 11px;font:700 .86rem var(--body)}body:not(.solo) .solo-btn span{display:inline}
+
+/* Wearables that come in colours: a colour dot right of the menu, its choices pop up over the row above */
+.wfield{position:relative;display:flex;flex-direction:column;gap:3px}.wrow{display:flex;gap:6px;align-items:center;min-width:0}.wrow select{flex:1 1 0;min-width:0}
+.wdot{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(0,0,0,.4);padding:0;cursor:pointer}.wdot[aria-expanded="true"]{outline:3px solid var(--green);outline-offset:1px}
+.wfield .wpop{position:absolute;bottom:calc(100% + 4px);right:auto;justify-content:flex-start;gap:8px;box-sizing:border-box;overflow-x:auto}
+.wfield .wpop button{width:32px;height:32px;min-height:0;flex:0 0 auto;border-radius:50%;border:2px solid rgba(255,255,255,.8);padding:0}.wfield .wpop button.on{outline:3px solid var(--green);outline-offset:1px}
+#sheetBody[data-k="bird"] #wearBox>.wfield{color:#fff;font-size:.8rem;text-shadow:0 1px 5px rgba(0,0,0,.8)}
+.wfield .wpop{display:flex;align-items:center;z-index:5;padding:8px 14px;border-radius:999px;background:#0c120e;border:1.5px solid rgba(255,255,255,.3);box-shadow:0 6px 18px rgba(0,0,0,.45);left:0;gap:10px}
 </style>
 </head>
 <body data-tab="bird">

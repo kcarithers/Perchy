@@ -1047,17 +1047,22 @@ const wearName = id => (Bird.WEARS.find(x => x[0] === id) || [0, ''])[1];
 function wearSplit(w) { const out = {head: '', eyes: '', neck: '', chest: ''}, rest = []; for (const id of String(w || '').split('+').filter(Boolean)) { const s = sockOf(id); if (s && !out[s]) out[s] = id; else rest.push(id); } return [out, rest]; }
 function putWear(sock, id) { const [p, rest] = wearSplit((es.spec || EB.getSpec()).wear); p[sock] = id; const w = [p.head, p.eyes, p.neck, p.chest, ...rest].filter(Boolean).join('+');
   es.spec = Object.assign({}, EB.getSpec(), es.spec || {}, {wear: w}); es.edited = true; EB.setSpec(es.spec); renderWear(w); renderBirds(); save(); }
+let wearOpen = '';   // which place's colour dots are showing over the row above
 function renderWear(w) {
   const box = $('#wearBox'); if (!box) return; const [p] = wearSplit(w); box.innerHTML = '';
   for (const [sock, label] of SOCKS) {
-    const cur = p[sock], item = cur && itemOf(cur), lab = document.createElement('label'); lab.className = 'field'; lab.textContent = label; const sel = document.createElement('select'); sel.setAttribute('aria-label', 'Wearing on the ' + label.toLowerCase());
+    const cur = p[sock], item = cur && itemOf(cur), lab = document.createElement('div'), cap = document.createElement('span'), row = document.createElement('span'); lab.className = 'field wfield'; cap.textContent = label; row.className = 'wrow'; const sel = document.createElement('select'); sel.setAttribute('aria-label', 'Wearing on the ' + label.toLowerCase());
     const add = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.append(o); }; add('', 'Nothing');
-    for (const c of Bird.CATALOG) if (c[0] === sock) add(c[2][0][0], c[1] + (c[2].length > 1 ? ' (' + c[2].length + ' colours)' : ''));
-    if (cur && !item) add(cur, wearName(cur) + ' (older)');
-    sel.value = item ? item[2][0][0] : cur; sel.onchange = () => putWear(sock, sel.value); lab.append(sel); box.append(lab);
-    if (item && item[2].length > 1) { const row = document.createElement('div'); row.className = 'bgchips';
-      for (const [id, sn, col] of item[2]) { const bt = document.createElement('button'); bt.type = 'button'; bt.style.background = col; bt.title = sn; bt.setAttribute('aria-label', sn); bt.classList.toggle('on', id === cur); bt.onclick = () => putWear(sock, id); row.append(bt); }
-      const nm = document.createElement('span'); nm.className = 'swl'; nm.textContent = (item[2].find(s => s[0] === cur) || [])[1] || ''; row.append(nm); box.append(row); }
+    for (const c of Bird.CATALOG) if (c[0] === sock) add(c[2][0][0], c[1]);
+    if (cur && !item) add(cur, wearName(cur));
+    sel.value = item ? item[2][0][0] : cur; sel.onchange = () => { wearOpen = ''; putWear(sock, sel.value); }; row.append(sel); lab.append(cap, row); box.append(lab);
+    // a wearable that comes in colours: a dot beside its menu shows the colour, and a tap lays the choices over the row above (Kyle, 2026-12-13)
+    if (item && item[2].length > 1) { const now = item[2].find(x => x[0] === cur) || item[2][0], dot = document.createElement('button'); dot.type = 'button'; dot.className = 'wdot'; dot.style.background = now[2]; dot.setAttribute('aria-label', label + ' colour: ' + now[1]); dot.setAttribute('aria-expanded', String(wearOpen === sock));
+      dot.onclick = e => { e.preventDefault(); e.stopPropagation(); wearOpen = wearOpen === sock ? '' : sock; renderWear((es.spec || EB.getSpec()).wear || ''); }; row.append(dot);
+      if (wearOpen === sock) { const pop = document.createElement('div'); pop.className = 'cpop colrow wpop';
+        for (const [id, sn, col] of item[2]) { const bt = document.createElement('button'); bt.type = 'button'; bt.style.background = col; bt.title = sn; bt.setAttribute('aria-label', sn); bt.classList.toggle('on', id === cur); bt.onclick = () => putWear(sock, id); pop.append(bt); }
+        lab.append(pop); requestAnimationFrame(() => { const host = lab.offsetParent; if (!host) return; pop.style.left = (8 - lab.offsetLeft) + 'px'; pop.style.width = (host.clientWidth - 16) + 'px'; }); } }
+    else if (wearOpen === sock) wearOpen = '';
   }
 }
 const pickOf = l => l[Math.floor(Math.random() * l.length)], hx2 = v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0');
