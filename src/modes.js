@@ -238,7 +238,7 @@ function viewSeg() {
   box.append(lab, seg); return box;
 }
 { const vb = $('#viewBtn'); for (const ev of ['pointerdown', 'touchstart', 'mousedown']) vb.addEventListener(ev, e => e.stopPropagation());
-  vb._pick = v => { if (v === 'small') { setSolo(false); return; } if (v === 'sleep') { wake(); return; } setView(v); }; vb.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); popMenu(vb, [['small', 'Small screen'], ['sleep', awake ? 'Put the bird to sleep' : 'Wake the bird'], VIEWS[1]], viewNow()); }); }   // the top-right menu of full screen: back to the small screen is its first line (Kyle, 2026-12-13)
+  vb._pick = v => { if (v === 'account') { ACCT_UI.open(ACCT.access.state === 'expired' ? 'paywall' : 'account'); return; } if (v === 'small') { setSolo(false); return; } if (v === 'sleep') { wake(); return; } setView(v); }; vb.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); popMenu(vb, [['small', 'Small screen'], ['sleep', awake ? 'Put the bird to sleep' : 'Wake the bird'], VIEWS[1]].concat(ACCT.enabled ? [['account', ACCT_UI.menuLabel()]] : []), viewNow()); }); }   // the top-right menu of full screen: back to the small screen is its first line (Kyle, 2026-12-13)
 
 // ---------- small helpers ----------
 // in true full screen (phones) only the full screen part of the page shows, so the overlays move into it, and back out when it ends

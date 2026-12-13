@@ -637,7 +637,7 @@ body.solo.on-light .stage .cap{color:#16201a;text-shadow:0 1px 5px rgba(255,255,
 body:not(.solo) .small-btn{display:none}
 /* Bird sheet (Kyle, 2026-12-13): tabs for bird 1, 2 and 3, then Talk and Stats; see-through and one height for every tab, about that of Scene and Mixer */
 #sheet[data-t="bird"] .sheet-body{height:212px;max-height:212px!important;overflow-y:auto}
-#sheet[data-t="bird"] .sheet-head .subs button{min-height:36px;padding:0 11px;font-size:.8rem;flex:0 0 auto}
+#sheet[data-t="bird"] .sheet-head .subs button{min-height:36px;padding:0 8px;font-size:.8rem;flex:0 0 auto}
 #sheetBody[data-k="bird"]{grid-template-columns:1fr 1fr 1fr;gap:6px 8px;align-content:start}
 #sheetBody[data-k="bird"] .field{font-size:.76rem;min-width:0}#sheetBody[data-k="bird"] select{min-height:38px;padding:4px 2px 4px 7px;font-size:.8rem;min-width:0;width:100%}
 #sheetBody[data-k="bird"] label[for="flockPick"],#sheetBody[data-k="bird"]>.row:has(#flockName){order:10}#sheetBody[data-k="bird"]>.row.between{order:11}#sheetBody[data-k="bird"]>.rmbird{order:12;justify-self:start;grid-column:1/-1}
@@ -749,6 +749,41 @@ body.solo .stage .cap{top:calc(var(--fabB,150px) + 60px)}
 
 /* 2026-12-13: the small view's button says what it does; full screen's top-right button is a plain menu (three dots) that also leads back to the small screen */
 body:not(.solo) .stage .solo-btn{width:auto;height:44px;border-radius:999px;display:flex;align-items:center;gap:7px;padding:0 14px 0 11px;font:700 .86rem var(--body)}body:not(.solo) .solo-btn span{display:inline}
+
+/* accounts, the 7-day trial and chirpifi Plus (account.js); nothing shows until the keys are set or ?account=demo */
+.top-r{display:flex;gap:8px;align-items:center}
+.acct-chip{border:0;cursor:pointer;font-family:inherit;min-height:32px;padding:4px 12px;position:relative}.acct-chip::after{content:'';position:absolute;inset:-6px 0}
+.acct-chip[data-state=trial],.acct-chip[data-state=plus]{color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}.acct-chip[data-state=expired]{color:#f0a08c;box-shadow:inset 0 0 0 1px #f0a08c}
+#acctDlg{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:22px;width:min(420px,92vw);max-height:90vh;overflow:auto;font-family:var(--body)}
+#acctDlg::backdrop{background:rgba(5,9,10,.72)}#acctDlg h3{margin:0 0 8px;font:800 1.25rem var(--display)}#acctDlg a{color:var(--green)}#acctDlg p{margin:6px 0}
+#acctDlg button{font:600 .95rem var(--body);min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);padding:8px 14px;cursor:pointer}
+#acctDlg button.primary{background:var(--green);border-color:var(--green);color:var(--green-ink);font-weight:800}#acctDlg button.big{min-height:52px;font-size:1.05rem}
+#acctDlg button.quiet,#acctDlg button.danger-quiet{background:transparent;border-color:transparent;color:var(--muted)}#acctDlg button.danger-quiet{color:#e79a8a}#acctDlg button.danger{background:#b5503d;border-color:#b5503d;color:#fff;font-weight:700}
+#acctDlg button:disabled{opacity:.55}
+.acct-price{font-size:1.15rem}.acct-perks{margin:4px 0 12px;padding-left:20px}.acct-perks li{margin:5px 0}
+.acct-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}.acct-actions.col{flex-direction:column;align-items:stretch}
+.acct-form label{display:grid;gap:6px;margin-top:12px;color:var(--muted);font-size:.9rem}
+.acct-form input{color:var(--ink);background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;font-size:1.05rem}
+.acct-err,.acct-warn{color:#f0a08c}.acct-email{font-weight:700}.acct-status{color:var(--muted)}.acct-status[data-state=plus],.acct-status[data-state=trial]{color:var(--green)}
+.acct-small{margin-top:12px!important;font-size:.85rem}.acct-legal{margin-top:10px!important;font-size:.82rem;color:var(--muted);text-align:center}.acct-demo{font-size:.8rem;color:#f0c27a;text-align:center}
+#acctLock{position:absolute;inset:0;z-index:40;display:grid;place-items:center;background:rgba(6,12,10,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);cursor:pointer}#acctLock[hidden]{display:none}
+.acct-lockcard{display:grid;gap:8px;line-height:1.35;text-align:center;max-width:300px;padding:20px;border-radius:18px;background:var(--surface);color:var(--ink);font-family:var(--body)}.acct-lockcard p{position:static;margin:0}.acct-lockh{font:800 1.15rem var(--display)}.acct-lockt{font-size:.95rem;color:var(--muted)}
+.acct-lockbtn{min-height:48px;border-radius:12px;border:0;background:var(--green);color:var(--green-ink);font:800 1rem var(--body);cursor:pointer}
+/* Request a bird (Kyle, 2026-12-13): a long list of perching birds, filtered by type and where they live, with Other typed in. Released birds drop off by themselves */
+#sheetBody[data-k="req"]{display:block;overflow:hidden}
+#sheetBody[data-k="req"]>#reqCard{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:6px}
+#sheetBody[data-k="req"]>#reqCard>h2{display:none}
+.reqf{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.reqf input{border-radius:12px}.reqf select,.reqf input{min-height:36px;padding:4px 2px 4px 7px;font-size:.8rem;min-width:0;width:100%}
+.reqlist{display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start;overflow-y:auto;max-height:260px}
+#sheetBody[data-k="req"] .reqlist{flex:0 0 auto;height:160px;max-height:none}
+.reqlist button{min-height:32px;padding:3px 11px;font-size:.8rem;border-radius:999px;flex:0 0 auto}
+.reqlist button[aria-pressed="true"]{background:var(--yellow)!important;color:#2b2205!important;border-color:var(--yellow)!important}
+.reqlist button.sent{opacity:.55}.reqlist button.sent::after{content:" ✓"}
+.reqlist .none{font-size:.8rem;opacity:.8;padding:4px}
+.reqsend{display:flex;gap:6px}.reqsend input{flex:1 1 auto;min-width:0;min-height:36px;font-size:.85rem}.reqsend .btn{flex:0 0 auto;min-height:36px;padding:0 16px}
+.reqmsg{min-height:0;margin:0}#sheetBody[data-k="req"] .reqmsg{display:none}.reqmsg:empty{display:none}
+#sheet[data-t="bird"] .reqmsg{color:var(--yellow);text-shadow:0 1px 5px rgba(0,0,0,.8)}
+@media (max-aspect-ratio:5/4){#sheet[data-t="bird"] .reqlist button:not([aria-pressed="true"]),#sheet[data-t="bird"] input[type=search]{background:rgba(16,24,18,.78);color:#fff;border:1px solid rgba(255,255,255,.28)}}
 
 /* Wearables that come in colours: a colour dot right of the menu, its choices pop up over the row above */
 .wfield{position:relative;display:flex;flex-direction:column;gap:3px}.wrow{display:flex;gap:6px;align-items:center;min-width:0}.wrow select{flex:1 1 0;min-width:0}
@@ -986,6 +1021,14 @@ body:not(.solo) .stage .solo-btn{width:auto;height:44px;border-radius:999px;disp
         <label class="field" for="sens">Listening sensitivity <input type="range" id="sens" min="0" max="100"></label>
       </div>
 
+      <div class="card" data-in="bird" data-topic="req" id="reqCard">
+        <h2>Request a bird</h2>
+        <div class="reqf"><select id="reqType" aria-label="Type of bird"></select><select id="reqWhere" aria-label="Where it lives"></select><input type="search" id="reqFind" placeholder="Search" aria-label="Search birds"></div>
+        <div class="reqlist" id="reqList" role="group" aria-label="Birds you can ask for"></div>
+        <div class="reqsend"><input type="text" id="reqOther" maxlength="60" placeholder="Other bird" aria-label="Another bird, typed in"><button type="button" class="btn primary" id="reqGo" disabled>Send</button></div>
+        <p class="small reqmsg" id="reqMsg" aria-live="polite"></p>
+      </div>
+
       <div class="card" data-in="bird" data-topic="stats">
         <h2>So far</h2>
         <div class="tiles" id="tiles"></div>
@@ -1008,6 +1051,7 @@ body:not(.solo) .stage .solo-btn{width:auto;height:44px;border-radius:999px;disp
 
 <script type="application/json" id="actsData">/*ACTS*/</script>
 <script type="application/json" id="tracksData">/*TRACKS*/</script>
+<script type="application/json" id="wishData">/*WISH*/</script>
 <script type="application/json" id="rainData">/*RAIN*/</script>
 <script type="application/json" id="voxData">/*VOX*/</script>
 <script type="application/json" id="tempoData">/*TEMPO*/</script>
