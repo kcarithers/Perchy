@@ -2160,7 +2160,7 @@ async function sendReq() {
   if (other && !reqSent.includes(other)) reqSent.push(other);
   try { localStorage.setItem(REQ_KEY, JSON.stringify(reqSent)); } catch (e) { /* private mode: nothing kept */ }
   reqPick.clear(); $('#reqOther').value = '';
-  msg.textContent = 'Thanks! ' + (birds.length + (other ? 1 : 0) > 1 ? 'Your birds are' : 'Your bird is') + ' on the wish list.';
+  msg.textContent = 'Thanks! ' + (birds.length + (other ? 1 : 0) > 1 ? 'Your birds are' : 'Your bird is') + ' on the wish list.'; toast(msg.textContent);
   renderReq(); setTimeout(() => { if (msg.textContent.startsWith('Thanks')) msg.textContent = ''; }, 6000);
 }
 renderReq();

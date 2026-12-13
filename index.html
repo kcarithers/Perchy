@@ -637,7 +637,7 @@ body.solo.on-light .stage .cap{color:#16201a;text-shadow:0 1px 5px rgba(255,255,
 body:not(.solo) .small-btn{display:none}
 /* Bird sheet (Kyle, 2026-12-13): tabs for bird 1, 2 and 3, then Talk and Stats; see-through and one height for every tab, about that of Scene and Mixer */
 #sheet[data-t="bird"] .sheet-body{height:212px;max-height:212px!important;overflow-y:auto}
-#sheet[data-t="bird"] .sheet-head .subs button{min-height:36px;padding:0 11px;font-size:.8rem;flex:0 0 auto}
+#sheet[data-t="bird"] .sheet-head .subs button{min-height:36px;padding:0 8px;font-size:.8rem;flex:0 0 auto}
 #sheetBody[data-k="bird"]{grid-template-columns:1fr 1fr 1fr;gap:6px 8px;align-content:start}
 #sheetBody[data-k="bird"] .field{font-size:.76rem;min-width:0}#sheetBody[data-k="bird"] select{min-height:38px;padding:4px 2px 4px 7px;font-size:.8rem;min-width:0;width:100%}
 #sheetBody[data-k="bird"] label[for="flockPick"],#sheetBody[data-k="bird"]>.row:has(#flockName){order:10}#sheetBody[data-k="bird"]>.row.between{order:11}#sheetBody[data-k="bird"]>.rmbird{order:12;justify-self:start;grid-column:1/-1}
@@ -663,18 +663,18 @@ body.fsword .side .small-btn{width:auto;flex:0 0 auto;display:flex;align-items:c
 body.solo .stage .cap{top:calc(var(--fabB,150px) + 60px)}
 
 /* Request a bird (Kyle, 2026-12-13): a long list of perching birds, filtered by type and where they live, with Other typed in. Released birds drop off by themselves */
-#sheetBody[data-k="req"]{display:flex;flex-direction:column;overflow:hidden}
+#sheetBody[data-k="req"]{display:block;overflow:hidden}
 #sheetBody[data-k="req"]>#reqCard{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:6px}
 #sheetBody[data-k="req"]>#reqCard>h2{display:none}
 .reqf{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.reqf select,.reqf input{min-height:36px;padding:4px 2px 4px 7px;font-size:.8rem;min-width:0;width:100%}
 .reqlist{display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start;overflow-y:auto;max-height:260px}
-#sheetBody[data-k="req"] .reqlist{flex:1 1 auto;min-height:0;max-height:none}
+#sheetBody[data-k="req"] .reqlist{flex:0 0 auto;height:118px;max-height:none}
 .reqlist button{min-height:32px;padding:3px 11px;font-size:.8rem;border-radius:999px;flex:0 0 auto}
 .reqlist button[aria-pressed="true"]{background:var(--yellow)!important;color:#2b2205!important;border-color:var(--yellow)!important}
 .reqlist button.sent{opacity:.55}.reqlist button.sent::after{content:" ✓"}
 .reqlist .none{font-size:.8rem;opacity:.8;padding:4px}
 .reqsend{display:flex;gap:6px}.reqsend input{flex:1 1 auto;min-width:0;min-height:36px;font-size:.85rem}.reqsend .btn{flex:0 0 auto;min-height:36px;padding:0 16px}
-.reqmsg{min-height:0;margin:0}.reqmsg:empty{display:none}
+.reqmsg{min-height:0;margin:0}#sheetBody[data-k="req"] .reqmsg{display:none}#sheet[data-t="bird"] .sheet-head .subs{gap:5px}.reqmsg:empty{display:none}
 #sheet[data-t="bird"] .reqmsg{color:var(--yellow);text-shadow:0 1px 5px rgba(0,0,0,.8)}
 @media (max-aspect-ratio:5/4){#sheet[data-t="bird"] .reqlist button:not([aria-pressed="true"]),#sheet[data-t="bird"] input[type=search]{background:rgba(16,24,18,.78);color:#fff;border:1px solid rgba(255,255,255,.28)}}
 </style>
@@ -5553,7 +5553,7 @@ async function sendReq() {
   if (other && !reqSent.includes(other)) reqSent.push(other);
   try { localStorage.setItem(REQ_KEY, JSON.stringify(reqSent)); } catch (e) { /* private mode: nothing kept */ }
   reqPick.clear(); $('#reqOther').value = '';
-  msg.textContent = 'Thanks! ' + (birds.length + (other ? 1 : 0) > 1 ? 'Your birds are' : 'Your bird is') + ' on the wish list.';
+  msg.textContent = 'Thanks! ' + (birds.length + (other ? 1 : 0) > 1 ? 'Your birds are' : 'Your bird is') + ' on the wish list.'; toast(msg.textContent);
   renderReq(); setTimeout(() => { if (msg.textContent.startsWith('Thanks')) msg.textContent = ''; }, 6000);
 }
 renderReq();
