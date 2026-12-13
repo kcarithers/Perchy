@@ -6,7 +6,7 @@ lib = json.loads((src / 'sounds.json').read_text())
 # each call keeps its list of notes (start and end times), which Perchy's warble is stitched from
 html = (src / 'template.html').read_text()
 html = html.replace('/*LIB*/', json.dumps(lib, separators=(',', ':')))
-html = html.replace('/*BIRD*/', (src / 'bird.js').read_text()).replace('/*APP*/', (src / 'app.js').read_text() + '\n' + (src / 'modes.js').read_text())   # modes.js: Bird, Radio and Acts, the station browser, Music Only
+html = html.replace('/*BIRD*/', (src / 'bird.js').read_text()).replace('/*APP*/', (src / 'app.js').read_text() + '\n' + (src / 'modes.js').read_text() + '\n' + (src / 'account.js').read_text())   # modes.js: Bird, Radio and Acts, the station browser, Music Only; account.js: sign-in, the 7-day trial and chirpifi Plus
 # Only the acts named in acts.json "launch" go into the app (Kyle, 2026-12-13: launch with the Funky Flock only). The others stay in src/ but are
 # left out of index.html altogether, with their songs; their ids are passed as "hidden" so copies of them imported earlier stay hidden too.
 acts = json.loads((src / 'acts.json').read_text()); launch = set(acts.get('launch') or [a['act_id'] for a in acts['acts']])

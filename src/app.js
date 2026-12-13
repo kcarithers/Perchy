@@ -53,14 +53,15 @@ function ensureAudio() {
   if (ctx.state === 'suspended') ctx.resume();
   return ctx;
 }
-const outGain = () => S.set.muteAll ? 0 : Math.pow(S.set.vol / 100, 1.6) * 1.5;
+const outGain = () => (S.set.muteAll || window.CHIRPIFI_LOCK) ? 0 :   // CHIRPIFI_LOCK: the 7 free days are over and there is no Plus (account.js)
+  Math.pow(S.set.vol / 100, 1.6) * 1.5;
 function radioVol() { return Math.max(0, Math.min(1, 0.6 * outGain() * mixG('radio'))); }
 // the act songs play from the phone's music player too, on the same Music slider as the radio, a little louder as they always were
 function songVol() { return Math.max(0, Math.min(1, 0.9 * outGain() * mixG('radio')));   // act songs and the radio share the one Music level
  }
 const VOX = (() => { try { return JSON.parse($('#voxData').textContent) || {}; } catch (e) { return {}; } })();
 function voxOf(src) { const d = VOX[src]; if (!d) return null; if (!d.V) { const un = t => { const b = atob(t), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }; d.V = {rate: d.rate, v: un(d.v), c: un(d.c)}; } return d.V; }
-function applyVolume() { try { if (radio) radio.el.volume = radioVol(); if (song && song.el) song.el.volume = songVol(); } catch (e) {} if (!master) return; const g = outGain(); master.gain.value = g; if (bg) bg.gain.value = g; }
+function applyVolume() { try { if (radio) radio.el.volume = radioVol(); if (song && song.el) song.el.volume = songVol(); if (window.CHIRPIFI_LOCK) { if (radio) radio.el.pause(); if (song && song.el) song.el.pause(); } } catch (e) {} if (!master) return; const g = outGain(); master.gain.value = g; if (bg) bg.gain.value = g; }
 function markOutput(ms) { outputUntil = Math.max(outputUntil, performance.now() + ms); }
 function decode(b64) {
   const bin = atob(b64), u8 = new Uint8Array(bin.length);
