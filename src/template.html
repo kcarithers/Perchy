@@ -691,7 +691,7 @@ body.solo .stage .cap{top:calc(var(--fabB,150px) + 60px)}
 .bswrow{display:flex;gap:6px;order:-1}.bswrow button{flex:1 1 0;min-height:42px;border-radius:999px;border:1.5px solid rgba(255,255,255,.28);background:rgba(16,24,18,.78);color:#fff;font:700 .88rem var(--body);cursor:pointer}.bswrow button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--green-ink)}
 #sheetBody #whoRow,#sheetBody #actBtns,#sheetBody .movepick,#sheetBody[data-k="bird"]>.row.between{display:none!important}
 #sheetBody[data-k="bird"]>#custom{display:block!important;grid-column:1/-1;order:5;background:none;border:0;padding:0;margin:0}
-#sheetBody[data-k="bird"][data-v="type"]>:not(.pickrow):not(.vseg):not(#custom):not(.picklabel):not(#cereChips):not(.dicerow){display:none!important}
+#sheetBody[data-k="bird"][data-v="type"]>:not(.pickrow):not(.vseg):not(.cbar){display:none!important}
 #sheetBody[data-k="bird"][data-v="type"] #custom>.row,#sheetBody[data-v="type"] #diceWear,#sheetBody[data-v="type"] #clearWear{display:none}
 #sheetBody[data-k="bird"][data-v="type"] label[for="myPick"]{grid-column:auto}
 #sheetBody[data-sv="0"] label[for="myPick"],#sheetBody[data-sv="1"] label[for="birdPick"]{display:none!important}
@@ -735,6 +735,17 @@ body.solo .stage .cap{top:calc(var(--fabB,150px) + 60px)}
 .scnrow2.plain .colrow{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:auto;gap:12px 6px;justify-items:center;align-content:center;overflow:visible}
 .scnrow2.plain .colrow button{width:42px;height:42px;min-height:0;border-radius:50%}
 .scnrow2.plain .colrow label{width:auto;min-height:42px;height:42px;border:0;background:none;padding:0;gap:4px;font-size:.74rem;text-shadow:0 1px 5px rgba(0,0,0,.8)!important}.scnrow2.plain .colrow label input{width:30px;height:30px;border-radius:50%}
+
+/* Colour buttons wear their colour; a tap lays the swatches over the row above (Kyle, 2026-12-13): Wall, Curtain, and the bird's Cere, Body, Face, Markings, Cheek */
+.scnrow2{position:relative}.scnrow2:not(.plain) .colrow,.cbar .cpop{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:4;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:8px 12px;border-radius:999px;background:#0c120e;border:1.5px solid rgba(255,255,255,.3);box-shadow:0 6px 18px rgba(0,0,0,.45);overflow:visible}
+.scnrow2:not(.plain) .colrow[hidden],.cbar .cpop[hidden]{display:none!important}
+.scnrow2:not(.plain) .colrow button,.cbar .cpop button{width:32px;height:32px;min-height:0;flex:0 0 auto;border-radius:50%;border:2px solid rgba(255,255,255,.8);padding:0}.cbar .cpop button.on{outline:3px solid var(--green);outline-offset:1px}
+.cbar .cpop label{color:#fff;font:700 .76rem var(--body);display:inline-flex;align-items:center;gap:4px}.cbar .cpop input[type=color]{width:30px;height:30px;padding:0;border:0;background:none}
+.colbtn{border:2px solid rgba(255,255,255,.7)!important}.colbtn.on{outline:3px solid var(--green);outline-offset:1px}
+.cbar{position:relative;grid-column:1/-1;order:3;display:flex;gap:6px}.cbar .colbtn{flex:1 1 0;min-width:0;justify-content:center;min-height:44px;padding:0 4px;font-size:.8rem;border-radius:12px}
+#sheetBody[data-k="bird"]:not([data-v="type"])>.cbar{display:none!important}
+#sheetBody[data-k="bird"][data-v="type"]>#custom,#sheetBody[data-k="bird"][data-v="type"]>.picklabel,#sheetBody[data-k="bird"][data-v="type"]>#cereChips{display:none!important}
+#sheetBody[data-k="bird"][data-v="type"]{overflow:visible}
 </style>
 </head>
 <body data-tab="bird">
