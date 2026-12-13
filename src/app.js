@@ -868,11 +868,7 @@ for (const [box, list, run] of [['#sideL', FS_SOUNDS, fsSound], ['#sideR', FS_MO
     m.type = 'button'; m.className = 'side-min'; m.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); st[key()] = !isMin(); show(); save(); }); $(box).append(m); show(); SIDE_SHOW.push(show);   // each column folds away to this one small button
     if (!L) { const w = document.createElement('div'); w.className = 'who'; w.id = 'whoSide'; w.hidden = true; $(box).append(w); }
     { const c = triCtl(L ? 'near' : 'quick', 'alone'); c.id = L ? 'nearCtl' : 'quickCtl';
-      if (L) $(box).prepend(c); else {   // on the right, under the eye: back to the small screen (Kyle, 2026-12-13), with Quickness beside it
-        const row = document.createElement('div'), sm = document.createElement('button'); row.className = 'alone toprow'; sm.type = 'button'; sm.id = 'smallBtn'; sm.className = 'small-btn'; sm.setAttribute('aria-label', 'Back to the small screen'); sm.title = 'Small screen';
-        sm.innerHTML = FS_ICON[1] + '<span>Small</span>';
-        sm.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); setSolo(false); }); for (const ev of ['pointerdown', 'touchstart', 'mousedown']) sm.addEventListener(ev, e => e.stopPropagation());
-        row.append(c, sm); $(box).prepend(row); } } }
+      $(box).prepend(c); } }
   for (const [label, k] of list) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (k === 'sing') b.id = 'singSideBtn';
     b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); ensureAudio(); if (!awake) { toast('Tap Perchy to wake it first'); return; } run(k); });
@@ -919,9 +915,20 @@ function setSheet(t, sub) {
         body.append(row); }
       if (/^b[123]$/.test(sub)) { tp = 'bird'; editBird(Math.max(0, onIdx().indexOf(+sub[1] - 1)));
         // one small set of controls at a time: the type with its colours and shape, or the wearables, or More (save, liveliness, sounds, moves)
-        const seg = document.createElement('div'), cur = ['type', 'wear', 'more'].includes(st.birdView) ? st.birdView : 'type'; seg.className = 'vseg sheet-extra'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'What to change');
-        for (const [v, nm] of [['type', 'Type'], ['wear', 'Wearables'], ['more', 'More']]) { const q = mkb(nm, '', () => { st.birdView = v; save(); body.dataset.v = v; for (const x of seg.children) x.setAttribute('aria-pressed', String(x === q)); body.scrollTop = 0; }); q.setAttribute('aria-pressed', String(v === cur)); seg.append(q); }
+        const seg = document.createElement('div'), cur = ['type', 'shape', 'wear', 'rand', 'more'].includes(st.birdView) ? st.birdView : 'type'; seg.className = 'vseg sheet-extra'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'What to change');
+        for (const [v, nm] of [['type', 'Type'], ['shape', 'Shape'], ['wear', 'Wearables'], ['rand', 'Random'], ['more', 'More']]) { const q = mkb(nm, '', () => { st.birdView = v; save(); body.dataset.v = v; for (const x of seg.children) x.setAttribute('aria-pressed', String(x === q)); body.scrollTop = 0; }); q.setAttribute('aria-pressed', String(v === cur)); seg.append(q); }
         body.dataset.v = cur; body.prepend(seg); body.classList.remove('lsm-open');
+        // Type: Cere, Body, Face, Markings and Cheek are buttons in their own colour; a tap lays the swatches over the row above (as Wall and Curtain do)
+        { const bar = document.createElement('div'), pop = document.createElement('div'); bar.className = 'cbar sheet-extra'; pop.className = 'cpop colrow'; pop.hidden = true; let openK = '';
+          const PAL = [['#3fb8e8', 'Sky blue'], ['#58c34a', 'Green'], ['#f2e24a', 'Yellow'], ['#f4f4f0', 'White'], ['#8a7fd8', 'Violet'], ['#2f5fc4', 'Cobalt'], ['#9aa3a8', 'Grey'], ['#1c1c22', 'Black']], CERES = [...document.querySelectorAll('#cereChips button')].map(x => [x.dataset.c, x.title || x.getAttribute('aria-label') || 'Cere']);
+          const budgie = typeOf(es) === 'budgie', keys = [['cere', 'Cere', budgie], ['body', 'Body', true], ['face', 'Face', true], ['marks', 'Markings', true], ['cheek', 'Cheek', budgie]].filter(x => x[2]);
+          const get = k => k === 'cere' ? es.cere : (EB.getSpec()[k] || '#888888'), put = (k, v) => { if (k === 'cere') setCere(v); else { const inp = document.querySelector('#custom [data-k="' + k + '"]'); inp.value = v; inp.oninput(); } };
+          const btns = {}, paint = () => { for (const [k] of keys) { tintBtn(btns[k], get(k)); btns[k].classList.toggle('on', openK === k); btns[k].setAttribute('aria-expanded', String(openK === k)); } };
+          const fill = () => { pop.innerHTML = ''; pop.hidden = !openK; if (!openK) return; const cur = String(get(openK)).toLowerCase(), list = openK === 'cere' ? CERES : PAL;
+            for (const [v, name] of list) { const q = mkb('', '', () => { put(openK, v); tintBtn(btns[openK], v); fill(); }, name); q.style.background = v; q.title = name; q.classList.toggle('on', v.toLowerCase() === cur); pop.append(q); }
+            const l = document.createElement('label'), inp = document.createElement('input'); inp.type = 'color'; inp.value = /^#[0-9a-f]{6}$/i.test(cur) ? cur : '#888888'; inp.setAttribute('aria-label', 'Any colour'); inp.oninput = () => { put(openK, inp.value); tintBtn(btns[openK], inp.value); }; l.append('Other', inp); pop.append(l); };
+          for (const [k, nm] of keys) { const q = mkb(nm, 'colbtn', () => { openK = openK === k ? '' : k; fill(); paint(); }, nm + ' colour'); btns[k] = q; bar.append(q); }
+          bar.append(pop); paint(); body.append(bar); }
         // More: Sounds on the left and Moves on the right of Liveliness, as in full screen; each opens upward, and a move is done by this page's bird only
         const lsm = document.createElement('div'), pan = document.createElement('div'), lv = $('label[for="lively"]'), mark = document.createComment('ctl'); lsm.className = 'lsm sheet-extra'; pan.className = 'lsmp sheet-extra'; pan.hidden = true; let open = '';
         const show = k => { open = open === k ? '' : k; pan.hidden = !open; pan.innerHTML = ''; body.classList.toggle('lsm-open', !!open); bs.textContent = (open === 's' ? '− ' : '+ ') + 'Sounds'; bm.textContent = (open === 'm' ? '− ' : '+ ') + 'Moves'; bs.setAttribute('aria-expanded', String(open === 's')); bm.setAttribute('aria-expanded', String(open === 'm'));
@@ -1125,20 +1132,21 @@ setBg(st.bg || ''); Bird.setLens(st.lens || 0);
 if (st.homeWall == null || !st.homeWallV2) { st.homeWall = ''; st.homeWallV2 = 1; }   /* Home's wall starts light beige for everyone (Kyle, 2026-12-11); a colour is chosen with the Wall button */ if (st.homeCurt == null) st.homeCurt = '';
 Bird.setHome(st.homeWall, st.homeCurt);
 const COLS = {
-  plain: {name: 'Wall', list: [['', '#93bd95', 'Leafy green'], ['#8fc4e8', '', 'Sky blue'], ['#e9d9a8', '', 'Sand'], ['#f2f0e8', '', 'White'], ['#2c3440', '', 'Dark']], get: () => st.bg || '', set: c => setBg(c)},
+  plain: {name: 'Wall', list: [['', '#93bd95', 'Leafy green'], ['#8fc4e8', '', 'Sky blue'], ['#e9d9a8', '', 'Sand'], ['#f2f0e8', '', 'White'], ['#2c3440', '', 'Dark'], ['#b9d3c2', '', 'Mint'], ['#5fa8a0', '', 'Teal'], ['#f4c9a8', '', 'Peach'], ['#e8b4b8', '', 'Rose'], ['#c9b8e0', '', 'Lavender'], ['#f3e08a', '', 'Butter'], ['#9aa3a8', '', 'Grey'], ['#7a5c44', '', 'Brown']], get: () => st.bg || '', set: c => setBg(c)},
   wall: {name: 'Wall', list: [['', '#ded0b4', 'Light beige'], ['#8fa6b8', '', 'Blue grey'], ['#93bd95', '', 'Leafy green'], ['#e9d9a8', '', 'Sand'], ['#f2f0e8', '', 'White'], ['#3a4048', '', 'Dark']], get: () => st.homeWall || '', set: c => { st.homeWall = c; Bird.setHome(st.homeWall, st.homeCurt); save(); }},
   curt: {name: 'Curtain', list: [['', '#9c503e', 'Brick red'], ['#3f5f8a', '', 'Blue'], ['#4f7a55', '', 'Green'], ['#e8dcc0', '', 'Cream'], ['#6a4a7a', '', 'Plum'], ['#c9a03a', '', 'Mustard']], get: () => st.homeCurt || '', set: c => { st.homeCurt = c; Bird.setHome(st.homeWall, st.homeCurt); save(); }}
 };
 let colOpen = '';   // which colour button's swatches are showing in row two: '' | 'wall' | 'curt'
 const colKey = b => b === 'curt' ? 'curt' : st.room === 'rain' ? 'wall' : 'plain';
+function tintBtn(b, hex) { const h = /^#[0-9a-f]{6}$/i.test(hex || '') ? hex : '#888888', L = (0.2126 * parseInt(h.slice(1, 3), 16) + 0.7152 * parseInt(h.slice(3, 5), 16) + 0.0722 * parseInt(h.slice(5, 7), 16)) / 255; b.style.background = h; b.style.color = L > 0.58 ? '#16201a' : '#fff'; b.style.textShadow = 'none'; }
 function sceneCols() {
   const id = st.room || '', row = $('#scnRow2'), wb = $('#wallBtn'), cb = $('#curtBtn'), cr = $('#colRow'); if (!row) return;
   const plain = id === ''; wb.hidden = cb.hidden = id !== 'rain'; if (colOpen && wb.hidden) colOpen = '';   /* Plain has no Wall button: its colours fill the two rows under Backdrop (Kyle, 2026-12-13) */
-  for (const b of [wb, cb]) { const C = COLS[colKey(b.dataset.col)], v = C.get(), sw = C.list.find(x => x[0] === v); b.lastElementChild.style.background = v || C.list[0][1]; b.classList.toggle('on', colOpen === b.dataset.col); b.setAttribute('aria-expanded', String(colOpen === b.dataset.col)); b.setAttribute('aria-label', C.name + ' colour: ' + (sw ? sw[2] : 'your own') + '. Tap to ' + (colOpen === b.dataset.col ? 'close' : 'choose')); }
-  const show = plain ? 'wall' : colOpen; row.classList.toggle('plain', plain); row.classList.toggle('cols', !plain && !!colOpen); cr.hidden = !show; cr.innerHTML = ''; if (!show) return;
+  for (const b of [wb, cb]) { const C = COLS[colKey(b.dataset.col)], v = C.get(), sw = C.list.find(x => x[0] === v); tintBtn(b, v || C.list[0][1]); b.classList.toggle('on', colOpen === b.dataset.col); b.setAttribute('aria-expanded', String(colOpen === b.dataset.col)); b.setAttribute('aria-label', C.name + ' colour: ' + (sw ? sw[2] : 'your own') + '. Tap to ' + (colOpen === b.dataset.col ? 'close' : 'choose')); }
+  const show = plain ? 'wall' : colOpen; row.classList.toggle('plain', plain); row.classList.remove('cols'); cr.hidden = !show; cr.innerHTML = ''; if (!show) return;
   const C = COLS[colKey(show)], cur = C.get();
   for (const [v, show, name] of C.list) { const s = document.createElement('button'); s.type = 'button'; s.style.background = show || v; s.title = name; s.setAttribute('aria-label', name); s.classList.toggle('on', v === cur); s.onclick = e => { e.stopPropagation(); C.set(v); sceneCols(); }; cr.append(s); }
-  const l = document.createElement('label'), inp = document.createElement('input'); inp.type = 'color'; inp.value = cur || C.list[0][1]; inp.setAttribute('aria-label', 'Any ' + C.name.toLowerCase() + ' colour'); inp.oninput = () => { C.set(inp.value); for (const b of [wb, cb]) if (b.dataset.col === colOpen) b.lastElementChild.style.background = inp.value; }; l.append('Other', inp); l.classList.toggle('on', !!cur && !C.list.some(x => x[0] === cur)); cr.append(l);
+  const l = document.createElement('label'), inp = document.createElement('input'); inp.type = 'color'; inp.value = cur || C.list[0][1]; inp.setAttribute('aria-label', 'Any ' + C.name.toLowerCase() + ' colour'); inp.oninput = () => { C.set(inp.value); for (const b of [wb, cb]) if (b.dataset.col === colOpen) tintBtn(b, inp.value); }; l.append('Other', inp); l.classList.toggle('on', !!cur && !C.list.some(x => x[0] === cur)); cr.append(l);
 }
 for (const b of [$('#wallBtn'), $('#curtBtn')]) b.addEventListener('click', e => { e.stopPropagation(); colOpen = colOpen === b.dataset.col ? '' : b.dataset.col; sceneCols(); });
 // a window behind the bird with rain outside: on or off, and how hard it rains
@@ -1186,7 +1194,7 @@ setInterval(rainSound, 1200);
 // the places that can be behind the bird. 'rain' is the rainy window; the rest are drawn by Bird.setView. snd: which have a sound so far
 const SCENES = [['', '⬜', 'Plain'], ['rain', '🏠', 'Home'], ['fire', '🔥', 'Fireplace'], ['treehouse', '🛖', 'Treehouse'], ['treetops', '🌳', 'Treetops'], ['forest', '🌲', 'Forest'], ['jungle', '🌴', 'Jungle'], ['rainforest', '💦', 'Rainforest'], ['lake', '🛶', 'Lake'], ['beach', '🏖', 'Beach'], ['shore', '🐚', 'On the beach'], ['snow', '🏔', 'Snowy mountain'], ['desert', '🏜', 'Desert']];
 // Home is a room with a window: what is outside it, and the weather
-const HOME_VIEWS = [['street', 'Neighborhood'], ['mountain', 'Mountains'], ['snow', 'Snowy'], ['lake', 'Lake'], ['forest', 'Forest'], ['city', 'City']], HOME_WX = [['rain', '🌧 Rain'], ['snow', '❄ Snow'], ['clear', '☀ Clear']];
+const HOME_VIEWS = [['street', 'Neighborhood'], ['mountain', 'Mountains'], ['snow', 'Snowy'], ['lake', 'Lake'], ['forest', 'Forest'], ['city', 'City']], HOME_WX = [['rain', 'Rain'], ['snow', 'Snow'], ['clear', 'Clear']];
 const SCENE_AMT = {rain: 'Rain: drizzle to downpour', fire: 'Fire: embers to roaring', snow: 'Snow: light to blizzard', forest: 'Leaves: a few to many', desert: 'Wind: calm to blowing sand', jungle: 'Breeze: still to windy', rainforest: 'Rain: light to heavy', treehouse: 'Breeze: still to windy', treetops: 'Breeze: still to windy', lake: 'Ripples: still to lively', beach: 'Waves: calm to rough', shore: 'Waves: gentle to big'};
 const homeAmtLbl = () => ({rain: 'Rain: drizzle to downpour', snow: 'Snow: light to heavy', clear: 'Breeze: still to windy'})[st.homeWx || 'rain'];
 const SCENE_SND = {rain: 1, rainforest: 1};
@@ -2026,9 +2034,9 @@ $('#songBtn').onclick = playSong;
       for (const o of opts) { if (o.length === 1) { grp = document.createElement('optgroup'); grp.label = o[0]; sel.append(grp); continue; } const e = document.createElement('option'); e.value = o[0]; e.textContent = o[1]; grp.append(e); }
       sel.value = val; sel.onchange = () => { fn(sel.value); save(); songBtns(); openActs(true); }; for (const ev of ['pointerdown', 'click', 'touchstart', 'mousedown']) sel.addEventListener(ev, e => e.stopPropagation()); return sel; };
     const genres = [...new Set(Object.values(ACT_GENRE))].filter(v => have('g:' + v)).sort(), sizes = ['Solo', 'Duo', 'Trio'].filter(v => have('n:' + v));
-    const gSel = menuOf('Group', [['', 'Everything (' + all.length + ')'], ['fav', '★ Favorites (' + grpSongs('fav').length + ')'], ['Genre']].concat(genres.map(v => ['g:' + v, v + ' (' + grpSongs('g:' + v).length + ')']), [['Size']], sizes.map(v => ['n:' + v, v + ' (' + grpSongs('n:' + v).length + ')'])), g, v => { st.actGroup = v; st.act = ''; actsSong = ''; });
-    const aSel = menuOf('Act', [['', 'All acts (' + acts.length + ')']].concat(acts.map(a => [a.act_id, (isFav('favAct', a.act_id) ? '★ ' : '') + a.display_name])), st.act || '', v => { st.act = v; actsSong = ''; });
-    const sSel = menuOf('Song', [['', 'All songs (' + range.length + ')']].concat(range.map(x => [x[0], (isFav('favSong', x[0]) ? '★ ' : '') + (st.act ? TRACKS[x[0]].title : x[1])])), actsSong, v => { actsSong = v; });
+    const gSel = menuOf('Group', [['', 'Everything'], ['fav', '★ Favorites'], ['Genre']].concat(genres.map(v => ['g:' + v, v]), [['Size']], sizes.map(v => ['n:' + v, v])), g, v => { st.actGroup = v; st.act = ''; actsSong = ''; });
+    const aSel = menuOf('Act', [['', 'All acts']].concat(acts.map(a => [a.act_id, (isFav('favAct', a.act_id) ? '★ ' : '') + a.display_name])), st.act || '', v => { st.act = v; actsSong = ''; });
+    const sSel = menuOf('Song', [['', 'All songs']].concat(range.map(x => [x[0], (isFav('favSong', x[0]) ? '★ ' : '') + (st.act ? TRACKS[x[0]].title : x[1].replace(/ \((.*)\)$/, ' · $1'))])), actsSong, v => { actsSong = v; });
     const r1 = document.createElement('div'), r2 = document.createElement('div'); r1.className = 'actsrow two'; r2.className = 'actsrow';
     const favOf = actsSong ? ['favSong', actsSong] : st.act ? ['favAct', st.act] : null, fOn = favOf && isFav(favOf[0], favOf[1]);
     const star = mk(fOn ? '★' : '☆', 'actstar' + (fOn ? ' on' : ''), () => { if (!favOf) { toast('Choose an act or a song to keep as a favorite'); return; } favToggle(favOf[0], favOf[1]); openActs(true); }); star.setAttribute('aria-label', favOf ? (fOn ? 'Take out of your favorites' : 'Add to your favorites') : 'Favorite'); star.setAttribute('aria-pressed', String(!!fOn)); if (!favOf) star.classList.add('dim');
