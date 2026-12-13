@@ -5591,7 +5591,7 @@ const REGIONS = {Am: 'Americas', Af: 'Africa', As: 'Asia', Au: 'Australia', Eu: 
 const REQ_KEY = 'chirpifi-requests';
 let reqSent = []; try { reqSent = JSON.parse(localStorage.getItem(REQ_KEY) || '[]'); } catch (e) { reqSent = []; }
 const reqPick = new Set();
-const released = () => new Set([...$('#typePick').options].map(o => o.value));
+const released = () => new Set([...$('#typePick').options].map(o => o.value).filter(v => v !== '__saved'));   // the types offered now; Saved is not a type
 function reqWishes() { const out = released(); return WISH.filter(w => !(w.k && out.has(w.k))); }
 function renderReq() {
   const list = reqWishes(), ty = $('#reqType'), wh = $('#reqWhere');
