@@ -53,14 +53,15 @@ function ensureAudio() {
   if (ctx.state === 'suspended') ctx.resume();
   return ctx;
 }
-const outGain = () => S.set.muteAll ? 0 : Math.pow(S.set.vol / 100, 1.6) * 1.5;
+const outGain = () => (S.set.muteAll || window.CHIRPIFI_LOCK) ? 0 :   // CHIRPIFI_LOCK: the 7 free days are over and there is no Plus (account.js)
+  Math.pow(S.set.vol / 100, 1.6) * 1.5;
 function radioVol() { return Math.max(0, Math.min(1, 0.6 * outGain() * mixG('radio'))); }
 // the act songs play from the phone's music player too, on the same Music slider as the radio, a little louder as they always were
 function songVol() { return Math.max(0, Math.min(1, 0.9 * outGain() * mixG('radio')));   // act songs and the radio share the one Music level
  }
 const VOX = (() => { try { return JSON.parse($('#voxData').textContent) || {}; } catch (e) { return {}; } })();
 function voxOf(src) { const d = VOX[src]; if (!d) return null; if (!d.V) { const un = t => { const b = atob(t), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }; d.V = {rate: d.rate, v: un(d.v), c: un(d.c)}; } return d.V; }
-function applyVolume() { try { if (radio) radio.el.volume = radioVol(); if (song && song.el) song.el.volume = songVol(); } catch (e) {} if (!master) return; const g = outGain(); master.gain.value = g; if (bg) bg.gain.value = g; }
+function applyVolume() { try { if (radio) radio.el.volume = radioVol(); if (song && song.el) song.el.volume = songVol(); if (window.CHIRPIFI_LOCK) { if (radio) radio.el.pause(); if (song && song.el) song.el.pause(); } } catch (e) {} if (!master) return; const g = outGain(); master.gain.value = g; if (bg) bg.gain.value = g; }
 function markOutput(ms) { outputUntil = Math.max(outputUntil, performance.now() + ms); }
 function decode(b64) {
   const bin = atob(b64), u8 = new Uint8Array(bin.length);
@@ -868,11 +869,7 @@ for (const [box, list, run] of [['#sideL', FS_SOUNDS, fsSound], ['#sideR', FS_MO
     m.type = 'button'; m.className = 'side-min'; m.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); st[key()] = !isMin(); show(); save(); }); $(box).append(m); show(); SIDE_SHOW.push(show);   // each column folds away to this one small button
     if (!L) { const w = document.createElement('div'); w.className = 'who'; w.id = 'whoSide'; w.hidden = true; $(box).append(w); }
     { const c = triCtl(L ? 'near' : 'quick', 'alone'); c.id = L ? 'nearCtl' : 'quickCtl';
-      if (L) $(box).prepend(c); else {   // on the right, under the eye: back to the small screen (Kyle, 2026-12-13), with Quickness beside it
-        const row = document.createElement('div'), sm = document.createElement('button'); row.className = 'alone toprow'; sm.type = 'button'; sm.id = 'smallBtn'; sm.className = 'small-btn'; sm.setAttribute('aria-label', 'Back to the small screen'); sm.title = 'Small screen';
-        sm.innerHTML = FS_ICON[1] + '<span>Small</span>';
-        sm.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); setSolo(false); }); for (const ev of ['pointerdown', 'touchstart', 'mousedown']) sm.addEventListener(ev, e => e.stopPropagation());
-        row.append(c, sm); $(box).prepend(row); } } }
+      $(box).prepend(c); } }
   for (const [label, k] of list) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (k === 'sing') b.id = 'singSideBtn';
     b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); ensureAudio(); if (!awake) { toast('Tap Perchy to wake it first'); return; } run(k); });
@@ -886,7 +883,7 @@ const wideMq = matchMedia('(min-aspect-ratio:5/4)');
 function fitStage() { $('#stage').style.height = ''; }      // the sheet lies over the scene: the bird keeps its size and place
 // Each toolbar button's sheet borrows the controls of one or more topics from the page (they go back when it closes, so there is one of each control).
 // Bird has three parts; the last one shown is remembered.
-const SHEETS = {bird: {name: 'Bird', subs: [['grp', 'Group'], ['b1', 'Bird 1'], ['b2', 'Bird 2'], ['b3', 'Bird 3'], ['talk', 'Talk'], ['stats', 'Stats']]}, mix: {name: 'Mixer', subs: [['sound', '']]}, bg: {name: 'Scene', subs: [['bg', '']]}};
+const SHEETS = {bird: {name: 'Bird', subs: [['grp', 'Group'], ['b1', 'Bird 1'], ['b2', 'Bird 2'], ['b3', 'Bird 3'], ['talk', 'Talk'], ['stats', 'Stats'], ['req', 'Request']]}, mix: {name: 'Mixer', subs: [['sound', '']]}, bg: {name: 'Scene', subs: [['bg', '']]}};
 const sheetSub = {}; let sheetKey = '';
 function borrow(el) { const mark = document.createComment('ctl'); el.before(mark); homes.push([el, mark]); $('#sheetBody').append(el); }
 function setSheet(t, sub) {
@@ -919,9 +916,23 @@ function setSheet(t, sub) {
         body.append(row); }
       if (/^b[123]$/.test(sub)) { tp = 'bird'; editBird(Math.max(0, onIdx().indexOf(+sub[1] - 1)));
         // one small set of controls at a time: the type with its colours and shape, or the wearables, or More (save, liveliness, sounds, moves)
-        const seg = document.createElement('div'), cur = ['type', 'wear', 'more'].includes(st.birdView) ? st.birdView : 'type'; seg.className = 'vseg sheet-extra'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'What to change');
-        for (const [v, nm] of [['type', 'Type'], ['wear', 'Wearables'], ['more', 'More']]) { const q = mkb(nm, '', () => { st.birdView = v; save(); body.dataset.v = v; for (const x of seg.children) x.setAttribute('aria-pressed', String(x === q)); body.scrollTop = 0; }); q.setAttribute('aria-pressed', String(v === cur)); seg.append(q); }
+        const seg = document.createElement('div'), cur = ['type', 'shape', 'wear', 'rand', 'more'].includes(st.birdView) ? st.birdView : 'type'; seg.className = 'vseg sheet-extra'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'What to change');
+        for (const [v, nm] of [['type', 'Type'], ['shape', 'Shape'], ['wear', 'Wearables'], ['rand', 'Random'], ['more', 'More']]) { const q = mkb(nm, '', () => { st.birdView = v; save(); body.dataset.v = v; for (const x of seg.children) x.setAttribute('aria-pressed', String(x === q)); body.scrollTop = 0; }); q.setAttribute('aria-pressed', String(v === cur)); seg.append(q); }
         body.dataset.v = cur; body.prepend(seg); body.classList.remove('lsm-open');
+        // Type: Cere, Body, Face, Markings and Cheek are buttons in their own colour; a tap lays the swatches over the row above (as Wall and Curtain do)
+        { const bar = document.createElement('div'), pop = document.createElement('div'); bar.className = 'cbar sheet-extra'; pop.className = 'cpop colrow'; pop.hidden = true; let openK = '', keys = [], wasBud = null;
+          const PAL = [['#3fb8e8', 'Sky blue'], ['#58c34a', 'Green'], ['#f2e24a', 'Yellow'], ['#f4f4f0', 'White'], ['#8a7fd8', 'Violet'], ['#2f5fc4', 'Cobalt'], ['#9aa3a8', 'Grey'], ['#1c1c22', 'Black']], CERES = [...document.querySelectorAll('#cereChips button')].map(x => [x.dataset.c, x.title || x.getAttribute('aria-label') || 'Cere']);
+          const get = k => k === 'cere' ? es.cere : (EB.getSpec()[k] || '#888888'), put = (k, v) => { if (k === 'cere') setCere(v); else { const inp = document.querySelector('#custom [data-k="' + k + '"]'); inp.value = v; inp.oninput(); } };
+          const btns = {}, paint = () => { for (const [k] of keys) { tintBtn(btns[k], get(k)); btns[k].classList.toggle('on', openK === k); btns[k].setAttribute('aria-expanded', String(openK === k)); } };
+          const fill = () => { pop.innerHTML = ''; pop.hidden = !openK; if (!openK) return; const cur = String(get(openK)).toLowerCase(), list = openK === 'cere' ? CERES : PAL;
+            for (const [v, name] of list) { const q = mkb('', '', () => { put(openK, v); tintBtn(btns[openK], v); fill(); }, name); q.style.background = v; q.title = name; q.classList.toggle('on', v.toLowerCase() === cur); pop.append(q); }
+            const l = document.createElement('label'), inp = document.createElement('input'); inp.type = 'color'; inp.value = /^#[0-9a-f]{6}$/i.test(cur) ? cur : '#888888'; inp.setAttribute('aria-label', 'Any colour'); inp.oninput = () => { put(openK, inp.value); tintBtn(btns[openK], inp.value); }; l.append('Other', inp); pop.append(l); };
+          // the buttons follow the bird: Cere and Cheek are a budgie's, and come back when the type goes back to budgie
+          const build = () => { const budgie = typeOf(es) === 'budgie'; if (budgie === wasBud) { paint(); return; } wasBud = budgie; openK = ''; bar.innerHTML = ''; for (const k in btns) delete btns[k];
+            keys = [['cere', 'Cere', budgie], ['body', 'Body', true], ['face', 'Face', true], ['marks', 'Markings', true], ['cheek', 'Cheek', budgie]].filter(x => x[2]);
+            for (const [k, nm] of keys) { const q = mkb(nm, 'colbtn', () => { openK = openK === k ? '' : k; fill(); paint(); }, nm + ' colour'); btns[k] = q; bar.append(q); }
+            bar.append(pop); fill(); paint(); };
+          build(); body.append(bar); cbarRefresh = () => { if (bar.isConnected) build(); }; }
         // More: Sounds on the left and Moves on the right of Liveliness, as in full screen; each opens upward, and a move is done by this page's bird only
         const lsm = document.createElement('div'), pan = document.createElement('div'), lv = $('label[for="lively"]'), mark = document.createComment('ctl'); lsm.className = 'lsm sheet-extra'; pan.className = 'lsmp sheet-extra'; pan.hidden = true; let open = '';
         const show = k => { open = open === k ? '' : k; pan.hidden = !open; pan.innerHTML = ''; body.classList.toggle('lsm-open', !!open); bs.textContent = (open === 's' ? '− ' : '+ ') + 'Sounds'; bm.textContent = (open === 'm' ? '− ' : '+ ') + 'Moves'; bs.setAttribute('aria-expanded', String(open === 's')); bm.setAttribute('aria-expanded', String(open === 'm'));
@@ -929,7 +940,7 @@ function setSheet(t, sub) {
         const bs = mkb('+ Sounds', 'btn', () => show('s')), bm = mkb('+ Moves', 'btn', () => show('m'));
         lv.before(mark); homes.push([lv, mark]); lsm.append(bs, lv, bm); body.append(pan, lsm); }
     }
-    $('#sheetBody').dataset.k = tp;
+    $('#sheetBody').dataset.k = tp; if (tp === 'req') renderReq();
     for (const el of document.querySelectorAll('[data-topic="' + tp + '"]')) if (!el.closest('#sheetBody')) borrow(el);
   }
   topic = t; document.body.classList.toggle('sheet-open', !!t); $('#sheet').setAttribute('aria-hidden', t ? 'false' : 'true'); $('#sheet').setAttribute('aria-label', t ? S0.name : 'Settings');
@@ -993,21 +1004,25 @@ if ({blue: 1, green: 1, yellow: 1}[st.bird]) st.bird = st.bird === 'blue' ? 'sky
 const allBirds = () => [...Bird.PRESETS, ...st.birds];
 const typeOf = e => ((e.spec && e.spec.type) || (allBirds().find(b => b.id === e.bird) || {}).type || 'budgie');
 const SPEC_KEYS = ['body', 'face', 'marks', 'cheek', 'cere', 'markAmt', 'size', 'build', 'fluff', 'tailLen', 'barStart', 'cap', 'wear'];
-function fillControls(sp) { document.querySelectorAll('#custom [data-k]').forEach(el => { el.value = sp[el.dataset.k]; }); renderWear(sp.wear || ''); }
+function fillControls(sp) { document.querySelectorAll('#custom [data-k]').forEach(el => { const k = el.dataset.k; el.value = k === 'quick' && (sp.quick == null || sp.quick === '') ? EB.pace.quickDef : sp[k]; }); renderWear(sp.wear || ''); }
 const CERE0 = '#5b86d8';                                        // the cere is its own choice (blue unless you change it); a variety never changes it
 if (!/^#[0-9a-f]{6}$/i.test(st.cere || '')) { const mine = st.birds.find(b => b.id === st.bird); st.cere = mine && mine.cere ? mine.cere : CERE0; }
+ let cbarRefresh = null;   // repaints the Type page's colour buttons when the bird changes
 let EB = Bird, es = st;                                         // the bird the designer is changing, and where its settings are kept (the first bird's are in st itself)
 function renderBirds() {
   const ty = typeOf(es); $('#typePick').value = ty; document.querySelectorAll('[data-budgie]').forEach(el => { el.hidden = ty !== 'budgie'; });
   const mine0 = [...Bird.PRESETS.filter(b => b.own), ...st.birds];                // Queeny is Kyle's own bird: she is offered with the saved birds, not as a variety
   for (const [sel, list, none] of [['#birdPick', Bird.PRESETS.filter(b => !b.own && (b.type || 'budgie') === ty), 'Choose a variety'], ['#myPick', mine0, 'Choose a saved bird']]) {
     const box = $(sel), here = !es.edited && list.some(b => b.id === es.bird); box.innerHTML = '';
-    const o0 = document.createElement('option'); o0.value = ''; o0.textContent = none; o0.disabled = list.length > 0; box.append(o0);
+    const o0 = document.createElement('option'); o0.value = ''; o0.textContent = sel === '#birdPick' && es.edited ? 'Custom' : none; o0.disabled = list.length > 0; box.append(o0);
     for (const b of list) { const o = document.createElement('option'); o.value = b.id; o.textContent = b.name; box.append(o); }
     box.value = here ? es.bird : ''; box.classList.toggle('on', here); box.disabled = !list.length;
   }
   { const tp = $('#typePick'); if (!tp.querySelector('option[value="__saved"]')) { const o = document.createElement('option'); o.value = '__saved'; o.textContent = 'Saved'; tp.append(o); }
     const sv = savedView || (!es.edited && mine0.some(b => b.id === es.bird)); if (sv) tp.value = '__saved'; $('#sheetBody').dataset.sv = sv ? '1' : '0'; document.body.dataset.sv = sv ? '1' : '0'; }
+  { const box = $('#myPick2'), here = !es.edited && mine0.some(b => b.id === es.bird); box.innerHTML = ''; const o0 = document.createElement('option'); o0.value = ''; o0.textContent = mine0.length ? 'Saved birds' : 'No saved birds'; box.append(o0);
+    for (const b of mine0) { const o = document.createElement('option'); o.value = b.id; o.textContent = b.name; box.append(o); } box.value = here ? es.bird : ''; box.classList.toggle('on', here); }
+  if (cbarRefresh) cbarRefresh();
   const mine = st.birds.some(b => b.id === es.bird); $('#delBird').hidden = !mine;
   document.querySelectorAll('#cereChips button').forEach(b => b.classList.toggle('on', b.dataset.c.toLowerCase() === es.cere.toLowerCase())); $('#cerePick').value = es.cere;
 }
@@ -1024,7 +1039,7 @@ const shipped = b => SHIP.has(b.type || 'budgie');
 $('#typePick').querySelectorAll('option').forEach(o => { if (o.value !== '__saved' && !SHIP.has(o.value)) o.remove(); });
 let savedView = false;   // Bird type "Saved": the menu beside it lists the saved birds in place of the varieties
 $('#typePick').onchange = e => { if (e.target.value === '__saved') { savedView = true; renderBirds(); return; } const was = savedView || $('#sheetBody').dataset.sv === '1'; savedView = false; const first = Bird.PRESETS.find(b => !b.own && (b.type || 'budgie') === e.target.value); if (first && (was || typeOf(es) !== e.target.value)) chooseBird(first.id); else renderBirds(); };   // the kind of bird comes first; its varieties are listed under it
-for (const sel of ['#birdPick', '#myPick']) $(sel).onchange = e => { if (e.target.value) chooseBird(e.target.value); };
+for (const sel of ['#birdPick', '#myPick', '#myPick2']) $(sel).onchange = e => { if (e.target.value) chooseBird(e.target.value); };
 function setCere(c) { es.cere = c; es.spec = Object.assign({}, EB.getSpec(), es.spec || {}, {cere: c}); EB.setSpec(es.spec); renderBirds(); save(); }
 document.querySelectorAll('#cereChips button').forEach(b => { b.onclick = () => setCere(b.dataset.c); });
 $('#cerePick').oninput = e => setCere(e.target.value);
@@ -1038,17 +1053,22 @@ const wearName = id => (Bird.WEARS.find(x => x[0] === id) || [0, ''])[1];
 function wearSplit(w) { const out = {head: '', eyes: '', neck: '', chest: ''}, rest = []; for (const id of String(w || '').split('+').filter(Boolean)) { const s = sockOf(id); if (s && !out[s]) out[s] = id; else rest.push(id); } return [out, rest]; }
 function putWear(sock, id) { const [p, rest] = wearSplit((es.spec || EB.getSpec()).wear); p[sock] = id; const w = [p.head, p.eyes, p.neck, p.chest, ...rest].filter(Boolean).join('+');
   es.spec = Object.assign({}, EB.getSpec(), es.spec || {}, {wear: w}); es.edited = true; EB.setSpec(es.spec); renderWear(w); renderBirds(); save(); }
+let wearOpen = '';   // which place's colour dots are showing over the row above
 function renderWear(w) {
   const box = $('#wearBox'); if (!box) return; const [p] = wearSplit(w); box.innerHTML = '';
   for (const [sock, label] of SOCKS) {
-    const cur = p[sock], item = cur && itemOf(cur), lab = document.createElement('label'); lab.className = 'field'; lab.textContent = label; const sel = document.createElement('select'); sel.setAttribute('aria-label', 'Wearing on the ' + label.toLowerCase());
+    const cur = p[sock], item = cur && itemOf(cur), lab = document.createElement('div'), cap = document.createElement('span'), row = document.createElement('span'); lab.className = 'field wfield'; cap.textContent = label; row.className = 'wrow'; const sel = document.createElement('select'); sel.setAttribute('aria-label', 'Wearing on the ' + label.toLowerCase());
     const add = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.append(o); }; add('', 'Nothing');
-    for (const c of Bird.CATALOG) if (c[0] === sock) add(c[2][0][0], c[1] + (c[2].length > 1 ? ' (' + c[2].length + ' colours)' : ''));
-    if (cur && !item) add(cur, wearName(cur) + ' (older)');
-    sel.value = item ? item[2][0][0] : cur; sel.onchange = () => putWear(sock, sel.value); lab.append(sel); box.append(lab);
-    if (item && item[2].length > 1) { const row = document.createElement('div'); row.className = 'bgchips';
-      for (const [id, sn, col] of item[2]) { const bt = document.createElement('button'); bt.type = 'button'; bt.style.background = col; bt.title = sn; bt.setAttribute('aria-label', sn); bt.classList.toggle('on', id === cur); bt.onclick = () => putWear(sock, id); row.append(bt); }
-      const nm = document.createElement('span'); nm.className = 'swl'; nm.textContent = (item[2].find(s => s[0] === cur) || [])[1] || ''; row.append(nm); box.append(row); }
+    for (const c of Bird.CATALOG) if (c[0] === sock) add(c[2][0][0], c[1]);
+    if (cur && !item) add(cur, wearName(cur));
+    sel.value = item ? item[2][0][0] : cur; sel.onchange = () => { wearOpen = ''; putWear(sock, sel.value); }; row.append(sel); lab.append(cap, row); box.append(lab);
+    // a wearable that comes in colours: a dot beside its menu shows the colour, and a tap lays the choices over the row above (Kyle, 2026-12-13)
+    if (item && item[2].length > 1) { const now = item[2].find(x => x[0] === cur) || item[2][0], dot = document.createElement('button'); dot.type = 'button'; dot.className = 'wdot'; dot.style.background = now[2]; dot.setAttribute('aria-label', label + ' colour: ' + now[1]); dot.setAttribute('aria-expanded', String(wearOpen === sock));
+      dot.onclick = e => { e.preventDefault(); e.stopPropagation(); wearOpen = wearOpen === sock ? '' : sock; renderWear((es.spec || EB.getSpec()).wear || ''); }; row.append(dot);
+      if (wearOpen === sock) { const pop = document.createElement('div'); pop.className = 'cpop colrow wpop';
+        for (const [id, sn, col] of item[2]) { const bt = document.createElement('button'); bt.type = 'button'; bt.style.background = col; bt.title = sn; bt.setAttribute('aria-label', sn); bt.classList.toggle('on', id === cur); bt.onclick = () => putWear(sock, id); pop.append(bt); }
+        lab.append(pop); requestAnimationFrame(() => { const host = lab.offsetParent; if (!host) return; pop.style.left = (8 - lab.offsetLeft) + 'px'; pop.style.width = (host.clientWidth - 16) + 'px'; }); } }
+    else if (wearOpen === sock) wearOpen = '';
   }
 }
 const pickOf = l => l[Math.floor(Math.random() * l.length)], hx2 = v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0');
@@ -1066,24 +1086,41 @@ function randomWear() {
   }
   setWear(w); toast('Wearing: ' + (w.split('+').map(id => (Bird.WEARS.find(x => x[0] === id) || [])[1]).filter(Boolean).join(', ').toLowerCase() || 'nothing'));
 }
-function randomBird() {
-  if (diceBusy()) return; const cur = es.spec || EB.getSpec(), types = [...new Set(Bird.PRESETS.filter(b => !b.own && shipped(b)).map(b => b.type || 'budgie'))];
-  let ty = pickOf(types),                                    // every bird type has the same chance, then a variety within it
-      base = pickOf(Bird.PRESETS.filter(b => !b.own && (b.type || 'budgie') === ty)), sp = Object.assign({}, base);
-  if (ty === 'budgie' && Math.random() < 0.75) {               // a budgie of its own: the green kinds have a yellow face, the blue kinds a white one, as real budgies do
-    const green = Math.random() < 0.45, h = green ? 70 + Math.random() * 75 : 175 + Math.random() * 115, pale = Math.random() < 0.14;
-    sp.body = pale ? (green ? hsl(52 + Math.random() * 8, 0.9, 0.62) : hsl(200, 0.12, 0.93)) : hsl(h, 0.45 + Math.random() * 0.4, 0.42 + Math.random() * 0.2);
-    sp.face = green ? hsl(50 + Math.random() * 8, 0.92, 0.6 + Math.random() * 0.08) : '#f7f7f3'; sp.cheek = pale ? '#e9e6f2' : hsl(225 + Math.random() * 55, 0.5 + Math.random() * 0.3, 0.45 + Math.random() * 0.15);
-    sp.marks = Math.random() < 0.8 ? '#1d1d24' : hsl(25 + Math.random() * 15, 0.25, 0.3 + Math.random() * 0.15); sp.markAmt = pale ? Math.random() * 0.15 : Math.random() < 0.2 ? 0.3 + Math.random() * 0.4 : 0.8 + Math.random() * 0.2;
-    sp.barStart = Math.round((0.3 + Math.random() * 0.7) * 20) / 20; sp.cap = Math.random() < 0.3 ? Math.round(Math.random() * 20) / 20 : 0; sp.name = 'Random budgie';
-    es.cere = pickOf(['#5b86d8', '#5b86d8', '#b98f66', '#d6a391', '#e8dcd0']);
-  }
-  const r2 = (a, b) => Math.round((a + Math.random() * (b - a)) * 100) / 100;
-  Object.assign(sp, {size: r2(0.86, 1.14), build: r2(0.2, 0.85), fluff: r2(0.05, 0.6), tailLen: r2(0.8, 1.25), cere: es.cere, wear: cur.wear || ''}); if (base.size) sp.size = Math.round(base.size * r2(0.94, 1.08) * 100) / 100;
-  es.bird = base.id; es.spec = sp; es.edited = sp.name !== base.name || true; EB.setSpec(sp); fillControls(EB.getSpec()); $('#birdName').value = ''; renderBirds(); save();
-  toast('🎲 ' + (ty === 'budgie' && sp.name === 'Random budgie' ? 'A budgie of its own' : $('#typePick').selectedOptions[0].textContent + ': ' + base.name.toLowerCase()));
+// Random shape: same species and colouring, a new size, build, fluffiness and tail (and forehead, on a budgie)
+function randomShape() {
+  if (diceBusy()) return; const cur = Object.assign({}, EB.getSpec(), es.spec || {}), base = allBirds().find(b => b.id === es.bird) || {}, r2 = (a, b) => Math.round((a + Math.random() * (b - a)) * 100) / 100;
+  const sp = Object.assign({}, cur, {size: base.size ? Math.round(base.size * r2(0.94, 1.08) * 100) / 100 : r2(0.86, 1.14), build: r2(0.2, 0.85), fluff: r2(0.05, 0.6), tailLen: r2(0.8, 1.25)}); if (typeOf(es) === 'budgie') sp.cap = Math.random() < 0.4 ? Math.round(Math.random() * 20) / 20 : 0;
+  es.spec = sp; es.edited = true; EB.setSpec(sp); fillControls(EB.getSpec()); renderBirds(); save(); toast('🎲 A new shape');
 }
-$('#diceBird').onclick = randomBird; $('#diceWear').onclick = randomWear; $('#clearWear').onclick = () => setWear('');
+const SHAPE_K = ['size', 'build', 'fluff', 'tailLen', 'cap'];
+function budgieCols(sp) {                                     // a budgie of its own: the green kinds have a yellow face, the blue kinds a white one, as real budgies do
+  const green = Math.random() < 0.45, h = green ? 70 + Math.random() * 75 : 175 + Math.random() * 115, pale = Math.random() < 0.14;
+  sp.body = pale ? (green ? hsl(52 + Math.random() * 8, 0.9, 0.62) : hsl(200, 0.12, 0.93)) : hsl(h, 0.45 + Math.random() * 0.4, 0.42 + Math.random() * 0.2);
+  sp.face = green ? hsl(50 + Math.random() * 8, 0.92, 0.6 + Math.random() * 0.08) : '#f7f7f3'; sp.cheek = pale ? '#e9e6f2' : hsl(225 + Math.random() * 55, 0.5 + Math.random() * 0.3, 0.45 + Math.random() * 0.15);
+  sp.marks = Math.random() < 0.8 ? '#1d1d24' : hsl(25 + Math.random() * 15, 0.25, 0.3 + Math.random() * 0.15); sp.markAmt = pale ? Math.random() * 0.15 : Math.random() < 0.2 ? 0.3 + Math.random() * 0.4 : 0.8 + Math.random() * 0.2;
+  sp.barStart = Math.round((0.3 + Math.random() * 0.7) * 20) / 20; sp.tail = ''; sp.name = 'Random budgie';
+  es.cere = pickOf(['#5b86d8', '#5b86d8', '#b98f66', '#d6a391', '#e8dcd0']); return sp;
+}
+function shapeOf(base, ty) { const r2 = (a, b) => Math.round((a + Math.random() * (b - a)) * 100) / 100, o = {size: base.size ? Math.round(base.size * r2(0.94, 1.08) * 100) / 100 : r2(0.86, 1.14), build: r2(0.2, 0.85), fluff: r2(0.05, 0.6), tailLen: r2(0.8, 1.25)}; if (ty === 'budgie') o.cap = Math.random() < 0.4 ? Math.round(Math.random() * 20) / 20 : 0; return o; }
+function diceTypes() { return [...new Set(Bird.PRESETS.filter(b => !b.own && shipped(b)).map(b => b.type || 'budgie'))]; }
+function diceSet(base, sp, msg) { const cur = es.spec || EB.getSpec(); Object.assign(sp, {cere: es.cere, wear: cur.wear || ''}); es.bird = base.id; es.spec = sp; es.edited = true; EB.setSpec(sp); fillControls(EB.getSpec()); $('#birdName').value = ''; renderBirds(); save(); toast('🎲 ' + msg); }
+// Kyle, 2026-12-13: Random bird = everything about the bird (species, colouring, shape); the other buttons change one thing each
+function randomBird() {
+  if (diceBusy()) return; const ty = pickOf(diceTypes()), base = pickOf(Bird.PRESETS.filter(b => !b.own && (b.type || 'budgie') === ty)), sp = Object.assign({}, base);
+  if (ty === 'budgie' && Math.random() < 0.75) budgieCols(sp); Object.assign(sp, shapeOf(base, ty)); diceSet(base, sp, 'A new bird');
+}
+function randomSpecies() {                                    // another species in its usual colours and shape
+  if (diceBusy()) return; const now = typeOf(es), all = diceTypes(), others = all.filter(t => t !== now), ty = pickOf(others.length ? others : all);
+  const base = pickOf(Bird.PRESETS.filter(b => !b.own && (b.type || 'budgie') === ty)); diceSet(base, Object.assign({}, base), base.name);
+}
+function randomColor() {                                      // same species and shape, new colouring
+  if (diceBusy()) return; const ty = typeOf(es), cur = Object.assign({}, EB.getSpec(), es.spec || {}), keep = {}; SHAPE_K.forEach(k => { if (cur[k] != null) keep[k] = cur[k]; });
+  const kinds = Bird.PRESETS.filter(b => !b.own && (b.type || 'budgie') === ty), others = kinds.filter(b => b.id !== es.bird);
+  if (ty === 'budgie' && (Math.random() < 0.75 || !others.length)) { const base = kinds.find(b => b.id === es.bird) || kinds[0]; return diceSet(base, budgieCols(Object.assign({}, cur)), 'New colours'); }
+  if (!others.length) { toast('This species has one colouring'); return; }
+  const base = pickOf(others); diceSet(base, Object.assign({}, base, keep), 'New colours');
+}
+$('#diceBird').onclick = randomBird; $('#diceSpec').onclick = randomSpecies; $('#diceCol').onclick = randomColor; $('#diceShape').onclick = randomShape; $('#diceWear').onclick = randomWear; $('#clearWear').onclick = () => setWear('');
 let specT;
 
 document.querySelectorAll('#custom [data-k]').forEach(el => { el.oninput = () => {
@@ -1128,20 +1165,21 @@ setBg(st.bg || ''); Bird.setLens(st.lens || 0);
 if (st.homeWall == null || !st.homeWallV2) { st.homeWall = ''; st.homeWallV2 = 1; }   /* Home's wall starts light beige for everyone (Kyle, 2026-12-11); a colour is chosen with the Wall button */ if (st.homeCurt == null) st.homeCurt = '';
 Bird.setHome(st.homeWall, st.homeCurt);
 const COLS = {
-  plain: {name: 'Wall', list: [['', '#93bd95', 'Leafy green'], ['#8fc4e8', '', 'Sky blue'], ['#e9d9a8', '', 'Sand'], ['#f2f0e8', '', 'White'], ['#2c3440', '', 'Dark']], get: () => st.bg || '', set: c => setBg(c)},
+  plain: {name: 'Wall', list: [['', '#93bd95', 'Leafy green'], ['#8fc4e8', '', 'Sky blue'], ['#e9d9a8', '', 'Sand'], ['#f2f0e8', '', 'White'], ['#2c3440', '', 'Dark'], ['#b9d3c2', '', 'Mint'], ['#5fa8a0', '', 'Teal'], ['#f4c9a8', '', 'Peach'], ['#e8b4b8', '', 'Rose'], ['#c9b8e0', '', 'Lavender'], ['#f3e08a', '', 'Butter'], ['#9aa3a8', '', 'Grey'], ['#7a5c44', '', 'Brown']], get: () => st.bg || '', set: c => setBg(c)},
   wall: {name: 'Wall', list: [['', '#ded0b4', 'Light beige'], ['#8fa6b8', '', 'Blue grey'], ['#93bd95', '', 'Leafy green'], ['#e9d9a8', '', 'Sand'], ['#f2f0e8', '', 'White'], ['#3a4048', '', 'Dark']], get: () => st.homeWall || '', set: c => { st.homeWall = c; Bird.setHome(st.homeWall, st.homeCurt); save(); }},
   curt: {name: 'Curtain', list: [['', '#9c503e', 'Brick red'], ['#3f5f8a', '', 'Blue'], ['#4f7a55', '', 'Green'], ['#e8dcc0', '', 'Cream'], ['#6a4a7a', '', 'Plum'], ['#c9a03a', '', 'Mustard']], get: () => st.homeCurt || '', set: c => { st.homeCurt = c; Bird.setHome(st.homeWall, st.homeCurt); save(); }}
 };
 let colOpen = '';   // which colour button's swatches are showing in row two: '' | 'wall' | 'curt'
 const colKey = b => b === 'curt' ? 'curt' : st.room === 'rain' ? 'wall' : 'plain';
+function tintBtn(b, hex) { const h = /^#[0-9a-f]{6}$/i.test(hex || '') ? hex : '#888888', L = (0.2126 * parseInt(h.slice(1, 3), 16) + 0.7152 * parseInt(h.slice(3, 5), 16) + 0.0722 * parseInt(h.slice(5, 7), 16)) / 255; b.style.background = h; b.style.color = L > 0.58 ? '#16201a' : '#fff'; b.style.textShadow = 'none'; }
 function sceneCols() {
   const id = st.room || '', row = $('#scnRow2'), wb = $('#wallBtn'), cb = $('#curtBtn'), cr = $('#colRow'); if (!row) return;
   const plain = id === ''; wb.hidden = cb.hidden = id !== 'rain'; if (colOpen && wb.hidden) colOpen = '';   /* Plain has no Wall button: its colours fill the two rows under Backdrop (Kyle, 2026-12-13) */
-  for (const b of [wb, cb]) { const C = COLS[colKey(b.dataset.col)], v = C.get(), sw = C.list.find(x => x[0] === v); b.lastElementChild.style.background = v || C.list[0][1]; b.classList.toggle('on', colOpen === b.dataset.col); b.setAttribute('aria-expanded', String(colOpen === b.dataset.col)); b.setAttribute('aria-label', C.name + ' colour: ' + (sw ? sw[2] : 'your own') + '. Tap to ' + (colOpen === b.dataset.col ? 'close' : 'choose')); }
-  const show = plain ? 'wall' : colOpen; row.classList.toggle('plain', plain); row.classList.toggle('cols', !plain && !!colOpen); cr.hidden = !show; cr.innerHTML = ''; if (!show) return;
+  for (const b of [wb, cb]) { const C = COLS[colKey(b.dataset.col)], v = C.get(), sw = C.list.find(x => x[0] === v); tintBtn(b, v || C.list[0][1]); b.classList.toggle('on', colOpen === b.dataset.col); b.setAttribute('aria-expanded', String(colOpen === b.dataset.col)); b.setAttribute('aria-label', C.name + ' colour: ' + (sw ? sw[2] : 'your own') + '. Tap to ' + (colOpen === b.dataset.col ? 'close' : 'choose')); }
+  const show = plain ? 'wall' : colOpen; row.classList.toggle('plain', plain); row.classList.remove('cols'); cr.hidden = !show; cr.innerHTML = ''; if (!show) return;
   const C = COLS[colKey(show)], cur = C.get();
   for (const [v, show, name] of C.list) { const s = document.createElement('button'); s.type = 'button'; s.style.background = show || v; s.title = name; s.setAttribute('aria-label', name); s.classList.toggle('on', v === cur); s.onclick = e => { e.stopPropagation(); C.set(v); sceneCols(); }; cr.append(s); }
-  const l = document.createElement('label'), inp = document.createElement('input'); inp.type = 'color'; inp.value = cur || C.list[0][1]; inp.setAttribute('aria-label', 'Any ' + C.name.toLowerCase() + ' colour'); inp.oninput = () => { C.set(inp.value); for (const b of [wb, cb]) if (b.dataset.col === colOpen) b.lastElementChild.style.background = inp.value; }; l.append('Other', inp); l.classList.toggle('on', !!cur && !C.list.some(x => x[0] === cur)); cr.append(l);
+  const l = document.createElement('label'), inp = document.createElement('input'); inp.type = 'color'; inp.value = cur || C.list[0][1]; inp.setAttribute('aria-label', 'Any ' + C.name.toLowerCase() + ' colour'); inp.oninput = () => { C.set(inp.value); for (const b of [wb, cb]) if (b.dataset.col === colOpen) tintBtn(b, inp.value); }; l.append('Other', inp); l.classList.toggle('on', !!cur && !C.list.some(x => x[0] === cur)); cr.append(l);
 }
 for (const b of [$('#wallBtn'), $('#curtBtn')]) b.addEventListener('click', e => { e.stopPropagation(); colOpen = colOpen === b.dataset.col ? '' : b.dataset.col; sceneCols(); });
 // a window behind the bird with rain outside: on or off, and how hard it rains
@@ -1189,7 +1227,7 @@ setInterval(rainSound, 1200);
 // the places that can be behind the bird. 'rain' is the rainy window; the rest are drawn by Bird.setView. snd: which have a sound so far
 const SCENES = [['', '⬜', 'Plain'], ['rain', '🏠', 'Home'], ['fire', '🔥', 'Fireplace'], ['treehouse', '🛖', 'Treehouse'], ['treetops', '🌳', 'Treetops'], ['forest', '🌲', 'Forest'], ['jungle', '🌴', 'Jungle'], ['rainforest', '💦', 'Rainforest'], ['lake', '🛶', 'Lake'], ['beach', '🏖', 'Beach'], ['shore', '🐚', 'On the beach'], ['snow', '🏔', 'Snowy mountain'], ['desert', '🏜', 'Desert']];
 // Home is a room with a window: what is outside it, and the weather
-const HOME_VIEWS = [['street', 'Neighborhood'], ['mountain', 'Mountains'], ['snow', 'Snowy'], ['lake', 'Lake'], ['forest', 'Forest'], ['city', 'City']], HOME_WX = [['rain', '🌧 Rain'], ['snow', '❄ Snow'], ['clear', '☀ Clear']];
+const HOME_VIEWS = [['street', 'Neighborhood'], ['mountain', 'Mountains'], ['snow', 'Snowy'], ['lake', 'Lake'], ['forest', 'Forest'], ['city', 'City']], HOME_WX = [['rain', 'Rain'], ['snow', 'Snow'], ['clear', 'Clear']];
 const SCENE_AMT = {rain: 'Rain: drizzle to downpour', fire: 'Fire: embers to roaring', snow: 'Snow: light to blizzard', forest: 'Leaves: a few to many', desert: 'Wind: calm to blowing sand', jungle: 'Breeze: still to windy', rainforest: 'Rain: light to heavy', treehouse: 'Breeze: still to windy', treetops: 'Breeze: still to windy', lake: 'Ripples: still to lively', beach: 'Waves: calm to rough', shore: 'Waves: gentle to big'};
 const homeAmtLbl = () => ({rain: 'Rain: drizzle to downpour', snow: 'Snow: light to heavy', clear: 'Breeze: still to windy'})[st.homeWx || 'rain'];
 const SCENE_SND = {rain: 1, rainforest: 1};
@@ -1253,7 +1291,7 @@ function slotSpec(k) { const t = k ? slotFor(k) : st; return t.spec || Object.as
 function applyBirds(quiet) { const A = onIdx(); setFlock(A.length, true); FL.forEach((b, j) => b.setSpec(slotSpec(A[j]))); editBird(Math.max(0, FL.indexOf(EB))); if (!quiet) save(); }
 // Solo is one bird (Bird 1) with the group's switches kept for later; Group is whichever of the three are switched on
 function setSolo1(on) { on = !!on; if (on === !!st.solo) return; if (on) { st.bonG = bon().slice(); st.bon = [true, false, false]; } else st.bon = Array.isArray(st.bonG) && st.bonG.length === 3 && st.bonG.some(Boolean) ? st.bonG.slice() : [true, true, false]; st.solo = on; applyBirds(); }
-function birdSecs() { return st.solo ? [['b1', 'Bird'], ['talk', 'Talk'], ['stats', 'Stats']] : [['grp', 'Group'], ...onIdx().map(i => ['b' + (i + 1), 'Bird ' + (i + 1)]), ['talk', 'Talk'], ['stats', 'Stats']]; }
+function birdSecs() { return st.solo ? [['b1', 'Bird'], ['talk', 'Talk'], ['stats', 'Stats'], ['req', 'Request']] : [['grp', 'Group'], ...onIdx().map(i => ['b' + (i + 1), 'Bird ' + (i + 1)]), ['talk', 'Talk'], ['stats', 'Stats'], ['req', 'Request']]; }
 function editBird(i) {
   i = Math.max(0, Math.min(FL.length - 1, i | 0)); EB = FL[i]; { const k = castBack ? i : (onIdx()[i] == null ? i : onIdx()[i]); es = k ? slotFor(k) : st; }
   $('#flockCur').value = String(i); fillControls(EB.getSpec()); const mine = st.birds.find(b => b.id === es.bird && !es.edited); $('#birdName').value = mine ? mine.name : ''; renderBirds();
@@ -1356,9 +1394,9 @@ function cleanActs(data) {
   }
   return out;
 }
-let ACTS_BUILTIN = []; try { ACTS_BUILTIN = cleanActs(JSON.parse($('#actsData').textContent)); } catch (e) {}
+let ACTS_BUILTIN = [], ACTS_HIDDEN = new Set(); try { const d = JSON.parse($('#actsData').textContent); ACTS_BUILTIN = cleanActs(d); ACTS_HIDDEN = new Set(Array.isArray(d.hidden) ? d.hidden : []); } catch (e) {}   // hidden: acts held back for now (see acts.json launch)
 if (!Array.isArray(st.acts)) st.acts = [];
-const allActs = () => { const m = new Map(); for (const a of ACTS_BUILTIN) m.set(a.act_id, a); for (const a of st.acts) m.set(a.act_id, Object.assign({}, a, a.song || !m.get(a.act_id) ? {} : {song: m.get(a.act_id).song})); return [...m.values()]; };
+const allActs = () => { const m = new Map(); for (const a of ACTS_BUILTIN) m.set(a.act_id, a); for (const a of st.acts) if (!ACTS_HIDDEN.has(a.act_id)) m.set(a.act_id, Object.assign({}, a, a.song || !m.get(a.act_id) ? {} : {song: m.get(a.act_id).song})); return [...m.values()]; };
 const wearFor = q => q.wearables.map(w => PREFAB[w.prefab_id] || (Bird.WEARS.some(x => x[0] === w.prefab_id) ? w.prefab_id : '')).filter(Boolean);
 const missingWear = acts => [...new Set([].concat(...acts.map(a => [].concat(...a.performers.map(q => q.wearables.map(w => w.prefab_id).filter(p => !PREFAB[p] && !Bird.WEARS.some(x => x[0] === p)))))))];
 // the settings for each bird of an act, left to right
@@ -1770,9 +1808,9 @@ function radioNext() {
   const nope = id => (st.nope || []).includes(id);   // songs marked "not for me" are never picked
   const liked = () => (st.favTr || []).filter(id => radioTrack(id) && radioTrack(id).src && vocalOk(id) && !nope(id));
   if (st.radioFav && !liked().length) { st.radioFav = false; save(); toast('No liked songs to play. Tap ☆ on a song to like it'); }   // shuffle likes with nothing liked falls back to the stations
-  if (!r.queue.length) { const l = (st.radioFav ? liked() : st.radioAll && st.radioSet ? [...new Set(st.radioSet.flatMap(id => (STATIONS.find(x => x.id === id) || {songs: []}).songs))] : st.radioAll ? [...new Set(STATIONS.flatMap(x => x.songs))] : stn.songs).filter(id => radioTrack(id) && radioTrack(id).src && vocalOk(id) && !nope(id)); noRepeat(l, r); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (l.length > 1 && l[0] === r.last) l.push(l.shift()); r.queue = l; }
+  if (!r.queue.length) { const l = (st.radioFav ? liked() : st.radioAll && st.radioSet ? [...new Set(st.radioSet.flatMap(id => (STATIONS.find(x => x.id === id) || {songs: []}).songs))] : st.radioAll ? [...new Set(STATIONS.filter(x => !(st.nopeSt || []).includes(x.id)).flatMap(x => x.songs))] : stn.songs).filter(id => radioTrack(id) && radioTrack(id).src && vocalOk(id) && !nope(id)); noRepeat(l, r); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (l.length > 1 && l[0] === r.last) l.push(l.shift()); r.queue = l; }
   const id = r.queue.shift(); if (!id) { const all = st.radioAll ? STATIONS.flatMap(x => x.songs) : stn.songs, any = all.length; stopRadio();
-    if (any && all.every(x => nope(x) || !vocalOk(x)) && all.some(x => nope(x) && vocalOk(x))) { toast('Every song here is marked "not for me". Bring some back under Radio, Favorites'); return; }
+    if (any && all.every(x => nope(x) || !vocalOk(x)) && all.some(x => nope(x) && vocalOk(x))) { toast('Every song here is marked "not for me". Bring some back in the Radio panel'); return; }
     vocalEmpty(any); return; }
   radioPlay(r, id);
 }
@@ -2029,9 +2067,9 @@ $('#songBtn').onclick = playSong;
       for (const o of opts) { if (o.length === 1) { grp = document.createElement('optgroup'); grp.label = o[0]; sel.append(grp); continue; } const e = document.createElement('option'); e.value = o[0]; e.textContent = o[1]; grp.append(e); }
       sel.value = val; sel.onchange = () => { fn(sel.value); save(); songBtns(); openActs(true); }; for (const ev of ['pointerdown', 'click', 'touchstart', 'mousedown']) sel.addEventListener(ev, e => e.stopPropagation()); return sel; };
     const genres = [...new Set(Object.values(ACT_GENRE))].filter(v => have('g:' + v)).sort(), sizes = ['Solo', 'Duo', 'Trio'].filter(v => have('n:' + v));
-    const gSel = menuOf('Group', [['', 'Everything (' + all.length + ')'], ['fav', '★ Favorites (' + grpSongs('fav').length + ')'], ['Genre']].concat(genres.map(v => ['g:' + v, v + ' (' + grpSongs('g:' + v).length + ')']), [['Size']], sizes.map(v => ['n:' + v, v + ' (' + grpSongs('n:' + v).length + ')'])), g, v => { st.actGroup = v; st.act = ''; actsSong = ''; });
-    const aSel = menuOf('Act', [['', 'All acts (' + acts.length + ')']].concat(acts.map(a => [a.act_id, (isFav('favAct', a.act_id) ? '★ ' : '') + a.display_name])), st.act || '', v => { st.act = v; actsSong = ''; });
-    const sSel = menuOf('Song', [['', 'All songs (' + range.length + ')']].concat(range.map(x => [x[0], (isFav('favSong', x[0]) ? '★ ' : '') + (st.act ? TRACKS[x[0]].title : x[1])])), actsSong, v => { actsSong = v; });
+    const gSel = menuOf('Group', [['', 'Everything'], ['fav', 'Favorites'], ['Genre']].concat(genres.map(v => ['g:' + v, v]), [['Size']], sizes.map(v => ['n:' + v, v])), g, v => { st.actGroup = v; st.act = ''; actsSong = ''; });
+    const aSel = menuOf('Act', [['', 'All acts']].concat(acts.map(a => [a.act_id, (isFav('favAct', a.act_id) ? '★ ' : '') + a.display_name])), st.act || '', v => { st.act = v; actsSong = ''; });
+    const sSel = menuOf('Song', [['', 'All songs']].concat(range.map(x => [x[0], (isFav('favSong', x[0]) ? '★ ' : '') + (st.act ? TRACKS[x[0]].title : x[1].replace(/ \((.*)\)$/, ' · $1'))])), actsSong, v => { actsSong = v; });
     const r1 = document.createElement('div'), r2 = document.createElement('div'); r1.className = 'actsrow two'; r2.className = 'actsrow';
     const favOf = actsSong ? ['favSong', actsSong] : st.act ? ['favAct', st.act] : null, fOn = favOf && isFav(favOf[0], favOf[1]);
     const star = mk(fOn ? '★' : '☆', 'actstar' + (fOn ? ' on' : ''), () => { if (!favOf) { toast('Choose an act or a song to keep as a favorite'); return; } favToggle(favOf[0], favOf[1]); openActs(true); }); star.setAttribute('aria-label', favOf ? (fOn ? 'Take out of your favorites' : 'Add to your favorites') : 'Favorite'); star.setAttribute('aria-pressed', String(!!fOn)); if (!favOf) star.classList.add('dim');
@@ -2144,3 +2182,65 @@ $('#actFile').onchange = e => { const f = e.target.files && e.target.files[0]; e
     toast(acts.length + (acts.length > 1 ? ' acts' : ' act') + ' imported' + (miss.length ? '. Wearables not made yet: ' + miss.length : '')); }).catch(() => toast('That file could not be read as acts')); };
 // the Wearing list comes from the bird model, so new items show up by themselves
 window.__perchy = {pace: () => Bird.pace, napping: () => napping, stim, stimAt: t => { lastStim = t; }, playRadio, stopRadio, radio: () => radio, STATIONS, startShuffle, shuf: () => shuf, st, allActs, loadAct, actSpecs, cleanActs, missingWear, S, Mic, LIB, Bird, playSong, stopSong, songEl: () => song && song.el, FL, setFlock, editBird, warble, sing, hush, songs: () => SONGS, addSong, chirpRun, reply, callOut, loadSounds, budgify, sayPhrase, phrases: () => PHRASES, out: () => voice, ctx: () => ctx, state: () => ({awake, streak, heard: S.n, answered: S.answered, lastCall: $('#lastCall').textContent, lastReply: $('#lastReply').textContent})};
+// ---------- request a bird ----------
+// A long list of birds people can ask for (src/wishes.json): perching birds whose feet grip a branch, nothing web-footed, nothing eagle-sized.
+// Filter by type and by where the bird lives, or search; Other takes a typed name. A bird drops off the list by itself once it is offered
+// in the bird type menu (its `k` matches a type there). Sent requests are remembered on this device so the same bird is not asked twice.
+// Requests go to the Chirpifi Supabase project (table bird_requests, through the function request_birds, which keeps one row per person per bird;
+// a repeat is ignored). Until sign-in exists a person is this device: a random id kept on it. The key below is the public one, meant to be in the page.
+const REQ_API = 'https://ikmtjvcvkrwavnggdbhr.supabase.co/rest/v1/rpc/request_birds', REQ_PUB = 'sb_publishable_JLdlWo4FhXfvfcAl4_FHJw_oiTG38mu';
+function reqDevice() {
+  let id = ''; try { id = localStorage.getItem('chirpifi-device') || ''; } catch (e) { /* no storage */ }
+  if (!/^[0-9a-f-]{36}$/.test(id)) { id = crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16)); try { localStorage.setItem('chirpifi-device', id); } catch (e) { /* no storage */ } }
+  return id;
+}
+const WISH = JSON.parse($('#wishData').textContent || '[]');
+const REGIONS = {Am: 'Americas', Af: 'Africa', As: 'Asia', Au: 'Australia', Eu: 'Europe'};
+const REQ_KEY = 'chirpifi-requests';
+let reqSent = []; try { reqSent = JSON.parse(localStorage.getItem(REQ_KEY) || '[]'); } catch (e) { reqSent = []; }
+const reqPick = new Set();
+const released = () => new Set([...$('#typePick').options].map(o => o.value).filter(v => v !== '__saved'));   // the types offered now; Saved is not a type
+function reqWishes() { const out = released(); return WISH.filter(w => !(w.k && out.has(w.k))); }
+function renderReq() {
+  const list = reqWishes(), ty = $('#reqType'), wh = $('#reqWhere');
+  if (!ty.options.length) {
+    const opt = (box, v, txt) => { const o = document.createElement('option'); o.value = v; o.textContent = txt; box.append(o); };
+    opt(ty, '', 'All types'); for (const g of [...new Set(WISH.map(w => w.g))]) opt(ty, g, g);
+    opt(wh, '', 'Anywhere'); for (const [k, v] of Object.entries(REGIONS)) opt(wh, k, v);
+    ty.onchange = wh.onchange = renderReq; $('#reqFind').oninput = renderReq;
+    $('#reqOther').oninput = reqReady; $('#reqGo').onclick = sendReq;
+  }
+  for (const o of ty.options) if (o.value) o.hidden = !list.some(w => w.g === o.value);
+  const q = $('#reqFind').value.trim().toLowerCase(), box = $('#reqList'); box.innerHTML = '';
+  const shown = list.filter(w => (!ty.value || w.g === ty.value) && (!wh.value || w.r.includes(wh.value)) && (!q || w.n.toLowerCase().includes(q)));
+  for (const w of shown) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = w.n;
+    const sent = reqSent.includes(w.n); b.classList.toggle('sent', sent); b.setAttribute('aria-pressed', String(reqPick.has(w.n)));
+    if (sent) b.title = 'Already requested';
+    b.onclick = () => { if (reqPick.has(w.n)) reqPick.delete(w.n); else reqPick.add(w.n); b.setAttribute('aria-pressed', String(reqPick.has(w.n))); reqReady(); };
+    box.append(b);
+  }
+  if (!shown.length) { const p = document.createElement('span'); p.className = 'none'; p.textContent = 'No birds match. Type it under Other.'; box.append(p); }
+  reqReady();
+}
+function reqReady() {
+  const n = reqPick.size + ($('#reqOther').value.trim() ? 1 : 0);
+  $('#reqGo').disabled = !n; $('#reqGo').textContent = n > 1 ? 'Send ' + n : 'Send';
+}
+async function sendReq() {
+  const birds = [...reqPick], other = $('#reqOther').value.trim().slice(0, 60);
+  if (!birds.length && !other) return;
+  const msg = $('#reqMsg');
+  $('#reqGo').disabled = true;
+  try {
+    const r = await fetch(REQ_API, {method: 'POST', headers: {'Content-Type': 'application/json', apikey: REQ_PUB}, body: JSON.stringify({p_device: reqDevice(), p_birds: birds, p_other: other || null})});
+    if (!r.ok) throw new Error(r.status);
+  } catch (e) { msg.textContent = 'Could not send just now. Try again later.'; toast(msg.textContent); reqReady(); return; }
+  for (const n of birds) if (!reqSent.includes(n)) reqSent.push(n);
+  if (other && !reqSent.includes(other)) reqSent.push(other);
+  try { localStorage.setItem(REQ_KEY, JSON.stringify(reqSent)); } catch (e) { /* private mode: nothing kept */ }
+  reqPick.clear(); $('#reqOther').value = '';
+  msg.textContent = 'Thanks! ' + (birds.length + (other ? 1 : 0) > 1 ? 'Your birds are' : 'Your bird is') + ' on the wish list.'; toast(msg.textContent);
+  renderReq(); setTimeout(() => { if (msg.textContent.startsWith('Thanks')) msg.textContent = ''; }, 6000);
+}
+renderReq();
