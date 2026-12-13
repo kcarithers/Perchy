@@ -868,11 +868,7 @@ for (const [box, list, run] of [['#sideL', FS_SOUNDS, fsSound], ['#sideR', FS_MO
     m.type = 'button'; m.className = 'side-min'; m.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); st[key()] = !isMin(); show(); save(); }); $(box).append(m); show(); SIDE_SHOW.push(show);   // each column folds away to this one small button
     if (!L) { const w = document.createElement('div'); w.className = 'who'; w.id = 'whoSide'; w.hidden = true; $(box).append(w); }
     { const c = triCtl(L ? 'near' : 'quick', 'alone'); c.id = L ? 'nearCtl' : 'quickCtl';
-      if (L) $(box).prepend(c); else {   // on the right, under the eye: back to the small screen (Kyle, 2026-12-13), with Quickness beside it
-        const row = document.createElement('div'), sm = document.createElement('button'); row.className = 'alone toprow'; sm.type = 'button'; sm.id = 'smallBtn'; sm.className = 'small-btn'; sm.setAttribute('aria-label', 'Back to the small screen'); sm.title = 'Small screen';
-        sm.innerHTML = FS_ICON[1] + '<span>Small</span>';
-        sm.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); setSolo(false); }); for (const ev of ['pointerdown', 'touchstart', 'mousedown']) sm.addEventListener(ev, e => e.stopPropagation());
-        row.append(c, sm); $(box).prepend(row); } } }
+      $(box).prepend(c); } }
   for (const [label, k] of list) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (k === 'sing') b.id = 'singSideBtn';
     b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); ensureAudio(); if (!awake) { toast('Tap Perchy to wake it first'); return; } run(k); });
