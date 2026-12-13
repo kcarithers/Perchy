@@ -730,6 +730,11 @@ body.solo .stage .cap{top:calc(var(--fabB,150px) + 60px)}
 #sheetBody[data-v="wear"]>.dicerow{grid-column:1/-1}#sheetBody[data-v="wear"] #clearWear{width:100%}
 .vseg button{font-size:.76rem;padding:0 1px}.vseg button:nth-child(3){flex:1.35 1 0}
 #sheetBody[data-k="bird"][data-v="rand"]>#custom{display:none!important}
+
+/* Plain: round colour dots again, enough of them to fill the two rows, Other last (Kyle, 2026-12-13) */
+.scnrow2.plain .colrow{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:auto;gap:12px 6px;justify-items:center;align-content:center;overflow:visible}
+.scnrow2.plain .colrow button{width:42px;height:42px;min-height:0;border-radius:50%}
+.scnrow2.plain .colrow label{width:auto;min-height:42px;height:42px;border:0;background:none;padding:0;gap:4px;font-size:.74rem;text-shadow:0 1px 5px rgba(0,0,0,.8)!important}.scnrow2.plain .colrow label input{width:30px;height:30px;border-radius:50%}
 </style>
 </head>
 <body data-tab="bird">
@@ -4562,7 +4567,7 @@ setBg(st.bg || ''); Bird.setLens(st.lens || 0);
 if (st.homeWall == null || !st.homeWallV2) { st.homeWall = ''; st.homeWallV2 = 1; }   /* Home's wall starts light beige for everyone (Kyle, 2026-12-11); a colour is chosen with the Wall button */ if (st.homeCurt == null) st.homeCurt = '';
 Bird.setHome(st.homeWall, st.homeCurt);
 const COLS = {
-  plain: {name: 'Wall', list: [['', '#93bd95', 'Leafy green'], ['#8fc4e8', '', 'Sky blue'], ['#e9d9a8', '', 'Sand'], ['#f2f0e8', '', 'White'], ['#2c3440', '', 'Dark']], get: () => st.bg || '', set: c => setBg(c)},
+  plain: {name: 'Wall', list: [['', '#93bd95', 'Leafy green'], ['#8fc4e8', '', 'Sky blue'], ['#e9d9a8', '', 'Sand'], ['#f2f0e8', '', 'White'], ['#2c3440', '', 'Dark'], ['#b9d3c2', '', 'Mint'], ['#5fa8a0', '', 'Teal'], ['#f4c9a8', '', 'Peach'], ['#e8b4b8', '', 'Rose'], ['#c9b8e0', '', 'Lavender'], ['#f3e08a', '', 'Butter'], ['#9aa3a8', '', 'Grey'], ['#7a5c44', '', 'Brown']], get: () => st.bg || '', set: c => setBg(c)},
   wall: {name: 'Wall', list: [['', '#ded0b4', 'Light beige'], ['#8fa6b8', '', 'Blue grey'], ['#93bd95', '', 'Leafy green'], ['#e9d9a8', '', 'Sand'], ['#f2f0e8', '', 'White'], ['#3a4048', '', 'Dark']], get: () => st.homeWall || '', set: c => { st.homeWall = c; Bird.setHome(st.homeWall, st.homeCurt); save(); }},
   curt: {name: 'Curtain', list: [['', '#9c503e', 'Brick red'], ['#3f5f8a', '', 'Blue'], ['#4f7a55', '', 'Green'], ['#e8dcc0', '', 'Cream'], ['#6a4a7a', '', 'Plum'], ['#c9a03a', '', 'Mustard']], get: () => st.homeCurt || '', set: c => { st.homeCurt = c; Bird.setHome(st.homeWall, st.homeCurt); save(); }}
 };
