@@ -1080,6 +1080,12 @@ function randomWear() {
   }
   setWear(w); toast('Wearing: ' + (w.split('+').map(id => (Bird.WEARS.find(x => x[0] === id) || [])[1]).filter(Boolean).join(', ').toLowerCase() || 'nothing'));
 }
+// Random shape: same species and colouring, a new size, build, fluffiness and tail (and forehead, on a budgie)
+function randomShape() {
+  if (diceBusy()) return; const cur = Object.assign({}, EB.getSpec(), es.spec || {}), base = allBirds().find(b => b.id === es.bird) || {}, r2 = (a, b) => Math.round((a + Math.random() * (b - a)) * 100) / 100;
+  const sp = Object.assign({}, cur, {size: base.size ? Math.round(base.size * r2(0.94, 1.08) * 100) / 100 : r2(0.86, 1.14), build: r2(0.2, 0.85), fluff: r2(0.05, 0.6), tailLen: r2(0.8, 1.25)}); if (typeOf(es) === 'budgie') sp.cap = Math.random() < 0.4 ? Math.round(Math.random() * 20) / 20 : 0;
+  es.spec = sp; es.edited = true; EB.setSpec(sp); fillControls(EB.getSpec()); renderBirds(); save(); toast('🎲 A new shape');
+}
 function randomBird() {
   if (diceBusy()) return; const cur = es.spec || EB.getSpec(), types = [...new Set(Bird.PRESETS.filter(b => !b.own).map(b => b.type || 'budgie'))];
   let ty = pickOf(types),                                    // every bird type has the same chance, then a variety within it
@@ -1093,11 +1099,11 @@ function randomBird() {
     es.cere = pickOf(['#5b86d8', '#5b86d8', '#b98f66', '#d6a391', '#e8dcd0']);
   }
   const r2 = (a, b) => Math.round((a + Math.random() * (b - a)) * 100) / 100;
-  Object.assign(sp, {size: r2(0.86, 1.14), build: r2(0.2, 0.85), fluff: r2(0.05, 0.6), tailLen: r2(0.8, 1.25), cere: es.cere, wear: cur.wear || ''}); if (base.size) sp.size = Math.round(base.size * r2(0.94, 1.08) * 100) / 100;
+  Object.assign(sp, {cere: es.cere, wear: cur.wear || ''});   // species and colouring only; the shape is Random shape's job (Kyle, 2026-12-13)
   es.bird = base.id; es.spec = sp; es.edited = sp.name !== base.name || true; EB.setSpec(sp); fillControls(EB.getSpec()); $('#birdName').value = ''; renderBirds(); save();
   toast('🎲 ' + (ty === 'budgie' && sp.name === 'Random budgie' ? 'A budgie of its own' : $('#typePick').selectedOptions[0].textContent + ': ' + base.name.toLowerCase()));
 }
-$('#diceBird').onclick = randomBird; $('#diceWear').onclick = randomWear; $('#clearWear').onclick = () => setWear('');
+$('#diceBird').onclick = randomBird; $('#diceShape').onclick = randomShape; $('#diceWear').onclick = randomWear; $('#clearWear').onclick = () => setWear('');
 let specT;
 
 document.querySelectorAll('#custom [data-k]').forEach(el => { el.oninput = () => {

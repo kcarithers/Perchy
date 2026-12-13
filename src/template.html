@@ -757,6 +757,7 @@ body:not(.solo) .stage .solo-btn{width:auto;height:44px;border-radius:999px;disp
 .wfield .wpop button{width:32px;height:32px;min-height:0;flex:0 0 auto;border-radius:50%;border:2px solid rgba(255,255,255,.8);padding:0}.wfield .wpop button.on{outline:3px solid var(--green);outline-offset:1px}
 #sheetBody[data-k="bird"] #wearBox>.wfield{color:#fff;font-size:.8rem;text-shadow:0 1px 5px rgba(0,0,0,.8)}
 .wfield .wpop{display:flex;align-items:center;z-index:5;padding:8px 14px;border-radius:999px;background:#0c120e;border:1.5px solid rgba(255,255,255,.3);box-shadow:0 6px 18px rgba(0,0,0,.45);left:0;gap:10px}
+#sheetBody[data-k="bird"]:not([data-v="rand"]) #diceShape{display:none}#sheetBody[data-v="rand"] .dicerow .btn{min-height:46px}#sheetBody[data-k="bird"][data-v="rand"]>.dicerow{gap:8px}
 </style>
 </head>
 <body data-tab="bird">
@@ -850,7 +851,7 @@ body:not(.solo) .stage .solo-btn{width:auto;height:44px;border-radius:999px;disp
           <label class="bgpick" title="Any colour">Other<input type="color" id="cerePick" value="#5b86d8" aria-label="Any cere colour"></label>
         </div>
         <div data-topic="bird" id="wearBox" class="wearbox"></div>
-        <div data-topic="bird" class="row dicerow"><button type="button" class="btn" id="diceBird">🎲 Random bird</button><button type="button" class="btn" id="diceWear">🎲 Random wearables</button><button type="button" class="btn ghost" id="clearWear">Clear wearables</button></div>
+        <div data-topic="bird" class="row dicerow"><button type="button" class="btn" id="diceBird">🎲 Random bird type</button><button type="button" class="btn" id="diceShape">🎲 Random shape</button><button type="button" class="btn" id="diceWear">🎲 Random wearables</button><button type="button" class="btn ghost" id="clearWear">Clear wearables</button></div>
         <div data-topic="bird" class="design" id="custom" hidden>
           <div class="swatches">
             <label>Body<input type="color" data-k="body"></label>
