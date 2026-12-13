@@ -764,6 +764,11 @@ body:not(.solo) .stage .solo-btn{width:auto;height:44px;border-radius:999px;disp
 #sheetBody[data-k="bird"][data-v="rand"]>.dicerow{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
 #sheetBody[data-k="bird"][data-v="rand"] .dicerow #clearWear{display:block!important;width:100%}
 #sheetBody[data-k="bird"][data-v="rand"] .dicerow .btn{min-height:52px;font-size:.92rem;width:100%;margin:0}
+
+/* More page: saved birds menu beside Delete, and this bird's default quickness (Kyle, 2026-12-13) */
+#custom>.qfield,#custom #myPick2{display:none}
+#sheetBody[data-k="bird"][data-v="more"] #custom>.qfield{display:flex;align-items:center;gap:10px;margin:6px 0 0;white-space:nowrap}#sheetBody[data-v="more"] #custom>.qfield input{flex:1 1 0;min-width:0;margin:0}#sheetBody[data-v="more"] #custom>.row{gap:6px}
+#sheetBody[data-v="more"] #custom #myPick2{display:block;grid-column:1;grid-row:1;min-width:0;width:100%;min-height:44px}
 </style>
 </head>
 <body data-tab="bird">
@@ -874,7 +879,8 @@ body:not(.solo) .stage .solo-btn{width:auto;height:44px;border-radius:999px;disp
             <label class="field" data-budgie>Head barring: young to older<input type="range" data-k="barStart" min="0" max="1" step="0.05"></label>
             <label class="field" data-budgie>Forehead: slim to show bird<input type="range" data-k="cap" min="0" max="1" step="0.05"></label>
           </div>
-          <div class="row"><input type="text" id="birdName" maxlength="18" placeholder="Name this bird" aria-label="Name this bird"><button class="btn" id="saveBird">Save</button><button class="btn ghost" id="delBird" hidden>Delete</button></div>
+          <div class="row"><select id="myPick2" aria-label="Saved birds"></select><input type="text" id="birdName" maxlength="18" placeholder="Name this bird" aria-label="Name this bird"><button class="btn" id="saveBird">Save</button><button class="btn ghost" id="delBird" hidden>Delete</button></div>
+          <label class="field qfield">Default quickness<input type="range" data-k="quick" min="0" max="1" step="0.05"></label>
         </div>
       </div>
       <div class="card design" data-in="bird">
@@ -1553,7 +1559,8 @@ const makeBird = () => {
   const REST = 1.25;   // every pause between unprompted moves is a quarter longer (Kyle, 2026-12-09: how fast she moves is right, how often was about 25% too much)
   let backHook = null;
   let livelyU = 1, qS = 1, qHi = false, quickU = null;   // quickU: your own quickness (0 to 1), or null to go by the kind of bird      // the slider's own value; this kind's quickness (0 to 1); whether the full quick style applies (darting looks, no idle sway)
-  function pace() { const p = PACE[spec.type] || PACE.budgie; lively = clamp(livelyU * p[0], 0.2, 2.2); qS = quickU == null ? p[1] : quickU; qHi = quick && qS >= 0.6; }
+  function pace() { const p = PACE[spec.type] || PACE.budgie; lively = clamp(livelyU * p[0], 0.2, 2.2); qS = quickU == null ? (spec.quick != null && spec.quick !== '' && isFinite(+spec.quick) ? clamp(+spec.quick, 0, 1) : p[1]) : quickU;   // spec.quick: this bird's own default quickness (More page)
+    qHi = quick && qS >= 0.6; }
   let quick = false, qk = null;                                                // how far along the branch the bird may wander
 
   // Moods: what the bird feels like doing. Each one sets how it carries itself and which movements are likely next,
@@ -4474,7 +4481,7 @@ if ({blue: 1, green: 1, yellow: 1}[st.bird]) st.bird = st.bird === 'blue' ? 'sky
 const allBirds = () => [...Bird.PRESETS, ...st.birds];
 const typeOf = e => ((e.spec && e.spec.type) || (allBirds().find(b => b.id === e.bird) || {}).type || 'budgie');
 const SPEC_KEYS = ['body', 'face', 'marks', 'cheek', 'cere', 'markAmt', 'size', 'build', 'fluff', 'tailLen', 'barStart', 'cap', 'wear'];
-function fillControls(sp) { document.querySelectorAll('#custom [data-k]').forEach(el => { el.value = sp[el.dataset.k]; }); renderWear(sp.wear || ''); }
+function fillControls(sp) { document.querySelectorAll('#custom [data-k]').forEach(el => { const k = el.dataset.k; el.value = k === 'quick' && (sp.quick == null || sp.quick === '') ? EB.pace.quickDef : sp[k]; }); renderWear(sp.wear || ''); }
 const CERE0 = '#5b86d8';                                        // the cere is its own choice (blue unless you change it); a variety never changes it
 if (!/^#[0-9a-f]{6}$/i.test(st.cere || '')) { const mine = st.birds.find(b => b.id === st.bird); st.cere = mine && mine.cere ? mine.cere : CERE0; }
  let cbarRefresh = null;   // repaints the Type page's colour buttons when the bird changes
@@ -4490,6 +4497,8 @@ function renderBirds() {
   }
   { const tp = $('#typePick'); if (!tp.querySelector('option[value="__saved"]')) { const o = document.createElement('option'); o.value = '__saved'; o.textContent = 'Saved'; tp.append(o); }
     const sv = savedView || (!es.edited && mine0.some(b => b.id === es.bird)); if (sv) tp.value = '__saved'; $('#sheetBody').dataset.sv = sv ? '1' : '0'; document.body.dataset.sv = sv ? '1' : '0'; }
+  { const box = $('#myPick2'), here = !es.edited && mine0.some(b => b.id === es.bird); box.innerHTML = ''; const o0 = document.createElement('option'); o0.value = ''; o0.textContent = mine0.length ? 'Saved birds' : 'No saved birds'; box.append(o0);
+    for (const b of mine0) { const o = document.createElement('option'); o.value = b.id; o.textContent = b.name; box.append(o); } box.value = here ? es.bird : ''; box.classList.toggle('on', here); }
   if (cbarRefresh) cbarRefresh();
   const mine = st.birds.some(b => b.id === es.bird); $('#delBird').hidden = !mine;
   document.querySelectorAll('#cereChips button').forEach(b => b.classList.toggle('on', b.dataset.c.toLowerCase() === es.cere.toLowerCase())); $('#cerePick').value = es.cere;
@@ -4504,7 +4513,7 @@ function chooseBird(id) {
 }
 let savedView = false;   // Bird type "Saved": the menu beside it lists the saved birds in place of the varieties
 $('#typePick').onchange = e => { if (e.target.value === '__saved') { savedView = true; renderBirds(); return; } const was = savedView || $('#sheetBody').dataset.sv === '1'; savedView = false; const first = Bird.PRESETS.find(b => !b.own && (b.type || 'budgie') === e.target.value); if (first && (was || typeOf(es) !== e.target.value)) chooseBird(first.id); else renderBirds(); };   // the kind of bird comes first; its varieties are listed under it
-for (const sel of ['#birdPick', '#myPick']) $(sel).onchange = e => { if (e.target.value) chooseBird(e.target.value); };
+for (const sel of ['#birdPick', '#myPick', '#myPick2']) $(sel).onchange = e => { if (e.target.value) chooseBird(e.target.value); };
 function setCere(c) { es.cere = c; es.spec = Object.assign({}, EB.getSpec(), es.spec || {}, {cere: c}); EB.setSpec(es.spec); renderBirds(); save(); }
 document.querySelectorAll('#cereChips button').forEach(b => { b.onclick = () => setCere(b.dataset.c); });
 $('#cerePick').oninput = e => setCere(e.target.value);
