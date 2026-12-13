@@ -578,20 +578,20 @@ body.solo.on-light .stage .cap{color:#16201a;text-shadow:0 1px 5px rgba(255,255,
 .sheet-body .mixln,#mixHome .mixln{gap:8px;background:var(--surface);border-radius:999px;padding-right:14px}
 .sheet-body #mixPanel .mixln button,#mixHome #mixPanel .mixln button{flex:0 0 104px;border:0;border-radius:999px;min-height:36px;padding:7px 10px;font:700 .78rem var(--body);background:var(--green);color:var(--green-ink)}
 .sheet-body #mixPanel .mixln button.cur,.sheet-body #mixPanel .mixln #muteAll.on,#mixHome #mixPanel .mixln button.cur,#mixHome #mixPanel .mixln #muteAll.on{background:rgba(255,255,255,.14);color:var(--ink)}
-.sheet-body #ctlB{display:flex;flex-direction:column;gap:14px}
-.sheet-body #ctlB .card{border:0;background:transparent;padding:0;margin:0;box-shadow:none;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.sheet-body #ctlB .card>*{flex:1 1 100%;margin:0}
-.sheet-body #ctlB .card>h2{font:400 .84rem var(--body);color:var(--muted)}
-.sheet-body #ctlB .card>p.small.muted{display:none}
-.sheet-body #ctlB label.switch{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:7px 6px 7px 11px;border-radius:999px;background:var(--surface);color:var(--ink);position:relative}
-.sheet-body #ctlB label.switch input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
-.sheet-body #ctlB label.switch>span>span{display:none}
-.sheet-body #ctlB label.switch>span{color:inherit;font-size:inherit}
-.sheet-body #ctlB label.switch b{font:700 .78rem var(--body);color:inherit}
-.sheet-body #ctlB label.switch::after{content:'Off';font:700 .7rem var(--body);padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.16)}
-.sheet-body #ctlB label.switch:has(input:checked){background:var(--green);color:var(--green-ink)}
-.sheet-body #ctlB label.switch:has(input:checked)::after{content:'On';background:rgba(0,0,0,.22)}
-.sheet-body #ctlB label.switch:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+
+.sheet-body>.card{border:0;background:transparent;padding:0;margin:0;box-shadow:none;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sheet-body>.card>*{flex:1 1 100%;margin:0}
+.sheet-body>.card>h2{font:400 .84rem var(--body);color:var(--muted)}
+.sheet-body>.card>p.small.muted{display:none}
+.sheet-body>.card label.switch{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:7px 6px 7px 11px;border-radius:999px;background:var(--surface);color:var(--ink);position:relative}
+.sheet-body>.card label.switch input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.sheet-body>.card label.switch>span>span{display:none}
+.sheet-body>.card label.switch>span{color:inherit;font-size:inherit}
+.sheet-body>.card label.switch b{font:700 .78rem var(--body);color:inherit}
+.sheet-body>.card label.switch::after{content:'Off';font:700 .7rem var(--body);padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.16)}
+.sheet-body>.card label.switch:has(input:checked){background:var(--green);color:var(--green-ink)}
+.sheet-body>.card label.switch:has(input:checked)::after{content:'On';background:rgba(0,0,0,.22)}
+.sheet-body>.card label.switch:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
 .sheet-body .btn,.sheet-body #actBtns button{border-radius:999px;min-height:36px;padding:7px 13px;font-size:.78rem}
 .stage>#actMenu select{border:1.5px solid var(--line);border-radius:12px;background:var(--surface);min-height:40px}
 .stage>#actMenu button{border-radius:999px;min-height:38px;font-size:.84rem}
@@ -610,6 +610,57 @@ body.solo.on-light .stage .cap{color:#16201a;text-shadow:0 1px 5px rgba(255,255,
 #sheet[data-t="mix"] .sheet-head h2{color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.8),0 0 2px rgba(0,0,0,.6)}
 #sheet[data-t="mix"] .sheet-head button,#sheet[data-t="mix"] .mixln{background:rgba(16,24,18,.78);color:#fff;border-color:rgba(255,255,255,.28)}
 }
+/* Acts panel (Kyle, 2026-12-13): see-through like Scene and Mixer, three short menus and Play, about the height of the Mixer */
+.stage>#actMenu{background:rgba(14,22,17,.5)!important;border:1px solid rgba(255,255,255,.14);box-shadow:0 -6px 22px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);gap:10px;padding:10px 14px 14px;overflow:visible}
+.stage>#actMenu .actsrow{display:flex;gap:8px;align-items:flex-end;flex:0 0 auto}.stage>#actMenu .actsrow.two{display:grid;grid-template-columns:1fr 1fr}
+.stage>#actMenu .field{display:flex;flex-direction:column;gap:4px;flex:1 1 0;min-width:0;margin:0;font:400 .84rem var(--body);color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.8),0 0 2px rgba(0,0,0,.6)}
+.stage>#actMenu select{background:rgba(16,24,18,.78);color:#fff;border:1.5px solid rgba(255,255,255,.28);border-radius:12px;min-height:40px;padding:5px 8px;font:700 .84rem var(--body);width:100%;text-overflow:ellipsis}
+.stage>#actMenu .actshd button{background:rgba(16,24,18,.78)}.stage>#actMenu .actshd .modesw[aria-pressed="true"]{background:var(--green);color:var(--green-ink)}
+.stage>#actMenu button.actstar{flex:0 0 40px;min-height:40px;padding:0;text-align:center;font-size:1.1rem;background:rgba(16,24,18,.78);border:1.5px solid rgba(255,255,255,.28)}.stage>#actMenu button.actstar.on{color:var(--yellow)}.stage>#actMenu button.actstar.dim{opacity:.5}
+.stage>#actMenu button.actsplay{flex:0 0 auto;min-height:40px;padding:7px 18px;background:var(--green);color:var(--green-ink);text-align:center}
+/* Radio panel (Kyle, 2026-12-13): the same short, see-through panel as Acts, sitting above the bottom buttons */
+#stb{background:none!important;pointer-events:none;align-items:flex-end!important;z-index:28}
+#stb .stbsheet{pointer-events:auto;display:flex!important;flex-direction:column;height:auto!important;width:auto;max-width:none;position:fixed;left:8px;right:8px;bottom:calc(74px + env(safe-area-inset-bottom,0px));margin:0!important;gap:10px;padding:10px 14px 10px;border-radius:18px;background:rgba(14,22,17,.5);border:1px solid rgba(255,255,255,.14);box-shadow:0 -6px 22px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#stb .stbhd{flex-wrap:nowrap}#stb .stbhd h2{flex:1 1 auto;order:0}#stb .stbhd .vocbtn{order:1;flex:0 0 auto;min-height:38px;font-size:.76rem;padding:5px 10px;background:rgba(16,24,18,.78)}#stb .stbhd .stbx{order:2;background:rgba(16,24,18,.78)}
+#stb .stbhd .modesw:not([aria-pressed="true"]){background:rgba(16,24,18,.78)}
+#stb .stbbody{flex:0 0 auto;overflow:visible;padding:0;display:flex;flex-direction:column;gap:10px;grid-column:auto;grid-row:auto}
+#stb .actsrow{display:flex;gap:8px;align-items:flex-end}#stb .actsrow.two{display:grid;grid-template-columns:1fr 1fr}
+#stb .field{display:flex;flex-direction:column;gap:4px;flex:1 1 0;min-width:0;margin:0;font:400 .84rem var(--body);color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.8),0 0 2px rgba(0,0,0,.6)}
+#stb select{background:rgba(16,24,18,.78);color:#fff;border:1.5px solid rgba(255,255,255,.28);border-radius:12px;min-height:40px;padding:5px 8px;font:700 .84rem var(--body);width:100%;text-overflow:ellipsis}#stb select option,#stb select optgroup{color:#111}
+#stb button.actstar{flex:0 0 40px;width:40px;min-height:40px;padding:0;text-align:center;font-size:1.1rem;background:rgba(16,24,18,.78);border:1.5px solid rgba(255,255,255,.28)}#stb button.actstar.on{color:var(--yellow)}#stb button.actstar.dim{opacity:.5}
+#stb button.actsplay{flex:0 0 auto;min-height:40px;padding:7px 18px;background:var(--green);color:var(--green-ink)}
+#stb .stbnow{padding:8px 0 0;grid-row:auto;text-shadow:0 1px 5px rgba(0,0,0,.8)}#stb .stbnow button{min-height:40px;width:40px;background:rgba(16,24,18,.78);text-shadow:none}#stb .stbnow button.play{background:rgba(16,24,18,.78);color:#fff}
+/* full screen: back to the small screen, under the eye */
+.side-r .toprow{display:flex;align-items:center;gap:6px;pointer-events:auto}
+.side .small-btn{flex:0 0 44px;width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:50%;background:rgba(16,28,18,.6);color:#fff;display:grid;place-items:center;cursor:pointer}
+.small-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+body:not(.solo) .small-btn{display:none}
+/* Bird sheet (Kyle, 2026-12-13): tabs for bird 1, 2 and 3, then Talk and Stats; see-through and one height for every tab, about that of Scene and Mixer */
+#sheet[data-t="bird"] .sheet-body{height:212px;max-height:212px!important;overflow-y:auto}
+#sheet[data-t="bird"] .sheet-head .subs button{min-height:36px;padding:0 11px;font-size:.8rem;flex:0 0 auto}
+#sheetBody[data-k="bird"]{grid-template-columns:1fr 1fr 1fr;gap:6px 8px;align-content:start}
+#sheetBody[data-k="bird"] .field{font-size:.76rem;min-width:0}#sheetBody[data-k="bird"] select{min-height:38px;padding:4px 2px 4px 7px;font-size:.8rem;min-width:0;width:100%}
+#sheetBody[data-k="bird"] label[for="flockPick"],#sheetBody[data-k="bird"]>.row:has(#flockName){order:10}#sheetBody[data-k="bird"]>.row.between{order:11}#sheetBody[data-k="bird"]>.rmbird{order:12;justify-self:start;grid-column:1/-1}
+#sheetBody[data-k="bird"]>.picklabel,#sheetBody[data-k="bird"]>#cereChips{order:6}#sheetBody[data-k="bird"]>.dicerow{order:7}
+#sheetBody[data-k="talk"],#sheetBody[data-k="stats"]{display:flex;flex-direction:column;gap:12px}
+@media (max-aspect-ratio:5/4){
+#sheet[data-t="bird"]{background:rgba(14,22,17,.5)!important;border-color:rgba(255,255,255,.14)!important;box-shadow:0 -6px 22px rgba(0,0,0,.25)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#sheet[data-t="bird"] .field,#sheet[data-t="bird"] .picklabel,#sheet[data-t="bird"] .card>h2,#sheet[data-t="bird"] .kv,#sheet[data-t="bird"] .small,#sheet[data-t="bird"] .bgpick{color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.8),0 0 2px rgba(0,0,0,.6)}
+#sheet[data-t="bird"] select,#sheet[data-t="bird"] input[type=text],#sheet[data-t="bird"] .btn,#sheet[data-t="bird"] .sheet-head button:not([aria-pressed="true"]),#sheet[data-t="bird"] .card label.switch:not(:has(input:checked)),#sheet[data-t="bird"] .tiles>*,#sheet[data-t="bird"] .plist li{background:rgba(16,24,18,.78);color:#fff;border-color:rgba(255,255,255,.28);text-shadow:none}
+}
+
+/* The full screen pair (Kyle, 2026-12-13): four corners out in the small view, the same corners in under the eye in full screen */
+body:not(.solo) .stage .solo-btn{width:48px;height:48px;display:grid;place-items:center;padding:0;background:rgba(12,20,15,.72);border:1.5px solid rgba(255,255,255,.55);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.solo-btn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.solo-btn span,.small-btn span{display:none}
+.side .small-btn{flex:0 0 38px;width:38px;height:34px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);background:rgba(12,20,15,.72)}.small-btn svg{stroke-width:2.2}
+body.fsword:not(.solo) .stage .solo-btn{width:auto;height:44px;border-radius:999px;display:flex;align-items:center;gap:7px;padding:0 14px 0 11px;font:700 .86rem var(--body)}body.fsword .solo-btn span,body.fsword .small-btn span{display:inline}
+body.fsword .side .small-btn{width:auto;flex:0 0 auto;display:flex;align-items:center;gap:5px;padding:0 10px 0 8px;font:700 .76rem var(--body)}body.fsword .small-btn svg{width:18px;height:18px}
+
+/* Mic badge: one status, and it is the mic button. Green = the mic is on. */
+.pill.mic,body.solo .fs-pill.mic{background:#2f9e5b;color:#fff}.pill.mic::before,.pill.micoff::before{display:none}.pill.micoff,body.solo .fs-pill.micoff{color:#e6ece4;background:rgba(60,66,62,.85)}
+#statusPill,.fs-pill{min-height:28px}#cap:empty{display:none}
+body.solo .stage .cap{top:calc(var(--fabB,150px) + 60px)}
 </style>
 </head>
 <body data-tab="bird">
@@ -630,7 +681,7 @@ body.solo.on-light .stage .cap{color:#16201a;text-shadow:0 1px 5px rgba(255,255,
         <span class="fs-brand" id="fsBrand" aria-hidden="true">chirpifi<span class="dot">.</span></span><span class="pill fs-pill" id="fsPill"></span>
         <button class="say-btn sing-btn" id="singFsBtn" type="button" aria-label="Sing, or stop singing" title="Sing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.500l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></svg></button>
         <button class="say-btn" id="sayBtn" type="button" aria-label="Say one of your phrases" title="Say a phrase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.500h14a1.500 1.500 0 0 1 1.500 1.500v8a1.500 1.500 0 0 1-1.500 1.500H11l-4.500 3.500v-3.500H5A1.500 1.500 0 0 1 3.500 15V7A1.500 1.500 0 0 1 5 5.500z"/><path d="M8 10h8M8 13h5"/></svg></button>
-        <button class="solo-btn" id="soloBtn" aria-label="Show only the bird, full screen" title="Full screen">⤢</button>
+        <button class="solo-btn" id="soloBtn" aria-label="Show only the bird, full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span></button>
         <button class="view-btn" id="viewBtn" type="button" aria-label="Display: all buttons, minimal, or Bird time" title="Display"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
         <div class="tbar" id="tbar" role="toolbar" aria-label="Controls">
           <button type="button" data-t="radio"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="3"/><path d="m7 8 9-5"/><circle cx="8.500" cy="14" r="2.500"/><path d="M14 12h4M14 16h4"/></svg><span>Radio</span></button>
@@ -684,7 +735,7 @@ body.solo.on-light .stage .cap{color:#16201a;text-shadow:0 1px 5px rgba(255,255,
           <label class="field" for="birdPick">Variety<select id="birdPick"></select></label>
           <label class="field" for="myPick">Your saved birds<select id="myPick"></select></label>
         </div>
-        <div data-topic="bird" class="pickrow">
+        <div class="pickrow">
           <label class="field" for="flockN">Birds on screen<select id="flockN"><option value="1">1 bird</option><option value="2">2 birds</option><option value="3">3 birds</option></select></label>
           <label class="field" for="flockCur" id="flockCurBox" hidden>You are changing<select id="flockCur"></select></label>
         </div>
@@ -726,7 +777,7 @@ body.solo.on-light .stage .cap{color:#16201a;text-shadow:0 1px 5px rgba(255,255,
       <div class="card design" data-in="bird">
         <h2>How it moves</h2>
         <div class="sliders">
-          <label data-topic="bird" class="field" for="lively">Liveliness: calm to busy<input type="range" id="lively" min="0.5" max="1.8" step="0.05"></label>
+          <label data-topic="bird" class="field" for="lively">Liveliness<input type="range" id="lively" min="0.5" max="1.8" step="0.05"></label>
           <label class="switch" for="quick"><input type="checkbox" id="quick"><span><b>Quick moves</b><span>Snappy head turns, ducks and stretches with dead-still pauses, close up, like a real lively budgie. How snappy depends on the kind of bird: a canary darts, a macaw moves with more weight. Off is the old smooth style.</span></span></label>
           <label class="field" for="near">Distance: far to close<input type="range" id="near" min="0" max="1" step="0.05"></label>
           <label class="switch" for="drift"><input type="checkbox" id="drift"><span><b>Comes closer by itself</b><span>Now and then it comes up to the camera for a look, then backs away again.</span></span></label>
@@ -778,8 +829,8 @@ body.solo.on-light .stage .cap{color:#16201a;text-shadow:0 1px 5px rgba(255,255,
       </div>
       </div>
 
-      <div data-topic="more" class="ctl" id="ctlB">
-      <div class="card" data-in="bird">
+      <div class="ctl" id="ctlB">
+      <div class="card" data-in="bird" data-topic="stats">
         <h2>Conversation</h2>
         <div class="stack">
           <div class="row between small muted"><span>Sound near the cage</span><span id="levelTxt" class="mono">mic off</span></div>
@@ -794,7 +845,7 @@ body.solo.on-light .stage .cap{color:#16201a;text-shadow:0 1px 5px rgba(255,255,
         <div class="row"><button class="btn" id="simBtn">Try a pretend call</button></div>
       </div>
 
-      <div class="card" data-in="bird">
+      <div class="card" data-in="bird" data-topic="talk">
         <h2>Your phrases</h2>
         <p class="small muted">Pet budgies pick up words their people say a lot and slip them into their warble. Type a phrase you often say, tap Record, say it, and tap again to stop. Perchy says it slowly in a low, buzzy budgie voice made from your bird's own warble, the way talking budgies do. It slips your phrases into its warble now and then, sometimes says one when it is in a chatty mood, and in full screen the speech-bubble button at the top says one with a single tap. The built-in phrases come ready-made in a budgie voice, each in a couple of variations.</p>
         <div class="row"><input type="text" id="phraseText" maxlength="40" placeholder="For example: pretty bird" aria-label="The phrase"><button class="btn" id="recBtn">Record</button></div>
@@ -802,7 +853,7 @@ body.solo.on-light .stage .cap{color:#16201a;text-shadow:0 1px 5px rgba(255,255,
         <ul class="plist" id="phraseList"></ul>
       </div>
 
-      <div class="card" data-in="bird">
+      <div class="card" data-in="bird" data-topic="talk">
         <h2>Songs for Perchy</h2>
         <p class="small muted">Budgie videos catch a lone bird's attention because they are one close bird singing on and on. Add the sound of one your bird loves (on a phone, a screen recording with the media sound on works), or any budgie recording. Perchy sings from it in long stretches when you tap Sing, and now and then on its own. It stays on this device.</p>
         <div class="row"><label class="btn" for="songFile" id="songAdd">Add a recording</label><input type="file" id="songFile" accept="audio/*,video/*" hidden></div>
@@ -810,7 +861,7 @@ body.solo.on-light .stage .cap{color:#16201a;text-shadow:0 1px 5px rgba(255,255,
         <label class="switch" for="songVoice"><input type="checkbox" id="songVoice"><span><b>Answer in its voice too</b><span>Perchy's calls and warbles come from your recording as well, so Perchy sounds like that one bird.</span></span></label>
       </div>
 
-      <div class="card" data-in="bird">
+      <div class="card" data-in="bird" data-topic="talk">
         <h2>How Perchy behaves</h2>
         <label class="switch" for="answerBack"><input type="checkbox" id="answerBack"><span><b>Answer back</b><span>Replies within a second when your bird calls.</span></span></label>
         <label class="switch" for="callOut"><input type="checkbox" id="callOut"><span><b>Call out when it's quiet</b><span>A soft contact call every minute or so, the way flockmates check in.</span></span></label>
@@ -823,7 +874,7 @@ body.solo.on-light .stage .cap{color:#16201a;text-shadow:0 1px 5px rgba(255,255,
         <label class="field" for="sens">Listening sensitivity <input type="range" id="sens" min="0" max="100"></label>
       </div>
 
-      <div class="card" data-in="bird">
+      <div class="card" data-in="bird" data-topic="stats">
         <h2>So far</h2>
         <div class="tiles" id="tiles"></div>
       </div>
@@ -3901,7 +3952,7 @@ function napCheck() {
 document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.side, #actBtns, #callOutBtn, #singBtn, .say-btn, #simBtn, #minBar')) stim(); }, true);
 let awake = false, wakeLock = null, lastReplyAt = 0, pending = null, streak = 0, lastHeardAt = 0, missedCallOuts = 0, nextCallOut = 0, nextFlock = 0;
 function describe(f) { return (isWarble(f) ? 'Warble' : 'Call') + ' · ' + kHz(f.pitch) + ' · ' + f.syl + (f.syl === 1 ? ' note' : ' notes') + ' · ' + f.dur.toFixed(2) + ' s'; }
-function setCap(t) { $('#cap').textContent = t; }
+function setCap(t) { $('#cap').textContent = t === 'Listening' || t === 'Quiet hours' ? '' : t; }   // the line under the clock says what the bird is doing; the mic state is the badge's job, so nothing is said twice
 function onCall(f, pretend) {
   stim(); const now = Date.now();
   Bird.notice(); setCap('Heard your bird');
@@ -4034,7 +4085,7 @@ function setStatus() {
   if (!awake) { p.className = 'pill'; p.textContent = 'Asleep'; return; }
   if (napping) { p.className = 'pill'; p.textContent = 'Dozing'; return; }
   if (quietNow()) { p.className = 'pill quiet'; p.textContent = 'Quiet hours'; return; }
-  p.className = 'pill on'; p.textContent = Mic.on ? 'Listening' : Mic.ask && !st.micOff ? 'Tap to listen' : 'Awake, mic off';
+  p.className = 'pill ' + (Mic.on ? 'on mic' : 'micoff'); p.textContent = Mic.on ? '🎤 Mic on' : Mic.ask && !st.micOff ? '🎤 Tap for mic' : '🎤 Mic off';   // the badge is the mic button: green while the mic hears the room (Kyle, 2026-12-13)
 }
 // the same pill sits at the top right of full screen; a tap on either wakes the bird, or turns its listening on or off
 function pillSync() { const p = $('#statusPill'), f = $('#fsPill'); if (p && f) { f.className = p.className + ' fs-pill'; f.textContent = p.textContent; } }
@@ -4103,10 +4154,11 @@ const showBird = on => { $('#hiddenMsg').hidden = on; $('#stage').style.visibili
 bind('#showBird', 'show', showBird);
 // Full screen: fill the window with just the bird, and ask the browser for true full screen where it allows it (iPhones do not)
 const stageBox = $('#stage').parentElement;
+const FS_ICON = ['<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>'];
 function setSolo(on) {
   const touch = matchMedia('(pointer:coarse)').matches;   // on a computer the big view stays a window (Kyle): only phones and tablets go truly full screen
   const nm = touch ? 'full screen' : 'big view';
-  document.body.classList.toggle('solo', on); $('#soloBtn').textContent = on ? '✕' : '⤢';
+  document.body.classList.toggle('solo', on); if (on) $('#soloBtn').textContent = '✕'; else $('#soloBtn').innerHTML = FS_ICON[0] + '<span>Full screen</span>';   // small view: four corners pointing out; full screen: the matching corners pointing in, under the eye (#smallBtn)
   $('#soloBtn').setAttribute('aria-label', on ? 'Leave ' + nm : 'Show only the bird, ' + nm); $('#soloBtn').title = on ? 'Leave ' + nm : (touch ? 'Full screen' : 'Big view');
   if (!on) setSheet('');
   try { if (on && touch && stageBox.requestFullscreen && !document.fullscreenElement) stageBox.requestFullscreen().catch(() => {}); else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
@@ -4183,7 +4235,12 @@ for (const [box, list, run] of [['#sideL', FS_SOUNDS, fsSound], ['#sideR', FS_MO
       show = () => { const mn = isMin(); $(box).classList.toggle('min', mn); m.textContent = (mn ? '+ ' : '− ') + name; m.setAttribute('aria-expanded', String(!mn)); m.title = mn ? 'Show the ' + name.toLowerCase() + ' buttons' : 'Hide the ' + name.toLowerCase() + ' buttons'; };
     m.type = 'button'; m.className = 'side-min'; m.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); st[key()] = !isMin(); show(); save(); }); $(box).append(m); show(); SIDE_SHOW.push(show);   // each column folds away to this one small button
     if (!L) { const w = document.createElement('div'); w.className = 'who'; w.id = 'whoSide'; w.hidden = true; $(box).append(w); }
-    { const c = triCtl(L ? 'near' : 'quick', 'alone'); c.id = L ? 'nearCtl' : 'quickCtl'; $(box).prepend(c); } }
+    { const c = triCtl(L ? 'near' : 'quick', 'alone'); c.id = L ? 'nearCtl' : 'quickCtl';
+      if (L) $(box).prepend(c); else {   // on the right, under the eye: back to the small screen (Kyle, 2026-12-13), with Quickness beside it
+        const row = document.createElement('div'), sm = document.createElement('button'); row.className = 'alone toprow'; sm.type = 'button'; sm.id = 'smallBtn'; sm.className = 'small-btn'; sm.setAttribute('aria-label', 'Back to the small screen'); sm.title = 'Small screen';
+        sm.innerHTML = FS_ICON[1] + '<span>Small</span>';
+        sm.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); setSolo(false); }); for (const ev of ['pointerdown', 'touchstart', 'mousedown']) sm.addEventListener(ev, e => e.stopPropagation());
+        row.append(c, sm); $(box).prepend(row); } } }
   for (const [label, k] of list) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (k === 'sing') b.id = 'singSideBtn';
     b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); ensureAudio(); if (!awake) { toast('Tap Perchy to wake it first'); return; } run(k); });
@@ -4197,7 +4254,7 @@ const wideMq = matchMedia('(min-aspect-ratio:5/4)');
 function fitStage() { $('#stage').style.height = ''; }      // the sheet lies over the scene: the bird keeps its size and place
 // Each toolbar button's sheet borrows the controls of one or more topics from the page (they go back when it closes, so there is one of each control).
 // Bird has three parts; the last one shown is remembered.
-const SHEETS = {bird: {name: 'Bird', subs: [['bird', 'Bird'], ['more', 'Talk and settings']]}, mix: {name: 'Mixer', subs: [['sound', '']]}, bg: {name: 'Scene', subs: [['bg', '']]}};
+const SHEETS = {bird: {name: 'Bird', subs: [['b1', 'Bird 1'], ['b2', 'Bird 2'], ['b3', 'Bird 3'], ['talk', 'Talk'], ['stats', 'Stats']]}, mix: {name: 'Mixer', subs: [['sound', '']]}, bg: {name: 'Scene', subs: [['bg', '']]}};
 const sheetSub = {}; let sheetKey = '';
 function borrow(el) { const mark = document.createComment('ctl'); el.before(mark); homes.push([el, mark]); $('#sheetBody').append(el); }
 function setSheet(t, sub) {
@@ -4215,8 +4272,14 @@ function setSheet(t, sub) {
       for (const [k, nm] of S0.subs) { const b = mkb(nm, '', () => setSheet(t, k)); b.setAttribute('aria-pressed', String(k === sub)); row.append(b); } hd.append(row); }
     if (t === 'mix') { const mp = $('#mixPanel'); if (mp) { borrow(mp); mixBtns(); } }
     if (t === 'bg') $('#sheetBody').prepend(sceneTop());
-    $('#sheetBody').dataset.k = sub;
-    for (const el of document.querySelectorAll('[data-topic="' + sub + '"]')) if (!el.closest('#sheetBody')) borrow(el);
+    let tp = sub;
+    if (t === 'bird' && /^b[123]$/.test(sub)) {   // Bird 1, 2 and 3 each have a tab (Kyle, 2026-12-13): opening one adds that bird if needed and edits it
+      const n = +sub[1]; tp = 'bird'; if (FL.length < n) setFlock(n); editBird(n - 1);
+      const tabs = hd.querySelectorAll('.subs button'); for (let i = 0; i < 3; i++) { const have = i < FL.length; tabs[i].textContent = (have ? '' : '+ ') + 'Bird ' + (i + 1); tabs[i].classList.toggle('absent', !have); }
+      if (FL.length > 1 && n === FL.length) { const rm = mkb('Remove bird ' + n, 'btn rmbird sheet-extra', () => { setFlock(n - 1); setSheet('bird', 'b' + (n - 1)); }); $('#sheetBody').append(rm); }
+    } else if (t === 'bird') { const tabs = hd.querySelectorAll('.subs button'); for (let i = 0; i < 3; i++) { const have = i < FL.length; tabs[i].textContent = (have ? '' : '+ ') + 'Bird ' + (i + 1); tabs[i].classList.toggle('absent', !have); } }
+    $('#sheetBody').dataset.k = tp;
+    for (const el of document.querySelectorAll('[data-topic="' + tp + '"]')) if (!el.closest('#sheetBody')) borrow(el);
   }
   topic = t; document.body.classList.toggle('sheet-open', !!t); $('#sheet').setAttribute('aria-hidden', t ? 'false' : 'true'); $('#sheet').setAttribute('aria-label', t ? S0.name : 'Settings');
   for (const b of $('#tbar').children) { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
@@ -5040,7 +5103,7 @@ function radioNext() {
   const nope = id => (st.nope || []).includes(id);   // songs marked "not for me" are never picked
   const liked = () => (st.favTr || []).filter(id => radioTrack(id) && radioTrack(id).src && vocalOk(id) && !nope(id));
   if (st.radioFav && !liked().length) { st.radioFav = false; save(); toast('No liked songs to play. Tap ☆ on a song to like it'); }   // shuffle likes with nothing liked falls back to the stations
-  if (!r.queue.length) { const l = (st.radioFav ? liked() : st.radioAll ? [...new Set(STATIONS.flatMap(x => x.songs))] : stn.songs).filter(id => radioTrack(id) && radioTrack(id).src && vocalOk(id) && !nope(id)); noRepeat(l, r); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (l.length > 1 && l[0] === r.last) l.push(l.shift()); r.queue = l; }
+  if (!r.queue.length) { const l = (st.radioFav ? liked() : st.radioAll && st.radioSet ? [...new Set(st.radioSet.flatMap(id => (STATIONS.find(x => x.id === id) || {songs: []}).songs))] : st.radioAll ? [...new Set(STATIONS.flatMap(x => x.songs))] : stn.songs).filter(id => radioTrack(id) && radioTrack(id).src && vocalOk(id) && !nope(id)); noRepeat(l, r); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (l.length > 1 && l[0] === r.last) l.push(l.shift()); r.queue = l; }
   const id = r.queue.shift(); if (!id) { const all = st.radioAll ? STATIONS.flatMap(x => x.songs) : stn.songs, any = all.length; stopRadio();
     if (any && all.every(x => nope(x) || !vocalOk(x)) && all.some(x => nope(x) && vocalOk(x))) { toast('Every song here is marked "not for me". Bring some back under Radio, Favorites'); return; }
     vocalEmpty(any); return; }
@@ -5115,13 +5178,13 @@ function playRadio() {
   el.addEventListener('ended', () => { if (radio === r) { r.errs = 0; if (sleepAtEnd()) return; if (st.repeat) { try { el.currentTime = 0; el.play(); return; } catch (e) {} } radioNext(); } }); el.addEventListener('error', () => { if (radio !== r) return; if (!navigator.onLine) { netWait(r); return; } if (++r.errs > 3) { stopRadio(); toast('The radio could not load its songs. Check the internet and tap Play'); } else radioNext(); });
   radioWire(r); radioBtns(); musicMic(); if (!radioResume(r)) radioNext(); radioWarble(r); radioGroove(r); radioBang(r);
 }
-function setStation(id) { st.radioFav = false; st.station = stationOf(id).id; save(); radioBtns(); if (radio) { radio.queue = []; radioNext(); } }
+function setStation(id) { st.radioFav = false; st.radioSet = null; st.station = stationOf(id).id; save(); radioBtns(); if (radio) { radio.queue = []; radioNext(); } }
 const songAct = id => allActs().find(a => a.song === id || (TRACKS[id] && TRACKS[id].act === a.act_id)) || null;
 const songActs = () => { const out = []; for (const id of Object.keys(TRACKS)) { const a = songAct(id); if (a && !out.includes(a)) out.push(a); } return out; };
 const songsOf = actId => songList().filter(x => x[0] !== 'jam' && (!actId || (songAct(x[0]) || {}).act_id === actId));
 const shownSongs = () => { const l = st.act ? songsOf(st.act) : []; return l.length ? l : songList(); };
 function nextShuffle() {
-  if (!shuf) return; if (!shuf.queue.length) { const l = songsOf(shuf.act).map(x => x[0]); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (l.length > 1 && l[0] === shuf.last) l.push(l.shift()); shuf.queue = l; }
+  if (!shuf) return; if (!shuf.queue.length) { const l = shuf.list ? shuf.list.slice() : songsOf(shuf.act).map(x => x[0]); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (l.length > 1 && l[0] === shuf.last) l.push(l.shift()); shuf.queue = l; }
   const id = shuf.queue.shift(); if (!id) { shuf = null; return; } shuf.last = id; st.song = id; $('#songPick').value = id; save(); toast('♪ ' + (songList().find(x => x[0] === id) || [0, ''])[1]);
   if (song) cutSong(); if (staging) pendingPlay = true; else playSong();
 }
@@ -5280,14 +5343,39 @@ $('#songBtn').onclick = playSong;
   tabs.append(tScene, tMute, tVol, tMic, tHide); wrap.insertBefore(tabs, wrap.firstChild); wrap.insertBefore(xp, tabs);
   const modeRow = document.createElement('div'); modeRow.className = 'row fsmode';
   const lbl = t => { const d = document.createElement('div'); d.className = 'lbl'; d.textContent = t; return d; };
-  // The Acts button's panel: a title that is also the Acts switch, the performer as a menu, then that performer's songs
-  const openActs = () => {
-    const was = !actMenu.hidden; closeAll(); if (was) return; actMenu.innerHTML = '';
+  // The Acts button's panel (Kyle, 2026-12-13): three short menus, from wide to narrow. Group (everything, favorites, a genre, or solo / duo / trio), then the act,
+  // then the song. Each menu's first choice is "all", so Play runs a whole group, a whole act, or the one song chosen. The star keeps the chosen song or act as a favorite
+  const ACT_GENRE = {the_funky_flock: 'Funk & Soul', the_quackson_fly: 'Funk & Soul', beak_street_boys: 'Pop', one_migration: 'Pop', tailor_swift: 'Pop', nella_jay: 'Jazz', peepwood_macaw: 'Rock', the_egg_carton_kids: 'Folk', sparrow_and_goldfinch: 'Folk', dapper_plunk: 'Electronic'};
+  const ACT_SIZE = {1: 'Solo', 2: 'Duo', 3: 'Trio'};
+  const actOfSong = id => (songAct(id) || {}).act_id || '';
+  const grpSongs = g => songsOf('').filter(x => { const a = allActs().find(y => y.act_id === actOfSong(x[0])); if (!a) return false;
+    return !g ? true : g === 'fav' ? isFav('favAct', a.act_id) || isFav('favSong', x[0]) : g[0] === 'g' ? ACT_GENRE[a.act_id] === g.slice(2) : (ACT_SIZE[a.performer_count] || 'Group') === g.slice(2); });
+  let actsSong = '';
+  const openActs = (keep) => {
+    const was = !actMenu.hidden; if (keep !== true) { closeAll(); if (was) return; actsSong = song && !shuf ? st.song : ''; } actMenu.innerHTML = '';
     const hd = document.createElement('div'); hd.className = 'actshd'; const x = mk('✕', 'x', () => { actMenu.hidden = true; }); x.setAttribute('aria-label', 'Close'); hd.append(modeSw('acts'), x); actMenu.append(hd);
-    const sel = document.createElement('select'); sel.setAttribute('aria-label', 'Performer'); for (const [v, t] of [['', 'All performers']].concat(songActs().map(a => [a.act_id, a.display_name]))) { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.append(o); }
-    sel.value = st.act || ''; sel.onchange = () => { pickAct(sel.value); fsBtns(); actMenu.hidden = true; openActs(); }; for (const ev of ['pointerdown', 'click']) sel.addEventListener(ev, e => e.stopPropagation()); actMenu.append(sel);
-    actMenu.append(lbl('Songs')); for (const [id, name] of shownSongs()) { const b = mk(name, id === st.song ? 'cur' : '', () => { actMenu.hidden = true; shuf = null; if (song) cutSong(); st.song = id; $('#songPick').value = id; save(); if ((st.fsMode || 'bird') !== 'acts') goMode('acts'); playSong(0); fsBtns(); }); if (id !== 'jam') b.dataset.fs = id; actMenu.append(b); }
-    favMarks(actMenu); if (actMenu.parentNode !== $('.stage')) $('.stage').append(actMenu); actMenu.hidden = false; };
+    let g = st.actGroup || ''; const all = songsOf(''), have = v => grpSongs(v).length > 0; if (g && g !== 'fav' && !have(g)) g = st.actGroup = '';
+    const inG = grpSongs(g), acts = songActs().filter(a => inG.some(x => actOfSong(x[0]) === a.act_id)); if (st.act && !acts.some(a => a.act_id === st.act)) st.act = '';
+    const range = st.act ? inG.filter(x => actOfSong(x[0]) === st.act) : inG; if (actsSong && !range.some(x => x[0] === actsSong)) actsSong = '';
+    const field = (name, sel) => { const l = document.createElement('label'); l.className = 'field'; l.append(name, sel); return l; };
+    const menuOf = (aria, opts, val, fn) => { const sel = document.createElement('select'); sel.setAttribute('aria-label', aria); let grp = sel;
+      for (const o of opts) { if (o.length === 1) { grp = document.createElement('optgroup'); grp.label = o[0]; sel.append(grp); continue; } const e = document.createElement('option'); e.value = o[0]; e.textContent = o[1]; grp.append(e); }
+      sel.value = val; sel.onchange = () => { fn(sel.value); save(); songBtns(); openActs(true); }; for (const ev of ['pointerdown', 'click', 'touchstart', 'mousedown']) sel.addEventListener(ev, e => e.stopPropagation()); return sel; };
+    const genres = [...new Set(Object.values(ACT_GENRE))].filter(v => have('g:' + v)).sort(), sizes = ['Solo', 'Duo', 'Trio'].filter(v => have('n:' + v));
+    const gSel = menuOf('Group', [['', 'Everything (' + all.length + ')'], ['fav', '★ Favorites (' + grpSongs('fav').length + ')'], ['Genre']].concat(genres.map(v => ['g:' + v, v + ' (' + grpSongs('g:' + v).length + ')']), [['Size']], sizes.map(v => ['n:' + v, v + ' (' + grpSongs('n:' + v).length + ')'])), g, v => { st.actGroup = v; st.act = ''; actsSong = ''; });
+    const aSel = menuOf('Act', [['', 'All acts (' + acts.length + ')']].concat(acts.map(a => [a.act_id, (isFav('favAct', a.act_id) ? '★ ' : '') + a.display_name])), st.act || '', v => { st.act = v; actsSong = ''; });
+    const sSel = menuOf('Song', [['', 'All songs (' + range.length + ')']].concat(range.map(x => [x[0], (isFav('favSong', x[0]) ? '★ ' : '') + (st.act ? TRACKS[x[0]].title : x[1])])), actsSong, v => { actsSong = v; });
+    const r1 = document.createElement('div'), r2 = document.createElement('div'); r1.className = 'actsrow two'; r2.className = 'actsrow';
+    const favOf = actsSong ? ['favSong', actsSong] : st.act ? ['favAct', st.act] : null, fOn = favOf && isFav(favOf[0], favOf[1]);
+    const star = mk(fOn ? '★' : '☆', 'actstar' + (fOn ? ' on' : ''), () => { if (!favOf) { toast('Choose an act or a song to keep as a favorite'); return; } favToggle(favOf[0], favOf[1]); openActs(true); }); star.setAttribute('aria-label', favOf ? (fOn ? 'Take out of your favorites' : 'Add to your favorites') : 'Favorite'); star.setAttribute('aria-pressed', String(!!fOn)); if (!favOf) star.classList.add('dim');
+    const play = mk('▶ Play', 'actsplay', () => {
+      if (!range.length) { toast('Nothing to play there yet'); return; } actMenu.hidden = true; shuf = null; if (song) cutSong(); if ((st.fsMode || 'bird') !== 'acts') goMode('acts');
+      if (actsSong) { st.song = actsSong; $('#songPick').value = actsSong; save(); playSong(0); }
+      else if (range.length === 1) { st.song = range[0][0]; $('#songPick').value = st.song; save(); playSong(0); }
+      else { shuf = {act: st.act || '', list: range.map(x => x[0]), queue: [], last: ''}; toast('Playing ' + range.length + ' songs, shuffled'); nextShuffle(); }
+      fsBtns(); });
+    r1.append(field('Group', gSel), field('Act', aSel)); r2.append(field('Song', sSel), star, play); actMenu.append(r1, r2);
+    if (actMenu.parentNode !== $('.stage')) $('.stage').append(actMenu); actMenu.hidden = false; };
   openActsFn = openActs;
   const modeBtn = mk('', 'act', () => {
     const m = st.fsMode || 'bird';
@@ -5321,13 +5409,13 @@ $('#songBtn').onclick = playSong;
   // Shuffle likes: the songs you starred, from every station, in a random order
   function shuffleLikes() {
     if (!(st.favTr || []).some(id => radioTrack(id) && radioTrack(id).src && vocalOk(id))) { toast('No liked songs yet. Tap ☆ on a song to like it'); return; }
-    st.radioFav = true; st.radioAll = true; save(); toast('★ Shuffling the songs you liked');
+    st.radioFav = true; st.radioSet = null; st.radioAll = true; save(); toast('★ Shuffling the songs you liked');
     if ((st.fsMode || 'bird') !== 'radio') setMode('radio'); else if (radio) { radio.queue = []; radioNext(); } else playRadio();
     setTimeout(fsBtns, 60);
   }
   function stepMode(d) { if ((st.fsMode || 'bird') === 'radio') { if (!radio) { playRadio(); return; } if (d > 0) radioNext(); else radioBack(); } else stepSong(d); setTimeout(fsBtns, 60); }
   function shuffleMode(all) {
-    if ((st.fsMode || 'bird') === 'radio') { st.radioFav = false; st.radioAll = !!all; save(); if (radio) { radio.queue = []; radioNext(); } else playRadio(); toast(all ? '🔀 Shuffling every station' : '🔀 Shuffling ' + stationOf(st.station).name); }
+    if ((st.fsMode || 'bird') === 'radio') { st.radioFav = false; st.radioSet = null; st.radioAll = !!all; save(); if (radio) { radio.queue = []; radioNext(); } else playRadio(); toast(all ? '🔀 Shuffling every station' : '🔀 Shuffling ' + stationOf(st.station).name); }
     else { const a = st.act || ((songAct(st.song || 'perch') || {}).act_id) || ''; if (all) startShuffle(''); else if (a) startShuffle(a); else startShuffle(''); }
     setTimeout(fsBtns, 60);
   }
@@ -5486,12 +5574,12 @@ function radioResume(r) {
 }
 // play one song from a station (from Favorites or Recently played)
 function playRadioTrack(id, stId) {
-  if (!radioTrack(id)) return; st.radioFav = false; st.radioAll = false; if (stId) st.station = stationOf(stId).id; save(); radioBtns();
+  if (!radioTrack(id)) return; st.radioFav = false; st.radioAll = false; st.radioSet = null; if (stId) st.station = stationOf(stId).id; save(); radioBtns();
   if (st.fsMode !== 'radio' && UI) { st.radioResume = {id, pos: 0, station: st.station, all: false}; UI.setMode('radio'); return; }
   if (!radio) { st.radioResume = {id, pos: 0, station: st.station, all: false}; playRadio(); } else { radio.queue = []; radioPlay(radio, id); }
 }
 function pickStation(id) {
-  st.radioFav = false; st.radioAll = id === 'all'; if (id !== 'all') st.station = stationOf(id).id; save(); radioBtns();
+  st.radioFav = false; st.radioSet = null; st.radioAll = id === 'all'; if (id !== 'all') st.station = stationOf(id).id; save(); radioBtns();
   if (st.fsMode !== 'radio' && UI) UI.setMode('radio'); else if (radio) { radio.queue = []; radioNext(); } else playRadio();
   if (UI) UI.fsBtns();
 }
@@ -5725,7 +5813,7 @@ function moTick(force) {
   const id = radio && radio.last, sid = id ? stationFor(id).id : st.radioAll ? 'all' : st.station, tr = id && radioTrack(id), key = id + '|' + sid + '|' + st.radioAll;
   if (force || key !== moLastKey) { moLastKey = key;
     moEl.art.style.background = artCss(sid); moEl.artI.textContent = artIc(sid);
-    moEl.stn.textContent = (st.radioFav ? '★ Your likes' : st.radioAll ? '🔀 Every station' : stationOf(st.station).name) + ' ▾';
+    moEl.stn.textContent = (st.radioFav ? '★ Your likes' : st.radioSet ? '🔀 ' + (st.radioSetName || 'Several stations') : st.radioAll ? '🔀 Every station' : stationOf(st.station).name) + ' ▾';
     moEl.title.textContent = tr ? tr.title : 'Not playing'; moEl.sub.textContent = tr ? (st.radioAll ? stationOf(sid).name + ' · ' : '') + ((STN_INFO[sid] || {}).genre || '') + ' · ' + VOC_SHORT[vocalOf(id)] : (STN_INFO[st.station] || {}).desc || '';
     const ft = id && isFav('favTr', id); moEl.favT.textContent = ft ? '★' : '☆'; moEl.favT.classList.toggle('on', !!ft); moEl.favT.hidden = !id;
     const fs = isFav('favSt', st.radioAll ? 'all' : st.station); moEl.favS.textContent = (fs ? '★' : '☆') + ' Station'; moEl.favS.classList.toggle('on', fs);
@@ -5747,7 +5835,7 @@ $('.stage').append(moCard);
 let mcKey = '';
 function moCardTick(force) {
   const id = radio && radio.last, sid = id ? stationFor(id).id : st.radioAll ? 'all' : st.station, tr = id && radioTrack(id), k = id + '|' + sid + '|' + st.radioAll + '|' + (id && isFav('favTr', id));
-  if (force || k !== mcKey) { mcKey = k; mcArt.style.background = artCss(sid); mcIc.textContent = artIc(sid); mcStn.textContent = (st.radioFav ? '★ Your likes' : st.radioAll ? '🔀 Every station' : stationOf(st.station).name) + ' ▾';
+  if (force || k !== mcKey) { mcKey = k; mcArt.style.background = artCss(sid); mcIc.textContent = artIc(sid); mcStn.textContent = (st.radioFav ? '★ Your likes' : st.radioSet ? '🔀 ' + (st.radioSetName || 'Several stations') : st.radioAll ? '🔀 Every station' : stationOf(st.station).name) + ' ▾';
     mcTitle.textContent = tr ? tr.title : 'Not playing'; mcSub.textContent = tr ? (st.radioAll ? stationOf(sid).name + ' · ' : '') + ((STN_INFO[sid] || {}).genre || '') + ' · ' + VOC_SHORT[vocalOf(id)] : moMsg || (STN_INFO[st.station] || {}).desc || '';
     const f = id && isFav('favTr', id); mcFav.textContent = f ? '★' : '☆'; mcFav.classList.toggle('on', !!f); mcFav.hidden = !id;
     document.querySelector('.stage').style.setProperty('--moBg', artCss(sid)); }
@@ -5759,32 +5847,39 @@ function goMode(m) { if (UI) UI.setMode(m); else { st.fsMode = m; save(); } appl
 const stb = el('div'); stb.id = 'stb'; stb.hidden = true; stb.setAttribute('role', 'dialog'); stb.setAttribute('aria-modal', 'true'); stb.setAttribute('aria-label', 'Radio stations');
 for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) stb.addEventListener(ev, e => e.stopPropagation());
 let stbTab = 'discover', stbQ = '', stbBody = null, stbTabs = null, stbSearch = null, stbSel = null;
+// The Radio panel (Kyle, 2026-12-13): the same three short menus as Acts, from wide to narrow. Group (everything, favorites, recent, a collection), then the station,
+// then the song. Each menu's first choice is "all", so Play runs a whole group, one station, or the one song chosen. Under them, what is playing with back, pause and next.
+let stbG = '', stbS = '', stbT = '';
 function buildStb() {
   const sh = el('div', 'stbsheet'), hd = el('div', 'stbhd'), h = el('h2', ''), x = btn('✕', 'stbx', closeBrowser, 'Close'); h.append(modeSw('radio'));
-  // one row of choices: which songs (all, no lyrics, instrumental), then Favorites and Recent as switches (off shows every station again)
-  const view = (k, t) => { const b = btn(t, 'stbview', () => { stbTab = stbTab === k ? 'discover' : k; stbQ = ''; stbSearch.value = ''; stbRender(); stbBody.scrollTop = 0; }); b.dataset.k = k; return b; };
-  stbSel = [view('fav', '★ Favorites'), view('recent', '🕘 Recent')];
-  hd.append(h, vocalBtn(), stbSel[0], stbSel[1], x);
-  stbSearch = el('input', 'stbq'); stbSearch.type = 'search'; stbSearch.placeholder = 'Search: jazz, focus, workout, calm…'; stbSearch.setAttribute('aria-label', 'Search stations');
-  stbSearch.addEventListener('input', () => { stbQ = stbSearch.value.trim().toLowerCase(); stbRender(); });
-  stbTabs = el('div', 'stbtabs'); stbTabs.setAttribute('role', 'tablist');
-  for (const [k, t] of [['discover', 'Discover'], ['all', 'All'], ['fav', '★ Favorites'], ['recent', 'Recent']]) { const b = btn(t, '', () => { stbTab = k; stbQ = ''; stbSearch.value = ''; stbRender(); stbBody.scrollTop = 0; }); b.dataset.k = k; b.setAttribute('role', 'tab'); stbTabs.append(b); }
+  hd.append(h, vocalBtn(), x);
   stbBody = el('div', 'stbbody');
   const now = el('div', 'stbnow'), nt = el('div', 't'); stbNowT = el('b'); stbNowS = el('small'); nt.append(stbNowT, stbNowS);
   stbPlay = btn('▶', 'play', () => { if ((st.fsMode || 'bird') !== 'radio') pickStation(st.radioAll ? 'all' : st.station); else if (UI) UI.playPause(); setTimeout(stbNowTick, 120); }, 'Play or pause the radio');
   now.append(nt, btn('⏮', '', () => { if (radio) radioBack(); }, 'Previous song'), stbPlay, btn('⏭', '', () => { if (radio) radioNext(); }, 'Next song'));
-  const find = el('div', 'stbfind'), jump = el('select', 'stbsel'); jump.setAttribute('aria-label', 'Go straight to a station'); { const o = el('option', '', 'Station…'); o.value = ''; jump.append(o); const a = el('option', '', '🔀 Every station'); a.value = 'all'; jump.append(a); for (const x of STATIONS) { const q = el('option', '', x.name); q.value = x.id; jump.append(q); } }
-  jump.onchange = () => { const v = jump.value; jump.value = ''; if (v) { pickStation(v); setTimeout(() => { stbRender(); stbNowTick(); modeSwSync(); }, 200); } }; find.append(jump, stbSearch);
-  sh.append(hd, find, stbTabs, stbBody, now); stb.append(sh); document.body.append(stb);
-  stb.addEventListener('pointerdown', e => { if (e.target === stb) closeBrowser(); });
+  sh.append(hd, stbBody, now); stb.append(sh); document.body.append(stb);
+}
+const stbOk = id => STATIONS.some(x => x.id === id);
+function stbStations(g) { return !g ? STATIONS.map(x => x.id) : g === 'fav' ? favs('favSt').filter(stbOk) : g === 'recent' ? favs('recentSt').filter(stbOk) : g === 'nope' ? [] : ((COLLECTIONS.find(c => 'c:' + c.name === g) || {}).st || []).filter(stbOk); }
+function stbSongs(g, sid) {   // [song, station] pairs in the range chosen
+  if (sid) return stationOf(sid).songs.filter(t => radioTrack(t)).map(t => [t, sid]);
+  if (g === 'fav') return favs('favTr').filter(id => radioTrack(id) && stnOfTrack(id)).map(id => [id, stnOfTrack(id)]);
+  if (g === 'recent') return favs('recentTr').filter(x => radioTrack(x.id)).slice(0, 40).map(x => [x.id, stbOk(x.s) ? x.s : stnOfTrack(x.id)]);
+  if (g === 'nope') return favs('nope').filter(id => radioTrack(id)).map(id => [id, stnOfTrack(id)]);
+  const out = [], seen = new Set(); for (const id of stbStations(g)) for (const t of stationOf(id).songs) if (radioTrack(t) && !seen.has(t)) { seen.add(t); out.push([t, id]); } return out;
+}
+function stbPlaySet(ids, name) {
+  st.radioFav = false; st.radioAll = true; st.radioSet = ids.slice(); st.radioSetName = name; save(); radioBtns();
+  if (st.fsMode !== 'radio' && UI) UI.setMode('radio'); else if (radio) { radio.queue = []; radioNext(); } else playRadio();
+  if (UI) UI.fsBtns();
 }
 let stbNowT = null, stbNowS = null, stbPlay = null;
 function stbNowTick() {
   if (!stbNowT) return; const on = radio && radio.last, tr = on ? radioTrack(radio.last) : null;
-  stbNowT.textContent = tr ? tr.title : 'Nothing playing'; stbNowS.textContent = st.radioFav ? 'Your likes' : st.radioAll ? 'Every station' : stationOf(st.station).name;
+  stbNowT.textContent = tr ? tr.title : 'Nothing playing'; stbNowS.textContent = st.radioFav ? 'Your likes' : st.radioSet ? st.radioSetName || 'Several stations' : st.radioAll ? 'Every station' : stationOf(st.station).name;
   const playing = !!(radio && radio.el && !radio.el.paused); stbPlay.textContent = playing ? '⏸' : '▶'; stbPlay.setAttribute('aria-label', playing ? 'Pause the radio' : 'Play the radio');
 }
-function openBrowser() { if (UI) UI.closeAll(); host(stb); stb.hidden = false; stbRender(); stbNowTick(); document.body.classList.add('stb-open'); history.pushState({stb: 1}, ''); setTimeout(() => { const c = stbBody.querySelector('.stc.cur') || stbSearch; if (c) c.focus({preventScroll: true}); }, 30); }
+function openBrowser() { if (!stb.hidden) { closeBrowser(); return; } if (UI) UI.closeAll(); host(stb); stb.hidden = false; if (radio && radio.last && !st.radioAll && !st.radioFav) { stbG = ''; stbS = st.station; stbT = radio.last; } stbRender(); stbNowTick(); document.body.classList.add('stb-open'); history.pushState({stb: 1}, ''); }
 function closeBrowser() { if (stb.hidden) return; stb.hidden = true; document.body.classList.remove('stb-open'); if (history.state && history.state.stb) history.back(); }
 addEventListener('popstate', () => { if (!stb.hidden) { stb.hidden = true; document.body.classList.remove('stb-open'); } });   // the phone's back button closes the browser
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !stb.hidden) { e.stopPropagation(); closeBrowser(); } }, true);
@@ -5816,42 +5911,36 @@ const shelf = (title, nodes, ic) => { const s = el('section', 'shelf'), h = el('
 const hay = id => { const s = STATIONS.find(x => x.id === id), i = STN_INFO[id] || {}; return [s.name, i.genre, i.desc, i.tags, ...COLLECTIONS.filter(c => c.st.includes(id)).map(c => c.name + ' ' + c.tags)].join(' ').toLowerCase(); };
 function stbRender() {
   if (!stbBody) return; const B = stbBody; B.innerHTML = '';
-  for (const b of stbTabs.children) { const on = !stbQ && b.dataset.k === stbTab; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); }
-  if (stbSel) for (const b of stbSel) { const on = !stbQ && b.dataset.k === stbTab; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
-  const vb = (st.vocal || 'all') !== 'all';
-  if (vb) { const n = el('p', 'stbnote'); n.textContent = '🗣 ' + VOC_NAME[st.vocal] + ' is on: only songs marked that way play. ' + (STATIONS.some(x => stnVocal(x.id).fit) ? '' : 'No songs are marked yet, so nothing can play until they are. Choose All music to hear everything.'); B.append(n); }
-  if (stbQ) {   // search: stations by name, kind of music, mood, activity or instrument, and songs by title
-    const words = stbQ.split(/\s+/).filter(Boolean), hit = STATIONS.filter(x => words.every(w => hay(x.id).includes(w)));
-    const songs = []; for (const x of STATIONS) for (const t of x.songs) { const tr = radioTrack(t); if (tr && words.every(w => tr.title.toLowerCase().includes(w))) songs.push([t, x.id]); }
-    if (!hit.length && !songs.length) { B.append(el('p', 'stbempty', 'Nothing matches “' + stbQ + '”. Try a kind of music (jazz, rock), a mood (calm, happy) or something you are doing (study, workout).')); return; }
-    if (hit.length) { const g = el('div', 'stgrid'); hit.forEach(x => g.append(card(x.id))); B.append(el('h3', '', 'Stations'), g); }
-    if (songs.length) { B.append(el('h3', '', 'Songs')); songs.slice(0, 30).forEach(([t, s]) => B.append(trackRow(t, s))); }
-    return;
-  }
-  if (stbTab === 'discover') {
-    const cont = st.radioResume && radioTrack(st.radioResume.id) && !radio;
-    if (cont) { const x = st.radioResume, sid = x.all ? stnOfTrack(x.id) : x.station; B.append(el('h3', '', '⏯ Carry on where you stopped')); B.append(trackRow(x.id, sid, 'from ' + mmss2(x.pos))); }
-    const fs = favs('favSt').filter(id => id === 'all' || STATIONS.some(x => x.id === id)); if (fs.length) B.append(shelf('Your favorite stations', fs.map(id => card(id)), '★'));
-    const rs = favs('recentSt').filter(id => STATIONS.some(x => x.id === id)).slice(0, 8); if (rs.length) B.append(shelf('Recently played', rs.map(id => card(id)), '🕘'));
-    { const f = isFav('favSt', 'all'), r = el('div', 'stt'), m = btn('', 'sttmain shufall' + (playingStn() === 'all' ? ' cur' : ''), () => { closeBrowser(); pickStation('all'); }, 'Shuffle every station'); const a = el('span', 'sttart', '🔀'); a.style.background = artCss('all'); const tx = el('span', 'stttx'); tx.append(el('b', '', (playingStn() === 'all' ? '▶ ' : '') + 'Shuffle every station'), el('small', '', STATIONS.flatMap(x => x.songs).length + ' songs, one after another from all ' + STATIONS.length + ' stations')); m.append(a, tx); r.append(m, btn(f ? '★' : '☆', 'stcfav' + (f ? ' on' : ''), () => { favToggle('favSt', 'all'); stbRender(); }, 'Favorite: shuffle every station')); B.append(r); }
-    for (const c of COLLECTIONS) { const ids = c.st.filter(id => STATIONS.some(x => x.id === id)); if (ids.length) B.append(shelf(c.name, ids.map(id => card(id)), c.ic)); }
-    const left = STATIONS.filter(x => !COLLECTIONS.some(c => c.st.includes(x.id))); if (left.length) B.append(shelf('More stations', left.map(x => card(x.id)), '📻'));
-  } else if (stbTab === 'all') {
-    const g = el('div', 'stgrid'); [...STATIONS].sort((a, b) => a.name.localeCompare(b.name)).forEach(x => g.append(card(x.id, true))); B.append(g);
-  } else if (stbTab === 'fav') {
-    const fs = favs('favSt').filter(id => id === 'all' || STATIONS.some(x => x.id === id)), ft = favs('favTr').filter(id => radioTrack(id) && stnOfTrack(id));
-    const np = favs('nope').filter(id => radioTrack(id));
-    if (!fs.length && !ft.length) B.append(el('p', 'stbempty', 'No favorites yet. Tap ☆ on a station or on the song that is playing to keep it here.'));
-    if (fs.length) { const g = el('div', 'stgrid'); fs.forEach(id => g.append(card(id, true))); B.append(el('h3', '', 'Stations'), g); }
-    if (ft.length) { B.append(el('h3', '', 'Songs')); ft.forEach(id => B.append(trackRow(id, stnOfTrack(id)))); }
-    if (np.length) { B.append(el('h3', '', 'Not for me'), el('p', 'stbnote', 'These songs are skipped on every station.'));
-      np.forEach(id => { const r = el('div', 'stt'), tx = el('span', 'stttx'); tx.append(el('b', '', radioTrack(id).title)); const m = el('div', 'sttmain'); m.append(tx); r.append(m, btn('Bring back', '', () => nopeBack(id), 'Bring back ' + radioTrack(id).title)); B.append(r); }); }
-  } else {
-    const rs = favs('recentSt').filter(id => STATIONS.some(x => x.id === id)), rt = favs('recentTr').filter(x => radioTrack(x.id));
-    if (!rs.length && !rt.length) { B.append(el('p', 'stbempty', 'Nothing played yet. Stations and songs you play show up here.')); return; }
-    if (rs.length) B.append(shelf('Stations', rs.map(id => card(id)), ''));
-    if (rt.length) { B.append(el('h3', '', 'Songs')); rt.slice(0, 25).forEach(x => B.append(trackRow(x.id, STATIONS.some(y => y.id === x.s) ? x.s : stnOfTrack(x.id), ago(x.at)))); }
-  }
+  const cols = COLLECTIONS.filter(c => c.st.some(stbOk)), nopes = favs('nope').filter(id => radioTrack(id)).length;
+  if (stbG && stbG !== 'fav' && stbG !== 'recent' && !(stbG === 'nope' && nopes) && !cols.some(c => 'c:' + c.name === stbG)) stbG = '';
+  const stns = stbStations(stbG); if (stbS && !stns.includes(stbS)) stbS = '';
+  const songs = stbSongs(stbG, stbS); if (stbT && !songs.some(x => x[0] === stbT)) stbT = '';
+  const field = (name, sel) => { const l = el('label', 'field'); l.append(name, sel); return l; };
+  const menuOf = (aria, opts, val, fn) => { const sel = el('select'); sel.setAttribute('aria-label', aria); let grp = sel;
+    for (const o of opts) { if (o.length === 1) { grp = el('optgroup'); grp.label = o[0]; sel.append(grp); continue; } const e = el('option', '', o[1]); e.value = o[0]; if (o[2]) e.disabled = true; grp.append(e); }
+    sel.value = val; sel.onchange = () => { fn(sel.value); stbRender(); }; return sel; };
+  const nAll = stbSongs('', '').length, cnt = g => stbSongs(g, '').length;
+  const gOpts = [['', 'Everything (' + nAll + ')'], ['fav', '★ Favorites'], ['recent', '🕘 Recent']].concat(cols.length ? [['Collections']] : [], cols.map(c => ['c:' + c.name, (c.ic ? c.ic + ' ' : '') + c.name + ' (' + cnt('c:' + c.name) + ')']), nopes ? [['Hidden'], ['nope', 'Not for me (' + nopes + ')']] : []);
+  const gSel = menuOf('Group', gOpts, stbG, v => { stbG = v; stbS = ''; stbT = ''; });
+  const sSel = menuOf('Station', [['', stbG === 'nope' ? 'Any station' : 'All stations (' + stns.length + ')']].concat(stns.map(id => [id, (isFav('favSt', id) ? '★ ' : '') + stationOf(id).name])), stbS, v => { stbS = v; stbT = ''; });
+  const many = songs.length > 60, vb = (st.vocal || 'all') !== 'all';
+  const tSel = menuOf('Song', [['', 'All songs (' + songs.length + ')']].concat(many ? [['-', 'Choose a station to pick one song', 1]] : songs.map(x => [x[0], (isFav('favTr', x[0]) ? '★ ' : '') + radioTrack(x[0]).title + (vb && !vocalOk(x[0]) ? ' · not “' + VOC_NAME[st.vocal] + '”' : '')])), stbT, v => { stbT = v; });
+  const r1 = el('div', 'actsrow two'), r2 = el('div', 'actsrow');
+  const favOf = stbG === 'nope' ? null : stbT ? ['favTr', stbT] : stbS ? ['favSt', stbS] : null, fOn = favOf && isFav(favOf[0], favOf[1]);
+  const star = btn(fOn ? '★' : '☆', 'actstar' + (fOn ? ' on' : '') + (favOf ? '' : ' dim'), () => { if (!favOf) { toast('Choose a station or a song to keep as a favorite'); return; } favToggle(favOf[0], favOf[1]); stbRender(); moTick(true); }, favOf ? (fOn ? 'Take out of your favorites' : 'Add to your favorites') : 'Favorite');
+  const done = () => setTimeout(() => { stbNowTick(); modeSwSync(); }, 200);
+  const play = stbG === 'nope'
+    ? btn('Bring back', 'actsplay', () => { if (!stbT) { toast('Choose the song to bring back'); return; } nopeBack(stbT); stbT = ''; stbRender(); })
+    : btn('▶ Play', 'actsplay', () => {
+      if (!songs.length) { toast(stbG === 'fav' ? 'No favorites yet. Choose a station or song and tap ☆' : 'Nothing to play there yet'); return; }
+      const pair = stbT ? songs.find(x => x[0] === stbT) : null; closeBrowser();
+      if (pair) playRadioTrack(pair[0], pair[1]);
+      else if (stbS) pickStation(stbS);
+      else if (!stbG) pickStation('all');
+      else if (stbG === 'fav' && favs('favTr').some(id => radioTrack(id))) { st.radioSet = null; st.radioFav = true; st.radioAll = true; save(); radioBtns(); toast('★ Playing the songs you liked'); if (st.fsMode !== 'radio' && UI) UI.setMode('radio'); else if (radio) { radio.queue = []; radioNext(); } else playRadio(); if (UI) UI.fsBtns(); }
+      else stbPlaySet(stns.length ? stns : [...new Set(songs.map(x => x[1]))], stbG === 'fav' ? 'Favorite stations' : stbG === 'recent' ? 'Recent stations' : stbG.slice(2));
+      done(); });
+  r1.append(field('Group', gSel), field('Station', sSel)); r2.append(field('Song', tSel), star, play); B.append(r1, r2);
 }
 
 // ---------- Acts: favorite performers and songs, marked and listed first ----------
@@ -5893,11 +5982,11 @@ let clkGap = null;   // the free stretch of the first row, in page pixels, measu
 let clkAt = 0, clkT = 0, clkWant = 0, clkDark = 0;   // when the backdrop was last sampled; dark lettering wanted (1) or light (0); where the eased colour is
 Bird.setBack((g, w, h) => {
   if (!document.body.classList.contains('solo') || (st.fsMode || 'bird') === 'acts') return;
-  const k = w / Math.max(1, innerWidth), land = innerWidth > innerHeight * 1.25, y = ((fabB || 70) + 27) * k; let px = (land ? 32 : 25) * k, cx = w / 2;   // on the first row, between Proximity and Quickness
+  const k = w / Math.max(1, innerWidth), land = innerWidth > innerHeight * 1.25, y = ((fabB || 70) + 27) * k; let px = (land ? 48 : 37.5) * k, cx = w / 2;   // on the first row, between Proximity and Quickness
   g.font = '200 ' + px.toFixed(1) + 'px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   const t = new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}).replace(/\s*[ap]\.?\s?m\.?/i, '').trim();
   // light lettering on a dark backdrop, dark on a light one: the backdrop under the clock is sampled about once a second and the change is eased
-  const now = performance.now(); if (now - clkAt > 900) { clkAt = now; try { const bw = Math.max(8, Math.round(120 * k)), bh = Math.max(4, Math.round(26 * k)), d = g.getImageData(Math.round(w / 2 - bw / 2), Math.round(y - bh / 2), bw, bh).data; let L = 0, n = 0; for (let q = 0; q < d.length; q += 16) { L += 0.2126 * d[q] + 0.7152 * d[q + 1] + 0.0722 * d[q + 2]; n++; } clkWant = L / n > (clkWant ? 150 : 170) ? 1 : 0; document.body.classList.toggle('on-light', !!clkWant);
+  const now = performance.now(); if (now - clkAt > 900) { clkAt = now; try { const bw = Math.max(8, Math.round(120 * k)), bh = Math.max(4, Math.round(38 * k)), d = g.getImageData(Math.round(w / 2 - bw / 2), Math.round(y - bh / 2), bw, bh).data; let L = 0, n = 0; for (let q = 0; q < d.length; q += 16) { L += 0.2126 * d[q] + 0.7152 * d[q + 1] + 0.0722 * d[q + 2]; n++; } clkWant = L / n > (clkWant ? 150 : 170) ? 1 : 0; document.body.classList.toggle('on-light', !!clkWant);
     const e = g.getImageData(Math.round(8 * k), Math.round(6 * k), Math.max(8, Math.round(90 * k)), Math.max(4, Math.round(26 * k))).data; let M = 0, c2 = 0; for (let q = 0; q < e.length; q += 16) { M += 0.2126 * e[q] + 0.7152 * e[q + 1] + 0.0722 * e[q + 2]; c2++; }
     document.body.classList.toggle('brand-dark', M / c2 > (document.body.classList.contains('brand-dark') ? 150 : 170)); } catch (e) { clkWant = 0; } }
   clkDark += (clkWant - clkDark) * (1 - Math.exp(-Math.min(1000, now - clkT) / 300)); clkT = now; const c = Math.round(255 - 235 * clkDark), sh = Math.round(255 * clkDark);

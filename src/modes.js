@@ -94,12 +94,12 @@ function radioResume(r) {
 }
 // play one song from a station (from Favorites or Recently played)
 function playRadioTrack(id, stId) {
-  if (!radioTrack(id)) return; st.radioFav = false; st.radioAll = false; if (stId) st.station = stationOf(stId).id; save(); radioBtns();
+  if (!radioTrack(id)) return; st.radioFav = false; st.radioAll = false; st.radioSet = null; if (stId) st.station = stationOf(stId).id; save(); radioBtns();
   if (st.fsMode !== 'radio' && UI) { st.radioResume = {id, pos: 0, station: st.station, all: false}; UI.setMode('radio'); return; }
   if (!radio) { st.radioResume = {id, pos: 0, station: st.station, all: false}; playRadio(); } else { radio.queue = []; radioPlay(radio, id); }
 }
 function pickStation(id) {
-  st.radioFav = false; st.radioAll = id === 'all'; if (id !== 'all') st.station = stationOf(id).id; save(); radioBtns();
+  st.radioFav = false; st.radioSet = null; st.radioAll = id === 'all'; if (id !== 'all') st.station = stationOf(id).id; save(); radioBtns();
   if (st.fsMode !== 'radio' && UI) UI.setMode('radio'); else if (radio) { radio.queue = []; radioNext(); } else playRadio();
   if (UI) UI.fsBtns();
 }
@@ -333,7 +333,7 @@ function moTick(force) {
   const id = radio && radio.last, sid = id ? stationFor(id).id : st.radioAll ? 'all' : st.station, tr = id && radioTrack(id), key = id + '|' + sid + '|' + st.radioAll;
   if (force || key !== moLastKey) { moLastKey = key;
     moEl.art.style.background = artCss(sid); moEl.artI.textContent = artIc(sid);
-    moEl.stn.textContent = (st.radioFav ? '★ Your likes' : st.radioAll ? '🔀 Every station' : stationOf(st.station).name) + ' ▾';
+    moEl.stn.textContent = (st.radioFav ? '★ Your likes' : st.radioSet ? '🔀 ' + (st.radioSetName || 'Several stations') : st.radioAll ? '🔀 Every station' : stationOf(st.station).name) + ' ▾';
     moEl.title.textContent = tr ? tr.title : 'Not playing'; moEl.sub.textContent = tr ? (st.radioAll ? stationOf(sid).name + ' · ' : '') + ((STN_INFO[sid] || {}).genre || '') + ' · ' + VOC_SHORT[vocalOf(id)] : (STN_INFO[st.station] || {}).desc || '';
     const ft = id && isFav('favTr', id); moEl.favT.textContent = ft ? '★' : '☆'; moEl.favT.classList.toggle('on', !!ft); moEl.favT.hidden = !id;
     const fs = isFav('favSt', st.radioAll ? 'all' : st.station); moEl.favS.textContent = (fs ? '★' : '☆') + ' Station'; moEl.favS.classList.toggle('on', fs);
@@ -355,7 +355,7 @@ $('.stage').append(moCard);
 let mcKey = '';
 function moCardTick(force) {
   const id = radio && radio.last, sid = id ? stationFor(id).id : st.radioAll ? 'all' : st.station, tr = id && radioTrack(id), k = id + '|' + sid + '|' + st.radioAll + '|' + (id && isFav('favTr', id));
-  if (force || k !== mcKey) { mcKey = k; mcArt.style.background = artCss(sid); mcIc.textContent = artIc(sid); mcStn.textContent = (st.radioFav ? '★ Your likes' : st.radioAll ? '🔀 Every station' : stationOf(st.station).name) + ' ▾';
+  if (force || k !== mcKey) { mcKey = k; mcArt.style.background = artCss(sid); mcIc.textContent = artIc(sid); mcStn.textContent = (st.radioFav ? '★ Your likes' : st.radioSet ? '🔀 ' + (st.radioSetName || 'Several stations') : st.radioAll ? '🔀 Every station' : stationOf(st.station).name) + ' ▾';
     mcTitle.textContent = tr ? tr.title : 'Not playing'; mcSub.textContent = tr ? (st.radioAll ? stationOf(sid).name + ' · ' : '') + ((STN_INFO[sid] || {}).genre || '') + ' · ' + VOC_SHORT[vocalOf(id)] : moMsg || (STN_INFO[st.station] || {}).desc || '';
     const f = id && isFav('favTr', id); mcFav.textContent = f ? '★' : '☆'; mcFav.classList.toggle('on', !!f); mcFav.hidden = !id;
     document.querySelector('.stage').style.setProperty('--moBg', artCss(sid)); }
@@ -367,32 +367,39 @@ function goMode(m) { if (UI) UI.setMode(m); else { st.fsMode = m; save(); } appl
 const stb = el('div'); stb.id = 'stb'; stb.hidden = true; stb.setAttribute('role', 'dialog'); stb.setAttribute('aria-modal', 'true'); stb.setAttribute('aria-label', 'Radio stations');
 for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) stb.addEventListener(ev, e => e.stopPropagation());
 let stbTab = 'discover', stbQ = '', stbBody = null, stbTabs = null, stbSearch = null, stbSel = null;
+// The Radio panel (Kyle, 2026-12-13): the same three short menus as Acts, from wide to narrow. Group (everything, favorites, recent, a collection), then the station,
+// then the song. Each menu's first choice is "all", so Play runs a whole group, one station, or the one song chosen. Under them, what is playing with back, pause and next.
+let stbG = '', stbS = '', stbT = '';
 function buildStb() {
   const sh = el('div', 'stbsheet'), hd = el('div', 'stbhd'), h = el('h2', ''), x = btn('✕', 'stbx', closeBrowser, 'Close'); h.append(modeSw('radio'));
-  // one row of choices: which songs (all, no lyrics, instrumental), then Favorites and Recent as switches (off shows every station again)
-  const view = (k, t) => { const b = btn(t, 'stbview', () => { stbTab = stbTab === k ? 'discover' : k; stbQ = ''; stbSearch.value = ''; stbRender(); stbBody.scrollTop = 0; }); b.dataset.k = k; return b; };
-  stbSel = [view('fav', '★ Favorites'), view('recent', '🕘 Recent')];
-  hd.append(h, vocalBtn(), stbSel[0], stbSel[1], x);
-  stbSearch = el('input', 'stbq'); stbSearch.type = 'search'; stbSearch.placeholder = 'Search: jazz, focus, workout, calm…'; stbSearch.setAttribute('aria-label', 'Search stations');
-  stbSearch.addEventListener('input', () => { stbQ = stbSearch.value.trim().toLowerCase(); stbRender(); });
-  stbTabs = el('div', 'stbtabs'); stbTabs.setAttribute('role', 'tablist');
-  for (const [k, t] of [['discover', 'Discover'], ['all', 'All'], ['fav', '★ Favorites'], ['recent', 'Recent']]) { const b = btn(t, '', () => { stbTab = k; stbQ = ''; stbSearch.value = ''; stbRender(); stbBody.scrollTop = 0; }); b.dataset.k = k; b.setAttribute('role', 'tab'); stbTabs.append(b); }
+  hd.append(h, vocalBtn(), x);
   stbBody = el('div', 'stbbody');
   const now = el('div', 'stbnow'), nt = el('div', 't'); stbNowT = el('b'); stbNowS = el('small'); nt.append(stbNowT, stbNowS);
   stbPlay = btn('▶', 'play', () => { if ((st.fsMode || 'bird') !== 'radio') pickStation(st.radioAll ? 'all' : st.station); else if (UI) UI.playPause(); setTimeout(stbNowTick, 120); }, 'Play or pause the radio');
   now.append(nt, btn('⏮', '', () => { if (radio) radioBack(); }, 'Previous song'), stbPlay, btn('⏭', '', () => { if (radio) radioNext(); }, 'Next song'));
-  const find = el('div', 'stbfind'), jump = el('select', 'stbsel'); jump.setAttribute('aria-label', 'Go straight to a station'); { const o = el('option', '', 'Station…'); o.value = ''; jump.append(o); const a = el('option', '', '🔀 Every station'); a.value = 'all'; jump.append(a); for (const x of STATIONS) { const q = el('option', '', x.name); q.value = x.id; jump.append(q); } }
-  jump.onchange = () => { const v = jump.value; jump.value = ''; if (v) { pickStation(v); setTimeout(() => { stbRender(); stbNowTick(); modeSwSync(); }, 200); } }; find.append(jump, stbSearch);
-  sh.append(hd, find, stbTabs, stbBody, now); stb.append(sh); document.body.append(stb);
-  stb.addEventListener('pointerdown', e => { if (e.target === stb) closeBrowser(); });
+  sh.append(hd, stbBody, now); stb.append(sh); document.body.append(stb);
+}
+const stbOk = id => STATIONS.some(x => x.id === id);
+function stbStations(g) { return !g ? STATIONS.map(x => x.id) : g === 'fav' ? favs('favSt').filter(stbOk) : g === 'recent' ? favs('recentSt').filter(stbOk) : g === 'nope' ? [] : ((COLLECTIONS.find(c => 'c:' + c.name === g) || {}).st || []).filter(stbOk); }
+function stbSongs(g, sid) {   // [song, station] pairs in the range chosen
+  if (sid) return stationOf(sid).songs.filter(t => radioTrack(t)).map(t => [t, sid]);
+  if (g === 'fav') return favs('favTr').filter(id => radioTrack(id) && stnOfTrack(id)).map(id => [id, stnOfTrack(id)]);
+  if (g === 'recent') return favs('recentTr').filter(x => radioTrack(x.id)).slice(0, 40).map(x => [x.id, stbOk(x.s) ? x.s : stnOfTrack(x.id)]);
+  if (g === 'nope') return favs('nope').filter(id => radioTrack(id)).map(id => [id, stnOfTrack(id)]);
+  const out = [], seen = new Set(); for (const id of stbStations(g)) for (const t of stationOf(id).songs) if (radioTrack(t) && !seen.has(t)) { seen.add(t); out.push([t, id]); } return out;
+}
+function stbPlaySet(ids, name) {
+  st.radioFav = false; st.radioAll = true; st.radioSet = ids.slice(); st.radioSetName = name; save(); radioBtns();
+  if (st.fsMode !== 'radio' && UI) UI.setMode('radio'); else if (radio) { radio.queue = []; radioNext(); } else playRadio();
+  if (UI) UI.fsBtns();
 }
 let stbNowT = null, stbNowS = null, stbPlay = null;
 function stbNowTick() {
   if (!stbNowT) return; const on = radio && radio.last, tr = on ? radioTrack(radio.last) : null;
-  stbNowT.textContent = tr ? tr.title : 'Nothing playing'; stbNowS.textContent = st.radioFav ? 'Your likes' : st.radioAll ? 'Every station' : stationOf(st.station).name;
+  stbNowT.textContent = tr ? tr.title : 'Nothing playing'; stbNowS.textContent = st.radioFav ? 'Your likes' : st.radioSet ? st.radioSetName || 'Several stations' : st.radioAll ? 'Every station' : stationOf(st.station).name;
   const playing = !!(radio && radio.el && !radio.el.paused); stbPlay.textContent = playing ? '⏸' : '▶'; stbPlay.setAttribute('aria-label', playing ? 'Pause the radio' : 'Play the radio');
 }
-function openBrowser() { if (UI) UI.closeAll(); host(stb); stb.hidden = false; stbRender(); stbNowTick(); document.body.classList.add('stb-open'); history.pushState({stb: 1}, ''); setTimeout(() => { const c = stbBody.querySelector('.stc.cur') || stbSearch; if (c) c.focus({preventScroll: true}); }, 30); }
+function openBrowser() { if (!stb.hidden) { closeBrowser(); return; } if (UI) UI.closeAll(); host(stb); stb.hidden = false; if (radio && radio.last && !st.radioAll && !st.radioFav) { stbG = ''; stbS = st.station; stbT = radio.last; } stbRender(); stbNowTick(); document.body.classList.add('stb-open'); history.pushState({stb: 1}, ''); }
 function closeBrowser() { if (stb.hidden) return; stb.hidden = true; document.body.classList.remove('stb-open'); if (history.state && history.state.stb) history.back(); }
 addEventListener('popstate', () => { if (!stb.hidden) { stb.hidden = true; document.body.classList.remove('stb-open'); } });   // the phone's back button closes the browser
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !stb.hidden) { e.stopPropagation(); closeBrowser(); } }, true);
@@ -424,42 +431,36 @@ const shelf = (title, nodes, ic) => { const s = el('section', 'shelf'), h = el('
 const hay = id => { const s = STATIONS.find(x => x.id === id), i = STN_INFO[id] || {}; return [s.name, i.genre, i.desc, i.tags, ...COLLECTIONS.filter(c => c.st.includes(id)).map(c => c.name + ' ' + c.tags)].join(' ').toLowerCase(); };
 function stbRender() {
   if (!stbBody) return; const B = stbBody; B.innerHTML = '';
-  for (const b of stbTabs.children) { const on = !stbQ && b.dataset.k === stbTab; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); }
-  if (stbSel) for (const b of stbSel) { const on = !stbQ && b.dataset.k === stbTab; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
-  const vb = (st.vocal || 'all') !== 'all';
-  if (vb) { const n = el('p', 'stbnote'); n.textContent = '🗣 ' + VOC_NAME[st.vocal] + ' is on: only songs marked that way play. ' + (STATIONS.some(x => stnVocal(x.id).fit) ? '' : 'No songs are marked yet, so nothing can play until they are. Choose All music to hear everything.'); B.append(n); }
-  if (stbQ) {   // search: stations by name, kind of music, mood, activity or instrument, and songs by title
-    const words = stbQ.split(/\s+/).filter(Boolean), hit = STATIONS.filter(x => words.every(w => hay(x.id).includes(w)));
-    const songs = []; for (const x of STATIONS) for (const t of x.songs) { const tr = radioTrack(t); if (tr && words.every(w => tr.title.toLowerCase().includes(w))) songs.push([t, x.id]); }
-    if (!hit.length && !songs.length) { B.append(el('p', 'stbempty', 'Nothing matches “' + stbQ + '”. Try a kind of music (jazz, rock), a mood (calm, happy) or something you are doing (study, workout).')); return; }
-    if (hit.length) { const g = el('div', 'stgrid'); hit.forEach(x => g.append(card(x.id))); B.append(el('h3', '', 'Stations'), g); }
-    if (songs.length) { B.append(el('h3', '', 'Songs')); songs.slice(0, 30).forEach(([t, s]) => B.append(trackRow(t, s))); }
-    return;
-  }
-  if (stbTab === 'discover') {
-    const cont = st.radioResume && radioTrack(st.radioResume.id) && !radio;
-    if (cont) { const x = st.radioResume, sid = x.all ? stnOfTrack(x.id) : x.station; B.append(el('h3', '', '⏯ Carry on where you stopped')); B.append(trackRow(x.id, sid, 'from ' + mmss2(x.pos))); }
-    const fs = favs('favSt').filter(id => id === 'all' || STATIONS.some(x => x.id === id)); if (fs.length) B.append(shelf('Your favorite stations', fs.map(id => card(id)), '★'));
-    const rs = favs('recentSt').filter(id => STATIONS.some(x => x.id === id)).slice(0, 8); if (rs.length) B.append(shelf('Recently played', rs.map(id => card(id)), '🕘'));
-    { const f = isFav('favSt', 'all'), r = el('div', 'stt'), m = btn('', 'sttmain shufall' + (playingStn() === 'all' ? ' cur' : ''), () => { closeBrowser(); pickStation('all'); }, 'Shuffle every station'); const a = el('span', 'sttart', '🔀'); a.style.background = artCss('all'); const tx = el('span', 'stttx'); tx.append(el('b', '', (playingStn() === 'all' ? '▶ ' : '') + 'Shuffle every station'), el('small', '', STATIONS.flatMap(x => x.songs).length + ' songs, one after another from all ' + STATIONS.length + ' stations')); m.append(a, tx); r.append(m, btn(f ? '★' : '☆', 'stcfav' + (f ? ' on' : ''), () => { favToggle('favSt', 'all'); stbRender(); }, 'Favorite: shuffle every station')); B.append(r); }
-    for (const c of COLLECTIONS) { const ids = c.st.filter(id => STATIONS.some(x => x.id === id)); if (ids.length) B.append(shelf(c.name, ids.map(id => card(id)), c.ic)); }
-    const left = STATIONS.filter(x => !COLLECTIONS.some(c => c.st.includes(x.id))); if (left.length) B.append(shelf('More stations', left.map(x => card(x.id)), '📻'));
-  } else if (stbTab === 'all') {
-    const g = el('div', 'stgrid'); [...STATIONS].sort((a, b) => a.name.localeCompare(b.name)).forEach(x => g.append(card(x.id, true))); B.append(g);
-  } else if (stbTab === 'fav') {
-    const fs = favs('favSt').filter(id => id === 'all' || STATIONS.some(x => x.id === id)), ft = favs('favTr').filter(id => radioTrack(id) && stnOfTrack(id));
-    const np = favs('nope').filter(id => radioTrack(id));
-    if (!fs.length && !ft.length) B.append(el('p', 'stbempty', 'No favorites yet. Tap ☆ on a station or on the song that is playing to keep it here.'));
-    if (fs.length) { const g = el('div', 'stgrid'); fs.forEach(id => g.append(card(id, true))); B.append(el('h3', '', 'Stations'), g); }
-    if (ft.length) { B.append(el('h3', '', 'Songs')); ft.forEach(id => B.append(trackRow(id, stnOfTrack(id)))); }
-    if (np.length) { B.append(el('h3', '', 'Not for me'), el('p', 'stbnote', 'These songs are skipped on every station.'));
-      np.forEach(id => { const r = el('div', 'stt'), tx = el('span', 'stttx'); tx.append(el('b', '', radioTrack(id).title)); const m = el('div', 'sttmain'); m.append(tx); r.append(m, btn('Bring back', '', () => nopeBack(id), 'Bring back ' + radioTrack(id).title)); B.append(r); }); }
-  } else {
-    const rs = favs('recentSt').filter(id => STATIONS.some(x => x.id === id)), rt = favs('recentTr').filter(x => radioTrack(x.id));
-    if (!rs.length && !rt.length) { B.append(el('p', 'stbempty', 'Nothing played yet. Stations and songs you play show up here.')); return; }
-    if (rs.length) B.append(shelf('Stations', rs.map(id => card(id)), ''));
-    if (rt.length) { B.append(el('h3', '', 'Songs')); rt.slice(0, 25).forEach(x => B.append(trackRow(x.id, STATIONS.some(y => y.id === x.s) ? x.s : stnOfTrack(x.id), ago(x.at)))); }
-  }
+  const cols = COLLECTIONS.filter(c => c.st.some(stbOk)), nopes = favs('nope').filter(id => radioTrack(id)).length;
+  if (stbG && stbG !== 'fav' && stbG !== 'recent' && !(stbG === 'nope' && nopes) && !cols.some(c => 'c:' + c.name === stbG)) stbG = '';
+  const stns = stbStations(stbG); if (stbS && !stns.includes(stbS)) stbS = '';
+  const songs = stbSongs(stbG, stbS); if (stbT && !songs.some(x => x[0] === stbT)) stbT = '';
+  const field = (name, sel) => { const l = el('label', 'field'); l.append(name, sel); return l; };
+  const menuOf = (aria, opts, val, fn) => { const sel = el('select'); sel.setAttribute('aria-label', aria); let grp = sel;
+    for (const o of opts) { if (o.length === 1) { grp = el('optgroup'); grp.label = o[0]; sel.append(grp); continue; } const e = el('option', '', o[1]); e.value = o[0]; if (o[2]) e.disabled = true; grp.append(e); }
+    sel.value = val; sel.onchange = () => { fn(sel.value); stbRender(); }; return sel; };
+  const nAll = stbSongs('', '').length, cnt = g => stbSongs(g, '').length;
+  const gOpts = [['', 'Everything (' + nAll + ')'], ['fav', '★ Favorites'], ['recent', '🕘 Recent']].concat(cols.length ? [['Collections']] : [], cols.map(c => ['c:' + c.name, (c.ic ? c.ic + ' ' : '') + c.name + ' (' + cnt('c:' + c.name) + ')']), nopes ? [['Hidden'], ['nope', 'Not for me (' + nopes + ')']] : []);
+  const gSel = menuOf('Group', gOpts, stbG, v => { stbG = v; stbS = ''; stbT = ''; });
+  const sSel = menuOf('Station', [['', stbG === 'nope' ? 'Any station' : 'All stations (' + stns.length + ')']].concat(stns.map(id => [id, (isFav('favSt', id) ? '★ ' : '') + stationOf(id).name])), stbS, v => { stbS = v; stbT = ''; });
+  const many = songs.length > 60, vb = (st.vocal || 'all') !== 'all';
+  const tSel = menuOf('Song', [['', 'All songs (' + songs.length + ')']].concat(many ? [['-', 'Choose a station to pick one song', 1]] : songs.map(x => [x[0], (isFav('favTr', x[0]) ? '★ ' : '') + radioTrack(x[0]).title + (vb && !vocalOk(x[0]) ? ' · not “' + VOC_NAME[st.vocal] + '”' : '')])), stbT, v => { stbT = v; });
+  const r1 = el('div', 'actsrow two'), r2 = el('div', 'actsrow');
+  const favOf = stbG === 'nope' ? null : stbT ? ['favTr', stbT] : stbS ? ['favSt', stbS] : null, fOn = favOf && isFav(favOf[0], favOf[1]);
+  const star = btn(fOn ? '★' : '☆', 'actstar' + (fOn ? ' on' : '') + (favOf ? '' : ' dim'), () => { if (!favOf) { toast('Choose a station or a song to keep as a favorite'); return; } favToggle(favOf[0], favOf[1]); stbRender(); moTick(true); }, favOf ? (fOn ? 'Take out of your favorites' : 'Add to your favorites') : 'Favorite');
+  const done = () => setTimeout(() => { stbNowTick(); modeSwSync(); }, 200);
+  const play = stbG === 'nope'
+    ? btn('Bring back', 'actsplay', () => { if (!stbT) { toast('Choose the song to bring back'); return; } nopeBack(stbT); stbT = ''; stbRender(); })
+    : btn('▶ Play', 'actsplay', () => {
+      if (!songs.length) { toast(stbG === 'fav' ? 'No favorites yet. Choose a station or song and tap ☆' : 'Nothing to play there yet'); return; }
+      const pair = stbT ? songs.find(x => x[0] === stbT) : null; closeBrowser();
+      if (pair) playRadioTrack(pair[0], pair[1]);
+      else if (stbS) pickStation(stbS);
+      else if (!stbG) pickStation('all');
+      else if (stbG === 'fav' && favs('favTr').some(id => radioTrack(id))) { st.radioSet = null; st.radioFav = true; st.radioAll = true; save(); radioBtns(); toast('★ Playing the songs you liked'); if (st.fsMode !== 'radio' && UI) UI.setMode('radio'); else if (radio) { radio.queue = []; radioNext(); } else playRadio(); if (UI) UI.fsBtns(); }
+      else stbPlaySet(stns.length ? stns : [...new Set(songs.map(x => x[1]))], stbG === 'fav' ? 'Favorite stations' : stbG === 'recent' ? 'Recent stations' : stbG.slice(2));
+      done(); });
+  r1.append(field('Group', gSel), field('Station', sSel)); r2.append(field('Song', tSel), star, play); B.append(r1, r2);
 }
 
 // ---------- Acts: favorite performers and songs, marked and listed first ----------
@@ -501,11 +502,11 @@ let clkGap = null;   // the free stretch of the first row, in page pixels, measu
 let clkAt = 0, clkT = 0, clkWant = 0, clkDark = 0;   // when the backdrop was last sampled; dark lettering wanted (1) or light (0); where the eased colour is
 Bird.setBack((g, w, h) => {
   if (!document.body.classList.contains('solo') || (st.fsMode || 'bird') === 'acts') return;
-  const k = w / Math.max(1, innerWidth), land = innerWidth > innerHeight * 1.25, y = ((fabB || 70) + 27) * k; let px = (land ? 32 : 25) * k, cx = w / 2;   // on the first row, between Proximity and Quickness
+  const k = w / Math.max(1, innerWidth), land = innerWidth > innerHeight * 1.25, y = ((fabB || 70) + 27) * k; let px = (land ? 48 : 37.5) * k, cx = w / 2;   // on the first row, between Proximity and Quickness
   g.font = '200 ' + px.toFixed(1) + 'px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   const t = new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}).replace(/\s*[ap]\.?\s?m\.?/i, '').trim();
   // light lettering on a dark backdrop, dark on a light one: the backdrop under the clock is sampled about once a second and the change is eased
-  const now = performance.now(); if (now - clkAt > 900) { clkAt = now; try { const bw = Math.max(8, Math.round(120 * k)), bh = Math.max(4, Math.round(26 * k)), d = g.getImageData(Math.round(w / 2 - bw / 2), Math.round(y - bh / 2), bw, bh).data; let L = 0, n = 0; for (let q = 0; q < d.length; q += 16) { L += 0.2126 * d[q] + 0.7152 * d[q + 1] + 0.0722 * d[q + 2]; n++; } clkWant = L / n > (clkWant ? 150 : 170) ? 1 : 0; document.body.classList.toggle('on-light', !!clkWant);
+  const now = performance.now(); if (now - clkAt > 900) { clkAt = now; try { const bw = Math.max(8, Math.round(120 * k)), bh = Math.max(4, Math.round(38 * k)), d = g.getImageData(Math.round(w / 2 - bw / 2), Math.round(y - bh / 2), bw, bh).data; let L = 0, n = 0; for (let q = 0; q < d.length; q += 16) { L += 0.2126 * d[q] + 0.7152 * d[q + 1] + 0.0722 * d[q + 2]; n++; } clkWant = L / n > (clkWant ? 150 : 170) ? 1 : 0; document.body.classList.toggle('on-light', !!clkWant);
     const e = g.getImageData(Math.round(8 * k), Math.round(6 * k), Math.max(8, Math.round(90 * k)), Math.max(4, Math.round(26 * k))).data; let M = 0, c2 = 0; for (let q = 0; q < e.length; q += 16) { M += 0.2126 * e[q] + 0.7152 * e[q + 1] + 0.0722 * e[q + 2]; c2++; }
     document.body.classList.toggle('brand-dark', M / c2 > (document.body.classList.contains('brand-dark') ? 150 : 170)); } catch (e) { clkWant = 0; } }
   clkDark += (clkWant - clkDark) * (1 - Math.exp(-Math.min(1000, now - clkT) / 300)); clkT = now; const c = Math.round(255 - 235 * clkDark), sh = Math.round(255 * clkDark);
