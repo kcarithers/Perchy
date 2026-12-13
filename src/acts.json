@@ -1,4 +1,6 @@
 {
+ "launch_note": "Acts the app shows. The rest stay here and come back by adding their act_id to launch (build.py leaves them out of the app).",
+ "launch": ["the_funky_flock"],
  "acts": [
   {
    "act_id": "the_funky_flock",
