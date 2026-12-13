@@ -919,16 +919,19 @@ function setSheet(t, sub) {
         for (const [v, nm] of [['type', 'Type'], ['shape', 'Shape'], ['wear', 'Wearables'], ['rand', 'Random'], ['more', 'More']]) { const q = mkb(nm, '', () => { st.birdView = v; save(); body.dataset.v = v; for (const x of seg.children) x.setAttribute('aria-pressed', String(x === q)); body.scrollTop = 0; }); q.setAttribute('aria-pressed', String(v === cur)); seg.append(q); }
         body.dataset.v = cur; body.prepend(seg); body.classList.remove('lsm-open');
         // Type: Cere, Body, Face, Markings and Cheek are buttons in their own colour; a tap lays the swatches over the row above (as Wall and Curtain do)
-        { const bar = document.createElement('div'), pop = document.createElement('div'); bar.className = 'cbar sheet-extra'; pop.className = 'cpop colrow'; pop.hidden = true; let openK = '';
+        { const bar = document.createElement('div'), pop = document.createElement('div'); bar.className = 'cbar sheet-extra'; pop.className = 'cpop colrow'; pop.hidden = true; let openK = '', keys = [], wasBud = null;
           const PAL = [['#3fb8e8', 'Sky blue'], ['#58c34a', 'Green'], ['#f2e24a', 'Yellow'], ['#f4f4f0', 'White'], ['#8a7fd8', 'Violet'], ['#2f5fc4', 'Cobalt'], ['#9aa3a8', 'Grey'], ['#1c1c22', 'Black']], CERES = [...document.querySelectorAll('#cereChips button')].map(x => [x.dataset.c, x.title || x.getAttribute('aria-label') || 'Cere']);
-          const budgie = typeOf(es) === 'budgie', keys = [['cere', 'Cere', budgie], ['body', 'Body', true], ['face', 'Face', true], ['marks', 'Markings', true], ['cheek', 'Cheek', budgie]].filter(x => x[2]);
           const get = k => k === 'cere' ? es.cere : (EB.getSpec()[k] || '#888888'), put = (k, v) => { if (k === 'cere') setCere(v); else { const inp = document.querySelector('#custom [data-k="' + k + '"]'); inp.value = v; inp.oninput(); } };
           const btns = {}, paint = () => { for (const [k] of keys) { tintBtn(btns[k], get(k)); btns[k].classList.toggle('on', openK === k); btns[k].setAttribute('aria-expanded', String(openK === k)); } };
           const fill = () => { pop.innerHTML = ''; pop.hidden = !openK; if (!openK) return; const cur = String(get(openK)).toLowerCase(), list = openK === 'cere' ? CERES : PAL;
             for (const [v, name] of list) { const q = mkb('', '', () => { put(openK, v); tintBtn(btns[openK], v); fill(); }, name); q.style.background = v; q.title = name; q.classList.toggle('on', v.toLowerCase() === cur); pop.append(q); }
             const l = document.createElement('label'), inp = document.createElement('input'); inp.type = 'color'; inp.value = /^#[0-9a-f]{6}$/i.test(cur) ? cur : '#888888'; inp.setAttribute('aria-label', 'Any colour'); inp.oninput = () => { put(openK, inp.value); tintBtn(btns[openK], inp.value); }; l.append('Other', inp); pop.append(l); };
-          for (const [k, nm] of keys) { const q = mkb(nm, 'colbtn', () => { openK = openK === k ? '' : k; fill(); paint(); }, nm + ' colour'); btns[k] = q; bar.append(q); }
-          bar.append(pop); paint(); body.append(bar); }
+          // the buttons follow the bird: Cere and Cheek are a budgie's, and come back when the type goes back to budgie
+          const build = () => { const budgie = typeOf(es) === 'budgie'; if (budgie === wasBud) { paint(); return; } wasBud = budgie; openK = ''; bar.innerHTML = ''; for (const k in btns) delete btns[k];
+            keys = [['cere', 'Cere', budgie], ['body', 'Body', true], ['face', 'Face', true], ['marks', 'Markings', true], ['cheek', 'Cheek', budgie]].filter(x => x[2]);
+            for (const [k, nm] of keys) { const q = mkb(nm, 'colbtn', () => { openK = openK === k ? '' : k; fill(); paint(); }, nm + ' colour'); btns[k] = q; bar.append(q); }
+            bar.append(pop); fill(); paint(); };
+          build(); body.append(bar); cbarRefresh = () => { if (bar.isConnected) build(); }; }
         // More: Sounds on the left and Moves on the right of Liveliness, as in full screen; each opens upward, and a move is done by this page's bird only
         const lsm = document.createElement('div'), pan = document.createElement('div'), lv = $('label[for="lively"]'), mark = document.createComment('ctl'); lsm.className = 'lsm sheet-extra'; pan.className = 'lsmp sheet-extra'; pan.hidden = true; let open = '';
         const show = k => { open = open === k ? '' : k; pan.hidden = !open; pan.innerHTML = ''; body.classList.toggle('lsm-open', !!open); bs.textContent = (open === 's' ? '− ' : '+ ') + 'Sounds'; bm.textContent = (open === 'm' ? '− ' : '+ ') + 'Moves'; bs.setAttribute('aria-expanded', String(open === 's')); bm.setAttribute('aria-expanded', String(open === 'm'));
@@ -1003,6 +1006,7 @@ const SPEC_KEYS = ['body', 'face', 'marks', 'cheek', 'cere', 'markAmt', 'size', 
 function fillControls(sp) { document.querySelectorAll('#custom [data-k]').forEach(el => { el.value = sp[el.dataset.k]; }); renderWear(sp.wear || ''); }
 const CERE0 = '#5b86d8';                                        // the cere is its own choice (blue unless you change it); a variety never changes it
 if (!/^#[0-9a-f]{6}$/i.test(st.cere || '')) { const mine = st.birds.find(b => b.id === st.bird); st.cere = mine && mine.cere ? mine.cere : CERE0; }
+ let cbarRefresh = null;   // repaints the Type page's colour buttons when the bird changes
 let EB = Bird, es = st;                                         // the bird the designer is changing, and where its settings are kept (the first bird's are in st itself)
 function renderBirds() {
   const ty = typeOf(es); $('#typePick').value = ty; document.querySelectorAll('[data-budgie]').forEach(el => { el.hidden = ty !== 'budgie'; });
@@ -1015,6 +1019,7 @@ function renderBirds() {
   }
   { const tp = $('#typePick'); if (!tp.querySelector('option[value="__saved"]')) { const o = document.createElement('option'); o.value = '__saved'; o.textContent = 'Saved'; tp.append(o); }
     const sv = savedView || (!es.edited && mine0.some(b => b.id === es.bird)); if (sv) tp.value = '__saved'; $('#sheetBody').dataset.sv = sv ? '1' : '0'; document.body.dataset.sv = sv ? '1' : '0'; }
+  if (cbarRefresh) cbarRefresh();
   const mine = st.birds.some(b => b.id === es.bird); $('#delBird').hidden = !mine;
   document.querySelectorAll('#cereChips button').forEach(b => b.classList.toggle('on', b.dataset.c.toLowerCase() === es.cere.toLowerCase())); $('#cerePick').value = es.cere;
 }
