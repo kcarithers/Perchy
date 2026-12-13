@@ -661,6 +661,16 @@ body.fsword .side .small-btn{width:auto;flex:0 0 auto;display:flex;align-items:c
 .pill.mic,body.solo .fs-pill.mic{background:#2f9e5b;color:#fff}.pill.mic::before,.pill.micoff::before{display:none}.pill.micoff,body.solo .fs-pill.micoff{color:#e6ece4;background:rgba(60,66,62,.85)}
 #statusPill,.fs-pill{min-height:28px}#cap:empty{display:none}
 body.solo .stage .cap{top:calc(var(--fabB,150px) + 60px)}
+
+/* Birds sheet, 2026-12-13: no On/Off words (gold = on, dark = off), a tab per bird that is also its switch, groups beside Birds */
+.modesw i{display:none}.modesw{padding:5px 16px}
+#sheet[data-t="bird"] .sheet-head h2{display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto}#sheet[data-t="bird"] .sheet-head h2 #flockPick{flex:1 1 0;min-width:0;min-height:40px;border-radius:999px;font:700 .8rem var(--body);padding:4px 4px 4px 11px}
+#sheet[data-t="bird"] .sheet-head .grpsave{flex:0 0 auto;min-height:40px;padding:0 13px;font-size:.8rem;border-radius:999px}
+#sheet[data-t="bird"] .sheet-head .subs button{background:rgba(16,24,18,.78)!important;color:#fff!important;border:2px solid rgba(255,255,255,.22)!important}
+#sheet[data-t="bird"] .sheet-head .subs button.lit{background:var(--green)!important;color:var(--green-ink)!important;border-color:var(--green)!important}
+#sheet[data-t="bird"] .sheet-head .subs button[aria-pressed="true"]{border-color:#fff!important;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.saverow{display:flex;gap:4px;min-width:0}.saverow select{flex:1 1 0;min-width:0}.saverow .btn{flex:0 0 auto;min-height:38px;padding:0 9px;font-size:.76rem}
+#sheet[data-t="bird"] .sheet-head h2{flex:1 1 0;max-width:calc(100% - 52px)}
 </style>
 </head>
 <body data-tab="bird">
@@ -733,16 +743,16 @@ body.solo .stage .cap{top:calc(var(--fabB,150px) + 60px)}
         </div>
         <div data-topic="bird" class="pickrow">
           <label class="field" for="birdPick">Variety<select id="birdPick"></select></label>
-          <label class="field" for="myPick">Your saved birds<select id="myPick"></select></label>
+          <label class="field" for="myPick">Saved birds<span class="saverow"><select id="myPick"></select><button type="button" class="btn" id="saveBird2" aria-label="Save this bird">Save</button></span></label>
         </div>
         <div class="pickrow">
           <label class="field" for="flockN">Birds on screen<select id="flockN"><option value="1">1 bird</option><option value="2">2 birds</option><option value="3">3 birds</option></select></label>
           <label class="field" for="flockCur" id="flockCurBox" hidden>You are changing<select id="flockCur"></select></label>
         </div>
-        <div data-topic="bird" class="pickrow">
+        <div class="pickrow">
           <label class="field" for="flockPick">Saved groups of birds<select id="flockPick"></select></label>
         </div>
-        <div data-topic="bird" class="row"><input type="text" id="flockName" maxlength="18" placeholder="Name this group" aria-label="Name this group of birds"><button class="btn" id="saveFlock">Save this group</button><button class="btn ghost" id="delFlock" hidden>Delete</button></div>
+        <div class="row"><input type="text" id="flockName" maxlength="18" placeholder="Name this group" aria-label="Name this group of birds"><button class="btn" id="saveFlock">Save this group</button><button class="btn ghost" id="delFlock" hidden>Delete</button></div>
         <label class="field" for="actPick">Musical acts (puts the act on the branch)<select id="actPick"></select></label>
         <div class="row"><button class="btn ghost" id="actImport">Import acts file</button><input type="file" id="actFile" accept=".json,application/json" hidden></div>
         <h3 data-topic="bird" data-budgie class="picklabel">Cere colour (the band above the beak)</h3>

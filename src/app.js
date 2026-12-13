@@ -890,7 +890,7 @@ const SHEETS = {bird: {name: 'Bird', subs: [['b1', 'Bird 1'], ['b2', 'Bird 2'], 
 const sheetSub = {}; let sheetKey = '';
 function borrow(el) { const mark = document.createComment('ctl'); el.before(mark); homes.push([el, mark]); $('#sheetBody').append(el); }
 function setSheet(t, sub) {
-  t = SHEETS[t] ? t : ''; const S0 = SHEETS[t]; sub = t ? (sub || sheetSub[t] || S0.subs[0][0]) : ''; if (t + '/' + sub === sheetKey) return; sheetKey = t + '/' + sub;
+  t = SHEETS[t] ? t : ''; const S0 = SHEETS[t]; sub = t ? (sub || sheetSub[t] || S0.subs[0][0]) : ''; if (t === 'bird' && /^b[123]$/.test(sub) && !bon()[+sub[1] - 1]) sub = 'b' + (onIdx()[0] + 1); if (t + '/' + sub === sheetKey) return; sheetKey = t + '/' + sub;
   while (homes.length) { const [el, mark] = homes.pop(); mark.replaceWith(el); }
   $('#sheet').dataset.t = t || ''; colOpen = '';
   { const am = $('#actMenu'); if (am && t) am.hidden = true; }   // a sheet takes over from the Acts panel, which would otherwise sit on top of it
@@ -905,11 +905,16 @@ function setSheet(t, sub) {
     if (t === 'mix') { const mp = $('#mixPanel'); if (mp) { borrow(mp); mixBtns(); } }
     if (t === 'bg') $('#sheetBody').prepend(sceneTop());
     let tp = sub;
-    if (t === 'bird' && /^b[123]$/.test(sub)) {   // Bird 1, 2 and 3 each have a tab (Kyle, 2026-12-13): opening one adds that bird if needed and edits it
-      const n = +sub[1]; tp = 'bird'; if (FL.length < n) setFlock(n); editBird(n - 1);
-      const tabs = hd.querySelectorAll('.subs button'); for (let i = 0; i < 3; i++) { const have = i < FL.length; tabs[i].textContent = (have ? '' : '+ ') + 'Bird ' + (i + 1); tabs[i].classList.toggle('absent', !have); }
-      if (FL.length > 1 && n === FL.length) { const rm = mkb('Remove bird ' + n, 'btn rmbird sheet-extra', () => { setFlock(n - 1); setSheet('bird', 'b' + (n - 1)); }); $('#sheetBody').append(rm); }
-    } else if (t === 'bird') { const tabs = hd.querySelectorAll('.subs button'); for (let i = 0; i < 3; i++) { const have = i < FL.length; tabs[i].textContent = (have ? '' : '+ ') + 'Bird ' + (i + 1); tabs[i].classList.toggle('absent', !have); } }
+    if (t === 'bird') {   // Birds sheet (Kyle, 2026-12-13): a tab per bird, gold when that bird is on and dark when it is off; the ring marks the tab you are on
+      const tabs = hd.querySelectorAll('.subs button'), busy = () => { if (song || staging || castBack) { toast('The birds can be changed when the song is over'); return true; } return false; };
+      for (let i = 0; i < 3; i++) { const b = tabs[i], on = bon()[i], key = 'b' + (i + 1); b.classList.add('btab'); b.classList.toggle('lit', !!on); b.setAttribute('aria-label', 'Bird ' + (i + 1) + (on ? ', on' : ', off') + (key === sub ? '. Tap to turn it off' : ''));
+        b.onclick = () => { const B = bon();
+          if (!B[i]) { if (busy()) return; B[i] = true; applyBirds(); sheetKey = ''; setSheet('bird', key); }
+          else if (key === sub) { if (busy()) return; if (onIdx().length < 2) { toast('This is the last bird. Tap Birds to hide it'); return; } B[i] = false; applyBirds(); sheetKey = ''; setSheet('bird', 'b' + (onIdx()[0] + 1)); }
+          else setSheet('bird', key); }; }
+      { const fp = $('#flockPick'), mark = document.createComment('ctl'), sv = mkb('Save', 'btn grpsave', () => $('#saveFlock').click(), 'Save these birds as a group'); fp.before(mark); homes.push([fp, mark]); fp.setAttribute('aria-label', 'Saved groups of birds'); h.append(fp, sv); }
+      if (/^b[123]$/.test(sub)) { tp = 'bird'; editBird(Math.max(0, onIdx().indexOf(+sub[1] - 1))); }
+    }
     $('#sheetBody').dataset.k = tp;
     for (const el of document.querySelectorAll('[data-topic="' + tp + '"]')) if (!el.closest('#sheetBody')) borrow(el);
   }
@@ -981,7 +986,7 @@ let EB = Bird, es = st;                                         // the bird the 
 function renderBirds() {
   const ty = typeOf(es); $('#typePick').value = ty; document.querySelectorAll('[data-budgie]').forEach(el => { el.hidden = ty !== 'budgie'; });
   const mine0 = [...Bird.PRESETS.filter(b => b.own), ...st.birds];                // Queeny is Kyle's own bird: she is offered with the saved birds, not as a variety
-  for (const [sel, list, none] of [['#birdPick', Bird.PRESETS.filter(b => !b.own && (b.type || 'budgie') === ty), 'Choose a variety'], ['#myPick', mine0, 'Choose a saved bird']]) {
+  for (const [sel, list, none] of [['#birdPick', Bird.PRESETS.filter(b => !b.own && (b.type || 'budgie') === ty), 'Choose a variety'], ['#myPick', mine0, 'Saved']]) {
     const box = $(sel), here = !es.edited && list.some(b => b.id === es.bird); box.innerHTML = '';
     const o0 = document.createElement('option'); o0.value = ''; o0.textContent = none; o0.disabled = list.length > 0; box.append(o0);
     for (const b of list) { const o = document.createElement('option'); o.value = b.id; o.textContent = b.name; box.append(o); }
@@ -1070,6 +1075,7 @@ $('#saveBird').onclick = () => {
   const name = $('#birdName').value.trim() || 'My bird ' + (st.birds.length + 1), b = Object.assign({}, EB.getSpec(), {name, id: 'my' + Date.now().toString(36)});
   st.birds.push(b); if (st.birds.length > 12) st.birds.shift(); chooseBird(b.id); toast(name + ' saved');
 };
+$('#saveBird2').onclick = () => { if (!$('#birdName').value.trim()) { const base = EB.getSpec().name || 'My bird'; let nm = base, q = 2; while ([...Bird.PRESETS, ...st.birds].some(b => b.name === nm)) nm = base + ' ' + q++; $('#birdName').value = nm.slice(0, 18); } $('#saveBird').click(); };
 $('#delBird').onclick = () => { st.birds = st.birds.filter(b => b.id !== es.bird); chooseBird('sky'); };
 $('#lively').value = st.lively; $('#lively').oninput = e => { st.lively = +e.target.value; Bird.setLively(st.lively); save(); };
 function setBg(c) { st.bg = c; Bird.setBg(c); save(); document.querySelectorAll('#bgChips button').forEach(b => b.classList.toggle('on', (b.dataset.c || '') === c)); if (c) $('#bgPick').value = c; }
@@ -1220,8 +1226,14 @@ function slotFor(i) {
   if (!sl || !sl.spec) { const d = FL_DEF[i - 1], pr = Bird.PRESETS.find(b => b.id === d.bird) || Bird.PRESETS[i % Bird.PRESETS.length]; sl = st.slots[i - 1] = {bird: pr.id, cere: i === 1 ? CERE0 : '#d6a391', edited: false}; sl.spec = Object.assign({}, pr, {cere: sl.cere, wear: d.wear}); }
   return sl;
 }
+// Each of the three birds can be on or off (st.bon). The birds on the branch (FL) are the ones that are on, in order, so one or two birds left
+// alone sit nearer the middle and are drawn bigger, exactly as a group of that size always was.
+function bon() { if (!Array.isArray(st.bon) || st.bon.length !== 3) st.bon = [0, 1, 2].map(i => i < (st.count || 1)); if (!st.bon.some(Boolean)) st.bon[0] = true; return st.bon; }
+function onIdx() { return bon().map((v, i) => v ? i : -1).filter(i => i >= 0); }
+function slotSpec(k) { const t = k ? slotFor(k) : st; return t.spec || Object.assign({}, allBirds().find(b => b.id === t.bird) || Bird.PRESETS[0], {cere: t.cere}); }
+function applyBirds(quiet) { const A = onIdx(); setFlock(A.length, true); FL.forEach((b, j) => b.setSpec(slotSpec(A[j]))); editBird(Math.max(0, FL.indexOf(EB))); if (!quiet) save(); }
 function editBird(i) {
-  i = Math.max(0, Math.min(FL.length - 1, i | 0)); EB = FL[i]; es = i ? slotFor(i) : st;
+  i = Math.max(0, Math.min(FL.length - 1, i | 0)); EB = FL[i]; { const k = castBack ? i : (onIdx()[i] == null ? i : onIdx()[i]); es = k ? slotFor(k) : st; }
   $('#flockCur').value = String(i); fillControls(EB.getSpec()); const mine = st.birds.find(b => b.id === es.bird && !es.edited); $('#birdName').value = mine ? mine.name : ''; renderBirds();
 }
 function setFlock(n, quiet) {
@@ -1259,18 +1271,19 @@ function renderWho() {
 // A group is the whole set on screen: how many birds, and each one's look and outfit. Saved on this device, like single birds.
 if (!Array.isArray(st.flocks)) st.flocks = [];
 function renderFlocks() {
-  const box = $('#flockPick'); box.innerHTML = ''; const o0 = document.createElement('option'); o0.value = ''; o0.textContent = st.flocks.length ? 'Choose a saved group' : 'None saved yet'; o0.disabled = st.flocks.length > 0; box.append(o0);
+  const box = $('#flockPick'); box.innerHTML = ''; const o0 = document.createElement('option'); o0.value = ''; o0.textContent = st.flocks.length ? 'Groups' : 'No groups yet'; o0.disabled = st.flocks.length > 0; box.append(o0);
   for (const f of st.flocks) { const o = document.createElement('option'); o.value = f.id; o.textContent = f.name + ' (' + f.birds.length + (f.birds.length > 1 ? ' birds)' : ' bird)'); box.append(o); }
-  const here = st.flocks.some(f => f.id === st.flock); box.value = here ? st.flock : ''; box.disabled = !st.flocks.length; box.classList.toggle('on', here); $('#delFlock').hidden = !here;
+  const here = st.flocks.some(f => f.id === st.flock); if (here) { for (const [v, tx] of [['__new', '＋ Save as a new group'], ['__del', '✕ Delete this group']]) { const o = document.createElement('option'); o.value = v; o.textContent = tx; box.append(o); } }
+  box.value = here ? st.flock : ''; box.disabled = !st.flocks.length; box.classList.toggle('on', here); $('#delFlock').hidden = !here;
 }
 function loadFlock(id) {
   const f = st.flocks.find(x => x.id === id); if (!f) return; const c = x => JSON.parse(JSON.stringify(x));
   f.birds.forEach((b, i) => { const t = i ? (st.slots[i - 1] = {}) : st; t.bird = b.bird; t.spec = c(b.spec); t.cere = b.cere || b.spec.cere || CERE0; t.edited = !!b.edited; if (FL[i]) FL[i].setSpec(t.spec); });
-  st.flock = id; EB = Bird; es = st; setFlock(f.birds.length, true); FL.forEach((b, i) => { if (i) b.setSpec(st.slots[i - 1].spec); }); $('#flockName').value = f.name; renderFlocks(); save();
+  st.flock = id; EB = Bird; es = st; st.bon = [0, 1, 2].map(i => i < f.birds.length); setFlock(f.birds.length, true); FL.forEach((b, i) => { if (i) b.setSpec(st.slots[i - 1].spec); }); $('#flockName').value = f.name; renderFlocks(); save();
 }
-$('#flockPick').onchange = e => { if (e.target.value) loadFlock(e.target.value); };
+$('#flockPick').onchange = e => { const v = e.target.value; if (v === '__del') { $('#delFlock').click(); toast('Group deleted'); } else if (v === '__new') { st.flock = ''; $('#flockName').value = ''; renderFlocks(); $('#saveFlock').click(); } else if (v) { loadFlock(v); sheetKey = ''; if (topic === 'bird') setSheet('bird', 'b1'); } };
 $('#saveFlock').onclick = () => {
-  const name = $('#flockName').value.trim() || 'My group ' + (st.flocks.length + 1), birds = FL.map((b, i) => { const t = i ? slotFor(i) : st; return {bird: t.bird, spec: b.getSpec(), cere: t.cere, edited: !!t.edited}; });
+  const A = onIdx(), name = $('#flockName').value.trim() || FL.map(b => b.getSpec().name || 'Bird').join(' + ').slice(0, 26) || 'My group ' + (st.flocks.length + 1), birds = FL.map((b, i) => { const k = A[i] == null ? i : A[i], t = k ? slotFor(k) : st; return {bird: t.bird, spec: b.getSpec(), cere: t.cere, edited: !!t.edited}; });
   const same = st.flocks.find(f => f.name === name), f = same || {id: 'fl' + Date.now().toString(36), name}; f.birds = JSON.parse(JSON.stringify(birds)); if (!same) st.flocks.push(f); if (st.flocks.length > 12) st.flocks.shift();
   st.flock = f.id; renderFlocks(); save(); toast(name + ' saved');
 };
@@ -1348,7 +1361,7 @@ function finale() { if (castBack) { const u = castBack; castBack = null; swapBir
 function loadAct(id) {
   const act = allActs().find(a => a.act_id === id); if (!act || staging || song) return; const specs = actSpecs(act);
   specs.forEach((sp, i) => { const t = i ? (st.slots[i - 1] = {}) : st; t.bird = 'sky'; t.spec = sp; t.cere = sp.cere; t.edited = true; if (FL[i]) FL[i].setSpec(sp); });
-  st.flock = ''; EB = Bird; es = st; setFlock(specs.length, true); FL.forEach((b, i) => { if (i) b.setSpec(st.slots[i - 1].spec); }); renderFlocks(); renderBirds(); save();
+  st.flock = ''; EB = Bird; es = st; st.bon = [0, 1, 2].map(i => i < specs.length); setFlock(specs.length, true); FL.forEach((b, i) => { if (i) b.setSpec(st.slots[i - 1].spec); }); renderFlocks(); renderBirds(); save();
   const miss = missingWear([act]); toast(act.display_name + ' is on the branch' + (miss.length ? '. ' + miss.length + ' of its wearables are not made yet' : ''));
 }
 function renderActs() { const box = $('#actPick'); box.innerHTML = ''; const o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Choose an act'; box.append(o0);
@@ -2096,9 +2109,9 @@ $('#songBtn').onclick = playSong;
   rg.addEventListener('change', seek); for (const ev of ['pointerup', 'pointercancel']) rg.addEventListener(ev, () => { if (drag) seek(); });
   setInterval(() => { songBar(); const L = len(), e = curEl(); if (!L || !e || sk.hidden) return; t1.textContent = mmss(L); if (!drag) { rg.value = Math.round(e.currentTime / L * 1000); t0.textContent = mmss(e.currentTime); } }, 250);
   songBtns(); }
-$('#flockN').onchange = e => setFlock(+e.target.value);
+$('#flockN').onchange = e => { st.bon = [0, 1, 2].map(i => i < +e.target.value); applyBirds(); };
 $('#flockCur').onchange = e => editBird(+e.target.value);
-setFlock(st.count || 1, true);
+applyBirds(true);
 showBird(st.show); renderTiles(); setStatus();
 setInterval(tick, 1000);
 renderActs(); $('#actPick').onchange = e => { if (e.target.value) loadAct(e.target.value); e.target.value = ''; };
