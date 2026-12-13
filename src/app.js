@@ -1086,24 +1086,35 @@ function randomShape() {
   const sp = Object.assign({}, cur, {size: base.size ? Math.round(base.size * r2(0.94, 1.08) * 100) / 100 : r2(0.86, 1.14), build: r2(0.2, 0.85), fluff: r2(0.05, 0.6), tailLen: r2(0.8, 1.25)}); if (typeOf(es) === 'budgie') sp.cap = Math.random() < 0.4 ? Math.round(Math.random() * 20) / 20 : 0;
   es.spec = sp; es.edited = true; EB.setSpec(sp); fillControls(EB.getSpec()); renderBirds(); save(); toast('🎲 A new shape');
 }
-function randomBird() {
-  if (diceBusy()) return; const cur = es.spec || EB.getSpec(), types = [...new Set(Bird.PRESETS.filter(b => !b.own).map(b => b.type || 'budgie'))];
-  let ty = pickOf(types),                                    // every bird type has the same chance, then a variety within it
-      base = pickOf(Bird.PRESETS.filter(b => !b.own && (b.type || 'budgie') === ty)), sp = Object.assign({}, base);
-  if (ty === 'budgie' && Math.random() < 0.75) {               // a budgie of its own: the green kinds have a yellow face, the blue kinds a white one, as real budgies do
-    const green = Math.random() < 0.45, h = green ? 70 + Math.random() * 75 : 175 + Math.random() * 115, pale = Math.random() < 0.14;
-    sp.body = pale ? (green ? hsl(52 + Math.random() * 8, 0.9, 0.62) : hsl(200, 0.12, 0.93)) : hsl(h, 0.45 + Math.random() * 0.4, 0.42 + Math.random() * 0.2);
-    sp.face = green ? hsl(50 + Math.random() * 8, 0.92, 0.6 + Math.random() * 0.08) : '#f7f7f3'; sp.cheek = pale ? '#e9e6f2' : hsl(225 + Math.random() * 55, 0.5 + Math.random() * 0.3, 0.45 + Math.random() * 0.15);
-    sp.marks = Math.random() < 0.8 ? '#1d1d24' : hsl(25 + Math.random() * 15, 0.25, 0.3 + Math.random() * 0.15); sp.markAmt = pale ? Math.random() * 0.15 : Math.random() < 0.2 ? 0.3 + Math.random() * 0.4 : 0.8 + Math.random() * 0.2;
-    sp.barStart = Math.round((0.3 + Math.random() * 0.7) * 20) / 20; sp.cap = Math.random() < 0.3 ? Math.round(Math.random() * 20) / 20 : 0; sp.name = 'Random budgie';
-    es.cere = pickOf(['#5b86d8', '#5b86d8', '#b98f66', '#d6a391', '#e8dcd0']);
-  }
-  const r2 = (a, b) => Math.round((a + Math.random() * (b - a)) * 100) / 100;
-  Object.assign(sp, {cere: es.cere, wear: cur.wear || ''});   // species and colouring only; the shape is Random shape's job (Kyle, 2026-12-13)
-  es.bird = base.id; es.spec = sp; es.edited = sp.name !== base.name || true; EB.setSpec(sp); fillControls(EB.getSpec()); $('#birdName').value = ''; renderBirds(); save();
-  toast('🎲 ' + (ty === 'budgie' && sp.name === 'Random budgie' ? 'A budgie of its own' : $('#typePick').selectedOptions[0].textContent + ': ' + base.name.toLowerCase()));
+const SHAPE_K = ['size', 'build', 'fluff', 'tailLen', 'cap'];
+function budgieCols(sp) {                                     // a budgie of its own: the green kinds have a yellow face, the blue kinds a white one, as real budgies do
+  const green = Math.random() < 0.45, h = green ? 70 + Math.random() * 75 : 175 + Math.random() * 115, pale = Math.random() < 0.14;
+  sp.body = pale ? (green ? hsl(52 + Math.random() * 8, 0.9, 0.62) : hsl(200, 0.12, 0.93)) : hsl(h, 0.45 + Math.random() * 0.4, 0.42 + Math.random() * 0.2);
+  sp.face = green ? hsl(50 + Math.random() * 8, 0.92, 0.6 + Math.random() * 0.08) : '#f7f7f3'; sp.cheek = pale ? '#e9e6f2' : hsl(225 + Math.random() * 55, 0.5 + Math.random() * 0.3, 0.45 + Math.random() * 0.15);
+  sp.marks = Math.random() < 0.8 ? '#1d1d24' : hsl(25 + Math.random() * 15, 0.25, 0.3 + Math.random() * 0.15); sp.markAmt = pale ? Math.random() * 0.15 : Math.random() < 0.2 ? 0.3 + Math.random() * 0.4 : 0.8 + Math.random() * 0.2;
+  sp.barStart = Math.round((0.3 + Math.random() * 0.7) * 20) / 20; sp.tail = ''; sp.name = 'Random budgie';
+  es.cere = pickOf(['#5b86d8', '#5b86d8', '#b98f66', '#d6a391', '#e8dcd0']); return sp;
 }
-$('#diceBird').onclick = randomBird; $('#diceShape').onclick = randomShape; $('#diceWear').onclick = randomWear; $('#clearWear').onclick = () => setWear('');
+function shapeOf(base, ty) { const r2 = (a, b) => Math.round((a + Math.random() * (b - a)) * 100) / 100, o = {size: base.size ? Math.round(base.size * r2(0.94, 1.08) * 100) / 100 : r2(0.86, 1.14), build: r2(0.2, 0.85), fluff: r2(0.05, 0.6), tailLen: r2(0.8, 1.25)}; if (ty === 'budgie') o.cap = Math.random() < 0.4 ? Math.round(Math.random() * 20) / 20 : 0; return o; }
+function diceTypes() { return [...new Set(Bird.PRESETS.filter(b => !b.own).map(b => b.type || 'budgie'))]; }
+function diceSet(base, sp, msg) { const cur = es.spec || EB.getSpec(); Object.assign(sp, {cere: es.cere, wear: cur.wear || ''}); es.bird = base.id; es.spec = sp; es.edited = true; EB.setSpec(sp); fillControls(EB.getSpec()); $('#birdName').value = ''; renderBirds(); save(); toast('🎲 ' + msg); }
+// Kyle, 2026-12-13: Random bird = everything about the bird (species, colouring, shape); the other buttons change one thing each
+function randomBird() {
+  if (diceBusy()) return; const ty = pickOf(diceTypes()), base = pickOf(Bird.PRESETS.filter(b => !b.own && (b.type || 'budgie') === ty)), sp = Object.assign({}, base);
+  if (ty === 'budgie' && Math.random() < 0.75) budgieCols(sp); Object.assign(sp, shapeOf(base, ty)); diceSet(base, sp, 'A new bird');
+}
+function randomSpecies() {                                    // another species in its usual colours and shape
+  if (diceBusy()) return; const now = typeOf(es), all = diceTypes(), others = all.filter(t => t !== now), ty = pickOf(others.length ? others : all);
+  const base = pickOf(Bird.PRESETS.filter(b => !b.own && (b.type || 'budgie') === ty)); diceSet(base, Object.assign({}, base), base.name);
+}
+function randomColor() {                                      // same species and shape, new colouring
+  if (diceBusy()) return; const ty = typeOf(es), cur = Object.assign({}, EB.getSpec(), es.spec || {}), keep = {}; SHAPE_K.forEach(k => { if (cur[k] != null) keep[k] = cur[k]; });
+  const kinds = Bird.PRESETS.filter(b => !b.own && (b.type || 'budgie') === ty), others = kinds.filter(b => b.id !== es.bird);
+  if (ty === 'budgie' && (Math.random() < 0.75 || !others.length)) { const base = kinds.find(b => b.id === es.bird) || kinds[0]; return diceSet(base, budgieCols(Object.assign({}, cur)), 'New colours'); }
+  if (!others.length) { toast('This species has one colouring'); return; }
+  const base = pickOf(others); diceSet(base, Object.assign({}, base, keep), 'New colours');
+}
+$('#diceBird').onclick = randomBird; $('#diceSpec').onclick = randomSpecies; $('#diceCol').onclick = randomColor; $('#diceShape').onclick = randomShape; $('#diceWear').onclick = randomWear; $('#clearWear').onclick = () => setWear('');
 let specT;
 
 document.querySelectorAll('#custom [data-k]').forEach(el => { el.oninput = () => {
