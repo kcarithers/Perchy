@@ -815,7 +815,11 @@ body:not(.solo) .stage .cap{top:10px;bottom:auto;left:10px;max-width:calc(100% -
 body:not(.solo).fs-music #fsTransport{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center;align-items:center;gap:4px;position:absolute;z-index:6;left:10px;right:10px;bottom:8px;transform:none}
 body:not(.solo).fs-music #fsTransport button{width:42px;height:42px}body:not(.solo).fs-music #fsTransport button.shf{width:46px}body:not(.solo).fs-music #fsTransport button.play{width:50px;height:50px}
 body:not(.solo).fs-music #songSeek{bottom:64px}
-body:not(.solo):has(#stb:not([hidden])) :is(#fsTransport,#songSeek),body:not(.solo):has(#actMenu:not([hidden])) :is(#fsTransport,#songSeek),body:not(.solo).sheet-open :is(#fsTransport,#songSeek){visibility:hidden}
+/* while a panel is open the two song rows ride just above it, never hidden (Kyle, 2026-12-13); the Radio panel then needs no song row of its own */
+body:not(.solo).fs-music #fsTransport{bottom:calc(8px + var(--lift,0px))}body:not(.solo).fs-music #songSeek{bottom:calc(64px + var(--lift,0px))}
+#stb .stbnow{display:none}
+body.solo.fs-music.lifted #fsTransport{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center;gap:4px;width:min(430px,calc(100vw - 16px));position:absolute;z-index:7;left:50%;transform:translateX(-50%);bottom:calc(var(--lift,0px) + 8px)}
+body.solo.fs-music.lifted.song-on #songSeek{display:flex!important;bottom:calc(var(--lift,0px) + 72px)}
 
 /* Talk, Stats and Request (Kyle, 2026-12-13): short pages picked in the page menu, no long scroll, and plain label and value lines in place of boxes */
 #sheetBody[data-k="talk"]>.card>h2,#sheetBody[data-k="stats"]>.card>h2,#sheetBody[data-k="talk"]>.card>p,#sheetBody[data-k="stats"]>.card>p{display:none}
@@ -6233,7 +6237,7 @@ function stbNowTick() {
   stbNowT.textContent = tr ? tr.title : 'Nothing playing'; stbNowS.textContent = st.radioFav ? 'Your likes' : st.radioSet ? st.radioSetName || 'Several stations' : st.radioAll ? 'Every station' : stationOf(st.station).name;
   const playing = !!(radio && radio.el && !radio.el.paused); stbPlay.textContent = playing ? '⏸' : '▶'; stbPlay.setAttribute('aria-label', playing ? 'Pause the radio' : 'Play the radio');
 }
-function openBrowser() { if (!stb.hidden) { closeBrowser(); return; } if (UI) UI.closeAll(); host(stb); stb.hidden = false; stbT = ''; if (radio && radio.last) stbS = st.radioFav ? 'fav' : st.radioAll ? (st.radioSetName === 'Recent' && st.radioSet ? 'recent' : '') : st.station; stbRender(); stbNowTick(); document.body.classList.add('stb-open'); history.pushState({stb: 1}, ''); }
+function openBrowser() { if (!stb.hidden) { closeBrowser(); return; } if (UI) UI.closeAll(); host(stb); stb.hidden = false; stbT = ''; if (radio && radio.last) stbS = st.radioFav ? 'fav' : st.radioAll ? (st.radioSetName === 'Recent' && st.radioSet ? 'recent' : '') : stationOf(st.station).id; stbRender(); stbNowTick(); document.body.classList.add('stb-open'); history.pushState({stb: 1}, ''); }
 function closeBrowser() { if (stb.hidden) return; stb.hidden = true; document.body.classList.remove('stb-open'); if (history.state && history.state.stb) history.back(); }
 addEventListener('popstate', () => { if (!stb.hidden) { stb.hidden = true; document.body.classList.remove('stb-open'); } });   // the phone's back button closes the browser
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !stb.hidden) { e.stopPropagation(); closeBrowser(); } }, true);
@@ -6468,6 +6472,18 @@ if (st.fsMode === 'radio' && st.musicOnly) moStatus('Tap ▶ to play ' + (st.rad
 applyLife(); setInterval(applyLife, 1000); if (UI) UI.fsBtns(); moTick(true);
 Object.assign(window.__perchy, {xpTap, xpOn, moOn, applyLife, lifeDraw: () => lifeDraw, openBrowser, closeBrowser, setMusicOnly, setVocal, sleepSet, SLEEP, VOCAL, VOCAL_ST, energyOf, pickStation, playRadioTrack, favToggle, setImmersive, UI: () => UI, showIntro, setTab, birdTime, setView, viewSeg, viewNow, safeTop, setBirdOff, birdAway, nopeSong, nopeBack, nopeAsk, isNope});
 safeTop();
+
+// The song rows (progress bar, and the play and shuffle buttons under it) stay in view while a bottom panel is open: they ride just above it (Kyle, 2026-12-13).
+function songLift() {
+  const stage = document.querySelector('.stage'); if (!stage) return; const sb = stage.getBoundingClientRect().bottom; let top = Infinity;
+  for (const p of [stb.hidden ? null : stb.querySelector('.stbsheet'), document.getElementById('actMenu'), document.body.classList.contains('sheet-open') ? document.getElementById('sheet') : null]) {
+    if (!p || p.hidden || !p.getClientRects().length) continue; const r = p.getBoundingClientRect(); if (r.height > 20) top = Math.min(top, r.top); }
+  const lift = top === Infinity ? 0 : Math.max(0, Math.round(sb - top)); document.body.style.setProperty('--lift', lift + 'px'); document.body.classList.toggle('lifted', lift > 0);
+}
+{ const mo2 = new MutationObserver(songLift); mo2.observe(document.body, {attributes: true, attributeFilter: ['class']}); mo2.observe(stb, {attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true});
+  const am = document.getElementById('actMenu'); if (am) mo2.observe(am, {attributes: true, attributeFilter: ['hidden'], childList: true});
+  if (window.ResizeObserver) { const ro = new ResizeObserver(songLift); for (const e of [document.getElementById('sheet'), am, stb, document.querySelector('.stage')]) if (e) ro.observe(e); }
+  addEventListener('resize', songLift); addEventListener('scroll', songLift, {passive: true}); setInterval(songLift, 1000); songLift(); }
 
 // ---------- Accounts and chirpifi Plus ----------
 // The same plan and setup as Ariosifi (Kyle, 2026-12-13): full use for 7 days, then nothing without chirpifi Plus, $9.99 a year.

@@ -815,7 +815,11 @@ body:not(.solo) .stage .cap{top:10px;bottom:auto;left:10px;max-width:calc(100% -
 body:not(.solo).fs-music #fsTransport{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center;align-items:center;gap:4px;position:absolute;z-index:6;left:10px;right:10px;bottom:8px;transform:none}
 body:not(.solo).fs-music #fsTransport button{width:42px;height:42px}body:not(.solo).fs-music #fsTransport button.shf{width:46px}body:not(.solo).fs-music #fsTransport button.play{width:50px;height:50px}
 body:not(.solo).fs-music #songSeek{bottom:64px}
-body:not(.solo):has(#stb:not([hidden])) :is(#fsTransport,#songSeek),body:not(.solo):has(#actMenu:not([hidden])) :is(#fsTransport,#songSeek),body:not(.solo).sheet-open :is(#fsTransport,#songSeek){visibility:hidden}
+/* while a panel is open the two song rows ride just above it, never hidden (Kyle, 2026-12-13); the Radio panel then needs no song row of its own */
+body:not(.solo).fs-music #fsTransport{bottom:calc(8px + var(--lift,0px))}body:not(.solo).fs-music #songSeek{bottom:calc(64px + var(--lift,0px))}
+#stb .stbnow{display:none}
+body.solo.fs-music.lifted #fsTransport{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center;gap:4px;width:min(430px,calc(100vw - 16px));position:absolute;z-index:7;left:50%;transform:translateX(-50%);bottom:calc(var(--lift,0px) + 8px)}
+body.solo.fs-music.lifted.song-on #songSeek{display:flex!important;bottom:calc(var(--lift,0px) + 72px)}
 
 /* Talk, Stats and Request (Kyle, 2026-12-13): short pages picked in the page menu, no long scroll, and plain label and value lines in place of boxes */
 #sheetBody[data-k="talk"]>.card>h2,#sheetBody[data-k="stats"]>.card>h2,#sheetBody[data-k="talk"]>.card>p,#sheetBody[data-k="stats"]>.card>p{display:none}

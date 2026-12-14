@@ -400,7 +400,7 @@ function stbNowTick() {
   stbNowT.textContent = tr ? tr.title : 'Nothing playing'; stbNowS.textContent = st.radioFav ? 'Your likes' : st.radioSet ? st.radioSetName || 'Several stations' : st.radioAll ? 'Every station' : stationOf(st.station).name;
   const playing = !!(radio && radio.el && !radio.el.paused); stbPlay.textContent = playing ? '⏸' : '▶'; stbPlay.setAttribute('aria-label', playing ? 'Pause the radio' : 'Play the radio');
 }
-function openBrowser() { if (!stb.hidden) { closeBrowser(); return; } if (UI) UI.closeAll(); host(stb); stb.hidden = false; stbT = ''; if (radio && radio.last) stbS = st.radioFav ? 'fav' : st.radioAll ? (st.radioSetName === 'Recent' && st.radioSet ? 'recent' : '') : st.station; stbRender(); stbNowTick(); document.body.classList.add('stb-open'); history.pushState({stb: 1}, ''); }
+function openBrowser() { if (!stb.hidden) { closeBrowser(); return; } if (UI) UI.closeAll(); host(stb); stb.hidden = false; stbT = ''; if (radio && radio.last) stbS = st.radioFav ? 'fav' : st.radioAll ? (st.radioSetName === 'Recent' && st.radioSet ? 'recent' : '') : stationOf(st.station).id; stbRender(); stbNowTick(); document.body.classList.add('stb-open'); history.pushState({stb: 1}, ''); }
 function closeBrowser() { if (stb.hidden) return; stb.hidden = true; document.body.classList.remove('stb-open'); if (history.state && history.state.stb) history.back(); }
 addEventListener('popstate', () => { if (!stb.hidden) { stb.hidden = true; document.body.classList.remove('stb-open'); } });   // the phone's back button closes the browser
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !stb.hidden) { e.stopPropagation(); closeBrowser(); } }, true);
@@ -635,3 +635,15 @@ if (st.fsMode === 'radio' && st.musicOnly) moStatus('Tap ▶ to play ' + (st.rad
 applyLife(); setInterval(applyLife, 1000); if (UI) UI.fsBtns(); moTick(true);
 Object.assign(window.__perchy, {xpTap, xpOn, moOn, applyLife, lifeDraw: () => lifeDraw, openBrowser, closeBrowser, setMusicOnly, setVocal, sleepSet, SLEEP, VOCAL, VOCAL_ST, energyOf, pickStation, playRadioTrack, favToggle, setImmersive, UI: () => UI, showIntro, setTab, birdTime, setView, viewSeg, viewNow, safeTop, setBirdOff, birdAway, nopeSong, nopeBack, nopeAsk, isNope});
 safeTop();
+
+// The song rows (progress bar, and the play and shuffle buttons under it) stay in view while a bottom panel is open: they ride just above it (Kyle, 2026-12-13).
+function songLift() {
+  const stage = document.querySelector('.stage'); if (!stage) return; const sb = stage.getBoundingClientRect().bottom; let top = Infinity;
+  for (const p of [stb.hidden ? null : stb.querySelector('.stbsheet'), document.getElementById('actMenu'), document.body.classList.contains('sheet-open') ? document.getElementById('sheet') : null]) {
+    if (!p || p.hidden || !p.getClientRects().length) continue; const r = p.getBoundingClientRect(); if (r.height > 20) top = Math.min(top, r.top); }
+  const lift = top === Infinity ? 0 : Math.max(0, Math.round(sb - top)); document.body.style.setProperty('--lift', lift + 'px'); document.body.classList.toggle('lifted', lift > 0);
+}
+{ const mo2 = new MutationObserver(songLift); mo2.observe(document.body, {attributes: true, attributeFilter: ['class']}); mo2.observe(stb, {attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true});
+  const am = document.getElementById('actMenu'); if (am) mo2.observe(am, {attributes: true, attributeFilter: ['hidden'], childList: true});
+  if (window.ResizeObserver) { const ro = new ResizeObserver(songLift); for (const e of [document.getElementById('sheet'), am, stb, document.querySelector('.stage')]) if (e) ro.observe(e); }
+  addEventListener('resize', songLift); addEventListener('scroll', songLift, {passive: true}); setInterval(songLift, 1000); songLift(); }
