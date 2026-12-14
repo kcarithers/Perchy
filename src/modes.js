@@ -636,14 +636,16 @@ applyLife(); setInterval(applyLife, 1000); if (UI) UI.fsBtns(); moTick(true);
 Object.assign(window.__perchy, {xpTap, xpOn, moOn, applyLife, lifeDraw: () => lifeDraw, openBrowser, closeBrowser, setMusicOnly, setVocal, sleepSet, SLEEP, VOCAL, VOCAL_ST, energyOf, pickStation, playRadioTrack, favToggle, setImmersive, UI: () => UI, showIntro, setTab, birdTime, setView, viewSeg, viewNow, safeTop, setBirdOff, birdAway, nopeSong, nopeBack, nopeAsk, isNope});
 safeTop();
 
-// The song rows (progress bar, and the play and shuffle buttons under it) stay in view while a bottom panel is open: they ride just above it (Kyle, 2026-12-13).
-function songLift() {
-  const stage = document.querySelector('.stage'); if (!stage) return; const sb = stage.getBoundingClientRect().bottom; let top = Infinity;
-  for (const p of [stb.hidden ? null : stb.querySelector('.stbsheet'), document.getElementById('actMenu'), document.body.classList.contains('sheet-open') ? document.getElementById('sheet') : null]) {
-    if (!p || p.hidden || !p.getClientRects().length) continue; const r = p.getBoundingClientRect(); if (r.height > 20) top = Math.min(top, r.top); }
-  const lift = top === Infinity ? 0 : Math.max(0, Math.round(sb - top)); document.body.style.setProperty('--lift', lift + 'px'); document.body.classList.toggle('lifted', lift > 0);
+// The song rows (progress bar, and the play and shuffle buttons under it) never move (Kyle, 2026-12-13). While the Radio or Acts menu is open, the menu's box
+// reaches down around them, so they read as the bottom of that menu. Behind the other panels (Bird, Mixer, Scene) they are simply hidden.
+function songWrap() {
+  const B = document.body, rows = ['#songSeek', '#fsTransport'].map(q => document.querySelector(q)).filter(e => e && !e.hidden && e.getClientRects().length && getComputedStyle(e).display !== 'none');
+  const panels = [stb.hidden ? null : stb.querySelector('.stbsheet'), document.getElementById('actMenu')].filter(p => p && !p.hidden && p.getClientRects().length);
+  const on = !!(panels.length && rows.length && B.classList.contains('fs-music') && !B.classList.contains('sheet-open')); if (B.classList.contains('menu-rows') !== on) B.classList.toggle('menu-rows', on);
+  for (const p of [stb.querySelector('.stbsheet'), document.getElementById('actMenu')]) { if (!p) continue;
+    let pad = ''; if (on && panels.includes(p)) { const top = Math.min(...rows.map(e => e.getBoundingClientRect().top)), bot = p.getBoundingClientRect().bottom; if (bot - top > 0) pad = Math.round(bot - top + 10) + 'px'; }
+    if (p.style.paddingBottom !== pad) p.style.paddingBottom = pad; }
 }
-{ const mo2 = new MutationObserver(songLift); mo2.observe(document.body, {attributes: true, attributeFilter: ['class']}); mo2.observe(stb, {attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true});
-  const am = document.getElementById('actMenu'); if (am) mo2.observe(am, {attributes: true, attributeFilter: ['hidden'], childList: true});
-  if (window.ResizeObserver) { const ro = new ResizeObserver(songLift); for (const e of [document.getElementById('sheet'), am, stb, document.querySelector('.stage')]) if (e) ro.observe(e); }
-  addEventListener('resize', songLift); addEventListener('scroll', songLift, {passive: true}); setInterval(songLift, 1000); songLift(); }
+{ const mo2 = new MutationObserver(songWrap); mo2.observe(document.body, {attributes: true, attributeFilter: ['class']}); mo2.observe(stb, {attributes: true, attributeFilter: ['hidden']});
+  const am = document.getElementById('actMenu'), sk = document.getElementById('songSeek'); if (am) mo2.observe(am, {attributes: true, attributeFilter: ['hidden']}); if (sk) mo2.observe(sk, {attributes: true, attributeFilter: ['hidden']});
+  addEventListener('resize', songWrap); setInterval(songWrap, 700); songWrap(); }
