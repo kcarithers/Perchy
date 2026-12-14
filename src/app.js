@@ -440,6 +440,7 @@ async function builtSongs() {
   return BUILT;
 }
 async function sing(o = {}) {
+  if (!hasVoice()) return 0;
   ensureAudio(); await loadSounds(); if (!bufs.size && !SONGS.length) return 0;
   const len = o.sec || rand(30, 60), lvl = o.level == null ? 0.85 : o.level; let d;
   const built = SONGS.length || o.song ? [] : await builtSongs();
@@ -612,7 +613,7 @@ function onCall(f, pretend) {
   save(); renderTiles();
 }
 function reply(f, tries = 0) {
-  if (!bufs.size) return;
+  if (!bufs.size || !hasVoice()) return;
   const target = f.pitch * 0.6 + S.pitch * 0.4;
   if (isWarble(f)) {
     // Your bird is warbling, which budgies do when they feel sociable. Join in softly once it pauses, but not after every
@@ -660,7 +661,7 @@ function reply(f, tries = 0) {
   setCap('Answering'); setTimeout(() => { if (awake) setCap(quietNow() ? 'Quiet hours' : 'Listening'); }, d * 1000 + 700);
 }
 function callOut(manual) {
-  if (!bufs.size) return;
+  if (!bufs.size || !hasVoice()) return;
   // Unprompted calls follow Perchy's mood: drowsy or busy grooming it mostly keeps quiet and calls softly when it does;
   // in a sociable or playful spell it sometimes warbles to itself, the sound a contented budgie makes.
   const mood = manual ? '' : Bird.mood, quiet = mood === 'sleepy' || mood === 'grooming';
@@ -812,6 +813,7 @@ $('#sayBtn').addEventListener('pointerdown', e => {
 $('#sayBtn').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#sayBtn').dispatchEvent(new PointerEvent('pointerdown')); } });
 // Quick buttons in full screen: Perchy's sounds down the left side, its movements down the right. A new sound replaces whatever it was saying.
 async function fsSound(k) {
+  if (!hasVoice()) return;
   await loadSounds(); if (!bufs.size) return;
   if (k === 'sing') { await toggleSing(); return; }
   hush();
@@ -866,12 +868,12 @@ const SIDE_SHOW = [];   // re-checks each column's folded state when the mode ch
 for (const [box, list, run] of [['#sideL', FS_SOUNDS, fsSound], ['#sideR', FS_MOVES, doMove]]) {
   { const m = document.createElement('button'), L = box === '#sideL', name = L ? 'Sounds' : 'Moves', key = () => (st.fsMode === 'radio' ? 'r' : '') + (L ? 'minL' : 'minR'), isMin = () => { const v = st[key()]; return v == null ? true : !!v; },
       show = () => { const mn = isMin(); $(box).classList.toggle('min', mn); m.textContent = (mn ? '+ ' : '− ') + name; m.setAttribute('aria-expanded', String(!mn)); m.title = mn ? 'Show the ' + name.toLowerCase() + ' buttons' : 'Hide the ' + name.toLowerCase() + ' buttons'; };
-    m.type = 'button'; m.className = 'side-min'; m.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); st[key()] = !isMin(); show(); save(); }); $(box).append(m); show(); SIDE_SHOW.push(show);   // each column folds away to this one small button
+    m.type = 'button'; m.className = 'side-min' + (L ? ' voice-only' : ''); m.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); st[key()] = !isMin(); show(); save(); }); $(box).append(m); show(); SIDE_SHOW.push(show);   // each column folds away to this one small button
     if (!L) { const w = document.createElement('div'); w.className = 'who'; w.id = 'whoSide'; w.hidden = true; $(box).append(w); }
     { const c = triCtl(L ? 'near' : 'quick', 'alone'); c.id = L ? 'nearCtl' : 'quickCtl';
       $(box).prepend(c); } }
   for (const [label, k] of list) {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (k === 'sing') b.id = 'singSideBtn';
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (k === 'sing') b.id = 'singSideBtn'; if (box === '#sideL') b.classList.add('voice-only');
     b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); ensureAudio(); if (!awake) { toast('Tap Perchy to wake it first'); return; } run(k); });
     $(box).append(b);
   }
@@ -937,7 +939,7 @@ function setSheet(t, sub) {
         const lsm = document.createElement('div'), pan = document.createElement('div'), lv = $('label[for="lively"]'), mark = document.createComment('ctl'); lsm.className = 'lsm sheet-extra'; pan.className = 'lsmp sheet-extra'; pan.hidden = true; let open = '';
         const show = k => { open = open === k ? '' : k; pan.hidden = !open; pan.innerHTML = ''; body.classList.toggle('lsm-open', !!open); bs.textContent = (open === 's' ? '− ' : '+ ') + 'Sounds'; bm.textContent = (open === 'm' ? '− ' : '+ ') + 'Moves'; bs.setAttribute('aria-expanded', String(open === 's')); bm.setAttribute('aria-expanded', String(open === 'm'));
           for (const [label, key] of open === 's' ? FS_SOUNDS : open === 'm' ? FS_MOVES : []) pan.append(mkb(label, '', () => { ensureAudio(); if (open === 's') fsSound(key); else if (key === 'notice') (EB === Bird ? noticeOne : EB.notice)(); else EB.actNow(key); })); };
-        const bs = mkb('+ Sounds', 'btn', () => show('s')), bm = mkb('+ Moves', 'btn', () => show('m'));
+        const bs = mkb('+ Sounds', 'btn', () => show('s')), bm = mkb('+ Moves', 'btn', () => show('m')); bs.classList.add('voice-only');
         lv.before(mark); homes.push([lv, mark]); lsm.append(bs, lv, bm); body.append(pan, lsm); }
     }
     $('#sheetBody').dataset.k = tp; if (tp === 'req') renderReq();
@@ -978,6 +980,7 @@ async function touched(e) {
   if (!awake) { if (Date.now() > touchBusy) { touchBusy = Date.now() + 1500; wake(); } return; }
   Bird.touch((x - 0.5) * 2, (y - 0.36) * 2);
   if (Date.now() < touchBusy || Date.now() < singing) return;   // mid-song it just looks; the song carries on
+  if (!hasVoice()) return;   // a bird with no voice of its own still looks at the touch
   touchBusy = Date.now() + 1200; await loadSounds(); if (!awake || !bufs.size) return;
   const clip = choose(Math.random() < 0.75 ? 'chirp' : 'phrase', S.pitch); if (!clip) return;
   const d = say(clip, {level: 0.95, rate: rand(0.98, 1.02)});
@@ -1002,6 +1005,11 @@ stageBox.addEventListener('contextmenu', e => e.preventDefault());
 if (!Array.isArray(st.birds)) st.birds = [];
 if ({blue: 1, green: 1, yellow: 1}[st.bird]) st.bird = st.bird === 'blue' ? 'sky' : st.bird;   // names used by the earlier version
 const allBirds = () => [...Bird.PRESETS, ...st.birds];
+// Which kinds of bird have a voice of their own. Every sound is a real recording, and so far only the budgie has any: a kind with none
+// stays silent (Kyle, 2026-12-13) and its sound buttons are hidden. Add a kind here when its recordings arrive.
+const VOICED = new Set(['budgie']);
+const hasVoice = () => VOICED.has(typeOf(st));
+function voiceUi() { const on = hasVoice(); document.body.classList.toggle('no-voice', !on); if (!on && ctx && Date.now() < singing) hush(); }
 const typeOf = e => ((e.spec && e.spec.type) || (allBirds().find(b => b.id === e.bird) || {}).type || 'budgie');
 const SPEC_KEYS = ['body', 'face', 'marks', 'cheek', 'cere', 'markAmt', 'size', 'build', 'fluff', 'tailLen', 'barStart', 'cap', 'wear'];
 function fillControls(sp) { document.querySelectorAll('#custom [data-k]').forEach(el => { const k = el.dataset.k; el.value = k === 'quick' && (sp.quick == null || sp.quick === '') ? EB.pace.quickDef : sp[k]; }); renderWear(sp.wear || ''); }
@@ -1010,6 +1018,7 @@ if (!/^#[0-9a-f]{6}$/i.test(st.cere || '')) { const mine = st.birds.find(b => b.
  let cbarRefresh = null;   // repaints the Type page's colour buttons when the bird changes
 let EB = Bird, es = st;                                         // the bird the designer is changing, and where its settings are kept (the first bird's are in st itself)
 function renderBirds() {
+  voiceUi();
   const ty = typeOf(es); $('#typePick').value = ty; document.querySelectorAll('[data-budgie]').forEach(el => { el.hidden = ty !== 'budgie'; });
   const mine0 = [...Bird.PRESETS.filter(b => b.own), ...st.birds];                // Queeny is Kyle's own bird: she is offered with the saved birds, not as a variety
   for (const [sel, list, none] of [['#birdPick', Bird.PRESETS.filter(b => !b.own && (b.type || 'budgie') === ty), 'Choose a variety'], ['#myPick', mine0, 'Choose a saved bird']]) {
@@ -1288,7 +1297,8 @@ function slotSpec(k) { const t = k ? slotFor(k) : st; return t.spec || Object.as
 function applyBirds(quiet) { const A = onIdx(); setFlock(A.length, true); FL.forEach((b, j) => b.setSpec(slotSpec(A[j]))); editBird(Math.max(0, FL.indexOf(EB))); if (!quiet) save(); }
 // Solo is one bird (Bird 1) with the group's switches kept for later; Group is whichever of the three are switched on
 function setSolo1(on) { on = !!on; if (on === !!st.solo) return; if (on) { st.bonG = bon().slice(); st.bon = [true, false, false]; } else st.bon = Array.isArray(st.bonG) && st.bonG.length === 3 && st.bonG.some(Boolean) ? st.bonG.slice() : [true, true, false]; st.solo = on; applyBirds(); }
-function birdSecs() { return st.solo ? [['b1', 'Bird'], ['talk', 'Talk'], ['stats', 'Stats'], ['req', 'Request']] : [['grp', 'Group'], ...onIdx().map(i => ['b' + (i + 1), 'Bird ' + (i + 1)]), ['talk', 'Talk'], ['stats', 'Stats'], ['req', 'Request']]; }
+function birdSecs() { return birdSecs0().filter(x => x[0] !== 'talk' || hasVoice()); }   // no Talk page for a bird with no voice
+function birdSecs0() { return st.solo ? [['b1', 'Bird'], ['talk', 'Talk'], ['stats', 'Stats'], ['req', 'Request']] : [['grp', 'Group'], ...onIdx().map(i => ['b' + (i + 1), 'Bird ' + (i + 1)]), ['talk', 'Talk'], ['stats', 'Stats'], ['req', 'Request']]; }
 function editBird(i) {
   i = Math.max(0, Math.min(FL.length - 1, i | 0)); EB = FL[i]; { const k = castBack ? i : (onIdx()[i] == null ? i : onIdx()[i]); es = k ? slotFor(k) : st; }
   $('#flockCur').value = String(i); fillControls(EB.getSpec()); const mine = st.birds.find(b => b.id === es.bird && !es.edited); $('#birdName').value = mine ? mine.name : ''; renderBirds();

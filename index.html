@@ -807,6 +807,7 @@ body:not(.solo) .stage .solo-btn{width:auto;height:44px;border-radius:999px;disp
 
 /* Radio panel: Station and Song menus, each with a favorite star and a not-for-me thumb (Kyle, 2026-12-13) */
 #stb .actsrow>.field{flex:1 1 0;min-width:0}#stb button.actstar{font-size:1rem}#stb button.actstar.on{border-color:var(--yellow)}
+body.no-voice .voice-only,body.no-voice [data-voice]{display:none!important}
 </style>
 </head>
 <body data-tab="bird">
@@ -825,8 +826,8 @@ body:not(.solo) .stage .solo-btn{width:auto;height:44px;border-radius:999px;disp
         <div class="hiddenmsg" id="hiddenMsg" hidden>Perchy is hidden. The sounds still work.</div>
         <span class="cap" id="cap">Dozing · tap to wake</span>
         <span class="fs-brand" id="fsBrand" aria-hidden="true">chirpifi<span class="dot">.</span></span><span class="pill fs-pill" id="fsPill"></span>
-        <button class="say-btn sing-btn" id="singFsBtn" type="button" aria-label="Sing, or stop singing" title="Sing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.500l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></svg></button>
-        <button class="say-btn" id="sayBtn" type="button" aria-label="Say one of your phrases" title="Say a phrase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.500h14a1.500 1.500 0 0 1 1.500 1.500v8a1.500 1.500 0 0 1-1.500 1.500H11l-4.500 3.500v-3.500H5A1.500 1.500 0 0 1 3.500 15V7A1.500 1.500 0 0 1 5 5.500z"/><path d="M8 10h8M8 13h5"/></svg></button>
+        <button class="say-btn sing-btn" id="singFsBtn" data-voice type="button" aria-label="Sing, or stop singing" title="Sing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.500l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></svg></button>
+        <button class="say-btn" id="sayBtn" data-voice type="button" aria-label="Say one of your phrases" title="Say a phrase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.500h14a1.500 1.500 0 0 1 1.500 1.500v8a1.500 1.500 0 0 1-1.500 1.500H11l-4.500 3.500v-3.500H5A1.500 1.500 0 0 1 3.500 15V7A1.500 1.500 0 0 1 5 5.500z"/><path d="M8 10h8M8 13h5"/></svg></button>
         <button class="solo-btn" id="soloBtn" aria-label="Show only the bird, full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span></button>
         <button class="view-btn" id="viewBtn" type="button" aria-label="Menu: small screen, sleep, Bird time" title="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.9" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.900" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.900" fill="currentColor" stroke="none"/></svg></button>
         <div class="tbar" id="tbar" role="toolbar" aria-label="Controls">
@@ -851,7 +852,7 @@ body:not(.solo) .stage .solo-btn{width:auto;height:44px;border-radius:999px;disp
         <button class="btn big" id="birdTimeBtn" type="button" title="Only the bird and the scene, with the buttons put away">Bird time</button>
         <button class="btn" id="fullBtn">Full screen</button>
         <button class="btn" id="callOutBtn">Call to your bird</button>
-        <button class="btn" id="singBtn">Sing</button>
+        <button class="btn" id="singBtn" data-voice>Sing</button>
         <p class="small muted btnote" id="birdTimeNote">Tap the bird to wake it. Bird time shows only the bird and the backdrop. Perchy still answers your bird, your voice and a touch. Slide the strip at the bottom to bring the buttons back.</p>
       </div>
       <div class="card" data-in="radio" id="xpHome">
@@ -1603,6 +1604,16 @@ const makeBird = () => {
   // and parakeets snap about; big parrots move with weight; a potoo hardly moves at all. The Liveliness slider and the Quick switch are the
   // owner's say on top of this: [pace, quickness].
   const PACE = {budgie: [1, 1], canary: [1.2, 1], love: [1.05, 0.9], caique: [1.15, 0.8], lori: [1.1, 0.85], conure: [1, 0.8], jay: [1, 0.85], tiel: [0.9, 0.75], too: [0.8, 0.4], agrey: [0.75, 0.45], toucan: [0.7, 0.35], macaw: [0.65, 0.3], potoo: [0.3, 0]};
+  // What each kind of bird does with its time, with a budgie as the yardstick: how much more or less often it picks each move (acts) and
+  // falls into each mood (moods). 0 means never on its own (the Moves buttons still work). A cockatiel bobs and preens and is sociable; a macaw
+  // is heavy and deliberate, stretching and opening its wings rather than pattering about; a potoo sits frozen like a broken branch, drowsy
+  // most of the time, and its one big move is the slow wide gape.
+  const HABITS = {
+    tiel: {acts: {bob: 1.6, preen: 1.3, stretch: 1.2, shuffle: 0.7, tailwag: 0.7}, moods: {social: 1.4, playful: 0.8}},
+    macaw: {acts: {shuffle: 0.4, tailwag: 0.3, bob: 0.6, shake: 0.7, fly: 0.5, preen: 1.4, stretch: 1.5, spread: 1.8, yawn: 1.3, peer: 1.2}, moods: {playful: 0.6, relaxed: 1.3, curious: 1.2}},
+    potoo: {acts: {shuffle: 0, bob: 0, tailwag: 0, fly: 0, spread: 0, grind: 0, shake: 0.2, preen: 0.2, stretch: 0.3, turn: 0.3, yawn: 3}, moods: {playful: 0, social: 0.2, grooming: 0.2, curious: 0.5, relaxed: 2, sleepy: 2.5}}
+  };
+  const habit = (kind, k) => { const h = HABITS[spec.type], v = h && h[kind][k]; return v == null ? 1 : v; };
   const REST = 1.25;   // every pause between unprompted moves is a quarter longer (Kyle, 2026-12-09: how fast she moves is right, how often was about 25% too much)
   let backHook = null;
   let livelyU = 1, qS = 1, qHi = false, quickU = null;   // quickU: your own quickness (0 to 1), or null to go by the kind of bird      // the slider's own value; this kind's quickness (0 to 1); whether the full quick style applies (darting looks, no idle sway)
@@ -1789,7 +1800,7 @@ const makeBird = () => {
     shake: {make() { return {dur: rr(2.2, 2.8), hz: rr(7.5, 9.5), amp: rr(0.8, 1.15), len: rr(0.55, 0.95)}; },
       run(a, p, o) { const t = p * a.dur, e = sstep(0, 0.6, t) * (1 - sstep(0.85 + a.len, a.dur, t)), sh = sstep(0.62, 0.85, t) * (1 - sstep(0.65 + a.len, 1 + a.len, t)) * a.amp, w = t * 2 * PI * a.hz, os = Math.sin(w) * sh;
         o.fluffAdd += e * 0.9; o.crest = 1; FAST.broll = 1.5 * os; FAST.byaw = 1.3 * Math.cos(w) * sh; FAST.hroll = -3 * Math.sin(w - 0.9) * sh; FAST.hyaw = 2.4 * Math.sin(w - 1.6) * sh; FAST.tyaw = 14 * Math.sin(w - 2.3) * sh; o.ruffle = Math.max(sh, e * 0.3); o.lid = sh > 0.3 ? 0.8 : 0; o.tfan = sh * 0.5; o.wingR = o.wingL = sh * 0.1 + 0.03 * e; o.by += 1.2 * e - 0.8 * sh; o.hy -= 1.5 * e; },
-      end() { fluffHold = 0.4; fluffHoldUntil = T + rr(3, 7); if (rnd() < 0.75) queue.push(['tailwag']); } },
+      end() { fluffHold = 0.4; fluffHoldUntil = T + rr(3, 7); if (rnd() < 0.75 && habit('acts', 'tailwag') > 0) queue.push(['tailwag']); } },
     // tail wag: driven from the rump, the hips rocking the other way and the long feathers trailing behind the base
     tailwag: {make() { return {dur: rr(1.1, 1.9), hz: rr(3.8, 4.8), amp: rr(0.8, 1.15)}; },
       run(a, p, o) { const e = envl(p, 0.12, 0.3), w = Math.sin(p * a.dur * 2 * PI * a.hz) * e * a.amp; FAST.tyaw = 40 * w; FAST.byaw = -3.2 * w; FAST.hyaw = 3.2 * w; FAST.broll = 0.9 * w; FAST.hroll = -0.9 * w; FAST.bx = -0.35 * w; o.tfan = Math.max(o.tfan || 0, 0.6 * e); o.tpitch += 8 * e; } },
@@ -1821,7 +1832,7 @@ const makeBird = () => {
           o.by -= 5.6 * land; o.bpitch += 11 * land; if (!a.landed && tIn > 1.12) { a.landed = 1; SHARED.dipV += 70 * spec.size; } o.wingR = o.wingL = 0.25 * (1 - k) * (1 - sstep(1.5, 1.75, tIn)); if (tIn > 1.2) o.ruffle = 0.35 * (1 - sstep(1.3, 1.75, tIn));
         }
       },
-      end() { queue.unshift([rnd() < 0.5 ? 'tailwag' : 'shake']); nextLook = T + 0.2; } },
+      end() { const k = rnd() < 0.5 ? 'tailwag' : 'shake'; if (habit('acts', k) > 0) queue.unshift([k]); nextLook = T + 0.2; } },
     turn: {make() { const to = (baseYaw > 0 ? -1 : 1) * rr(14, 40); gq.length = 0; gaze.yaw = to * 1.5; gaze.pitch = rr(-6, 6); gaze.roll = rr(-8, 8); nextLook = Math.max(nextLook, T + 1.1); return {dur: 1.05, to}; },     // the head goes first, then the feet and body come round under it
       run(a, p, o) { if (p > 0.3 && !a.done) { a.done = true; baseYaw = a.to; } o.by += 2.2 * Math.sin(PI * sstep(0.3, 1, p)); } },
     puff: {make() { return {dur: rr(2.4, 3.6)}; }, run(a, p, o) { const e = envl(p, 0.14, 0.3); o.fore = e > 0.3 ? 1 : 0; o.crest = Math.max(o.crest, e); o.hpitch += 3 * e; o.hy += 0.8 * e; } },   // the forehead feathers lifted in a little crest, as a chatty or pleased budgie does
@@ -1838,7 +1849,7 @@ const makeBird = () => {
     { const tgt = gone && T >= goneAt ? 1 : 0; goneK += (tgt - goneK) * Math.min(1, dt * 2.4); if (!tgt && goneK < 0.003) goneK = 0;
       if (!gone && backDue && goneK < 0.1) { backDue = false; if (!asleep) { const dir = rnd() < 0.5 ? -1 : 1; queue = []; start('fly', {away: 0.15, dir, back: dir}); act.t0 = T - 1.25; act.pushed = 1; FLY.x = dir * 400; FLY.y = 400; nextIdle = T + 6; } } }
     { const sv = singFn ? singFn() : 0; singX = sv && typeof sv === 'object' ? sv : null; singNow = clamp((singX ? singX.open : sv) || 0, 0, 1); } const env = Math.min(1, getEnv() * 1.3), speaking = env > 0.06, L = lively, c = ch;
-    if (!asleep && !held && !act && T > moodUntil) setMood(pickW(MOODS[mood].next, null, k => LIVELY_MOODS[k] ? lively : k === 'sleepy' ? 1 / (lively * lively) : 1));
+    if (!asleep && !held && !act && T > moodUntil) setMood(pickW(MOODS[mood].next, null, k => habit('moods', k) * (LIVELY_MOODS[k] ? lively : k === 'sleepy' ? 1 / (lively * lively) : 1)));
     const MD = MOODS[mood], idle = !asleep && !held && T > stillUntil;
     // now and then the bird comes up close to the camera for a look, stays a while, and backs away again, as one does in a real video
     if (!drift || asleep) zoomT = near;
@@ -1851,7 +1862,7 @@ const makeBird = () => {
     if (idle && !act && !speaking && T > nextMicro && T > freezeUntil) { nextMicro = T + rr(1.1, 4.2) * REST / ((0.45 + 0.55 * L) * MD.micro); doMicro(); }
     calm += ((T < freezeUntil && !act ? 0 : 1) - calm) * Math.min(1, dt * 3);
     if (!asleep && !held && !act && queue.length) start(...queue.shift());
-    if (!asleep && !held && !act && !speaking && T > nextIdle && T > stillUntil && T > freezeUntil) { start(pickW(MD.acts, lastAct)); }
+    if (!asleep && !held && !act && !speaking && T > nextIdle && T > stillUntil && T > freezeUntil) { const k = pickW(MD.acts, lastAct, a => habit('acts', a)); if (habit('acts', k) > 0) start(k); else nextIdle = T + rr(2, 5); }   // a move this kind of bird never makes is skipped
     const rate = (asleep ? 5 : 8.2) * (1 + 0.22 * noise(T * 0.11, 11)); bphase += dt * rate; breath = (Math.sin(bphase) + 0.18 * Math.sin(2 * bphase + 0.6)) * (asleep ? 1.25 : 1);   // never quite regular
     // what the bird would do left alone: breathe, shift its weight, keep its head busy
     const q = calm * L;                                          // the body holds a posture and corrects it now and then, with only a trace of drift between
@@ -3965,6 +3976,7 @@ async function builtSongs() {
   return BUILT;
 }
 async function sing(o = {}) {
+  if (!hasVoice()) return 0;
   ensureAudio(); await loadSounds(); if (!bufs.size && !SONGS.length) return 0;
   const len = o.sec || rand(30, 60), lvl = o.level == null ? 0.85 : o.level; let d;
   const built = SONGS.length || o.song ? [] : await builtSongs();
@@ -4137,7 +4149,7 @@ function onCall(f, pretend) {
   save(); renderTiles();
 }
 function reply(f, tries = 0) {
-  if (!bufs.size) return;
+  if (!bufs.size || !hasVoice()) return;
   const target = f.pitch * 0.6 + S.pitch * 0.4;
   if (isWarble(f)) {
     // Your bird is warbling, which budgies do when they feel sociable. Join in softly once it pauses, but not after every
@@ -4185,7 +4197,7 @@ function reply(f, tries = 0) {
   setCap('Answering'); setTimeout(() => { if (awake) setCap(quietNow() ? 'Quiet hours' : 'Listening'); }, d * 1000 + 700);
 }
 function callOut(manual) {
-  if (!bufs.size) return;
+  if (!bufs.size || !hasVoice()) return;
   // Unprompted calls follow Perchy's mood: drowsy or busy grooming it mostly keeps quiet and calls softly when it does;
   // in a sociable or playful spell it sometimes warbles to itself, the sound a contented budgie makes.
   const mood = manual ? '' : Bird.mood, quiet = mood === 'sleepy' || mood === 'grooming';
@@ -4337,6 +4349,7 @@ $('#sayBtn').addEventListener('pointerdown', e => {
 $('#sayBtn').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#sayBtn').dispatchEvent(new PointerEvent('pointerdown')); } });
 // Quick buttons in full screen: Perchy's sounds down the left side, its movements down the right. A new sound replaces whatever it was saying.
 async function fsSound(k) {
+  if (!hasVoice()) return;
   await loadSounds(); if (!bufs.size) return;
   if (k === 'sing') { await toggleSing(); return; }
   hush();
@@ -4391,12 +4404,12 @@ const SIDE_SHOW = [];   // re-checks each column's folded state when the mode ch
 for (const [box, list, run] of [['#sideL', FS_SOUNDS, fsSound], ['#sideR', FS_MOVES, doMove]]) {
   { const m = document.createElement('button'), L = box === '#sideL', name = L ? 'Sounds' : 'Moves', key = () => (st.fsMode === 'radio' ? 'r' : '') + (L ? 'minL' : 'minR'), isMin = () => { const v = st[key()]; return v == null ? true : !!v; },
       show = () => { const mn = isMin(); $(box).classList.toggle('min', mn); m.textContent = (mn ? '+ ' : '− ') + name; m.setAttribute('aria-expanded', String(!mn)); m.title = mn ? 'Show the ' + name.toLowerCase() + ' buttons' : 'Hide the ' + name.toLowerCase() + ' buttons'; };
-    m.type = 'button'; m.className = 'side-min'; m.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); st[key()] = !isMin(); show(); save(); }); $(box).append(m); show(); SIDE_SHOW.push(show);   // each column folds away to this one small button
+    m.type = 'button'; m.className = 'side-min' + (L ? ' voice-only' : ''); m.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); st[key()] = !isMin(); show(); save(); }); $(box).append(m); show(); SIDE_SHOW.push(show);   // each column folds away to this one small button
     if (!L) { const w = document.createElement('div'); w.className = 'who'; w.id = 'whoSide'; w.hidden = true; $(box).append(w); }
     { const c = triCtl(L ? 'near' : 'quick', 'alone'); c.id = L ? 'nearCtl' : 'quickCtl';
       $(box).prepend(c); } }
   for (const [label, k] of list) {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (k === 'sing') b.id = 'singSideBtn';
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (k === 'sing') b.id = 'singSideBtn'; if (box === '#sideL') b.classList.add('voice-only');
     b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); ensureAudio(); if (!awake) { toast('Tap Perchy to wake it first'); return; } run(k); });
     $(box).append(b);
   }
@@ -4462,7 +4475,7 @@ function setSheet(t, sub) {
         const lsm = document.createElement('div'), pan = document.createElement('div'), lv = $('label[for="lively"]'), mark = document.createComment('ctl'); lsm.className = 'lsm sheet-extra'; pan.className = 'lsmp sheet-extra'; pan.hidden = true; let open = '';
         const show = k => { open = open === k ? '' : k; pan.hidden = !open; pan.innerHTML = ''; body.classList.toggle('lsm-open', !!open); bs.textContent = (open === 's' ? '− ' : '+ ') + 'Sounds'; bm.textContent = (open === 'm' ? '− ' : '+ ') + 'Moves'; bs.setAttribute('aria-expanded', String(open === 's')); bm.setAttribute('aria-expanded', String(open === 'm'));
           for (const [label, key] of open === 's' ? FS_SOUNDS : open === 'm' ? FS_MOVES : []) pan.append(mkb(label, '', () => { ensureAudio(); if (open === 's') fsSound(key); else if (key === 'notice') (EB === Bird ? noticeOne : EB.notice)(); else EB.actNow(key); })); };
-        const bs = mkb('+ Sounds', 'btn', () => show('s')), bm = mkb('+ Moves', 'btn', () => show('m'));
+        const bs = mkb('+ Sounds', 'btn', () => show('s')), bm = mkb('+ Moves', 'btn', () => show('m')); bs.classList.add('voice-only');
         lv.before(mark); homes.push([lv, mark]); lsm.append(bs, lv, bm); body.append(pan, lsm); }
     }
     $('#sheetBody').dataset.k = tp; if (tp === 'req') renderReq();
@@ -4503,6 +4516,7 @@ async function touched(e) {
   if (!awake) { if (Date.now() > touchBusy) { touchBusy = Date.now() + 1500; wake(); } return; }
   Bird.touch((x - 0.5) * 2, (y - 0.36) * 2);
   if (Date.now() < touchBusy || Date.now() < singing) return;   // mid-song it just looks; the song carries on
+  if (!hasVoice()) return;   // a bird with no voice of its own still looks at the touch
   touchBusy = Date.now() + 1200; await loadSounds(); if (!awake || !bufs.size) return;
   const clip = choose(Math.random() < 0.75 ? 'chirp' : 'phrase', S.pitch); if (!clip) return;
   const d = say(clip, {level: 0.95, rate: rand(0.98, 1.02)});
@@ -4527,6 +4541,11 @@ stageBox.addEventListener('contextmenu', e => e.preventDefault());
 if (!Array.isArray(st.birds)) st.birds = [];
 if ({blue: 1, green: 1, yellow: 1}[st.bird]) st.bird = st.bird === 'blue' ? 'sky' : st.bird;   // names used by the earlier version
 const allBirds = () => [...Bird.PRESETS, ...st.birds];
+// Which kinds of bird have a voice of their own. Every sound is a real recording, and so far only the budgie has any: a kind with none
+// stays silent (Kyle, 2026-12-13) and its sound buttons are hidden. Add a kind here when its recordings arrive.
+const VOICED = new Set(['budgie']);
+const hasVoice = () => VOICED.has(typeOf(st));
+function voiceUi() { const on = hasVoice(); document.body.classList.toggle('no-voice', !on); if (!on && ctx && Date.now() < singing) hush(); }
 const typeOf = e => ((e.spec && e.spec.type) || (allBirds().find(b => b.id === e.bird) || {}).type || 'budgie');
 const SPEC_KEYS = ['body', 'face', 'marks', 'cheek', 'cere', 'markAmt', 'size', 'build', 'fluff', 'tailLen', 'barStart', 'cap', 'wear'];
 function fillControls(sp) { document.querySelectorAll('#custom [data-k]').forEach(el => { const k = el.dataset.k; el.value = k === 'quick' && (sp.quick == null || sp.quick === '') ? EB.pace.quickDef : sp[k]; }); renderWear(sp.wear || ''); }
@@ -4535,6 +4554,7 @@ if (!/^#[0-9a-f]{6}$/i.test(st.cere || '')) { const mine = st.birds.find(b => b.
  let cbarRefresh = null;   // repaints the Type page's colour buttons when the bird changes
 let EB = Bird, es = st;                                         // the bird the designer is changing, and where its settings are kept (the first bird's are in st itself)
 function renderBirds() {
+  voiceUi();
   const ty = typeOf(es); $('#typePick').value = ty; document.querySelectorAll('[data-budgie]').forEach(el => { el.hidden = ty !== 'budgie'; });
   const mine0 = [...Bird.PRESETS.filter(b => b.own), ...st.birds];                // Queeny is Kyle's own bird: she is offered with the saved birds, not as a variety
   for (const [sel, list, none] of [['#birdPick', Bird.PRESETS.filter(b => !b.own && (b.type || 'budgie') === ty), 'Choose a variety'], ['#myPick', mine0, 'Choose a saved bird']]) {
@@ -4813,7 +4833,8 @@ function slotSpec(k) { const t = k ? slotFor(k) : st; return t.spec || Object.as
 function applyBirds(quiet) { const A = onIdx(); setFlock(A.length, true); FL.forEach((b, j) => b.setSpec(slotSpec(A[j]))); editBird(Math.max(0, FL.indexOf(EB))); if (!quiet) save(); }
 // Solo is one bird (Bird 1) with the group's switches kept for later; Group is whichever of the three are switched on
 function setSolo1(on) { on = !!on; if (on === !!st.solo) return; if (on) { st.bonG = bon().slice(); st.bon = [true, false, false]; } else st.bon = Array.isArray(st.bonG) && st.bonG.length === 3 && st.bonG.some(Boolean) ? st.bonG.slice() : [true, true, false]; st.solo = on; applyBirds(); }
-function birdSecs() { return st.solo ? [['b1', 'Bird'], ['talk', 'Talk'], ['stats', 'Stats'], ['req', 'Request']] : [['grp', 'Group'], ...onIdx().map(i => ['b' + (i + 1), 'Bird ' + (i + 1)]), ['talk', 'Talk'], ['stats', 'Stats'], ['req', 'Request']]; }
+function birdSecs() { return birdSecs0().filter(x => x[0] !== 'talk' || hasVoice()); }   // no Talk page for a bird with no voice
+function birdSecs0() { return st.solo ? [['b1', 'Bird'], ['talk', 'Talk'], ['stats', 'Stats'], ['req', 'Request']] : [['grp', 'Group'], ...onIdx().map(i => ['b' + (i + 1), 'Bird ' + (i + 1)]), ['talk', 'Talk'], ['stats', 'Stats'], ['req', 'Request']]; }
 function editBird(i) {
   i = Math.max(0, Math.min(FL.length - 1, i | 0)); EB = FL[i]; { const k = castBack ? i : (onIdx()[i] == null ? i : onIdx()[i]); es = k ? slotFor(k) : st; }
   $('#flockCur').value = String(i); fillControls(EB.getSpec()); const mine = st.birds.find(b => b.id === es.bird && !es.edited); $('#birdName').value = mine ? mine.name : ''; renderBirds();

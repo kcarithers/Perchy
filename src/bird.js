@@ -539,6 +539,16 @@ const makeBird = () => {
   // and parakeets snap about; big parrots move with weight; a potoo hardly moves at all. The Liveliness slider and the Quick switch are the
   // owner's say on top of this: [pace, quickness].
   const PACE = {budgie: [1, 1], canary: [1.2, 1], love: [1.05, 0.9], caique: [1.15, 0.8], lori: [1.1, 0.85], conure: [1, 0.8], jay: [1, 0.85], tiel: [0.9, 0.75], too: [0.8, 0.4], agrey: [0.75, 0.45], toucan: [0.7, 0.35], macaw: [0.65, 0.3], potoo: [0.3, 0]};
+  // What each kind of bird does with its time, with a budgie as the yardstick: how much more or less often it picks each move (acts) and
+  // falls into each mood (moods). 0 means never on its own (the Moves buttons still work). A cockatiel bobs and preens and is sociable; a macaw
+  // is heavy and deliberate, stretching and opening its wings rather than pattering about; a potoo sits frozen like a broken branch, drowsy
+  // most of the time, and its one big move is the slow wide gape.
+  const HABITS = {
+    tiel: {acts: {bob: 1.6, preen: 1.3, stretch: 1.2, shuffle: 0.7, tailwag: 0.7}, moods: {social: 1.4, playful: 0.8}},
+    macaw: {acts: {shuffle: 0.4, tailwag: 0.3, bob: 0.6, shake: 0.7, fly: 0.5, preen: 1.4, stretch: 1.5, spread: 1.8, yawn: 1.3, peer: 1.2}, moods: {playful: 0.6, relaxed: 1.3, curious: 1.2}},
+    potoo: {acts: {shuffle: 0, bob: 0, tailwag: 0, fly: 0, spread: 0, grind: 0, shake: 0.2, preen: 0.2, stretch: 0.3, turn: 0.3, yawn: 3}, moods: {playful: 0, social: 0.2, grooming: 0.2, curious: 0.5, relaxed: 2, sleepy: 2.5}}
+  };
+  const habit = (kind, k) => { const h = HABITS[spec.type], v = h && h[kind][k]; return v == null ? 1 : v; };
   const REST = 1.25;   // every pause between unprompted moves is a quarter longer (Kyle, 2026-12-09: how fast she moves is right, how often was about 25% too much)
   let backHook = null;
   let livelyU = 1, qS = 1, qHi = false, quickU = null;   // quickU: your own quickness (0 to 1), or null to go by the kind of bird      // the slider's own value; this kind's quickness (0 to 1); whether the full quick style applies (darting looks, no idle sway)
@@ -725,7 +735,7 @@ const makeBird = () => {
     shake: {make() { return {dur: rr(2.2, 2.8), hz: rr(7.5, 9.5), amp: rr(0.8, 1.15), len: rr(0.55, 0.95)}; },
       run(a, p, o) { const t = p * a.dur, e = sstep(0, 0.6, t) * (1 - sstep(0.85 + a.len, a.dur, t)), sh = sstep(0.62, 0.85, t) * (1 - sstep(0.65 + a.len, 1 + a.len, t)) * a.amp, w = t * 2 * PI * a.hz, os = Math.sin(w) * sh;
         o.fluffAdd += e * 0.9; o.crest = 1; FAST.broll = 1.5 * os; FAST.byaw = 1.3 * Math.cos(w) * sh; FAST.hroll = -3 * Math.sin(w - 0.9) * sh; FAST.hyaw = 2.4 * Math.sin(w - 1.6) * sh; FAST.tyaw = 14 * Math.sin(w - 2.3) * sh; o.ruffle = Math.max(sh, e * 0.3); o.lid = sh > 0.3 ? 0.8 : 0; o.tfan = sh * 0.5; o.wingR = o.wingL = sh * 0.1 + 0.03 * e; o.by += 1.2 * e - 0.8 * sh; o.hy -= 1.5 * e; },
-      end() { fluffHold = 0.4; fluffHoldUntil = T + rr(3, 7); if (rnd() < 0.75) queue.push(['tailwag']); } },
+      end() { fluffHold = 0.4; fluffHoldUntil = T + rr(3, 7); if (rnd() < 0.75 && habit('acts', 'tailwag') > 0) queue.push(['tailwag']); } },
     // tail wag: driven from the rump, the hips rocking the other way and the long feathers trailing behind the base
     tailwag: {make() { return {dur: rr(1.1, 1.9), hz: rr(3.8, 4.8), amp: rr(0.8, 1.15)}; },
       run(a, p, o) { const e = envl(p, 0.12, 0.3), w = Math.sin(p * a.dur * 2 * PI * a.hz) * e * a.amp; FAST.tyaw = 40 * w; FAST.byaw = -3.2 * w; FAST.hyaw = 3.2 * w; FAST.broll = 0.9 * w; FAST.hroll = -0.9 * w; FAST.bx = -0.35 * w; o.tfan = Math.max(o.tfan || 0, 0.6 * e); o.tpitch += 8 * e; } },
@@ -757,7 +767,7 @@ const makeBird = () => {
           o.by -= 5.6 * land; o.bpitch += 11 * land; if (!a.landed && tIn > 1.12) { a.landed = 1; SHARED.dipV += 70 * spec.size; } o.wingR = o.wingL = 0.25 * (1 - k) * (1 - sstep(1.5, 1.75, tIn)); if (tIn > 1.2) o.ruffle = 0.35 * (1 - sstep(1.3, 1.75, tIn));
         }
       },
-      end() { queue.unshift([rnd() < 0.5 ? 'tailwag' : 'shake']); nextLook = T + 0.2; } },
+      end() { const k = rnd() < 0.5 ? 'tailwag' : 'shake'; if (habit('acts', k) > 0) queue.unshift([k]); nextLook = T + 0.2; } },
     turn: {make() { const to = (baseYaw > 0 ? -1 : 1) * rr(14, 40); gq.length = 0; gaze.yaw = to * 1.5; gaze.pitch = rr(-6, 6); gaze.roll = rr(-8, 8); nextLook = Math.max(nextLook, T + 1.1); return {dur: 1.05, to}; },     // the head goes first, then the feet and body come round under it
       run(a, p, o) { if (p > 0.3 && !a.done) { a.done = true; baseYaw = a.to; } o.by += 2.2 * Math.sin(PI * sstep(0.3, 1, p)); } },
     puff: {make() { return {dur: rr(2.4, 3.6)}; }, run(a, p, o) { const e = envl(p, 0.14, 0.3); o.fore = e > 0.3 ? 1 : 0; o.crest = Math.max(o.crest, e); o.hpitch += 3 * e; o.hy += 0.8 * e; } },   // the forehead feathers lifted in a little crest, as a chatty or pleased budgie does
@@ -774,7 +784,7 @@ const makeBird = () => {
     { const tgt = gone && T >= goneAt ? 1 : 0; goneK += (tgt - goneK) * Math.min(1, dt * 2.4); if (!tgt && goneK < 0.003) goneK = 0;
       if (!gone && backDue && goneK < 0.1) { backDue = false; if (!asleep) { const dir = rnd() < 0.5 ? -1 : 1; queue = []; start('fly', {away: 0.15, dir, back: dir}); act.t0 = T - 1.25; act.pushed = 1; FLY.x = dir * 400; FLY.y = 400; nextIdle = T + 6; } } }
     { const sv = singFn ? singFn() : 0; singX = sv && typeof sv === 'object' ? sv : null; singNow = clamp((singX ? singX.open : sv) || 0, 0, 1); } const env = Math.min(1, getEnv() * 1.3), speaking = env > 0.06, L = lively, c = ch;
-    if (!asleep && !held && !act && T > moodUntil) setMood(pickW(MOODS[mood].next, null, k => LIVELY_MOODS[k] ? lively : k === 'sleepy' ? 1 / (lively * lively) : 1));
+    if (!asleep && !held && !act && T > moodUntil) setMood(pickW(MOODS[mood].next, null, k => habit('moods', k) * (LIVELY_MOODS[k] ? lively : k === 'sleepy' ? 1 / (lively * lively) : 1)));
     const MD = MOODS[mood], idle = !asleep && !held && T > stillUntil;
     // now and then the bird comes up close to the camera for a look, stays a while, and backs away again, as one does in a real video
     if (!drift || asleep) zoomT = near;
@@ -787,7 +797,7 @@ const makeBird = () => {
     if (idle && !act && !speaking && T > nextMicro && T > freezeUntil) { nextMicro = T + rr(1.1, 4.2) * REST / ((0.45 + 0.55 * L) * MD.micro); doMicro(); }
     calm += ((T < freezeUntil && !act ? 0 : 1) - calm) * Math.min(1, dt * 3);
     if (!asleep && !held && !act && queue.length) start(...queue.shift());
-    if (!asleep && !held && !act && !speaking && T > nextIdle && T > stillUntil && T > freezeUntil) { start(pickW(MD.acts, lastAct)); }
+    if (!asleep && !held && !act && !speaking && T > nextIdle && T > stillUntil && T > freezeUntil) { const k = pickW(MD.acts, lastAct, a => habit('acts', a)); if (habit('acts', k) > 0) start(k); else nextIdle = T + rr(2, 5); }   // a move this kind of bird never makes is skipped
     const rate = (asleep ? 5 : 8.2) * (1 + 0.22 * noise(T * 0.11, 11)); bphase += dt * rate; breath = (Math.sin(bphase) + 0.18 * Math.sin(2 * bphase + 0.6)) * (asleep ? 1.25 : 1);   // never quite regular
     // what the bird would do left alone: breathe, shift its weight, keep its head busy
     const q = calm * L;                                          // the body holds a posture and corrects it now and then, with only a trace of drift between
