@@ -1815,7 +1815,7 @@ function radioNext() {
 function radioBack() { const r = radio; if (!r) return; if (r.el.currentTime > 4 || !(r.hist && r.hist.length)) { try { r.el.currentTime = 0; } catch (e) {} r.el.play().catch(() => {}); return; } if (r.last) r.queue.unshift(r.last); radioPlay(r, r.hist.pop()); }
 const stationFor = id => st.radioAll ? STATIONS.find(x => x.songs.includes(id)) || stationOf(st.station) : stationOf(st.station);
 function radioPlay(r, id) {
-  const stn = stationFor(id); r.last = id; r.el.src = songUrl(radioTrack(id).src); musicMood(radioTrack(id).src); mediaInfo(radioTrack(id).title, stn.name, stn.id); r.el.play().catch(() => { if (radio === r) { stopRadio(); toast('The radio could not start. Tap Radio again'); } }); if (!moOn()) toast('📻 ' + stn.name + ' · ' + radioTrack(id).title); onRadioTrack(id, stn.id);
+  const stn = stationFor(id); r.last = id; r.el.src = songUrl(radioTrack(id).src); musicMood(radioTrack(id).src); mediaInfo(radioTrack(id).title, stn.name, stn.id); r.el.play().catch(() => { if (radio === r) { stopRadio(); toast('The radio could not start. Tap Radio again'); } }); onRadioTrack(id, stn.id);   // no pop-up naming the song (Kyle, 2026-12-13: it blocked the view); the song bar and the Radio panel show it
 }
 // while the radio plays the bird now and then warbles along with the music by itself: a short soft warble from its usual recordings,
 // never over its own voice, over your bird while it is calling, or in quiet hours
