@@ -11,7 +11,7 @@ const ACCOUNT_KEYS = {
   revenueCatWebKey: 'rcb_xYWwVeZFSVbbMkljEBEOHQBHMnWz',   // RevenueCat Billing public key, project chirpifi (Kyle, 2026-12-14)
   google: false,          // show "Continue with Google" (needs the Google provider on in Supabase)
 };
-const PLAN = {name: 'chirpifi Plus', entitlement: 'plus', offering: 'default', priceLabel: '$9.99 / year', trialDays: 7};
+const PLAN = {name: 'chirpifi Plus', entitlement: 'chirpifi_pro', offering: 'default', priceLabel: '$9.99 / year', trialDays: 7};
 const DAY = 86400000;
 const ACC_K = {demo: 'chirpifi.account.demo', demoUser: 'chirpifi.account.demoUser', demoPlus: 'chirpifi.account.demoPlus', demoTrial: 'chirpifi.account.demoTrial', trial: 'chirpifi.trial.v1', sub: 'chirpifi.plus.v1', auth: 'chirpifi.auth.v1'};
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
