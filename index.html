@@ -815,21 +815,10 @@ body:not(.solo) .stage .cap{top:10px;bottom:auto;left:10px;max-width:calc(100% -
 body:not(.solo).fs-music #fsTransport{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center;align-items:center;gap:4px;position:absolute;z-index:6;left:10px;right:10px;bottom:8px;transform:none}
 body:not(.solo).fs-music #fsTransport button{width:42px;height:42px}body:not(.solo).fs-music #fsTransport button.shf{width:46px}body:not(.solo).fs-music #fsTransport button.play{width:50px;height:50px}
 body:not(.solo).fs-music #songSeek{bottom:64px}
-body:not(.solo):has(#stb:not([hidden])) :is(#fsTransport,#songSeek),body:not(.solo):has(#actMenu:not([hidden])) :is(#fsTransport,#songSeek),body:not(.solo).sheet-open :is(#fsTransport,#songSeek){visibility:hidden}
-
-/* Talk, Stats and Request (Kyle, 2026-12-13): short pages picked in the page menu, no long scroll, and plain label and value lines in place of boxes */
-#sheetBody[data-k="talk"]>.card>h2,#sheetBody[data-k="stats"]>.card>h2,#sheetBody[data-k="talk"]>.card>p,#sheetBody[data-k="stats"]>.card>p{display:none}
-#sheetBody[data-sec="phr"]>.card:not([data-sec="phr"]),#sheetBody[data-sec="song"]>.card:not([data-sec="song"]),#sheetBody[data-sec="snd"]>.card:not([data-sec="beh"]),#sheetBody[data-sec="scr"]>.card:not([data-sec="beh"]),#sheetBody[data-sec="now"]>.card:not([data-sec="now"]),#sheetBody[data-sec="sum"]>.card:not([data-sec="sum"]){display:none!important}
-#sheetBody[data-k="talk"]>.card[data-sec="beh"]{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}#sheetBody[data-k="talk"]>.card[data-sec="beh"]>label{margin:0;min-width:0}#sheetBody[data-k="talk"]>.card[data-sec="beh"]>label.field{grid-column:1/-1}
-#sheetBody[data-sec="snd"] label:is([for="sideBtns"],[for="showBird"],[for="sens"]),#sheetBody[data-sec="scr"] .card[data-sec="beh"]>label:not([for="sideBtns"]):not([for="showBird"]):not([for="sens"]){display:none!important}
-#sheetBody[data-k="talk"] .plist{max-height:96px;overflow-y:auto}#sheetBody[data-k="talk"]>.card{display:flex;flex-direction:column;gap:8px}#sheetBody[data-k="talk"]>.card>*{margin:0}
-.tiles{display:block}.tile,#sheet[data-t="bird"] .tiles>.tile{display:flex;justify-content:space-between;align-items:baseline;gap:12px;background:none;border:0;border-radius:0;padding:5px 0}
-.tile b{order:2;font:700 .95rem var(--body);text-align:right}.tile span{font-size:.9rem;text-transform:none;letter-spacing:0;color:inherit}
-#sheetBody[data-k="stats"]>.card{display:flex;flex-direction:column;gap:8px}#sheetBody[data-k="stats"]>.card>*{margin:0}#sheetBody[data-k="stats"] .tile,#sheetBody[data-k="stats"] .kv{color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.8)}
-#sheetBody[data-k="stats"] .kv{display:block}#sheetBody[data-k="stats"] .kv dt{float:left;clear:left;color:inherit;padding:5px 0}#sheetBody[data-k="stats"] .kv dd{text-align:right;font-weight:700;padding:5px 0}
-#reqList,#reqFind{display:none!important}.reqf{grid-template-columns:1fr 1fr}#reqBird{width:100%;min-width:0;min-height:44px}#sheetBody[data-k="req"] .reqf select{min-height:44px;font-size:.9rem;padding-left:12px}
-#sheetBody[data-k="req"]>#reqCard{gap:10px}
-.plist{grid-template-columns:minmax(0,1fr)}.plist li.pone{background:none!important;border:0;padding:0;gap:6px;min-width:0}.plist li.pone .btn{padding-left:12px;padding-right:12px}.plist li.pone select{flex:1 1 0;min-width:0;min-height:44px}.plist li.pone .btn{flex:0 0 auto;white-space:nowrap}
+/* the song rows never move; the Radio and Acts menus reach down around them (songWrap), the other panels hide them (Kyle, 2026-12-13) */
+#stb .stbnow{display:none}
+body.menu-rows #fsTransport,body.menu-rows #songSeek{z-index:31!important}
+body.sheet-open :is(#fsTransport,#songSeek){visibility:hidden}
 </style>
 </head>
 <body data-tab="bird">
@@ -6233,7 +6222,7 @@ function stbNowTick() {
   stbNowT.textContent = tr ? tr.title : 'Nothing playing'; stbNowS.textContent = st.radioFav ? 'Your likes' : st.radioSet ? st.radioSetName || 'Several stations' : st.radioAll ? 'Every station' : stationOf(st.station).name;
   const playing = !!(radio && radio.el && !radio.el.paused); stbPlay.textContent = playing ? '⏸' : '▶'; stbPlay.setAttribute('aria-label', playing ? 'Pause the radio' : 'Play the radio');
 }
-function openBrowser() { if (!stb.hidden) { closeBrowser(); return; } if (UI) UI.closeAll(); host(stb); stb.hidden = false; stbT = ''; if (radio && radio.last) stbS = st.radioFav ? 'fav' : st.radioAll ? (st.radioSetName === 'Recent' && st.radioSet ? 'recent' : '') : st.station; stbRender(); stbNowTick(); document.body.classList.add('stb-open'); history.pushState({stb: 1}, ''); }
+function openBrowser() { if (!stb.hidden) { closeBrowser(); return; } if (UI) UI.closeAll(); host(stb); stb.hidden = false; stbT = ''; if (radio && radio.last) stbS = st.radioFav ? 'fav' : st.radioAll ? (st.radioSetName === 'Recent' && st.radioSet ? 'recent' : '') : stationOf(st.station).id; stbRender(); stbNowTick(); document.body.classList.add('stb-open'); history.pushState({stb: 1}, ''); }
 function closeBrowser() { if (stb.hidden) return; stb.hidden = true; document.body.classList.remove('stb-open'); if (history.state && history.state.stb) history.back(); }
 addEventListener('popstate', () => { if (!stb.hidden) { stb.hidden = true; document.body.classList.remove('stb-open'); } });   // the phone's back button closes the browser
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !stb.hidden) { e.stopPropagation(); closeBrowser(); } }, true);
@@ -6468,6 +6457,20 @@ if (st.fsMode === 'radio' && st.musicOnly) moStatus('Tap ▶ to play ' + (st.rad
 applyLife(); setInterval(applyLife, 1000); if (UI) UI.fsBtns(); moTick(true);
 Object.assign(window.__perchy, {xpTap, xpOn, moOn, applyLife, lifeDraw: () => lifeDraw, openBrowser, closeBrowser, setMusicOnly, setVocal, sleepSet, SLEEP, VOCAL, VOCAL_ST, energyOf, pickStation, playRadioTrack, favToggle, setImmersive, UI: () => UI, showIntro, setTab, birdTime, setView, viewSeg, viewNow, safeTop, setBirdOff, birdAway, nopeSong, nopeBack, nopeAsk, isNope});
 safeTop();
+
+// The song rows (progress bar, and the play and shuffle buttons under it) never move (Kyle, 2026-12-13). While the Radio or Acts menu is open, the menu's box
+// reaches down around them, so they read as the bottom of that menu. Behind the other panels (Bird, Mixer, Scene) they are simply hidden.
+function songWrap() {
+  const B = document.body, rows = ['#songSeek', '#fsTransport'].map(q => document.querySelector(q)).filter(e => e && !e.hidden && e.getClientRects().length && getComputedStyle(e).display !== 'none');
+  const panels = [stb.hidden ? null : stb.querySelector('.stbsheet'), document.getElementById('actMenu')].filter(p => p && !p.hidden && p.getClientRects().length);
+  const on = !!(panels.length && rows.length && B.classList.contains('fs-music') && !B.classList.contains('sheet-open')); if (B.classList.contains('menu-rows') !== on) B.classList.toggle('menu-rows', on);
+  for (const p of [stb.querySelector('.stbsheet'), document.getElementById('actMenu')]) { if (!p) continue;
+    let pad = ''; if (on && panels.includes(p)) { const top = Math.min(...rows.map(e => e.getBoundingClientRect().top)), bot = p.getBoundingClientRect().bottom; if (bot - top > 0) pad = Math.round(bot - top + 10) + 'px'; }
+    if (p.style.paddingBottom !== pad) p.style.paddingBottom = pad; }
+}
+{ const mo2 = new MutationObserver(songWrap); mo2.observe(document.body, {attributes: true, attributeFilter: ['class']}); mo2.observe(stb, {attributes: true, attributeFilter: ['hidden']});
+  const am = document.getElementById('actMenu'), sk = document.getElementById('songSeek'); if (am) mo2.observe(am, {attributes: true, attributeFilter: ['hidden']}); if (sk) mo2.observe(sk, {attributes: true, attributeFilter: ['hidden']});
+  addEventListener('resize', songWrap); setInterval(songWrap, 700); songWrap(); }
 
 // ---------- Accounts and chirpifi Plus ----------
 // The same plan and setup as Ariosifi (Kyle, 2026-12-13): full use for 7 days, then nothing without chirpifi Plus, $9.99 a year.

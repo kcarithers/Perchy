@@ -815,21 +815,10 @@ body:not(.solo) .stage .cap{top:10px;bottom:auto;left:10px;max-width:calc(100% -
 body:not(.solo).fs-music #fsTransport{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center;align-items:center;gap:4px;position:absolute;z-index:6;left:10px;right:10px;bottom:8px;transform:none}
 body:not(.solo).fs-music #fsTransport button{width:42px;height:42px}body:not(.solo).fs-music #fsTransport button.shf{width:46px}body:not(.solo).fs-music #fsTransport button.play{width:50px;height:50px}
 body:not(.solo).fs-music #songSeek{bottom:64px}
-body:not(.solo):has(#stb:not([hidden])) :is(#fsTransport,#songSeek),body:not(.solo):has(#actMenu:not([hidden])) :is(#fsTransport,#songSeek),body:not(.solo).sheet-open :is(#fsTransport,#songSeek){visibility:hidden}
-
-/* Talk, Stats and Request (Kyle, 2026-12-13): short pages picked in the page menu, no long scroll, and plain label and value lines in place of boxes */
-#sheetBody[data-k="talk"]>.card>h2,#sheetBody[data-k="stats"]>.card>h2,#sheetBody[data-k="talk"]>.card>p,#sheetBody[data-k="stats"]>.card>p{display:none}
-#sheetBody[data-sec="phr"]>.card:not([data-sec="phr"]),#sheetBody[data-sec="song"]>.card:not([data-sec="song"]),#sheetBody[data-sec="snd"]>.card:not([data-sec="beh"]),#sheetBody[data-sec="scr"]>.card:not([data-sec="beh"]),#sheetBody[data-sec="now"]>.card:not([data-sec="now"]),#sheetBody[data-sec="sum"]>.card:not([data-sec="sum"]){display:none!important}
-#sheetBody[data-k="talk"]>.card[data-sec="beh"]{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}#sheetBody[data-k="talk"]>.card[data-sec="beh"]>label{margin:0;min-width:0}#sheetBody[data-k="talk"]>.card[data-sec="beh"]>label.field{grid-column:1/-1}
-#sheetBody[data-sec="snd"] label:is([for="sideBtns"],[for="showBird"],[for="sens"]),#sheetBody[data-sec="scr"] .card[data-sec="beh"]>label:not([for="sideBtns"]):not([for="showBird"]):not([for="sens"]){display:none!important}
-#sheetBody[data-k="talk"] .plist{max-height:96px;overflow-y:auto}#sheetBody[data-k="talk"]>.card{display:flex;flex-direction:column;gap:8px}#sheetBody[data-k="talk"]>.card>*{margin:0}
-.tiles{display:block}.tile,#sheet[data-t="bird"] .tiles>.tile{display:flex;justify-content:space-between;align-items:baseline;gap:12px;background:none;border:0;border-radius:0;padding:5px 0}
-.tile b{order:2;font:700 .95rem var(--body);text-align:right}.tile span{font-size:.9rem;text-transform:none;letter-spacing:0;color:inherit}
-#sheetBody[data-k="stats"]>.card{display:flex;flex-direction:column;gap:8px}#sheetBody[data-k="stats"]>.card>*{margin:0}#sheetBody[data-k="stats"] .tile,#sheetBody[data-k="stats"] .kv{color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.8)}
-#sheetBody[data-k="stats"] .kv{display:block}#sheetBody[data-k="stats"] .kv dt{float:left;clear:left;color:inherit;padding:5px 0}#sheetBody[data-k="stats"] .kv dd{text-align:right;font-weight:700;padding:5px 0}
-#reqList,#reqFind{display:none!important}.reqf{grid-template-columns:1fr 1fr}#reqBird{width:100%;min-width:0;min-height:44px}#sheetBody[data-k="req"] .reqf select{min-height:44px;font-size:.9rem;padding-left:12px}
-#sheetBody[data-k="req"]>#reqCard{gap:10px}
-.plist{grid-template-columns:minmax(0,1fr)}.plist li.pone{background:none!important;border:0;padding:0;gap:6px;min-width:0}.plist li.pone .btn{padding-left:12px;padding-right:12px}.plist li.pone select{flex:1 1 0;min-width:0;min-height:44px}.plist li.pone .btn{flex:0 0 auto;white-space:nowrap}
+/* the song rows never move; the Radio and Acts menus reach down around them (songWrap), the other panels hide them (Kyle, 2026-12-13) */
+#stb .stbnow{display:none}
+body.menu-rows #fsTransport,body.menu-rows #songSeek{z-index:31!important}
+body.sheet-open :is(#fsTransport,#songSeek){visibility:hidden}
 </style>
 </head>
 <body data-tab="bird">

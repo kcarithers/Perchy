@@ -400,7 +400,7 @@ function stbNowTick() {
   stbNowT.textContent = tr ? tr.title : 'Nothing playing'; stbNowS.textContent = st.radioFav ? 'Your likes' : st.radioSet ? st.radioSetName || 'Several stations' : st.radioAll ? 'Every station' : stationOf(st.station).name;
   const playing = !!(radio && radio.el && !radio.el.paused); stbPlay.textContent = playing ? '⏸' : '▶'; stbPlay.setAttribute('aria-label', playing ? 'Pause the radio' : 'Play the radio');
 }
-function openBrowser() { if (!stb.hidden) { closeBrowser(); return; } if (UI) UI.closeAll(); host(stb); stb.hidden = false; stbT = ''; if (radio && radio.last) stbS = st.radioFav ? 'fav' : st.radioAll ? (st.radioSetName === 'Recent' && st.radioSet ? 'recent' : '') : st.station; stbRender(); stbNowTick(); document.body.classList.add('stb-open'); history.pushState({stb: 1}, ''); }
+function openBrowser() { if (!stb.hidden) { closeBrowser(); return; } if (UI) UI.closeAll(); host(stb); stb.hidden = false; stbT = ''; if (radio && radio.last) stbS = st.radioFav ? 'fav' : st.radioAll ? (st.radioSetName === 'Recent' && st.radioSet ? 'recent' : '') : stationOf(st.station).id; stbRender(); stbNowTick(); document.body.classList.add('stb-open'); history.pushState({stb: 1}, ''); }
 function closeBrowser() { if (stb.hidden) return; stb.hidden = true; document.body.classList.remove('stb-open'); if (history.state && history.state.stb) history.back(); }
 addEventListener('popstate', () => { if (!stb.hidden) { stb.hidden = true; document.body.classList.remove('stb-open'); } });   // the phone's back button closes the browser
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !stb.hidden) { e.stopPropagation(); closeBrowser(); } }, true);
@@ -635,3 +635,17 @@ if (st.fsMode === 'radio' && st.musicOnly) moStatus('Tap ▶ to play ' + (st.rad
 applyLife(); setInterval(applyLife, 1000); if (UI) UI.fsBtns(); moTick(true);
 Object.assign(window.__perchy, {xpTap, xpOn, moOn, applyLife, lifeDraw: () => lifeDraw, openBrowser, closeBrowser, setMusicOnly, setVocal, sleepSet, SLEEP, VOCAL, VOCAL_ST, energyOf, pickStation, playRadioTrack, favToggle, setImmersive, UI: () => UI, showIntro, setTab, birdTime, setView, viewSeg, viewNow, safeTop, setBirdOff, birdAway, nopeSong, nopeBack, nopeAsk, isNope});
 safeTop();
+
+// The song rows (progress bar, and the play and shuffle buttons under it) never move (Kyle, 2026-12-13). While the Radio or Acts menu is open, the menu's box
+// reaches down around them, so they read as the bottom of that menu. Behind the other panels (Bird, Mixer, Scene) they are simply hidden.
+function songWrap() {
+  const B = document.body, rows = ['#songSeek', '#fsTransport'].map(q => document.querySelector(q)).filter(e => e && !e.hidden && e.getClientRects().length && getComputedStyle(e).display !== 'none');
+  const panels = [stb.hidden ? null : stb.querySelector('.stbsheet'), document.getElementById('actMenu')].filter(p => p && !p.hidden && p.getClientRects().length);
+  const on = !!(panels.length && rows.length && B.classList.contains('fs-music') && !B.classList.contains('sheet-open')); if (B.classList.contains('menu-rows') !== on) B.classList.toggle('menu-rows', on);
+  for (const p of [stb.querySelector('.stbsheet'), document.getElementById('actMenu')]) { if (!p) continue;
+    let pad = ''; if (on && panels.includes(p)) { const top = Math.min(...rows.map(e => e.getBoundingClientRect().top)), bot = p.getBoundingClientRect().bottom; if (bot - top > 0) pad = Math.round(bot - top + 10) + 'px'; }
+    if (p.style.paddingBottom !== pad) p.style.paddingBottom = pad; }
+}
+{ const mo2 = new MutationObserver(songWrap); mo2.observe(document.body, {attributes: true, attributeFilter: ['class']}); mo2.observe(stb, {attributes: true, attributeFilter: ['hidden']});
+  const am = document.getElementById('actMenu'), sk = document.getElementById('songSeek'); if (am) mo2.observe(am, {attributes: true, attributeFilter: ['hidden']}); if (sk) mo2.observe(sk, {attributes: true, attributeFilter: ['hidden']});
+  addEventListener('resize', songWrap); setInterval(songWrap, 700); songWrap(); }
