@@ -120,10 +120,18 @@ function say(clip, opts = {}) {
 // Near calls come from the clean, close recordings (one bird, no flock behind it); the rest are kept for the distant flock.
 // Her own chirp (from your clips) comes first: she answers it, so most of Perchy's chirps are hers.
 const CLEAN = new Set(['her', '609245', '597623', '593111']);
+// The clips Kyle sent on 2026-12-14 ("Phrases"): single chirps, short calls of a few notes, longer warbles and one rasp, played whole
+// and as recorded (only trimmed). One of them, not one used a moment ago, or nothing when the dice say so.
+function packPick(kind, chance) {
+  if (Math.random() >= chance) return null;
+  const all = LIB.calls.filter(c => c.kind === kind && bufs.has(c.id)), fresh = all.filter(c => !recent.includes(c.id));
+  return all.length ? pick(fresh.length ? fresh : all) : null;
+}
 function choose(kind, pitch, any) {
   // Answers use only close, clean birds: hers (a phrase or chatter becomes one of her chirps) and the tomattka bird.
   // The wild recordings are kept for the passing flock.
   if (!any && (kind === 'chirp' || kind === 'phrase' || kind === 'chatter')) {
+    const pk = kind === 'chirp' ? packPick('pkchirp', 0.35) : packPick('pkphrase', 0.5); if (pk) return pk;
     const hers = LIB.calls.filter(c => c.xc === 'her' && c.kind === 'chirp' && bufs.has(c.id)), fresh = hers.filter(c => c !== LIB.calls.find(d => d.id === recent[recent.length - 1]));
     // Kyle chose to mix in a second close, clean bird (tomattka's, Freesound CC0): about 3 answers in 10 use its calls
     const tom = LIB.calls.filter(c => c.kind === 'tomchirp' && bufs.has(c.id) && c.id !== recent[recent.length - 1]);
@@ -146,7 +154,7 @@ let RUNS = null;
 function warble(o = {}) {
   if (!RUNS) {
     RUNS = [];
-    for (const c of LIB.calls) { const N = c.notes || []; if (N.length < (c.kind === 'own' ? 1 : 2)) continue;
+    for (const c of LIB.calls) { const N = c.notes || []; if (c.xc === 'pk' || N.length < (c.kind === 'own' ? 1 : 2)) continue;   // the Phrases clips are played whole, never cut into runs
       for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) { const a = Math.max(0, N[i][0] - 0.03), b = Math.min(c.dur, N[j][1] + 0.06); if (b - a > 3.2) break; RUNS.push({c, a, b, n: j - i + 1}); } }
   }
   // One bird at a time: a warble comes from one recording (one bird at one distance), in your bird's own voice or a wild
@@ -154,6 +162,11 @@ function warble(o = {}) {
   // Every warble is hers (one bird): three warbles made only from pieces of your bird's own chirps and bursts, re-ordered and
   // bent a little, with the note timing of real warbles. Kyle picked these by ear.
   // about a third of warbles are a short stretch of the tomattka bird's singing
+  // about four warbles in ten are one of the Phrases warbles, whole
+  { const c = songVoice() ? null : packPick('pkwarble', 0.4);
+    if (c) { const lvl = o.level == null ? 0.7 : o.level, p = play(bufs.get(c.id), {rate: rand(0.98, 1.02), level: lvl * rand(0.85, 1), fadeIn: 0.01, fadeOut: 0.04});
+      recent.push(c.id); if (recent.length > 7) recent.shift();
+      const t = p.at + p.d - ctx.currentTime; markOutput(t * 1000 + 80); lastSoundEnd = Date.now() + t * 1000; return t; } }
   if (BUILT && BUILT.length && !songVoice() && Math.random() < 0.35) {
     const sg = pick(BUILT), lvl = o.level == null ? 0.7 : o.level, want = clamp(o.sec || rand(1.2, 2.6), 1, 4);
     const st0 = sg.bouts.length ? pick(sg.bouts)[0] : rand(0, sg.buf.duration - want), off = clamp(st0 - 0.05, 0, Math.max(0, sg.buf.duration - want));
@@ -651,17 +664,18 @@ function reply(f, tries = 0) {
     $('#lastReply').textContent = 'Her scratchy burst · ' + d.toFixed(2) + ' s'; setCap('Answering'); return;
   }
   // a longer call or chatter is often a few clean notes from the same close bird, strung together the way budgies do
-  if (kind !== 'chirp' && (Math.random() < 0.6 || LIB.calls.some(c => c.xc === 'her' && c.kind === 'chirp' && bufs.has(c.id)))) {
+  const pkp = kind !== 'chirp' ? packPick('pkphrase', 0.5) : null;   // half of the longer answers are one whole call from the Phrases clips
+  if (!pkp && kind !== 'chirp' && (Math.random() < 0.6 || LIB.calls.some(c => c.xc === 'her' && c.kind === 'chirp' && bufs.has(c.id)))) {
     const d = chirpRun(kind === 'chatter' ? Math.round(rand(4, 7)) : Math.round(rand(2, 4)), target, rand(0.8, 1)); pending = {id: null, t: Date.now() + d * 1000};
     $('#lastReply').textContent = (kind === 'chatter' ? 'Chatter' : 'Phrase') + ' of single notes · ' + d.toFixed(2) + ' s'; setCap('Answering');
     setTimeout(() => { if (awake) setCap(quietNow() ? 'Quiet hours' : 'Listening'); }, d * 1000 + 700); return;
   }
-  const clip = choose(kind, target) || choose('chirp', target); if (!clip) return;
-  const rate = clamp(target / clip.pitch, 0.95, 1.05); // lean a little toward your bird's pitch, as flockmates do
+  const clip = pkp || choose(kind, target) || choose('chirp', target); if (!clip) return;
+  const rate = clip.xc === 'pk' ? rand(0.98, 1.02) : clamp(target / clip.pitch, 0.95, 1.05); // lean a little toward your bird's pitch, as flockmates do
   const d = say(clip, {rate, level: rand(0.8, 1)});
   pending = {id: clip.id, t: Date.now() + d * 1000};
   if (streak >= 2 && Math.random() < 0.5) setTimeout(() => { Bird.startAct('bob', performance.now()); }, d * 1000 + 100);
-  $('#lastReply').textContent = ({chirp: 'Chirp', phrase: 'Phrase', chatter: 'Chatter'})[clip.kind] + ' · ' + kHz(clip.pitch * rate) + ' · ' + d.toFixed(2) + ' s';
+  $('#lastReply').textContent = ({chirp: 'Chirp', phrase: 'Phrase', chatter: 'Chatter', pkchirp: 'Chirp', pkphrase: 'Call', tomchirp: 'Chirp'})[clip.kind] + ' · ' + kHz(clip.pitch * rate) + ' · ' + d.toFixed(2) + ' s';
   setCap('Answering'); setTimeout(() => { if (awake) setCap(quietNow() ? 'Quiet hours' : 'Listening'); }, d * 1000 + 700);
 }
 function callOut(manual) {
@@ -736,7 +750,7 @@ function renderTiles() {
   const top = Object.entries(S.fav).sort((a, b) => b[1] - a[1])[0], favClip = top && LIB.calls.find(c => String(c.id) === top[0]);
   $('#tiles').innerHTML = [
     [today, 'Calls heard today'], [S.answered, 'Times your bird answered'],
-    [S.n ? kHz(S.pitch) : '–', "Your bird's usual pitch"], [favClip ? ({chirp: 'Chirp', phrase: 'Phrase', chatter: 'Chatter'})[favClip.kind] + ' ' + favClip.id : '–', 'Its favorite call']
+    [S.n ? kHz(S.pitch) : '–', "Your bird's usual pitch"], [favClip ? ({chirp: 'Chirp', phrase: 'Phrase', chatter: 'Chatter', pkchirp: 'Chirp', pkphrase: 'Call', tomchirp: 'Chirp'})[favClip.kind] + ' ' + favClip.id : '–', 'Its favorite call']
   ].map(([v, k]) => `<div class="tile"><b>${v}</b><span>${k}</span></div>`).join('');
 }
 async function wake() {
@@ -824,7 +838,7 @@ async function fsSound(k) {
   const lv = 0.9, tgt = S.pitch || 3100; let d = 0, what = '';
   if (k === 'chirp') { d = chirpRun(1, tgt, lv); what = 'Chirped'; }
   else if (k === 'chatter') { d = chirpRun(3 + Math.floor(Math.random() * 4), tgt, lv); what = 'Chattered'; }
-  else if (k === 'scratch') { const bs = LIB.calls.filter(c => c.kind === 'burst' && bufs.has(c.id)); if (bs.length) { d = say(pick(bs), {level: lv}); what = 'Scratchy burst'; } }
+  else if (k === 'scratch') { const bs = LIB.calls.filter(c => (c.kind === 'burst' || c.kind === 'pkrasp') && bufs.has(c.id)); if (bs.length) { d = say(pick(bs), {level: lv}); what = 'Scratchy burst'; } }
   else if (k === 'warble') { d = warble({sec: rand(1.5, 3), level: 0.7}); what = 'Warbled'; }
   else if (k === 'talk') { if (!livePhrases().length) { toast('Turn on a phrase first, under Your phrases'); return; } const p = pick(livePhrases()); d = sayPhrase(p, {level: lv}); what = 'Said “' + p.text + '”'; Bird.startAct('bob', performance.now()); }
   else if (k === 'long') { d = sayLong({level: 0.85}); what = 'Chattered in its budgie voice'; }
