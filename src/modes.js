@@ -580,6 +580,7 @@ const NOPE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy
 // The page keeps only the four buttons; each opens the same sheet as in full screen (Radio opens the station browser). The settings cards stay in the page as the sheets' store, out of sight.
 function setTab(t) { document.body.dataset.tab = t; }
 for (const b of $('#tabs').children) b.addEventListener('click', e => { e.stopPropagation(); ensureAudio(); const t = b.dataset.tab;
+  if (t !== 'radio') closeBrowser(); if (t !== 'acts' && UI) UI.closeAll();   // one panel at a time: a tab closes whichever other panel was open (Kyle, 2026-12-13)
   if (t === 'radio') { setSheet(''); openBrowser(); return; } if (t === 'acts') { setSheet(''); if (openActsFn) openActsFn(); return; } const k = t === 'scene' ? 'bg' : t; setSheet(topic === k ? '' : k); });
 setTab('bird');
 // the level sliders live in the page's Mixer section (the Mixer sheet in full screen borrows them from there), and Radio has a way into the station browser
