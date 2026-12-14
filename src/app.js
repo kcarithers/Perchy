@@ -553,7 +553,7 @@ function detect() {
   $('#levelBar').style.width = clamp((Mic.level + 95) / 65 * 100, 0, 100) + '%';
   $('#levelTxt').textContent = suppressed ? 'Perchy is calling' : (active || Mic.cur ? 'hearing something' : 'listening');
   let c = Mic.cur;
-  if (active && bandDb > Mic.floor + margin + 4) stim();          // a clear sound near the cage keeps it awake, or wakes it
+  if (active && bandDb > Mic.floor + margin + 4 && napping) stim();          // a clear sound near the cage wakes a dozing bird (only your bird's calls and touches keep it from dozing off)
   if (active) {
     if (!c) c = Mic.cur = {start: now, last: now, fsum: 0, n: 0, syl: 1, inGap: false, flats: [], pks: [], voice: Mic.lowHist.reduce((a, b) => a + b, 0), nv: 0, va: 0, fr: 0};
     if (c.inGap) { c.syl++; c.inGap = false; }
@@ -590,17 +590,17 @@ function finishCall() {
 // ---------- conversation ----------
 let recentCalls = [];
 // ---------- nodding off ----------
-// Left alone, a bird dozes. After five minutes with nothing going on (no call from your bird, no other sound near the cage, no touch, no button,
-// no music) Perchy tucks in and sleeps by itself. It is still listening: a call, a sound, a touch or a button wakes it straight away.
-const NAP_AFTER = 5 * 60 * 1000; let lastStim = Date.now(), napping = false;
+// Left alone, a bird dozes. After ten minutes with no touch and no call heard from your bird (Kyle, 2026-12-14, to save battery; music no longer
+// keeps it up, the song plays on), Perchy tucks in and sleeps by itself, and the picture goes still. It is still listening: a call or a touch wakes it.
+const NAP_AFTER = 10 * 60 * 1000; let lastStim = Date.now(), napping = false;
 function stim() { lastStim = Date.now(); if (!napping) return; napping = false; if (awake) { for (const b of FL) b.setAsleep(false); setCap('Waking up'); nextCallOut = Math.max(nextCallOut, Date.now() + 8000); } setStatus(); }
 function napCheck() {
   if (!awake || napping) return; const now = Date.now();
-  if (song || staging || now < singing || (radio && radio.el && !radio.el.paused) || performance.now() < outputUntil && now - lastHeardAt < 5000) { lastStim = Math.max(lastStim, now - NAP_AFTER + 60000); return; }   // music or a conversation keeps it up, and for a minute after
+  if (song || staging || now < singing || performance.now() < outputUntil && now - lastHeardAt < 5000) { lastStim = Math.max(lastStim, now - NAP_AFTER + 60000); return; }   // music or a conversation keeps it up, and for a minute after
   if (now - lastStim < NAP_AFTER) return;
   napping = true; hush(); for (const b of FL) b.setAsleep(true); setCap('Dozing · tap to wake'); setStatus();
 }
-document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.side, #actBtns, #callOutBtn, #singBtn, .say-btn, #simBtn, #minBar')) stim(); }, true);
+document.addEventListener('pointerdown', e => { if (!(e.target.closest && e.target.closest('#restBtn'))) stim(); }, true);   // any touch on the app counts (the Sleep button has its own say)
 let awake = false, wakeLock = null, lastReplyAt = 0, pending = null, streak = 0, lastHeardAt = 0, missedCallOuts = 0, nextCallOut = 0, nextFlock = 0;
 function describe(f) { return (isWarble(f) ? 'Warble' : 'Call') + ' · ' + kHz(f.pitch) + ' · ' + f.syl + (f.syl === 1 ? ' note' : ' notes') + ' · ' + f.dur.toFixed(2) + ' s'; }
 function setCap(t) { $('#cap').textContent = t === 'Listening' || t === 'Quiet hours' ? '' : t; }   // the line under the clock says what the bird is doing; the mic state is the badge's job, so nothing is said twice
@@ -755,7 +755,7 @@ function renderTiles() {
 }
 async function wake() {
   if (awake) {
-    awake = false; napping = false; stopListening(); for (const b of FL) b.setAsleep(true); setCap('Dozing · tap to wake');
+    awake = false; napping = false; stopListening(); for (const b of FL) b.setAsleep(true); setCap('Asleep');
     if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
     $('#wakeBtn').textContent = 'Wake Perchy'; setStatus(); return;
   }
@@ -768,7 +768,8 @@ async function wake() {
   if (!st.micOff && !radio && !song && !moOn()) await startListening();
   requestWakeLock(); setStatus(); setCap(quietNow() ? 'Quiet hours' : (Mic.on ? 'Listening' : 'Awake'));
 }
-async function requestWakeLock() { try { if (navigator.wakeLock && awake && !moOn() && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch (e) {} }
+let wlAsk = false;
+async function requestWakeLock() { if (wlAsk) return; wlAsk = true; try { if (navigator.wakeLock && awake && !moOn() && !wakeLock && document.body.classList.contains('solo')) { const w = await navigator.wakeLock.request('screen'); w.addEventListener('release', () => { if (wakeLock === w) wakeLock = null; }); if (document.body.classList.contains('solo') && awake) wakeLock = w; else w.release(); } } catch (e) {} wlAsk = false; }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && awake) { requestWakeLock(); if (ctx && ctx.state === 'suspended') ctx.resume(); } });
 
 const st = S.set;

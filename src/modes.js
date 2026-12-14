@@ -649,3 +649,24 @@ function songWrap() {
 { const mo2 = new MutationObserver(songWrap); mo2.observe(document.body, {attributes: true, attributeFilter: ['class']}); mo2.observe(stb, {attributes: true, attributeFilter: ['hidden']});
   const am = document.getElementById('actMenu'), sk = document.getElementById('songSeek'); if (am) mo2.observe(am, {attributes: true, attributeFilter: ['hidden']}); if (sk) mo2.observe(sk, {attributes: true, attributeFilter: ['hidden']});
   addEventListener('resize', songWrap); setInterval(songWrap, 700); songWrap(); }
+
+// ---------- Sleep button: the battery saver ----------
+// Kyle (2026-12-14): the site burns battery; he wants a mode where the bird is asleep and nothing is drawn. A sleeping bird already is that now:
+// once it has settled, the picture is left still and no frames are drawn (bird.js, stillNow). This button makes it one tap, in plain sight:
+// left of Full screen on the small view, left of the mic badge in full screen. Music keeps playing; the mic lets go and the screen may turn off.
+const restBtn = btn('', 'rest-btn', () => { ensureAudio(); if (awake && napping) stim(); else wake(); restSync(); }, 'Put the bird to sleep');
+restBtn.id = 'restBtn'; document.querySelector('.stage').append(restBtn);
+function restSync() {
+  const up = awake && !napping, t = up ? '☾ Sleep' : '☀ Wake'; if (restBtn.textContent !== t) restBtn.textContent = t;
+  restBtn.setAttribute('aria-label', up ? 'Put the bird to sleep (saves battery)' : 'Wake the bird'); restBtn.classList.toggle('asleep', !up);
+  // the screen stays on only in full screen (Kyle, 2026-12-14); on the small view the phone may turn its screen off as usual
+  const fs = document.body.classList.contains('solo'); if (!fs && wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; } else if (fs && awake && !wakeLock && !document.hidden) requestWakeLock();
+  const B = document.body, solo = B.classList.contains('solo'), ref = solo ? document.getElementById('fsPill') : document.getElementById('soloBtn');
+  if (ref && ref.offsetWidth) { const r = solo ? parseFloat(getComputedStyle(ref).right) || 14 : 10; restBtn.style.right = Math.round(r + ref.offsetWidth + (solo ? 6 : 8)) + 'px'; }
+}
+{ const mo3 = new MutationObserver(restSync); mo3.observe(document.body, {attributes: true, attributeFilter: ['class']}); mo3.observe(document.getElementById('statusPill'), {childList: true, characterData: true, subtree: true});
+  addEventListener('resize', restSync); setInterval(restSync, 1000); restSync(); }
+// a still picture is painted again after any tap or layout change (full screen, a panel, the clock's place), so it never shows a stale layout
+function restKick() { for (const b of new Set([Bird].concat(FL))) if (b && b.kick) b.kick(2); }
+for (const ev of ['pointerup', 'keyup']) document.addEventListener(ev, restKick, true);
+new MutationObserver(restKick).observe(document.body, {attributes: true, attributeFilter: ['class']});

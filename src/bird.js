@@ -2364,7 +2364,7 @@ const makeBird = () => {
     }
   }
   function draw() {
-    const drop = goneK > 0 ? goneK * goneK * (3 - 2 * goneK) * (ch_ * 0.3 + cw * 0.27 + 44 * sc) : 0; cy += drop;   // away: the branch (and anything on it) sinks below the picture
+    const drop = goneK > 0 ? goneK * goneK * (3 - 2 * goneK) * (ch_ * 0.3 + cw * 0.27 + 110 * sc) : 0; cy += drop;   // away: the branch (and anything on it) sinks below the picture (far enough that a sleeping bird riding it down is gone too)
     const an = ch.angle.x * RAD, dpx = SHARED.dip * sc, cyB = cy + dpx; cy += dpx * (1 - clamp(FLY.y / 10, 0, 1));   // a perched bird rides the branch as it gives
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     if (overlay) g.clearRect(0, 0, cw, ch_); else { const bs = Math.max(cw, ch_) * Math.max(1, (1.15 + 0.07 * zoomK) * bgS(camL)); g.drawImage(bgC, (cw - bs) / 2, (ch_ - bs) / 2 + 0.02 * zoomK * ch_, bs, bs);   // the far background hardly changes as the camera comes nearer
@@ -2405,18 +2405,36 @@ const makeBird = () => {
   }
   function frame(now) {
     raf = 0; if (!visible || manual) return;
+    if (last && now - last < 30 && !busy()) { raf = requestAnimationFrame(frame); return; }   // calm: every other frame (about 30 a second)
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
     // if this device cannot keep up, paint a little less finely rather than let the motion stutter
     if (dt > 0) { slowAvg += (dt - slowAvg) * 0.05; if (slowAvg > 0.027 && quality > 0.5 && now > slowAt + 2500) { quality -= 0.17; slowAt = now; slowAvg = 0.016; } }
-    resize(); update(dt); draw(); raf = requestAnimationFrame(frame);
+    resize(); update(dt); draw();
+    if (stillNow(now)) { resting = true; return; }             // nothing is moving: leave the last picture on the screen and stop drawing
+    raf = requestAnimationFrame(frame);
   }
+  // Battery: a sleeping bird, once it has settled (head tucked, one foot up), and the empty branch after the bird has flown away, are left as a
+  // still picture. No frames are drawn at all until something changes: a setting, a touch, waking, coming back. (Kyle, 2026-12-14: "no rendering
+  // mode, like the bird is asleep and no 3D rendering".) The clock on the backdrop is painted again once a minute.
+  // Battery (Kyle, 2026-12-14, "30 is good enough"): while the bird is calm the picture is drawn about 30 times a second instead of 60.
+  // Any quick movement goes back to full speed at once: a move or action, a quick head flick, singing or calling, a reaction, flying, or the head
+  // or body turning fast. Birds see fast motion better than we do, so the fast parts keep every frame.
+  const busy = () => !!(act || qk || singNow > 0.02 || getEnv() > 0.04 || T < stillUntil || FLY.y > 0.5 || kickFast > performance.now() ||
+    Math.abs(ch.hyaw.v) + Math.abs(ch.hpitch.v) + Math.abs(ch.hroll.v) > MOVE_FAST || Math.abs(ch.byaw.v) + Math.abs(ch.perch.v) * 4 > MOVE_FAST);
+  let MOVE_FAST = 250, kickFast = 0;
+  let resting = false, kickUntil = 0, restMin = -1;
+  const stillNow = now => !manual && now > kickUntil && ((asleep && T - sleptAt > 7 && !act && FLY.y < 3) || (gone && T > goneAt + 3 && goneK > 0.99));
+  function kick(sec) { kickFast = performance.now() + 1500; kickUntil = Math.max(kickUntil, performance.now() + 1000 * (sec || 4)); if (resting) { resting = false; if (visible && !raf && !manual) { last = 0; raf = requestAnimationFrame(frame); } } }
+  function repaint() { if (resting && visible && !manual) { resize(); draw(); } }
+  setInterval(() => { const m = new Date().getMinutes(); if (m !== restMin) { restMin = m; repaint(); } }, 1000);
+  addEventListener('resize', () => setTimeout(repaint, 60));   // a canvas that changes size is wiped, so paint the still picture again
   function setSpec(s) {
     const old = spec; spec = Object.assign({}, DEFAULT, s); JAY = spec.type === 'jay'; TOO = spec.type === 'too'; TIEL = spec.type === 'tiel'; G = KINDS[spec.type] || null; BUD = !G && !JAY && !TOO && !TIEL; HS = TOO ? 1.14 : JAY ? 0.95 : TIEL ? 0.94 : 1; BK = TOO ? 1.4 : TIEL ? 0.9 : BUD && !BEAKV ? 0.9 : 1; BKX = TOO ? 1.3 : TIEL ? 0.95 : BUD && !BEAKV ? 0.94 : 1; NKW = TOO ? 1.13 : JAY || TIEL ? 0.92 : 1; PROF = TOO ? PROF_T : JAY ? PROF_J : TIEL ? PROF_C : PROF_B; FOOT = JAY ? FOOT_J : TOO || TIEL ? FOOT_T : FOOT_B; BKZ = BK; if (G) { HS = G.HS; BK = G.BK; BKX = G.BKX; BKZ = G.BKZ || G.BK; NKW = G.NKW; PROF = G.prof; FOOT = G.foot; if (G.wide) MESHP = potooMesh(); if (G.tou) MESHP = toucanMesh(); }
     for (const k of ['size', 'build', 'fluff', 'tailLen', 'markAmt', 'barStart', 'cap']) spec[k] = +spec[k];
     spec.size = clamp(spec.size, 0.8, 1.2); pace();
     spec.size = clamp(+s.size || spec.size, 0.8, TOO || (G && G.big) ? 1.3 : 1.2); buildAtlas(); if (!NS || old.type !== spec.type || old.build !== spec.build || old.tailLen !== spec.tailLen || old.markAmt !== spec.markAmt || old.barStart !== spec.barStart || old.cap !== spec.cap || old.wear !== spec.wear) build();
   }
-  return {
+  const api = {
     PRESETS, DEFAULT, WEARS, CATALOG,
     get mood() { return mood; },
     init(canvas, opts) { cv = canvas; g = cv.getContext('2d'); getEnv = opts.getEnv; overlay = !!opts.overlay; if (!overlay) { paintBg(); paintBranch(); } setSpec(opts.spec || spec); branchAngle = opts.angle || 0; ch.angle.x = ch.angle.t = branchAngle; livelyU = clamp(+opts.lively || 1, 0.4, 2); pace(); near = zoomT = ch.zoom.x = clamp(+opts.near || 0, 0, 1); drift = !!opts.drift; ch.hyaw.x = 124; ch.hpitch.x = 16; ch.hy.x = -5; },
@@ -2428,7 +2446,7 @@ const makeBird = () => {
     setView(id, amt) { VIEW.want = SCN[id] ? id : ''; if (amt != null) VIEW.amt = clamp(+amt || 0, 0, 1); },
     setRain(on, amt, view, wx) { RAIN.on = !!on; if (amt != null) RAIN.amt = clamp(+amt || 0, 0, 1); if (view) RAIN.view = view; if (wx) RAIN.wx = wx; },
     setBg(c) { bgCol = /^#[0-9a-f]{6}$/i.test(c || '') ? c : ''; paintBg(); }, setHome(wall, curt) { const ok = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : ''; homeWall = ok(wall); homeCurt = ok(curt); }, setAngle(a) { branchAngle = clamp(+a || 0, -30, 30); }, setLively(l) { livelyU = clamp(+l || 1, 0.4, 2); pace(); }, setQuickAmt(v) { quickU = v == null ? null : clamp(+v || 0, 0, 1); pace(); }, setNear(n) { near = clamp(+n || 0, 0, 1); zoomT = near; nextDrift = T + 10; }, setLens(v) { camL = clamp(+v || 0, 0, 1); lensAt = performance.now(); }, get lens() { return camL; }, setDrift(d) { drift = !!d; nextDrift = T + rr(6, 12); }, setQuick(q) { quick = !!q; qk = null; pace(); nextLook = Math.min(nextLook, T + 0.2); }, get quick() { return quick; },
-    setVisible(on) { visible = on; if (on && !raf && !manual) { last = 0; raf = requestAnimationFrame(frame); } },
+    setVisible(on) { visible = on; if (on && !raf && !manual) { resting = false; last = 0; raf = requestAnimationFrame(frame); } },
     setAsleep(a) { if (a === asleep) return; asleep = a; act = null; queue = []; gq.length = 0; micro = null; freezeUntil = 0; if (a) { sleepSide = rnd() < 0.5 ? -1 : 1; sleptAt = T; tuckSide = rnd() < 0.5 ? 0 : 1; } else { setMood('relaxed', rr(8, 14)); look(true); gaze.yaw = rr(-10, 10); nextIdle = T + 1.2; queue.push(['shake']); nextBlink = T + 0.6; } },
     // the real bird called: stop, turn to face it, cock the head, pull the feathers in
     // No two reactions quite alike: usually a freeze with one eye or the face turned to the sound and the neck up, sometimes a lean
@@ -2450,7 +2468,7 @@ const makeBird = () => {
     dance(d) { if (asleep || !d) return false; queue = []; micro = null; freezeUntil = 0; start('dance', d); return true; }, stopDance() { if (act && act.name === 'dance') { act = null; nextIdle = T + 1.5; } },
     setBack(fn) { backHook = typeof fn === 'function' ? fn : null; },
     get pace() { return {lively, quick: quick ? qS : 0, quickDef: (PACE[spec.type] || PACE.budgie)[1], type: spec.type}; },
-    setAway(on) { on = !!on; if (on === gone) return; gone = on;
+    setAway(on) { on = !!on; if (on === gone) return; gone = on; kick();
       if (on) { backDue = false; if (asleep || (act && act.name === 'fly' && FLY.y > 300)) goneAt = T; else { queue = []; micro = null; freezeUntil = 0; start('fly', {away: 1e8}); goneAt = T + 1.15; } }
       else backDue = true; },
     get away() { return gone; },
@@ -2463,8 +2481,13 @@ const makeBird = () => {
       manual(seed) { manual = true; drift = false; rnd = rng(seed || 1); resize(); },
       step(dt) { resize(); update(dt); draw(); },
       get ch() { return ch; }, get act() { return act; }, get T() { return T; }, get mood() { return mood; }, setMood, start, feet, marks() { const m = M[1]; return {head: [m.t[0], m.t[1]], body: [M[0].t[0], M[0].t[1]], beak: [m.t[0] + spec.size * (m.m[2] * 20 - m.m[1] * 8), m.t[1] + spec.size * (m.m[5] * 20 - m.m[4] * 8)], tail: [M[4].t[0] + spec.size * (M[4].m[1] * -60 + M[4].m[2] * -45), M[4].t[1] + spec.size * (M[4].m[4] * -60 + M[4].m[5] * -45)]}; },
+      busy: () => busy(), vel: () => [ch.hyaw.v, ch.hpitch.v, ch.hroll.v, ch.byaw.v, ch.perch.v], setMoveFast(v) { MOVE_FAST = v; },
       setGaze(y, p, r) { gq.length = 0; gaze.ext = 0; gaze.yaw = y; gaze.pitch = p; gaze.roll = r; held = true; queue = []; }, setBase(y) { baseYaw = y; }, lensInfo: () => ({built: VIEW.L ? [VIEW.L.W, VIEW.L.H] : null, lensB, camL, cw, ch_, PF, ZF, PK, PCX, PCY, sc, cx, cy}), free() { held = false; nextLook = T; nextIdle = T + 1; }, count: () => NS
     }
   };
+  // any call that changes the bird or the picture (a setting, a touch, waking) starts the drawing again for a few seconds, if it was resting
+  for (const k of Object.keys(api)) { const d = Object.getOwnPropertyDescriptor(api, k); if (typeof d.value === 'function' && !/^(setVisible|getSpec|setAway)$/.test(k)) { const f = d.value; api[k] = function () { kick(); return f.apply(this, arguments); }; } }
+  api.kick = kick; api.repaint = repaint; Object.defineProperty(api, 'resting', {get: () => resting});
+  return api;
 };
 const Bird = makeBird(); Bird.make = makeBird;                  // the bird on the page, and a way to make companions for it
