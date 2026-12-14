@@ -6477,9 +6477,9 @@ safeTop();
 // The paywall only applies once billing works too, so nobody is ever locked out with no way to pay. See docs/accounts-setup.md.
 // Try it on any preview: add ?account=demo (trial running) or ?account=expired (7 days used up); ?account=off leaves demo mode.
 const ACCOUNT_KEYS = {
-  supabaseUrl: '',        // Supabase project URL (public)
-  supabaseAnonKey: '',    // Supabase anon key (public, safe in the page)
-  revenueCatWebKey: '',   // RevenueCat Web Billing public key (rcb_...)
+  supabaseUrl: 'https://ikmtjvcvkrwavnggdbhr.supabase.co',   // the chirpifi Supabase project (public); Request a bird uses it too
+  supabaseAnonKey: 'sb_publishable_JLdlWo4FhXfvfcAl4_FHJw_oiTG38mu',   // publishable key (public, safe in the page)
+  revenueCatWebKey: 'rcb_xYWwVeZFSVbbMkljEBEOHQBHMnWz',   // RevenueCat Billing public key, project chirpifi (Kyle, 2026-12-14)
   google: false,          // show "Continue with Google" (needs the Google provider on in Supabase)
 };
 const PLAN = {name: 'chirpifi Plus', entitlement: 'plus', offering: 'default', priceLabel: '$9.99 / year', trialDays: 7};
