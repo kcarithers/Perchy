@@ -1062,6 +1062,9 @@ function chooseBird(id) {
   es.bird = b.id; es.spec = Object.assign({}, b, keep, {cere: es.cere}); es.edited = false; EB.setSpec(es.spec); fillControls(EB.getSpec()); $('#birdName').value = own ? b.name : '';
   if (es === st) $('#stage').setAttribute('aria-label', 'Perchy, a ' + b.name.toLowerCase() + ({jay: '', too: ' cockatoo', tiel: ' cockatiel', love: ' lovebird', agrey: ' African grey parrot', conure: '', canary: ' canary', macaw: ' macaw', caique: ' caique', lori: ' lorikeet', potoo: '', toucan: ''}[b.type] ?? ' budgie') + ' on a branch'); renderBirds(); save();
 }
+const SHIP = new Set(['budgie', 'tiel', 'macaw', 'potoo']);   // the bird types offered at launch (Kyle's pick, 2026-12-13); the others stay in bird.js for later, and saved birds of those types still show
+const shipped = b => SHIP.has(b.type || 'budgie');
+$('#typePick').querySelectorAll('option').forEach(o => { if (o.value !== '__saved' && !SHIP.has(o.value)) o.remove(); });
 let savedView = false;   // Bird type "Saved": the menu beside it lists the saved birds in place of the varieties
 $('#typePick').onchange = e => { if (e.target.value === '__saved') { savedView = true; renderBirds(); return; } const was = savedView || $('#sheetBody').dataset.sv === '1'; savedView = false; const first = Bird.PRESETS.find(b => !b.own && (b.type || 'budgie') === e.target.value); if (first && (was || typeOf(es) !== e.target.value)) chooseBird(first.id); else renderBirds(); };   // the kind of bird comes first; its varieties are listed under it
 for (const sel of ['#birdPick', '#myPick', '#myPick2']) $(sel).onchange = e => { if (e.target.value) chooseBird(e.target.value); };
@@ -1127,7 +1130,7 @@ function budgieCols(sp) {                                     // a budgie of its
   es.cere = pickOf(['#5b86d8', '#5b86d8', '#b98f66', '#d6a391', '#e8dcd0']); return sp;
 }
 function shapeOf(base, ty) { const r2 = (a, b) => Math.round((a + Math.random() * (b - a)) * 100) / 100, o = {size: base.size ? Math.round(base.size * r2(0.94, 1.08) * 100) / 100 : r2(0.86, 1.14), build: r2(0.2, 0.85), fluff: r2(0.05, 0.6), tailLen: r2(0.8, 1.25)}; if (ty === 'budgie') o.cap = Math.random() < 0.4 ? Math.round(Math.random() * 20) / 20 : 0; return o; }
-function diceTypes() { return [...new Set(Bird.PRESETS.filter(b => !b.own).map(b => b.type || 'budgie'))]; }
+function diceTypes() { return [...new Set(Bird.PRESETS.filter(b => !b.own && shipped(b)).map(b => b.type || 'budgie'))]; }
 function diceSet(base, sp, msg) { const cur = es.spec || EB.getSpec(); Object.assign(sp, {cere: es.cere, wear: cur.wear || ''}); es.bird = base.id; es.spec = sp; es.edited = true; EB.setSpec(sp); fillControls(EB.getSpec()); $('#birdName').value = ''; renderBirds(); save(); toast('🎲 ' + msg); }
 // Kyle, 2026-12-13: Random bird = everything about the bird (species, colouring, shape); the other buttons change one thing each
 function randomBird() {
