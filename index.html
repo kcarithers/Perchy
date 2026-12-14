@@ -827,8 +827,9 @@ body:not(.solo) .stage .cap{max-width:calc(100% - 250px)}
 body.solo .rest-btn{display:none;height:auto;min-height:28px;top:max(7px,calc(var(--sat,env(safe-area-inset-top,0px)) - 27px));padding:3px 10px;font-size:.66rem;border:0;box-shadow:none;letter-spacing:.04em;text-transform:uppercase}
 body.solo.top-strip:not(.immersive):not(.minimal) .rest-btn{display:inline-flex;align-items:center}
 body.mode-acts .rest-btn,body.bird-away .rest-btn,body.immersive .rest-btn,body.minimal .rest-btn{display:none!important}
-/* narrow phones: the trial chip and the mic badge stack at the right of the header instead of pushing the page wider than the screen (2026-12-14) */
-.top-r{min-width:0;flex-wrap:wrap;justify-content:flex-end;row-gap:6px}
+/* the header never makes the page wider than the phone: with the trial chip beside the mic pill it did, which pushed the song rows and the tabs off the screen */
+.top{min-width:0}.top>.brand{flex:0 1 auto;min-width:0}.top-r{flex:1 1 auto;min-width:0;justify-content:flex-end}.top-r>*{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:520px){.top{gap:6px}.top-r{gap:5px}.top-r>*{font-size:.6rem;padding-left:8px;padding-right:8px;letter-spacing:.02em}.top-r>#statusPill{flex:0 0 auto}}
 </style>
 </head>
 <body data-tab="bird">
