@@ -6721,7 +6721,7 @@ class AccountUI {
   render() {
     const a = this.acct, s = a.access, P = accEsc(this.price);
     const err = this.err ? `<p class="acct-err" role="alert">${accEsc(this.err)}</p>` : '', dis = this.busy ? 'disabled' : '';
-    const legal = '<p class="acct-legal"><a href="terms.html" target="_blank">Terms</a> · <a href="privacy.html" target="_blank">Privacy</a> · <a href="delete-data.html" target="_blank">Delete account</a></p>';
+    const legal = '<p class="acct-legal"><a href="support.html" target="_blank">Support</a> · <a href="terms.html" target="_blank">Terms</a> · <a href="privacy.html" target="_blank">Privacy</a> · <a href="delete-data.html" target="_blank">Delete account</a></p>';
     const demo = a.demo ? '<p class="acct-demo">Demo mode: nothing is charged or sent. Add <code>?account=off</code> to the address to leave.</p>' : '';
     const google = a.auth && a.auth.google ? `<button type="button" data-act="google" ${dis}>Continue with Google</button>` : '';
     let h = '';
