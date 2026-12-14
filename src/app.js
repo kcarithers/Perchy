@@ -311,16 +311,20 @@ function sayLong(o = {}) {
 function renderPhrases() {
   const ul = $('#phraseList'); ul.innerHTML = '';
   if (!PHRASES.length) { const li = document.createElement('li'); li.innerHTML = '<span class="muted small">No phrases yet</span>'; ul.append(li); return; }
-  for (const p of PHRASES) {
-    const li = document.createElement('li'), t = document.createElement('span'); t.textContent = p.text;
-    const play = document.createElement('button'); play.className = 'btn'; play.textContent = '▶ Hear it'; play.onclick = () => { ensureAudio(); sayPhrase(p, {level: 0.9}); };
-    const del = document.createElement('button'); del.className = 'btn ghost';
-    if (p.builtin) { const off = (st.offPhrases || []).includes(p.id); li.classList.toggle('off', off); del.textContent = off ? 'Turn on' : 'Turn off';
-      del.onclick = () => { const o = new Set(st.offPhrases || []); o.has(p.id) ? o.delete(p.id) : o.add(p.id); st.offPhrases = [...o]; save(); renderPhrases(); }; }
-    else { del.textContent = 'Delete'; del.onclick = () => { PHRASES = PHRASES.filter(q => q !== p); DB.del(p.id); renderPhrases(); }; }
-    li.append(t, play, del); ul.append(li);
-  }
+  // one menu of phrases with Hear it and Turn off / Delete for the chosen one, in place of a long list (Kyle, 2026-12-13)
+  const isOff = p => p.builtin && (st.offPhrases || []).includes(p.id);
+  let cur = PHRASES.find(p => p.id === phraseSel) || PHRASES[0]; phraseSel = cur.id;
+  const li = document.createElement('li'), sel = document.createElement('select'); sel.setAttribute('aria-label', 'Phrase'); li.className = 'pone';
+  for (const p of PHRASES) { const o = document.createElement('option'); o.value = String(p.id); o.textContent = p.text + (isOff(p) ? ' · off' : ''); sel.append(o); }
+  sel.value = String(cur.id); sel.onchange = () => { const p = PHRASES.find(q => String(q.id) === sel.value); if (p) phraseSel = p.id; renderPhrases(); };
+  const play = document.createElement('button'); play.className = 'btn'; play.textContent = '▶ Hear it'; play.onclick = () => { ensureAudio(); sayPhrase(cur, {level: 0.9}); };
+  const del = document.createElement('button'); del.className = 'btn ghost';
+  if (cur.builtin) { del.textContent = isOff(cur) ? 'Turn on' : 'Turn off';
+    del.onclick = () => { const o = new Set(st.offPhrases || []); o.has(cur.id) ? o.delete(cur.id) : o.add(cur.id); st.offPhrases = [...o]; save(); renderPhrases(); }; }
+  else { del.textContent = 'Delete'; del.onclick = () => { PHRASES = PHRASES.filter(q => q !== cur); DB.del(cur.id); phraseSel = null; renderPhrases(); }; }
+  li.append(sel, play, del); ul.append(li);
 }
+let phraseSel = null;
 async function loadPhrases() {
   const rows = await DB.all(); ensureAudio();
   const mk = (pcm, sr) => { const b = ctx.createBuffer(1, pcm.length, sr); b.copyToChannel(pcm, 0); return b; };
@@ -906,7 +910,7 @@ function setSheet(t, sub) {
       const body = $('#sheetBody'), busy = () => { if (song || staging || castBack) { toast('The birds can be changed when the song is over'); return true; } return false; };
       const mode = document.createElement('select'), sec = document.createElement('select'); mode.className = 'bsel'; sec.className = 'bsel'; mode.setAttribute('aria-label', 'Group or solo'); sec.setAttribute('aria-label', 'Page');
       mode.innerHTML = '<option value="g">Group</option><option value="s">Solo</option>'; mode.value = st.solo ? 's' : 'g';
-      for (const [k, nm] of birdSecs()) { const o = document.createElement('option'); o.value = k; o.textContent = nm; sec.append(o); } sec.value = sub;
+      { let grp = null; for (const [k, nm, g] of birdSecs()) { const o = document.createElement('option'); o.value = k; o.textContent = nm; if (g) { if (!grp || grp.label !== g) { grp = document.createElement('optgroup'); grp.label = g; sec.append(grp); } grp.append(o); } else { grp = null; sec.append(o); } } } sec.value = sub;
       mode.onchange = () => { if (busy()) { mode.value = st.solo ? 's' : 'g'; return; } setSolo1(mode.value === 's'); sheetKey = ''; setSheet('bird', st.solo ? 'b1' : 'grp'); };
       sec.onchange = () => setSheet('bird', sec.value);
       hd.lastChild.before(mode, sec);
@@ -940,6 +944,7 @@ function setSheet(t, sub) {
         const bs = mkb('+ Sounds', 'btn', () => show('s')), bm = mkb('+ Moves', 'btn', () => show('m'));
         lv.before(mark); homes.push([lv, mark]); lsm.append(bs, lv, bm); body.append(pan, lsm); }
     }
+    { const pp = String(tp).split('.'); tp = pp[0]; $('#sheetBody').dataset.sec = pp[1] || ''; }
     $('#sheetBody').dataset.k = tp; if (tp === 'req') renderReq();
     for (const el of document.querySelectorAll('[data-topic="' + tp + '"]')) if (!el.closest('#sheetBody')) borrow(el);
   }
@@ -1288,7 +1293,9 @@ function slotSpec(k) { const t = k ? slotFor(k) : st; return t.spec || Object.as
 function applyBirds(quiet) { const A = onIdx(); setFlock(A.length, true); FL.forEach((b, j) => b.setSpec(slotSpec(A[j]))); editBird(Math.max(0, FL.indexOf(EB))); if (!quiet) save(); }
 // Solo is one bird (Bird 1) with the group's switches kept for later; Group is whichever of the three are switched on
 function setSolo1(on) { on = !!on; if (on === !!st.solo) return; if (on) { st.bonG = bon().slice(); st.bon = [true, false, false]; } else st.bon = Array.isArray(st.bonG) && st.bonG.length === 3 && st.bonG.some(Boolean) ? st.bonG.slice() : [true, true, false]; st.solo = on; applyBirds(); }
-function birdSecs() { return st.solo ? [['b1', 'Bird'], ['talk', 'Talk'], ['stats', 'Stats'], ['req', 'Request']] : [['grp', 'Group'], ...onIdx().map(i => ['b' + (i + 1), 'Bird ' + (i + 1)]), ['talk', 'Talk'], ['stats', 'Stats'], ['req', 'Request']]; }
+// Talk and Stats are short pages chosen in the page menu, not long scrolls (Kyle, 2026-12-13): [key, name, menu group]
+const MORE_SECS = [['talk.phr', 'Phrases', 'Talk'], ['talk.song', 'Songs', 'Talk'], ['talk.snd', 'Sounds', 'Talk'], ['talk.scr', 'Listening', 'Talk'], ['stats.now', 'Now', 'Stats'], ['stats.sum', 'Totals', 'Stats'], ['req', 'Request']];
+function birdSecs() { return (st.solo ? [['b1', 'Bird']] : [['grp', 'Group'], ...onIdx().map(i => ['b' + (i + 1), 'Bird ' + (i + 1)])]).concat(MORE_SECS); }
 function editBird(i) {
   i = Math.max(0, Math.min(FL.length - 1, i | 0)); EB = FL[i]; { const k = castBack ? i : (onIdx()[i] == null ? i : onIdx()[i]); es = k ? slotFor(k) : st; }
   $('#flockCur').value = String(i); fillControls(EB.getSpec()); const mine = st.birds.find(b => b.id === es.bird && !es.edited); $('#birdName').value = mine ? mine.name : ''; renderBirds();
@@ -1815,7 +1822,7 @@ function radioNext() {
 function radioBack() { const r = radio; if (!r) return; if (r.el.currentTime > 4 || !(r.hist && r.hist.length)) { try { r.el.currentTime = 0; } catch (e) {} r.el.play().catch(() => {}); return; } if (r.last) r.queue.unshift(r.last); radioPlay(r, r.hist.pop()); }
 const stationFor = id => st.radioAll ? STATIONS.find(x => x.songs.includes(id)) || stationOf(st.station) : stationOf(st.station);
 function radioPlay(r, id) {
-  const stn = stationFor(id); r.last = id; r.el.src = songUrl(radioTrack(id).src); musicMood(radioTrack(id).src); mediaInfo(radioTrack(id).title, stn.name, stn.id); r.el.play().catch(() => { if (radio === r) { stopRadio(); toast('The radio could not start. Tap Radio again'); } }); if (!moOn()) toast('📻 ' + stn.name + ' · ' + radioTrack(id).title); onRadioTrack(id, stn.id);
+  const stn = stationFor(id); r.last = id; r.el.src = songUrl(radioTrack(id).src); musicMood(radioTrack(id).src); mediaInfo(radioTrack(id).title, stn.name, stn.id); r.el.play().catch(() => { if (radio === r) { stopRadio(); toast('The radio could not start. Tap Radio again'); } }); onRadioTrack(id, stn.id);   // no pop-up naming the song (Kyle, 2026-12-13: it blocked the view); the song bar and the Radio panel show it
 }
 // while the radio plays the bird now and then warbles along with the music by itself: a short soft warble from its usual recordings,
 // never over its own voice, over your bird while it is calling, or in quiet hours
@@ -2204,20 +2211,17 @@ function renderReq() {
     const opt = (box, v, txt) => { const o = document.createElement('option'); o.value = v; o.textContent = txt; box.append(o); };
     opt(ty, '', 'All types'); for (const g of [...new Set(WISH.map(w => w.g))]) opt(ty, g, g);
     opt(wh, '', 'Anywhere'); for (const [k, v] of Object.entries(REGIONS)) opt(wh, k, v);
-    ty.onchange = wh.onchange = renderReq; $('#reqFind').oninput = renderReq;
+    ty.onchange = wh.onchange = renderReq;
     $('#reqOther').oninput = reqReady; $('#reqGo').onclick = sendReq;
   }
   for (const o of ty.options) if (o.value) o.hidden = !list.some(w => w.g === o.value);
-  const q = $('#reqFind').value.trim().toLowerCase(), box = $('#reqList'); box.innerHTML = '';
-  const shown = list.filter(w => (!ty.value || w.g === ty.value) && (!wh.value || w.r.includes(wh.value)) && (!q || w.n.toLowerCase().includes(q)));
-  for (const w of shown) {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = w.n;
-    const sent = reqSent.includes(w.n); b.classList.toggle('sent', sent); b.setAttribute('aria-pressed', String(reqPick.has(w.n)));
-    if (sent) b.title = 'Already requested';
-    b.onclick = () => { if (reqPick.has(w.n)) reqPick.delete(w.n); else reqPick.add(w.n); b.setAttribute('aria-pressed', String(reqPick.has(w.n))); reqReady(); };
-    box.append(b);
-  }
-  if (!shown.length) { const p = document.createElement('span'); p.className = 'none'; p.textContent = 'No birds match. Type it under Other.'; box.append(p); }
+  // one Bird menu in place of the long list of buttons (Kyle, 2026-12-13: drop-downs, not a long scroll)
+  let pick = $('#reqBird'); if (!pick) { pick = document.createElement('select'); pick.id = 'reqBird'; pick.setAttribute('aria-label', 'Bird to ask for'); $('#reqList').before(pick); pick.onchange = () => { reqPick.clear(); if (pick.value) reqPick.add(pick.value); reqReady(); }; }
+  const shown = list.filter(w => (!ty.value || w.g === ty.value) && (!wh.value || w.r.includes(wh.value)));
+  for (const n of [...reqPick]) if (!shown.some(w => w.n === n) || reqSent.includes(n)) reqPick.delete(n);
+  pick.innerHTML = ''; { const o = document.createElement('option'); o.value = ''; o.textContent = shown.length ? 'Choose a bird' : 'No birds match'; pick.append(o); }
+  for (const w of shown) { const o = document.createElement('option'), sent = reqSent.includes(w.n); o.value = w.n; o.textContent = (sent ? '✓ ' : '') + w.n; o.disabled = sent; pick.append(o); }
+  pick.value = [...reqPick][0] || '';
   reqReady();
 }
 function reqReady() {
