@@ -808,6 +808,7 @@ body:not(.solo) .stage .solo-btn{width:auto;height:44px;border-radius:999px;disp
 
 /* Radio panel: Station and Song menus, each with a favorite star and a not-for-me thumb (Kyle, 2026-12-13) */
 #stb .actsrow>.field{flex:1 1 0;min-width:0}#stb button.actstar{font-size:1rem}#stb button.actstar.on{border-color:var(--yellow)}
+body.no-voice .voice-only,body.no-voice [data-voice]{display:none!important}
 
 /* Small view (Kyle, 2026-12-13): the status sits top left, and the full screen's song buttons sit under the progress bar, so the controls are the same in both views */
 body:not(.solo) .stage .cap{top:10px;bottom:auto;left:10px;max-width:calc(100% - 170px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -847,8 +848,8 @@ body:not(.solo):has(#stb:not([hidden])) :is(#fsTransport,#songSeek),body:not(.so
         <div class="hiddenmsg" id="hiddenMsg" hidden>Perchy is hidden. The sounds still work.</div>
         <span class="cap" id="cap">Dozing · tap to wake</span>
         <span class="fs-brand" id="fsBrand" aria-hidden="true">chirpifi<span class="dot">.</span></span><span class="pill fs-pill" id="fsPill"></span>
-        <button class="say-btn sing-btn" id="singFsBtn" type="button" aria-label="Sing, or stop singing" title="Sing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.500l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></svg></button>
-        <button class="say-btn" id="sayBtn" type="button" aria-label="Say one of your phrases" title="Say a phrase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.500h14a1.500 1.500 0 0 1 1.500 1.500v8a1.500 1.500 0 0 1-1.500 1.500H11l-4.500 3.500v-3.500H5A1.500 1.500 0 0 1 3.500 15V7A1.500 1.500 0 0 1 5 5.500z"/><path d="M8 10h8M8 13h5"/></svg></button>
+        <button class="say-btn sing-btn" id="singFsBtn" data-voice type="button" aria-label="Sing, or stop singing" title="Sing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.500l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></svg></button>
+        <button class="say-btn" id="sayBtn" data-voice type="button" aria-label="Say one of your phrases" title="Say a phrase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.500h14a1.500 1.500 0 0 1 1.500 1.500v8a1.500 1.500 0 0 1-1.500 1.500H11l-4.500 3.500v-3.500H5A1.500 1.500 0 0 1 3.500 15V7A1.500 1.500 0 0 1 5 5.500z"/><path d="M8 10h8M8 13h5"/></svg></button>
         <button class="solo-btn" id="soloBtn" aria-label="Show only the bird, full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span></button>
         <button class="view-btn" id="viewBtn" type="button" aria-label="Menu: small screen, sleep, Bird time" title="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.9" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.900" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.900" fill="currentColor" stroke="none"/></svg></button>
         <div class="tbar" id="tbar" role="toolbar" aria-label="Controls">
@@ -873,7 +874,7 @@ body:not(.solo):has(#stb:not([hidden])) :is(#fsTransport,#songSeek),body:not(.so
         <button class="btn big" id="birdTimeBtn" type="button" title="Only the bird and the scene, with the buttons put away">Bird time</button>
         <button class="btn" id="fullBtn">Full screen</button>
         <button class="btn" id="callOutBtn">Call to your bird</button>
-        <button class="btn" id="singBtn">Sing</button>
+        <button class="btn" id="singBtn" data-voice>Sing</button>
         <p class="small muted btnote" id="birdTimeNote">Tap the bird to wake it. Bird time shows only the bird and the backdrop. Perchy still answers your bird, your voice and a touch. Slide the strip at the bottom to bring the buttons back.</p>
       </div>
       <div class="card" data-in="radio" id="xpHome">
