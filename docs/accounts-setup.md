@@ -48,7 +48,7 @@ and a lock card covers the bird with a "See chirpifi Plus" button. The Account c
    with that product as the Annual package. Copy the public Web Billing key (`rcb_...`).
 3. **Fill in the keys** at the top of `src/account.js`, run `python3 build.py`, publish.
 4. **Support email** `support@chirpifi.app`, named on the privacy, terms and delete-account pages.
-5. Read `privacy.html`, `terms.html` and `delete-data.html` (made by `tools/legal_pages.py`). They follow
+5. Read `support.html`, `privacy.html`, `terms.html` and `delete-data.html` (made by `tools/legal_pages.py`). They follow
    Ariosifi's, with chirpifi's microphone use added.
 
 ## Known limits (same as Ariosifi)
