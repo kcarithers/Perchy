@@ -120,10 +120,18 @@ function say(clip, opts = {}) {
 // Near calls come from the clean, close recordings (one bird, no flock behind it); the rest are kept for the distant flock.
 // Her own chirp (from your clips) comes first: she answers it, so most of Perchy's chirps are hers.
 const CLEAN = new Set(['her', '609245', '597623', '593111']);
+// The clips Kyle sent on 2026-12-14 ("Phrases"): single chirps, short calls of a few notes, longer warbles and one rasp, played whole
+// and as recorded (only trimmed). One of them, not one used a moment ago, or nothing when the dice say so.
+function packPick(kind, chance) {
+  if (Math.random() >= chance) return null;
+  const all = LIB.calls.filter(c => c.kind === kind && bufs.has(c.id)), fresh = all.filter(c => !recent.includes(c.id));
+  return all.length ? pick(fresh.length ? fresh : all) : null;
+}
 function choose(kind, pitch, any) {
   // Answers use only close, clean birds: hers (a phrase or chatter becomes one of her chirps) and the tomattka bird.
   // The wild recordings are kept for the passing flock.
   if (!any && (kind === 'chirp' || kind === 'phrase' || kind === 'chatter')) {
+    const pk = kind === 'chirp' ? packPick('pkchirp', 0.35) : packPick('pkphrase', 0.5); if (pk) return pk;
     const hers = LIB.calls.filter(c => c.xc === 'her' && c.kind === 'chirp' && bufs.has(c.id)), fresh = hers.filter(c => c !== LIB.calls.find(d => d.id === recent[recent.length - 1]));
     // Kyle chose to mix in a second close, clean bird (tomattka's, Freesound CC0): about 3 answers in 10 use its calls
     const tom = LIB.calls.filter(c => c.kind === 'tomchirp' && bufs.has(c.id) && c.id !== recent[recent.length - 1]);
@@ -146,7 +154,7 @@ let RUNS = null;
 function warble(o = {}) {
   if (!RUNS) {
     RUNS = [];
-    for (const c of LIB.calls) { const N = c.notes || []; if (N.length < (c.kind === 'own' ? 1 : 2)) continue;
+    for (const c of LIB.calls) { const N = c.notes || []; if (c.xc === 'pk' || N.length < (c.kind === 'own' ? 1 : 2)) continue;   // the Phrases clips are played whole, never cut into runs
       for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) { const a = Math.max(0, N[i][0] - 0.03), b = Math.min(c.dur, N[j][1] + 0.06); if (b - a > 3.2) break; RUNS.push({c, a, b, n: j - i + 1}); } }
   }
   // One bird at a time: a warble comes from one recording (one bird at one distance), in your bird's own voice or a wild
@@ -154,6 +162,11 @@ function warble(o = {}) {
   // Every warble is hers (one bird): three warbles made only from pieces of your bird's own chirps and bursts, re-ordered and
   // bent a little, with the note timing of real warbles. Kyle picked these by ear.
   // about a third of warbles are a short stretch of the tomattka bird's singing
+  // about four warbles in ten are one of the Phrases warbles, whole
+  { const c = songVoice() ? null : packPick('pkwarble', 0.4);
+    if (c) { const lvl = o.level == null ? 0.7 : o.level, p = play(bufs.get(c.id), {rate: rand(0.98, 1.02), level: lvl * rand(0.85, 1), fadeIn: 0.01, fadeOut: 0.04});
+      recent.push(c.id); if (recent.length > 7) recent.shift();
+      const t = p.at + p.d - ctx.currentTime; markOutput(t * 1000 + 80); lastSoundEnd = Date.now() + t * 1000; return t; } }
   if (BUILT && BUILT.length && !songVoice() && Math.random() < 0.35) {
     const sg = pick(BUILT), lvl = o.level == null ? 0.7 : o.level, want = clamp(o.sec || rand(1.2, 2.6), 1, 4);
     const st0 = sg.bouts.length ? pick(sg.bouts)[0] : rand(0, sg.buf.duration - want), off = clamp(st0 - 0.05, 0, Math.max(0, sg.buf.duration - want));
@@ -311,16 +324,20 @@ function sayLong(o = {}) {
 function renderPhrases() {
   const ul = $('#phraseList'); ul.innerHTML = '';
   if (!PHRASES.length) { const li = document.createElement('li'); li.innerHTML = '<span class="muted small">No phrases yet</span>'; ul.append(li); return; }
-  for (const p of PHRASES) {
-    const li = document.createElement('li'), t = document.createElement('span'); t.textContent = p.text;
-    const play = document.createElement('button'); play.className = 'btn'; play.textContent = '▶ Hear it'; play.onclick = () => { ensureAudio(); sayPhrase(p, {level: 0.9}); };
-    const del = document.createElement('button'); del.className = 'btn ghost';
-    if (p.builtin) { const off = (st.offPhrases || []).includes(p.id); li.classList.toggle('off', off); del.textContent = off ? 'Turn on' : 'Turn off';
-      del.onclick = () => { const o = new Set(st.offPhrases || []); o.has(p.id) ? o.delete(p.id) : o.add(p.id); st.offPhrases = [...o]; save(); renderPhrases(); }; }
-    else { del.textContent = 'Delete'; del.onclick = () => { PHRASES = PHRASES.filter(q => q !== p); DB.del(p.id); renderPhrases(); }; }
-    li.append(t, play, del); ul.append(li);
-  }
+  // one menu of phrases with Hear it and Turn off / Delete for the chosen one, in place of a long list (Kyle, 2026-12-13)
+  const isOff = p => p.builtin && (st.offPhrases || []).includes(p.id);
+  let cur = PHRASES.find(p => p.id === phraseSel) || PHRASES[0]; phraseSel = cur.id;
+  const li = document.createElement('li'), sel = document.createElement('select'); sel.setAttribute('aria-label', 'Phrase'); li.className = 'pone';
+  for (const p of PHRASES) { const o = document.createElement('option'); o.value = String(p.id); o.textContent = p.text + (isOff(p) ? ' · off' : ''); sel.append(o); }
+  sel.value = String(cur.id); sel.onchange = () => { const p = PHRASES.find(q => String(q.id) === sel.value); if (p) phraseSel = p.id; renderPhrases(); };
+  const play = document.createElement('button'); play.className = 'btn'; play.textContent = '▶ Hear it'; play.onclick = () => { ensureAudio(); sayPhrase(cur, {level: 0.9}); };
+  const del = document.createElement('button'); del.className = 'btn ghost';
+  if (cur.builtin) { del.textContent = isOff(cur) ? 'Turn on' : 'Turn off';
+    del.onclick = () => { const o = new Set(st.offPhrases || []); o.has(cur.id) ? o.delete(cur.id) : o.add(cur.id); st.offPhrases = [...o]; save(); renderPhrases(); }; }
+  else { del.textContent = 'Delete'; del.onclick = () => { PHRASES = PHRASES.filter(q => q !== cur); DB.del(cur.id); phraseSel = null; renderPhrases(); }; }
+  li.append(sel, play, del); ul.append(li);
 }
+let phraseSel = null;
 async function loadPhrases() {
   const rows = await DB.all(); ensureAudio();
   const mk = (pcm, sr) => { const b = ctx.createBuffer(1, pcm.length, sr); b.copyToChannel(pcm, 0); return b; };
@@ -440,6 +457,7 @@ async function builtSongs() {
   return BUILT;
 }
 async function sing(o = {}) {
+  if (!hasVoice()) return 0;
   ensureAudio(); await loadSounds(); if (!bufs.size && !SONGS.length) return 0;
   const len = o.sec || rand(30, 60), lvl = o.level == null ? 0.85 : o.level; let d;
   const built = SONGS.length || o.song ? [] : await builtSongs();
@@ -612,7 +630,7 @@ function onCall(f, pretend) {
   save(); renderTiles();
 }
 function reply(f, tries = 0) {
-  if (!bufs.size) return;
+  if (!bufs.size || !hasVoice()) return;
   const target = f.pitch * 0.6 + S.pitch * 0.4;
   if (isWarble(f)) {
     // Your bird is warbling, which budgies do when they feel sociable. Join in softly once it pauses, but not after every
@@ -646,21 +664,22 @@ function reply(f, tries = 0) {
     $('#lastReply').textContent = 'Her scratchy burst · ' + d.toFixed(2) + ' s'; setCap('Answering'); return;
   }
   // a longer call or chatter is often a few clean notes from the same close bird, strung together the way budgies do
-  if (kind !== 'chirp' && (Math.random() < 0.6 || LIB.calls.some(c => c.xc === 'her' && c.kind === 'chirp' && bufs.has(c.id)))) {
+  const pkp = kind !== 'chirp' ? packPick('pkphrase', 0.5) : null;   // half of the longer answers are one whole call from the Phrases clips
+  if (!pkp && kind !== 'chirp' && (Math.random() < 0.6 || LIB.calls.some(c => c.xc === 'her' && c.kind === 'chirp' && bufs.has(c.id)))) {
     const d = chirpRun(kind === 'chatter' ? Math.round(rand(4, 7)) : Math.round(rand(2, 4)), target, rand(0.8, 1)); pending = {id: null, t: Date.now() + d * 1000};
     $('#lastReply').textContent = (kind === 'chatter' ? 'Chatter' : 'Phrase') + ' of single notes · ' + d.toFixed(2) + ' s'; setCap('Answering');
     setTimeout(() => { if (awake) setCap(quietNow() ? 'Quiet hours' : 'Listening'); }, d * 1000 + 700); return;
   }
-  const clip = choose(kind, target) || choose('chirp', target); if (!clip) return;
-  const rate = clamp(target / clip.pitch, 0.95, 1.05); // lean a little toward your bird's pitch, as flockmates do
+  const clip = pkp || choose(kind, target) || choose('chirp', target); if (!clip) return;
+  const rate = clip.xc === 'pk' ? rand(0.98, 1.02) : clamp(target / clip.pitch, 0.95, 1.05); // lean a little toward your bird's pitch, as flockmates do
   const d = say(clip, {rate, level: rand(0.8, 1)});
   pending = {id: clip.id, t: Date.now() + d * 1000};
   if (streak >= 2 && Math.random() < 0.5) setTimeout(() => { Bird.startAct('bob', performance.now()); }, d * 1000 + 100);
-  $('#lastReply').textContent = ({chirp: 'Chirp', phrase: 'Phrase', chatter: 'Chatter'})[clip.kind] + ' · ' + kHz(clip.pitch * rate) + ' · ' + d.toFixed(2) + ' s';
+  $('#lastReply').textContent = ({chirp: 'Chirp', phrase: 'Phrase', chatter: 'Chatter', pkchirp: 'Chirp', pkphrase: 'Call', tomchirp: 'Chirp'})[clip.kind] + ' · ' + kHz(clip.pitch * rate) + ' · ' + d.toFixed(2) + ' s';
   setCap('Answering'); setTimeout(() => { if (awake) setCap(quietNow() ? 'Quiet hours' : 'Listening'); }, d * 1000 + 700);
 }
 function callOut(manual) {
-  if (!bufs.size) return;
+  if (!bufs.size || !hasVoice()) return;
   // Unprompted calls follow Perchy's mood: drowsy or busy grooming it mostly keeps quiet and calls softly when it does;
   // in a sociable or playful spell it sometimes warbles to itself, the sound a contented budgie makes.
   const mood = manual ? '' : Bird.mood, quiet = mood === 'sleepy' || mood === 'grooming';
@@ -731,7 +750,7 @@ function renderTiles() {
   const top = Object.entries(S.fav).sort((a, b) => b[1] - a[1])[0], favClip = top && LIB.calls.find(c => String(c.id) === top[0]);
   $('#tiles').innerHTML = [
     [today, 'Calls heard today'], [S.answered, 'Times your bird answered'],
-    [S.n ? kHz(S.pitch) : '–', "Your bird's usual pitch"], [favClip ? ({chirp: 'Chirp', phrase: 'Phrase', chatter: 'Chatter'})[favClip.kind] + ' ' + favClip.id : '–', 'Its favorite call']
+    [S.n ? kHz(S.pitch) : '–', "Your bird's usual pitch"], [favClip ? ({chirp: 'Chirp', phrase: 'Phrase', chatter: 'Chatter', pkchirp: 'Chirp', pkphrase: 'Call', tomchirp: 'Chirp'})[favClip.kind] + ' ' + favClip.id : '–', 'Its favorite call']
   ].map(([v, k]) => `<div class="tile"><b>${v}</b><span>${k}</span></div>`).join('');
 }
 async function wake() {
@@ -812,13 +831,14 @@ $('#sayBtn').addEventListener('pointerdown', e => {
 $('#sayBtn').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#sayBtn').dispatchEvent(new PointerEvent('pointerdown')); } });
 // Quick buttons in full screen: Perchy's sounds down the left side, its movements down the right. A new sound replaces whatever it was saying.
 async function fsSound(k) {
+  if (!hasVoice()) return;
   await loadSounds(); if (!bufs.size) return;
   if (k === 'sing') { await toggleSing(); return; }
   hush();
   const lv = 0.9, tgt = S.pitch || 3100; let d = 0, what = '';
   if (k === 'chirp') { d = chirpRun(1, tgt, lv); what = 'Chirped'; }
   else if (k === 'chatter') { d = chirpRun(3 + Math.floor(Math.random() * 4), tgt, lv); what = 'Chattered'; }
-  else if (k === 'scratch') { const bs = LIB.calls.filter(c => c.kind === 'burst' && bufs.has(c.id)); if (bs.length) { d = say(pick(bs), {level: lv}); what = 'Scratchy burst'; } }
+  else if (k === 'scratch') { const bs = LIB.calls.filter(c => (c.kind === 'burst' || c.kind === 'pkrasp') && bufs.has(c.id)); if (bs.length) { d = say(pick(bs), {level: lv}); what = 'Scratchy burst'; } }
   else if (k === 'warble') { d = warble({sec: rand(1.5, 3), level: 0.7}); what = 'Warbled'; }
   else if (k === 'talk') { if (!livePhrases().length) { toast('Turn on a phrase first, under Your phrases'); return; } const p = pick(livePhrases()); d = sayPhrase(p, {level: lv}); what = 'Said “' + p.text + '”'; Bird.startAct('bob', performance.now()); }
   else if (k === 'long') { d = sayLong({level: 0.85}); what = 'Chattered in its budgie voice'; }
@@ -866,12 +886,12 @@ const SIDE_SHOW = [];   // re-checks each column's folded state when the mode ch
 for (const [box, list, run] of [['#sideL', FS_SOUNDS, fsSound], ['#sideR', FS_MOVES, doMove]]) {
   { const m = document.createElement('button'), L = box === '#sideL', name = L ? 'Sounds' : 'Moves', key = () => (st.fsMode === 'radio' ? 'r' : '') + (L ? 'minL' : 'minR'), isMin = () => { const v = st[key()]; return v == null ? true : !!v; },
       show = () => { const mn = isMin(); $(box).classList.toggle('min', mn); m.textContent = (mn ? '+ ' : '− ') + name; m.setAttribute('aria-expanded', String(!mn)); m.title = mn ? 'Show the ' + name.toLowerCase() + ' buttons' : 'Hide the ' + name.toLowerCase() + ' buttons'; };
-    m.type = 'button'; m.className = 'side-min'; m.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); st[key()] = !isMin(); show(); save(); }); $(box).append(m); show(); SIDE_SHOW.push(show);   // each column folds away to this one small button
+    m.type = 'button'; m.className = 'side-min' + (L ? ' voice-only' : ''); m.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); st[key()] = !isMin(); show(); save(); }); $(box).append(m); show(); SIDE_SHOW.push(show);   // each column folds away to this one small button
     if (!L) { const w = document.createElement('div'); w.className = 'who'; w.id = 'whoSide'; w.hidden = true; $(box).append(w); }
     { const c = triCtl(L ? 'near' : 'quick', 'alone'); c.id = L ? 'nearCtl' : 'quickCtl';
       $(box).prepend(c); } }
   for (const [label, k] of list) {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (k === 'sing') b.id = 'singSideBtn';
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (k === 'sing') b.id = 'singSideBtn'; if (box === '#sideL') b.classList.add('voice-only');
     b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); ensureAudio(); if (!awake) { toast('Tap Perchy to wake it first'); return; } run(k); });
     $(box).append(b);
   }
@@ -906,7 +926,7 @@ function setSheet(t, sub) {
       const body = $('#sheetBody'), busy = () => { if (song || staging || castBack) { toast('The birds can be changed when the song is over'); return true; } return false; };
       const mode = document.createElement('select'), sec = document.createElement('select'); mode.className = 'bsel'; sec.className = 'bsel'; mode.setAttribute('aria-label', 'Group or solo'); sec.setAttribute('aria-label', 'Page');
       mode.innerHTML = '<option value="g">Group</option><option value="s">Solo</option>'; mode.value = st.solo ? 's' : 'g';
-      for (const [k, nm] of birdSecs()) { const o = document.createElement('option'); o.value = k; o.textContent = nm; sec.append(o); } sec.value = sub;
+      { let grp = null; for (const [k, nm, g] of birdSecs()) { const o = document.createElement('option'); o.value = k; o.textContent = nm; if (g) { if (!grp || grp.label !== g) { grp = document.createElement('optgroup'); grp.label = g; sec.append(grp); } grp.append(o); } else { grp = null; sec.append(o); } } } sec.value = sub;
       mode.onchange = () => { if (busy()) { mode.value = st.solo ? 's' : 'g'; return; } setSolo1(mode.value === 's'); sheetKey = ''; setSheet('bird', st.solo ? 'b1' : 'grp'); };
       sec.onchange = () => setSheet('bird', sec.value);
       hd.lastChild.before(mode, sec);
@@ -937,9 +957,10 @@ function setSheet(t, sub) {
         const lsm = document.createElement('div'), pan = document.createElement('div'), lv = $('label[for="lively"]'), mark = document.createComment('ctl'); lsm.className = 'lsm sheet-extra'; pan.className = 'lsmp sheet-extra'; pan.hidden = true; let open = '';
         const show = k => { open = open === k ? '' : k; pan.hidden = !open; pan.innerHTML = ''; body.classList.toggle('lsm-open', !!open); bs.textContent = (open === 's' ? '− ' : '+ ') + 'Sounds'; bm.textContent = (open === 'm' ? '− ' : '+ ') + 'Moves'; bs.setAttribute('aria-expanded', String(open === 's')); bm.setAttribute('aria-expanded', String(open === 'm'));
           for (const [label, key] of open === 's' ? FS_SOUNDS : open === 'm' ? FS_MOVES : []) pan.append(mkb(label, '', () => { ensureAudio(); if (open === 's') fsSound(key); else if (key === 'notice') (EB === Bird ? noticeOne : EB.notice)(); else EB.actNow(key); })); };
-        const bs = mkb('+ Sounds', 'btn', () => show('s')), bm = mkb('+ Moves', 'btn', () => show('m'));
+        const bs = mkb('+ Sounds', 'btn', () => show('s')), bm = mkb('+ Moves', 'btn', () => show('m')); bs.classList.add('voice-only');
         lv.before(mark); homes.push([lv, mark]); lsm.append(bs, lv, bm); body.append(pan, lsm); }
     }
+    { const pp = String(tp).split('.'); tp = pp[0]; $('#sheetBody').dataset.sec = pp[1] || ''; }
     $('#sheetBody').dataset.k = tp; if (tp === 'req') renderReq();
     for (const el of document.querySelectorAll('[data-topic="' + tp + '"]')) if (!el.closest('#sheetBody')) borrow(el);
   }
@@ -978,6 +999,7 @@ async function touched(e) {
   if (!awake) { if (Date.now() > touchBusy) { touchBusy = Date.now() + 1500; wake(); } return; }
   Bird.touch((x - 0.5) * 2, (y - 0.36) * 2);
   if (Date.now() < touchBusy || Date.now() < singing) return;   // mid-song it just looks; the song carries on
+  if (!hasVoice()) return;   // a bird with no voice of its own still looks at the touch
   touchBusy = Date.now() + 1200; await loadSounds(); if (!awake || !bufs.size) return;
   const clip = choose(Math.random() < 0.75 ? 'chirp' : 'phrase', S.pitch); if (!clip) return;
   const d = say(clip, {level: 0.95, rate: rand(0.98, 1.02)});
@@ -1002,6 +1024,11 @@ stageBox.addEventListener('contextmenu', e => e.preventDefault());
 if (!Array.isArray(st.birds)) st.birds = [];
 if ({blue: 1, green: 1, yellow: 1}[st.bird]) st.bird = st.bird === 'blue' ? 'sky' : st.bird;   // names used by the earlier version
 const allBirds = () => [...Bird.PRESETS, ...st.birds];
+// Which kinds of bird have a voice of their own. Every sound is a real recording, and so far only the budgie has any: a kind with none
+// stays silent (Kyle, 2026-12-13) and its sound buttons are hidden. Add a kind here when its recordings arrive.
+const VOICED = new Set(['budgie']);
+const hasVoice = () => VOICED.has(typeOf(st));
+function voiceUi() { const on = hasVoice(); document.body.classList.toggle('no-voice', !on); if (!on && ctx && Date.now() < singing) hush(); }
 const typeOf = e => ((e.spec && e.spec.type) || (allBirds().find(b => b.id === e.bird) || {}).type || 'budgie');
 const SPEC_KEYS = ['body', 'face', 'marks', 'cheek', 'cere', 'markAmt', 'size', 'build', 'fluff', 'tailLen', 'barStart', 'cap', 'wear'];
 function fillControls(sp) { document.querySelectorAll('#custom [data-k]').forEach(el => { const k = el.dataset.k; el.value = k === 'quick' && (sp.quick == null || sp.quick === '') ? EB.pace.quickDef : sp[k]; }); renderWear(sp.wear || ''); }
@@ -1010,6 +1037,7 @@ if (!/^#[0-9a-f]{6}$/i.test(st.cere || '')) { const mine = st.birds.find(b => b.
  let cbarRefresh = null;   // repaints the Type page's colour buttons when the bird changes
 let EB = Bird, es = st;                                         // the bird the designer is changing, and where its settings are kept (the first bird's are in st itself)
 function renderBirds() {
+  voiceUi();
   const ty = typeOf(es); $('#typePick').value = ty; document.querySelectorAll('[data-budgie]').forEach(el => { el.hidden = ty !== 'budgie'; });
   const mine0 = [...Bird.PRESETS.filter(b => b.own), ...st.birds];                // Queeny is Kyle's own bird: she is offered with the saved birds, not as a variety
   for (const [sel, list, none] of [['#birdPick', Bird.PRESETS.filter(b => !b.own && (b.type || 'budgie') === ty), 'Choose a variety'], ['#myPick', mine0, 'Choose a saved bird']]) {
@@ -1291,7 +1319,10 @@ function slotSpec(k) { const t = k ? slotFor(k) : st; return t.spec || Object.as
 function applyBirds(quiet) { const A = onIdx(); setFlock(A.length, true); FL.forEach((b, j) => b.setSpec(slotSpec(A[j]))); editBird(Math.max(0, FL.indexOf(EB))); if (!quiet) save(); }
 // Solo is one bird (Bird 1) with the group's switches kept for later; Group is whichever of the three are switched on
 function setSolo1(on) { on = !!on; if (on === !!st.solo) return; if (on) { st.bonG = bon().slice(); st.bon = [true, false, false]; } else st.bon = Array.isArray(st.bonG) && st.bonG.length === 3 && st.bonG.some(Boolean) ? st.bonG.slice() : [true, true, false]; st.solo = on; applyBirds(); }
-function birdSecs() { return st.solo ? [['b1', 'Bird'], ['talk', 'Talk'], ['stats', 'Stats'], ['req', 'Request']] : [['grp', 'Group'], ...onIdx().map(i => ['b' + (i + 1), 'Bird ' + (i + 1)]), ['talk', 'Talk'], ['stats', 'Stats'], ['req', 'Request']]; }
+// Talk and Stats are short pages chosen in the page menu, not long scrolls (Kyle, 2026-12-13): [key, name, menu group]
+const MORE_SECS = [['talk.phr', 'Phrases', 'Talk'], ['talk.song', 'Songs', 'Talk'], ['talk.snd', 'Sounds', 'Talk'], ['talk.scr', 'Listening', 'Talk'], ['stats.now', 'Now', 'Stats'], ['stats.sum', 'Totals', 'Stats'], ['req', 'Request']];
+function birdSecs() { return birdSecs0().filter(x => hasVoice() || !/^talk\.(phr|song|snd)$/.test(x[0])); }   // a bird with no voice has no Phrases, Songs or Sounds pages
+function birdSecs0() { return (st.solo ? [['b1', 'Bird']] : [['grp', 'Group'], ...onIdx().map(i => ['b' + (i + 1), 'Bird ' + (i + 1)])]).concat(MORE_SECS); }
 function editBird(i) {
   i = Math.max(0, Math.min(FL.length - 1, i | 0)); EB = FL[i]; { const k = castBack ? i : (onIdx()[i] == null ? i : onIdx()[i]); es = k ? slotFor(k) : st; }
   $('#flockCur').value = String(i); fillControls(EB.getSpec()); const mine = st.birds.find(b => b.id === es.bird && !es.edited); $('#birdName').value = mine ? mine.name : ''; renderBirds();
@@ -1818,7 +1849,7 @@ function radioNext() {
 function radioBack() { const r = radio; if (!r) return; if (r.el.currentTime > 4 || !(r.hist && r.hist.length)) { try { r.el.currentTime = 0; } catch (e) {} r.el.play().catch(() => {}); return; } if (r.last) r.queue.unshift(r.last); radioPlay(r, r.hist.pop()); }
 const stationFor = id => st.radioAll ? STATIONS.find(x => x.songs.includes(id)) || stationOf(st.station) : stationOf(st.station);
 function radioPlay(r, id) {
-  const stn = stationFor(id); r.last = id; r.el.src = songUrl(radioTrack(id).src); musicMood(radioTrack(id).src); mediaInfo(radioTrack(id).title, stn.name, stn.id); r.el.play().catch(() => { if (radio === r) { stopRadio(); toast('The radio could not start. Tap Radio again'); } }); if (!moOn()) toast('📻 ' + stn.name + ' · ' + radioTrack(id).title); onRadioTrack(id, stn.id);
+  const stn = stationFor(id); r.last = id; r.el.src = songUrl(radioTrack(id).src); musicMood(radioTrack(id).src); mediaInfo(radioTrack(id).title, stn.name, stn.id); r.el.play().catch(() => { if (radio === r) { stopRadio(); toast('The radio could not start. Tap Radio again'); } }); onRadioTrack(id, stn.id);   // no pop-up naming the song (Kyle, 2026-12-13: it blocked the view); the song bar and the Radio panel show it
 }
 // while the radio plays the bird now and then warbles along with the music by itself: a short soft warble from its usual recordings,
 // never over its own voice, over your bird while it is calling, or in quiet hours
@@ -2207,20 +2238,17 @@ function renderReq() {
     const opt = (box, v, txt) => { const o = document.createElement('option'); o.value = v; o.textContent = txt; box.append(o); };
     opt(ty, '', 'All types'); for (const g of [...new Set(WISH.map(w => w.g))]) opt(ty, g, g);
     opt(wh, '', 'Anywhere'); for (const [k, v] of Object.entries(REGIONS)) opt(wh, k, v);
-    ty.onchange = wh.onchange = renderReq; $('#reqFind').oninput = renderReq;
+    ty.onchange = wh.onchange = renderReq;
     $('#reqOther').oninput = reqReady; $('#reqGo').onclick = sendReq;
   }
   for (const o of ty.options) if (o.value) o.hidden = !list.some(w => w.g === o.value);
-  const q = $('#reqFind').value.trim().toLowerCase(), box = $('#reqList'); box.innerHTML = '';
-  const shown = list.filter(w => (!ty.value || w.g === ty.value) && (!wh.value || w.r.includes(wh.value)) && (!q || w.n.toLowerCase().includes(q)));
-  for (const w of shown) {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = w.n;
-    const sent = reqSent.includes(w.n); b.classList.toggle('sent', sent); b.setAttribute('aria-pressed', String(reqPick.has(w.n)));
-    if (sent) b.title = 'Already requested';
-    b.onclick = () => { if (reqPick.has(w.n)) reqPick.delete(w.n); else reqPick.add(w.n); b.setAttribute('aria-pressed', String(reqPick.has(w.n))); reqReady(); };
-    box.append(b);
-  }
-  if (!shown.length) { const p = document.createElement('span'); p.className = 'none'; p.textContent = 'No birds match. Type it under Other.'; box.append(p); }
+  // one Bird menu in place of the long list of buttons (Kyle, 2026-12-13: drop-downs, not a long scroll)
+  let pick = $('#reqBird'); if (!pick) { pick = document.createElement('select'); pick.id = 'reqBird'; pick.setAttribute('aria-label', 'Bird to ask for'); $('#reqList').before(pick); pick.onchange = () => { reqPick.clear(); if (pick.value) reqPick.add(pick.value); reqReady(); }; }
+  const shown = list.filter(w => (!ty.value || w.g === ty.value) && (!wh.value || w.r.includes(wh.value)));
+  for (const n of [...reqPick]) if (!shown.some(w => w.n === n) || reqSent.includes(n)) reqPick.delete(n);
+  pick.innerHTML = ''; { const o = document.createElement('option'); o.value = ''; o.textContent = shown.length ? 'Choose a bird' : 'No birds match'; pick.append(o); }
+  for (const w of shown) { const o = document.createElement('option'), sent = reqSent.includes(w.n); o.value = w.n; o.textContent = (sent ? '✓ ' : '') + w.n; o.disabled = sent; pick.append(o); }
+  pick.value = [...reqPick][0] || '';
   reqReady();
 }
 function reqReady() {

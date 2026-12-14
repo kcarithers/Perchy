@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>chirpifi admin</title>
+<style>
+:root{--bg:#121a15;--card:#1b261f;--line:rgba(255,255,255,.12);--ink:#eef2ec;--mute:#a9b5ab;--gold:#e8c27d;--gold2:#f2cc4d;--ink2:#261c06}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px 16px 48px}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+h1{font-size:1.6rem;margin:0;flex:1 1 auto}h1 b{color:var(--gold)}
+h2{font-size:1.05rem;margin:0 0 10px}
+button,input,select{font:inherit;color:inherit}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:700}
+.btn.gold{background:var(--gold);color:var(--ink2);border-color:var(--gold)}
+input,select{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:#0e1511;padding:0 12px;font-size:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.tile b{display:block;font-size:2rem;line-height:1.1;color:var(--gold)}.tile span{color:var(--mute);font-size:.9rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) 1fr 3em;gap:10px;align-items:center;font-size:.95rem}
+.bar .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar .nm small{color:var(--mute)}
+.bar .tr{height:20px;background:rgba(255,255,255,.06);border-radius:6px;overflow:hidden}.bar .tr i{display:block;height:100%;background:var(--gold);border-radius:6px}
+.bar .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.two{display:grid;grid-template-columns:3fr 2fr;gap:14px}@media(max-width:760px){.two{grid-template-columns:1fr}.bar{grid-template-columns:minmax(0,8.5em) 1fr 2.5em}}
+table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600;cursor:pointer;white-space:nowrap}td.n{font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.tag{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:999px;background:rgba(232,194,125,.18);color:var(--gold)}
+.muted{color:var(--mute)}.msg{color:var(--gold2)}
+#signin{max-width:420px;margin:12vh auto 0}
+[hidden]{display:none!important}
+@media(max-width:600px){.bar .nm small{display:none}th:nth-child(4),td:nth-child(4),th:nth-child(5),td:nth-child(5){display:none}td .tag.sm{display:inline-block}}
+td .tag.sm{display:none;margin-left:6px}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <section id="signin" class="card" hidden>
+    <h1><b>chirpifi</b> admin</h1>
+    <p class="muted">Sign in with your email. We send you a link; open it on this device.</p>
+    <form id="sf" class="row"><input id="em" type="email" required placeholder="you@example.com" aria-label="Email" style="flex:1 1 220px"><button class="btn gold">Send link</button></form>
+    <p id="smsg" class="msg"></p>
+  </section>
+
+  <section id="noadmin" class="card" hidden>
+    <h1><b>chirpifi</b> admin</h1>
+    <p>You're signed in, but this account isn't an admin yet.</p>
+    <button class="btn" id="out1">Sign out</button>
+  </section>
+
+  <section id="app" hidden>
+    <header><h1><b>chirpifi</b> admin</h1><button class="btn" id="reload">Refresh</button><button class="btn" id="out">Sign out</button></header>
+    <div class="tiles" id="tiles"></div>
+    <div class="two">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Top requested birds</h2>
+          <select id="grp" aria-label="Type of bird"></select></div>
+        <div class="bars" id="top"></div>
+      </div>
+      <div class="card"><h2>By type</h2><div class="bars" id="types"></div>
+        <h2 style="margin-top:16px">Typed in (Other)</h2><div class="bars" id="others"></div></div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">All requests</h2><input id="find" type="search" placeholder="Search" aria-label="Search requests"></div>
+      <div class="scroll"><table><thead><tr><th data-k="t">When</th><th data-k="bird">Bird</th><th data-k="g">Type</th><th data-k="o">How</th><th data-k="who">Person</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <p class="row"><button class="btn" id="more" hidden>Show more</button></p>
+    </div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const sb = supabase.createClient('https://ikmtjvcvkrwavnggdbhr.supabase.co', 'sb_publishable_JLdlWo4FhXfvfcAl4_FHJw_oiTG38mu');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+let WISH = [], ROWS = [], sortK = 't', sortUp = false, limit = 50;
+const show = id => { for (const s of ['signin', 'noadmin', 'app']) $('#' + s).hidden = s !== id; };
+const groupOf = n => (WISH.find(w => w.n.toLowerCase() === String(n).toLowerCase()) || {}).g || 'Typed in';
+const ago = t => { const m = (Date.now() - new Date(t)) / 60000; return m < 60 ? Math.max(1, m | 0) + ' min ago' : m < 1440 ? (m / 60 | 0) + ' h ago' : new Date(t).toLocaleDateString(undefined, {month: 'short', day: 'numeric'}); };
+function bars(box, list, max) {
+  box.innerHTML = list.length ? list.map(([nm, n, sub]) => `<div class="bar"><span class="nm" title="${esc(nm)}">${esc(nm)}${sub ? ' <small>' + esc(sub) + '</small>' : ''}</span><span class="tr"><i style="width:${(100 * n / max).toFixed(1)}%"></i></span><span class="n">${n}</span></div>`).join('') : '<p class="muted">No requests yet.</p>';
+}
+function count(rows, key) { const m = new Map(); for (const r of rows) { const k = key(r); m.set(k, (m.get(k) || 0) + 1); } return [...m].sort((a, b) => b[1] - a[1]); }
+function render() {
+  const people = new Set(ROWS.map(r => r.user_id || r.device_id)).size, week = ROWS.filter(r => Date.now() - new Date(r.created_at) < 7 * 864e5).length;
+  const birds = new Set(ROWS.map(r => r.bird_key)).size, typed = ROWS.filter(r => r.is_other).length;
+  $('#tiles').innerHTML = [[ROWS.length, 'requests'], [people, 'people'], [birds, 'different birds'], [week, 'in the last 7 days'], [typed, 'typed in']].map(([n, l]) => `<div class="tile"><b>${n}</b><span>${l}</span></div>`).join('');
+  const g = $('#grp').value, pick = ROWS.filter(r => !g || groupOf(r.bird) === g);
+  const names = new Map(); for (const r of ROWS) if (!names.has(r.bird_key)) names.set(r.bird_key, r.bird);
+  const top = count(pick, r => r.bird_key).slice(0, 25).map(([k, n]) => [names.get(k), n, g ? '' : groupOf(names.get(k))]);
+  bars($('#top'), top, top.length ? top[0][1] : 1);
+  const ty = count(ROWS, r => groupOf(r.bird)); bars($('#types'), ty, ty.length ? ty[0][1] : 1);
+  const ot = count(ROWS.filter(r => r.is_other), r => r.bird_key).slice(0, 10).map(([k, n]) => [names.get(k), n]); bars($('#others'), ot, ot.length ? ot[0][1] : 1);
+  const q = $('#find').value.trim().toLowerCase();
+  const list = ROWS.map(r => ({t: r.created_at, bird: r.bird, g: groupOf(r.bird), o: r.is_other ? 'Typed in' : 'From list', who: (r.user_id ? 'acct ' : 'phone ') + String(r.user_id || r.device_id).slice(0, 6)}))
+    .filter(r => !q || (r.bird + ' ' + r.g).toLowerCase().includes(q))
+    .sort((a, b) => (a[sortK] < b[sortK] ? -1 : a[sortK] > b[sortK] ? 1 : 0) * (sortUp ? 1 : -1));
+  $('#rows').innerHTML = list.slice(0, limit).map(r => `<tr><td class="n">${esc(ago(r.t))}</td><td>${esc(r.bird)}${r.o === 'Typed in' ? '<span class="tag sm">Typed in</span>' : ''}</td><td>${esc(r.g)}</td><td>${r.o === 'Typed in' ? '<span class="tag">Typed in</span>' : 'From list'}</td><td class="muted">${esc(r.who)}</td></tr>`).join('');
+  $('#more').hidden = list.length <= limit; $('#more').textContent = 'Show more (' + (list.length - limit) + ' left)';
+}
+async function load() {
+  const out = []; for (let from = 0; ; from += 1000) {
+    const {data, error} = await sb.from('bird_requests').select('bird,bird_key,is_other,device_id,user_id,created_at').order('created_at', {ascending: false}).range(from, from + 999);
+    if (error) throw error; out.push(...data); if (data.length < 1000) break; }
+  ROWS = out; render();
+}
+async function start() {
+  const {data: {session}} = await sb.auth.getSession();
+  if (!session) { show('signin'); return; }
+  const {data: admin} = await sb.rpc('is_admin');
+  if (!admin) { show('noadmin'); return; }
+  show('app');
+  try { WISH = await (await fetch('src/wishes.json')).json(); } catch (e) { WISH = []; }
+  $('#grp').innerHTML = '<option value="">All types</option>' + [...new Set(WISH.map(w => w.g)), 'Typed in'].map(g => `<option>${esc(g)}</option>`).join('');
+  await load();
+}
+$('#sf').addEventListener('submit', async e => { e.preventDefault();
+  const {error} = await sb.auth.signInWithOtp({email: $('#em').value.trim(), options: {emailRedirectTo: location.href.split('#')[0]}});
+  $('#smsg').textContent = error ? 'Could not send: ' + error.message : 'Check your email for the sign-in link.'; });
+for (const b of ['#out', '#out1']) $(b).onclick = async () => { await sb.auth.signOut(); show('signin'); };
+$('#reload').onclick = () => load(); $('#more').onclick = () => { limit += 100; render(); };
+$('#grp').onchange = render; $('#find').oninput = render;
+document.querySelectorAll('th[data-k]').forEach(th => th.onclick = () => { if (sortK === th.dataset.k) sortUp = !sortUp; else { sortK = th.dataset.k; sortUp = th.dataset.k !== 't'; } render(); });
+sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN') start(); });
+start();
+}
+</script>
+</body>
+</html>
