@@ -819,6 +819,16 @@ body:not(.solo).fs-music #songSeek{bottom:64px}
 #stb .stbnow{display:none}
 body.menu-rows #fsTransport,body.menu-rows #songSeek{z-index:31!important}
 body.sheet-open :is(#fsTransport,#songSeek){visibility:hidden}
+
+/* Sleep button (battery saver, 2026-12-14): small view, a pill left of Full screen; full screen, a small pill left of the mic badge in the top strip */
+.rest-btn{position:absolute;z-index:6;top:10px;right:150px;height:44px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);background:rgba(12,20,15,.72);color:#fff;font:700 .86rem var(--body);box-shadow:0 2px 10px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap}
+.rest-btn.asleep{background:rgba(214,170,70,.92);color:#1b1608;border-color:rgba(255,236,190,.8)}
+body:not(.solo) .stage .cap{max-width:calc(100% - 250px)}
+body.solo .rest-btn{display:none;height:auto;min-height:28px;top:max(7px,calc(var(--sat,env(safe-area-inset-top,0px)) - 27px));padding:3px 10px;font-size:.66rem;border:0;box-shadow:none;letter-spacing:.04em;text-transform:uppercase}
+body.solo.top-strip:not(.immersive):not(.minimal) .rest-btn{display:inline-flex;align-items:center}
+body.mode-acts .rest-btn,body.bird-away .rest-btn,body.immersive .rest-btn,body.minimal .rest-btn{display:none!important}
+/* narrow phones: the trial chip and the mic badge stack at the right of the header instead of pushing the page wider than the screen (2026-12-14) */
+.top-r{min-width:0;flex-wrap:wrap;justify-content:flex-end;row-gap:6px}
 </style>
 </head>
 <body data-tab="bird">
@@ -835,7 +845,7 @@ body.sheet-open :is(#fsTransport,#songSeek){visibility:hidden}
       <div class="stage">
         <canvas id="stage" aria-label="Perchy, a budgie on a branch"></canvas>
         <div class="hiddenmsg" id="hiddenMsg" hidden>Perchy is hidden. The sounds still work.</div>
-        <span class="cap" id="cap">Dozing · tap to wake</span>
+        <span class="cap" id="cap">Asleep</span>
         <span class="fs-brand" id="fsBrand" aria-hidden="true">chirpifi<span class="dot">.</span></span><span class="pill fs-pill" id="fsPill"></span>
         <button class="say-btn sing-btn" id="singFsBtn" data-voice type="button" aria-label="Sing, or stop singing" title="Sing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.500l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></svg></button>
         <button class="say-btn" id="sayBtn" data-voice type="button" aria-label="Say one of your phrases" title="Say a phrase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.500h14a1.500 1.500 0 0 1 1.500 1.500v8a1.500 1.500 0 0 1-1.500 1.500H11l-4.500 3.500v-3.500H5A1.500 1.500 0 0 1 3.500 15V7A1.500 1.500 0 0 1 5 5.500z"/><path d="M8 10h8M8 13h5"/></svg></button>
@@ -3440,7 +3450,7 @@ const makeBird = () => {
     }
   }
   function draw() {
-    const drop = goneK > 0 ? goneK * goneK * (3 - 2 * goneK) * (ch_ * 0.3 + cw * 0.27 + 44 * sc) : 0; cy += drop;   // away: the branch (and anything on it) sinks below the picture
+    const drop = goneK > 0 ? goneK * goneK * (3 - 2 * goneK) * (ch_ * 0.3 + cw * 0.27 + 110 * sc) : 0; cy += drop;   // away: the branch (and anything on it) sinks below the picture (far enough that a sleeping bird riding it down is gone too)
     const an = ch.angle.x * RAD, dpx = SHARED.dip * sc, cyB = cy + dpx; cy += dpx * (1 - clamp(FLY.y / 10, 0, 1));   // a perched bird rides the branch as it gives
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     if (overlay) g.clearRect(0, 0, cw, ch_); else { const bs = Math.max(cw, ch_) * Math.max(1, (1.15 + 0.07 * zoomK) * bgS(camL)); g.drawImage(bgC, (cw - bs) / 2, (ch_ - bs) / 2 + 0.02 * zoomK * ch_, bs, bs);   // the far background hardly changes as the camera comes nearer
@@ -3484,15 +3494,26 @@ const makeBird = () => {
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
     // if this device cannot keep up, paint a little less finely rather than let the motion stutter
     if (dt > 0) { slowAvg += (dt - slowAvg) * 0.05; if (slowAvg > 0.027 && quality > 0.5 && now > slowAt + 2500) { quality -= 0.17; slowAt = now; slowAvg = 0.016; } }
-    resize(); update(dt); draw(); raf = requestAnimationFrame(frame);
+    resize(); update(dt); draw();
+    if (stillNow(now)) { resting = true; return; }             // nothing is moving: leave the last picture on the screen and stop drawing
+    raf = requestAnimationFrame(frame);
   }
+  // Battery: a sleeping bird, once it has settled (head tucked, one foot up), and the empty branch after the bird has flown away, are left as a
+  // still picture. No frames are drawn at all until something changes: a setting, a touch, waking, coming back. (Kyle, 2026-12-14: "no rendering
+  // mode, like the bird is asleep and no 3D rendering".) The clock on the backdrop is painted again once a minute.
+  let resting = false, kickUntil = 0, restMin = -1;
+  const stillNow = now => !manual && now > kickUntil && ((asleep && T - sleptAt > 7 && !act && FLY.y < 3) || (gone && T > goneAt + 3 && goneK > 0.99));
+  function kick(sec) { kickUntil = Math.max(kickUntil, performance.now() + 1000 * (sec || 4)); if (resting) { resting = false; if (visible && !raf && !manual) { last = 0; raf = requestAnimationFrame(frame); } } }
+  function repaint() { if (resting && visible && !manual) { resize(); draw(); } }
+  setInterval(() => { const m = new Date().getMinutes(); if (m !== restMin) { restMin = m; repaint(); } }, 1000);
+  addEventListener('resize', () => setTimeout(repaint, 60));   // a canvas that changes size is wiped, so paint the still picture again
   function setSpec(s) {
     const old = spec; spec = Object.assign({}, DEFAULT, s); JAY = spec.type === 'jay'; TOO = spec.type === 'too'; TIEL = spec.type === 'tiel'; G = KINDS[spec.type] || null; BUD = !G && !JAY && !TOO && !TIEL; HS = TOO ? 1.14 : JAY ? 0.95 : TIEL ? 0.94 : 1; BK = TOO ? 1.4 : TIEL ? 0.9 : BUD && !BEAKV ? 0.9 : 1; BKX = TOO ? 1.3 : TIEL ? 0.95 : BUD && !BEAKV ? 0.94 : 1; NKW = TOO ? 1.13 : JAY || TIEL ? 0.92 : 1; PROF = TOO ? PROF_T : JAY ? PROF_J : TIEL ? PROF_C : PROF_B; FOOT = JAY ? FOOT_J : TOO || TIEL ? FOOT_T : FOOT_B; BKZ = BK; if (G) { HS = G.HS; BK = G.BK; BKX = G.BKX; BKZ = G.BKZ || G.BK; NKW = G.NKW; PROF = G.prof; FOOT = G.foot; if (G.wide) MESHP = potooMesh(); if (G.tou) MESHP = toucanMesh(); }
     for (const k of ['size', 'build', 'fluff', 'tailLen', 'markAmt', 'barStart', 'cap']) spec[k] = +spec[k];
     spec.size = clamp(spec.size, 0.8, 1.2); pace();
     spec.size = clamp(+s.size || spec.size, 0.8, TOO || (G && G.big) ? 1.3 : 1.2); buildAtlas(); if (!NS || old.type !== spec.type || old.build !== spec.build || old.tailLen !== spec.tailLen || old.markAmt !== spec.markAmt || old.barStart !== spec.barStart || old.cap !== spec.cap || old.wear !== spec.wear) build();
   }
-  return {
+  const api = {
     PRESETS, DEFAULT, WEARS, CATALOG,
     get mood() { return mood; },
     init(canvas, opts) { cv = canvas; g = cv.getContext('2d'); getEnv = opts.getEnv; overlay = !!opts.overlay; if (!overlay) { paintBg(); paintBranch(); } setSpec(opts.spec || spec); branchAngle = opts.angle || 0; ch.angle.x = ch.angle.t = branchAngle; livelyU = clamp(+opts.lively || 1, 0.4, 2); pace(); near = zoomT = ch.zoom.x = clamp(+opts.near || 0, 0, 1); drift = !!opts.drift; ch.hyaw.x = 124; ch.hpitch.x = 16; ch.hy.x = -5; },
@@ -3504,7 +3525,7 @@ const makeBird = () => {
     setView(id, amt) { VIEW.want = SCN[id] ? id : ''; if (amt != null) VIEW.amt = clamp(+amt || 0, 0, 1); },
     setRain(on, amt, view, wx) { RAIN.on = !!on; if (amt != null) RAIN.amt = clamp(+amt || 0, 0, 1); if (view) RAIN.view = view; if (wx) RAIN.wx = wx; },
     setBg(c) { bgCol = /^#[0-9a-f]{6}$/i.test(c || '') ? c : ''; paintBg(); }, setHome(wall, curt) { const ok = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : ''; homeWall = ok(wall); homeCurt = ok(curt); }, setAngle(a) { branchAngle = clamp(+a || 0, -30, 30); }, setLively(l) { livelyU = clamp(+l || 1, 0.4, 2); pace(); }, setQuickAmt(v) { quickU = v == null ? null : clamp(+v || 0, 0, 1); pace(); }, setNear(n) { near = clamp(+n || 0, 0, 1); zoomT = near; nextDrift = T + 10; }, setLens(v) { camL = clamp(+v || 0, 0, 1); lensAt = performance.now(); }, get lens() { return camL; }, setDrift(d) { drift = !!d; nextDrift = T + rr(6, 12); }, setQuick(q) { quick = !!q; qk = null; pace(); nextLook = Math.min(nextLook, T + 0.2); }, get quick() { return quick; },
-    setVisible(on) { visible = on; if (on && !raf && !manual) { last = 0; raf = requestAnimationFrame(frame); } },
+    setVisible(on) { visible = on; if (on && !raf && !manual) { resting = false; last = 0; raf = requestAnimationFrame(frame); } },
     setAsleep(a) { if (a === asleep) return; asleep = a; act = null; queue = []; gq.length = 0; micro = null; freezeUntil = 0; if (a) { sleepSide = rnd() < 0.5 ? -1 : 1; sleptAt = T; tuckSide = rnd() < 0.5 ? 0 : 1; } else { setMood('relaxed', rr(8, 14)); look(true); gaze.yaw = rr(-10, 10); nextIdle = T + 1.2; queue.push(['shake']); nextBlink = T + 0.6; } },
     // the real bird called: stop, turn to face it, cock the head, pull the feathers in
     // No two reactions quite alike: usually a freeze with one eye or the face turned to the sound and the neck up, sometimes a lean
@@ -3526,7 +3547,7 @@ const makeBird = () => {
     dance(d) { if (asleep || !d) return false; queue = []; micro = null; freezeUntil = 0; start('dance', d); return true; }, stopDance() { if (act && act.name === 'dance') { act = null; nextIdle = T + 1.5; } },
     setBack(fn) { backHook = typeof fn === 'function' ? fn : null; },
     get pace() { return {lively, quick: quick ? qS : 0, quickDef: (PACE[spec.type] || PACE.budgie)[1], type: spec.type}; },
-    setAway(on) { on = !!on; if (on === gone) return; gone = on;
+    setAway(on) { on = !!on; if (on === gone) return; gone = on; kick();
       if (on) { backDue = false; if (asleep || (act && act.name === 'fly' && FLY.y > 300)) goneAt = T; else { queue = []; micro = null; freezeUntil = 0; start('fly', {away: 1e8}); goneAt = T + 1.15; } }
       else backDue = true; },
     get away() { return gone; },
@@ -3542,6 +3563,10 @@ const makeBird = () => {
       setGaze(y, p, r) { gq.length = 0; gaze.ext = 0; gaze.yaw = y; gaze.pitch = p; gaze.roll = r; held = true; queue = []; }, setBase(y) { baseYaw = y; }, lensInfo: () => ({built: VIEW.L ? [VIEW.L.W, VIEW.L.H] : null, lensB, camL, cw, ch_, PF, ZF, PK, PCX, PCY, sc, cx, cy}), free() { held = false; nextLook = T; nextIdle = T + 1; }, count: () => NS
     }
   };
+  // any call that changes the bird or the picture (a setting, a touch, waking) starts the drawing again for a few seconds, if it was resting
+  for (const k of Object.keys(api)) { const d = Object.getOwnPropertyDescriptor(api, k); if (typeof d.value === 'function' && !/^(setVisible|getSpec|setAway)$/.test(k)) { const f = d.value; api[k] = function () { kick(); return f.apply(this, arguments); }; } }
+  api.kick = kick; api.repaint = repaint; Object.defineProperty(api, 'resting', {get: () => resting});
+  return api;
 };
 const Bird = makeBird(); Bird.make = makeBird;                  // the bird on the page, and a way to make companions for it
 
@@ -4302,7 +4327,7 @@ function renderTiles() {
 }
 async function wake() {
   if (awake) {
-    awake = false; napping = false; stopListening(); for (const b of FL) b.setAsleep(true); setCap('Dozing · tap to wake');
+    awake = false; napping = false; stopListening(); for (const b of FL) b.setAsleep(true); setCap('Asleep');
     if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
     $('#wakeBtn').textContent = 'Wake Perchy'; setStatus(); return;
   }
@@ -6471,6 +6496,25 @@ function songWrap() {
 { const mo2 = new MutationObserver(songWrap); mo2.observe(document.body, {attributes: true, attributeFilter: ['class']}); mo2.observe(stb, {attributes: true, attributeFilter: ['hidden']});
   const am = document.getElementById('actMenu'), sk = document.getElementById('songSeek'); if (am) mo2.observe(am, {attributes: true, attributeFilter: ['hidden']}); if (sk) mo2.observe(sk, {attributes: true, attributeFilter: ['hidden']});
   addEventListener('resize', songWrap); setInterval(songWrap, 700); songWrap(); }
+
+// ---------- Sleep button: the battery saver ----------
+// Kyle (2026-12-14): the site burns battery; he wants a mode where the bird is asleep and nothing is drawn. A sleeping bird already is that now:
+// once it has settled, the picture is left still and no frames are drawn (bird.js, stillNow). This button makes it one tap, in plain sight:
+// left of Full screen on the small view, left of the mic badge in full screen. Music keeps playing; the mic lets go and the screen may turn off.
+const restBtn = btn('', 'rest-btn', () => { ensureAudio(); wake(); restSync(); }, 'Put the bird to sleep');
+restBtn.id = 'restBtn'; document.querySelector('.stage').append(restBtn);
+function restSync() {
+  const t = awake ? '☾ Sleep' : '☀ Wake'; if (restBtn.textContent !== t) restBtn.textContent = t;
+  restBtn.setAttribute('aria-label', awake ? 'Put the bird to sleep (saves battery)' : 'Wake the bird'); restBtn.classList.toggle('asleep', !awake);
+  const B = document.body, solo = B.classList.contains('solo'), ref = solo ? document.getElementById('fsPill') : document.getElementById('soloBtn');
+  if (ref && ref.offsetWidth) { const r = solo ? parseFloat(getComputedStyle(ref).right) || 14 : 10; restBtn.style.right = Math.round(r + ref.offsetWidth + (solo ? 6 : 8)) + 'px'; }
+}
+{ const mo3 = new MutationObserver(restSync); mo3.observe(document.body, {attributes: true, attributeFilter: ['class']}); mo3.observe(document.getElementById('statusPill'), {childList: true, characterData: true, subtree: true});
+  addEventListener('resize', restSync); setInterval(restSync, 1000); restSync(); }
+// a still picture is painted again after any tap or layout change (full screen, a panel, the clock's place), so it never shows a stale layout
+function restKick() { for (const b of new Set([Bird].concat(FL))) if (b && b.kick) b.kick(2); }
+for (const ev of ['pointerup', 'keyup']) document.addEventListener(ev, restKick, true);
+new MutationObserver(restKick).observe(document.body, {attributes: true, attributeFilter: ['class']});
 
 // ---------- Accounts and chirpifi Plus ----------
 // The same plan and setup as Ariosifi (Kyle, 2026-12-13): full use for 7 days, then nothing without chirpifi Plus, $9.99 a year.

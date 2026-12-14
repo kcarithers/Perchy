@@ -755,7 +755,7 @@ function renderTiles() {
 }
 async function wake() {
   if (awake) {
-    awake = false; napping = false; stopListening(); for (const b of FL) b.setAsleep(true); setCap('Dozing · tap to wake');
+    awake = false; napping = false; stopListening(); for (const b of FL) b.setAsleep(true); setCap('Asleep');
     if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
     $('#wakeBtn').textContent = 'Wake Perchy'; setStatus(); return;
   }
