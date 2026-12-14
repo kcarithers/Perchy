@@ -2405,6 +2405,7 @@ const makeBird = () => {
   }
   function frame(now) {
     raf = 0; if (!visible || manual) return;
+    if (last && now - last < 30 && !busy()) { raf = requestAnimationFrame(frame); return; }   // calm: every other frame (about 30 a second)
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
     // if this device cannot keep up, paint a little less finely rather than let the motion stutter
     if (dt > 0) { slowAvg += (dt - slowAvg) * 0.05; if (slowAvg > 0.027 && quality > 0.5 && now > slowAt + 2500) { quality -= 0.17; slowAt = now; slowAvg = 0.016; } }
@@ -2415,9 +2416,15 @@ const makeBird = () => {
   // Battery: a sleeping bird, once it has settled (head tucked, one foot up), and the empty branch after the bird has flown away, are left as a
   // still picture. No frames are drawn at all until something changes: a setting, a touch, waking, coming back. (Kyle, 2026-12-14: "no rendering
   // mode, like the bird is asleep and no 3D rendering".) The clock on the backdrop is painted again once a minute.
+  // Battery (Kyle, 2026-12-14, "30 is good enough"): while the bird is calm the picture is drawn about 30 times a second instead of 60.
+  // Any quick movement goes back to full speed at once: a move or action, a quick head flick, singing or calling, a reaction, flying, or the head
+  // or body turning fast. Birds see fast motion better than we do, so the fast parts keep every frame.
+  const busy = () => !!(act || qk || singNow > 0.02 || getEnv() > 0.04 || T < stillUntil || FLY.y > 0.5 || kickFast > performance.now() ||
+    Math.abs(ch.hyaw.v) + Math.abs(ch.hpitch.v) + Math.abs(ch.hroll.v) > MOVE_FAST || Math.abs(ch.byaw.v) + Math.abs(ch.perch.v) * 4 > MOVE_FAST);
+  let MOVE_FAST = 250, kickFast = 0;
   let resting = false, kickUntil = 0, restMin = -1;
   const stillNow = now => !manual && now > kickUntil && ((asleep && T - sleptAt > 7 && !act && FLY.y < 3) || (gone && T > goneAt + 3 && goneK > 0.99));
-  function kick(sec) { kickUntil = Math.max(kickUntil, performance.now() + 1000 * (sec || 4)); if (resting) { resting = false; if (visible && !raf && !manual) { last = 0; raf = requestAnimationFrame(frame); } } }
+  function kick(sec) { kickFast = performance.now() + 1500; kickUntil = Math.max(kickUntil, performance.now() + 1000 * (sec || 4)); if (resting) { resting = false; if (visible && !raf && !manual) { last = 0; raf = requestAnimationFrame(frame); } } }
   function repaint() { if (resting && visible && !manual) { resize(); draw(); } }
   setInterval(() => { const m = new Date().getMinutes(); if (m !== restMin) { restMin = m; repaint(); } }, 1000);
   addEventListener('resize', () => setTimeout(repaint, 60));   // a canvas that changes size is wiped, so paint the still picture again
@@ -2474,6 +2481,7 @@ const makeBird = () => {
       manual(seed) { manual = true; drift = false; rnd = rng(seed || 1); resize(); },
       step(dt) { resize(); update(dt); draw(); },
       get ch() { return ch; }, get act() { return act; }, get T() { return T; }, get mood() { return mood; }, setMood, start, feet, marks() { const m = M[1]; return {head: [m.t[0], m.t[1]], body: [M[0].t[0], M[0].t[1]], beak: [m.t[0] + spec.size * (m.m[2] * 20 - m.m[1] * 8), m.t[1] + spec.size * (m.m[5] * 20 - m.m[4] * 8)], tail: [M[4].t[0] + spec.size * (M[4].m[1] * -60 + M[4].m[2] * -45), M[4].t[1] + spec.size * (M[4].m[4] * -60 + M[4].m[5] * -45)]}; },
+      busy: () => busy(), vel: () => [ch.hyaw.v, ch.hpitch.v, ch.hroll.v, ch.byaw.v, ch.perch.v], setMoveFast(v) { MOVE_FAST = v; },
       setGaze(y, p, r) { gq.length = 0; gaze.ext = 0; gaze.yaw = y; gaze.pitch = p; gaze.roll = r; held = true; queue = []; }, setBase(y) { baseYaw = y; }, lensInfo: () => ({built: VIEW.L ? [VIEW.L.W, VIEW.L.H] : null, lensB, camL, cw, ch_, PF, ZF, PK, PCX, PCY, sc, cx, cy}), free() { held = false; nextLook = T; nextIdle = T + 1; }, count: () => NS
     }
   };

@@ -3491,6 +3491,7 @@ const makeBird = () => {
   }
   function frame(now) {
     raf = 0; if (!visible || manual) return;
+    if (last && now - last < 30 && !busy()) { raf = requestAnimationFrame(frame); return; }   // calm: every other frame (about 30 a second)
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
     // if this device cannot keep up, paint a little less finely rather than let the motion stutter
     if (dt > 0) { slowAvg += (dt - slowAvg) * 0.05; if (slowAvg > 0.027 && quality > 0.5 && now > slowAt + 2500) { quality -= 0.17; slowAt = now; slowAvg = 0.016; } }
@@ -3501,9 +3502,15 @@ const makeBird = () => {
   // Battery: a sleeping bird, once it has settled (head tucked, one foot up), and the empty branch after the bird has flown away, are left as a
   // still picture. No frames are drawn at all until something changes: a setting, a touch, waking, coming back. (Kyle, 2026-12-14: "no rendering
   // mode, like the bird is asleep and no 3D rendering".) The clock on the backdrop is painted again once a minute.
+  // Battery (Kyle, 2026-12-14, "30 is good enough"): while the bird is calm the picture is drawn about 30 times a second instead of 60.
+  // Any quick movement goes back to full speed at once: a move or action, a quick head flick, singing or calling, a reaction, flying, or the head
+  // or body turning fast. Birds see fast motion better than we do, so the fast parts keep every frame.
+  const busy = () => !!(act || qk || singNow > 0.02 || getEnv() > 0.04 || T < stillUntil || FLY.y > 0.5 || kickFast > performance.now() ||
+    Math.abs(ch.hyaw.v) + Math.abs(ch.hpitch.v) + Math.abs(ch.hroll.v) > MOVE_FAST || Math.abs(ch.byaw.v) + Math.abs(ch.perch.v) * 4 > MOVE_FAST);
+  let MOVE_FAST = 250, kickFast = 0;
   let resting = false, kickUntil = 0, restMin = -1;
   const stillNow = now => !manual && now > kickUntil && ((asleep && T - sleptAt > 7 && !act && FLY.y < 3) || (gone && T > goneAt + 3 && goneK > 0.99));
-  function kick(sec) { kickUntil = Math.max(kickUntil, performance.now() + 1000 * (sec || 4)); if (resting) { resting = false; if (visible && !raf && !manual) { last = 0; raf = requestAnimationFrame(frame); } } }
+  function kick(sec) { kickFast = performance.now() + 1500; kickUntil = Math.max(kickUntil, performance.now() + 1000 * (sec || 4)); if (resting) { resting = false; if (visible && !raf && !manual) { last = 0; raf = requestAnimationFrame(frame); } } }
   function repaint() { if (resting && visible && !manual) { resize(); draw(); } }
   setInterval(() => { const m = new Date().getMinutes(); if (m !== restMin) { restMin = m; repaint(); } }, 1000);
   addEventListener('resize', () => setTimeout(repaint, 60));   // a canvas that changes size is wiped, so paint the still picture again
@@ -3560,6 +3567,7 @@ const makeBird = () => {
       manual(seed) { manual = true; drift = false; rnd = rng(seed || 1); resize(); },
       step(dt) { resize(); update(dt); draw(); },
       get ch() { return ch; }, get act() { return act; }, get T() { return T; }, get mood() { return mood; }, setMood, start, feet, marks() { const m = M[1]; return {head: [m.t[0], m.t[1]], body: [M[0].t[0], M[0].t[1]], beak: [m.t[0] + spec.size * (m.m[2] * 20 - m.m[1] * 8), m.t[1] + spec.size * (m.m[5] * 20 - m.m[4] * 8)], tail: [M[4].t[0] + spec.size * (M[4].m[1] * -60 + M[4].m[2] * -45), M[4].t[1] + spec.size * (M[4].m[4] * -60 + M[4].m[5] * -45)]}; },
+      busy: () => busy(), vel: () => [ch.hyaw.v, ch.hpitch.v, ch.hroll.v, ch.byaw.v, ch.perch.v], setMoveFast(v) { MOVE_FAST = v; },
       setGaze(y, p, r) { gq.length = 0; gaze.ext = 0; gaze.yaw = y; gaze.pitch = p; gaze.roll = r; held = true; queue = []; }, setBase(y) { baseYaw = y; }, lensInfo: () => ({built: VIEW.L ? [VIEW.L.W, VIEW.L.H] : null, lensB, camL, cw, ch_, PF, ZF, PK, PCX, PCY, sc, cx, cy}), free() { held = false; nextLook = T; nextIdle = T + 1; }, count: () => NS
     }
   };
@@ -4125,7 +4133,7 @@ function detect() {
   $('#levelBar').style.width = clamp((Mic.level + 95) / 65 * 100, 0, 100) + '%';
   $('#levelTxt').textContent = suppressed ? 'Perchy is calling' : (active || Mic.cur ? 'hearing something' : 'listening');
   let c = Mic.cur;
-  if (active && bandDb > Mic.floor + margin + 4) stim();          // a clear sound near the cage keeps it awake, or wakes it
+  if (active && bandDb > Mic.floor + margin + 4 && napping) stim();          // a clear sound near the cage wakes a dozing bird (only your bird's calls and touches keep it from dozing off)
   if (active) {
     if (!c) c = Mic.cur = {start: now, last: now, fsum: 0, n: 0, syl: 1, inGap: false, flats: [], pks: [], voice: Mic.lowHist.reduce((a, b) => a + b, 0), nv: 0, va: 0, fr: 0};
     if (c.inGap) { c.syl++; c.inGap = false; }
@@ -4162,17 +4170,17 @@ function finishCall() {
 // ---------- conversation ----------
 let recentCalls = [];
 // ---------- nodding off ----------
-// Left alone, a bird dozes. After five minutes with nothing going on (no call from your bird, no other sound near the cage, no touch, no button,
-// no music) Perchy tucks in and sleeps by itself. It is still listening: a call, a sound, a touch or a button wakes it straight away.
-const NAP_AFTER = 5 * 60 * 1000; let lastStim = Date.now(), napping = false;
+// Left alone, a bird dozes. After ten minutes with no touch and no call heard from your bird (Kyle, 2026-12-14, to save battery; music no longer
+// keeps it up, the song plays on), Perchy tucks in and sleeps by itself, and the picture goes still. It is still listening: a call or a touch wakes it.
+const NAP_AFTER = 10 * 60 * 1000; let lastStim = Date.now(), napping = false;
 function stim() { lastStim = Date.now(); if (!napping) return; napping = false; if (awake) { for (const b of FL) b.setAsleep(false); setCap('Waking up'); nextCallOut = Math.max(nextCallOut, Date.now() + 8000); } setStatus(); }
 function napCheck() {
   if (!awake || napping) return; const now = Date.now();
-  if (song || staging || now < singing || (radio && radio.el && !radio.el.paused) || performance.now() < outputUntil && now - lastHeardAt < 5000) { lastStim = Math.max(lastStim, now - NAP_AFTER + 60000); return; }   // music or a conversation keeps it up, and for a minute after
+  if (song || staging || now < singing || performance.now() < outputUntil && now - lastHeardAt < 5000) { lastStim = Math.max(lastStim, now - NAP_AFTER + 60000); return; }   // music or a conversation keeps it up, and for a minute after
   if (now - lastStim < NAP_AFTER) return;
   napping = true; hush(); for (const b of FL) b.setAsleep(true); setCap('Dozing · tap to wake'); setStatus();
 }
-document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.side, #actBtns, #callOutBtn, #singBtn, .say-btn, #simBtn, #minBar')) stim(); }, true);
+document.addEventListener('pointerdown', e => { if (!(e.target.closest && e.target.closest('#restBtn'))) stim(); }, true);   // any touch on the app counts (the Sleep button has its own say)
 let awake = false, wakeLock = null, lastReplyAt = 0, pending = null, streak = 0, lastHeardAt = 0, missedCallOuts = 0, nextCallOut = 0, nextFlock = 0;
 function describe(f) { return (isWarble(f) ? 'Warble' : 'Call') + ' · ' + kHz(f.pitch) + ' · ' + f.syl + (f.syl === 1 ? ' note' : ' notes') + ' · ' + f.dur.toFixed(2) + ' s'; }
 function setCap(t) { $('#cap').textContent = t === 'Listening' || t === 'Quiet hours' ? '' : t; }   // the line under the clock says what the bird is doing; the mic state is the badge's job, so nothing is said twice
@@ -4340,7 +4348,8 @@ async function wake() {
   if (!st.micOff && !radio && !song && !moOn()) await startListening();
   requestWakeLock(); setStatus(); setCap(quietNow() ? 'Quiet hours' : (Mic.on ? 'Listening' : 'Awake'));
 }
-async function requestWakeLock() { try { if (navigator.wakeLock && awake && !moOn() && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch (e) {} }
+let wlAsk = false;
+async function requestWakeLock() { if (wlAsk) return; wlAsk = true; try { if (navigator.wakeLock && awake && !moOn() && !wakeLock && document.body.classList.contains('solo')) { const w = await navigator.wakeLock.request('screen'); w.addEventListener('release', () => { if (wakeLock === w) wakeLock = null; }); if (document.body.classList.contains('solo') && awake) wakeLock = w; else w.release(); } } catch (e) {} wlAsk = false; }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && awake) { requestWakeLock(); if (ctx && ctx.state === 'suspended') ctx.resume(); } });
 
 const st = S.set;
@@ -6501,11 +6510,13 @@ function songWrap() {
 // Kyle (2026-12-14): the site burns battery; he wants a mode where the bird is asleep and nothing is drawn. A sleeping bird already is that now:
 // once it has settled, the picture is left still and no frames are drawn (bird.js, stillNow). This button makes it one tap, in plain sight:
 // left of Full screen on the small view, left of the mic badge in full screen. Music keeps playing; the mic lets go and the screen may turn off.
-const restBtn = btn('', 'rest-btn', () => { ensureAudio(); wake(); restSync(); }, 'Put the bird to sleep');
+const restBtn = btn('', 'rest-btn', () => { ensureAudio(); if (awake && napping) stim(); else wake(); restSync(); }, 'Put the bird to sleep');
 restBtn.id = 'restBtn'; document.querySelector('.stage').append(restBtn);
 function restSync() {
-  const t = awake ? '☾ Sleep' : '☀ Wake'; if (restBtn.textContent !== t) restBtn.textContent = t;
-  restBtn.setAttribute('aria-label', awake ? 'Put the bird to sleep (saves battery)' : 'Wake the bird'); restBtn.classList.toggle('asleep', !awake);
+  const up = awake && !napping, t = up ? '☾ Sleep' : '☀ Wake'; if (restBtn.textContent !== t) restBtn.textContent = t;
+  restBtn.setAttribute('aria-label', up ? 'Put the bird to sleep (saves battery)' : 'Wake the bird'); restBtn.classList.toggle('asleep', !up);
+  // the screen stays on only in full screen (Kyle, 2026-12-14); on the small view the phone may turn its screen off as usual
+  const fs = document.body.classList.contains('solo'); if (!fs && wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; } else if (fs && awake && !wakeLock && !document.hidden) requestWakeLock();
   const B = document.body, solo = B.classList.contains('solo'), ref = solo ? document.getElementById('fsPill') : document.getElementById('soloBtn');
   if (ref && ref.offsetWidth) { const r = solo ? parseFloat(getComputedStyle(ref).right) || 14 : 10; restBtn.style.right = Math.round(r + ref.offsetWidth + (solo ? 6 : 8)) + 'px'; }
 }
