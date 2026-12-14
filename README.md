@@ -36,7 +36,7 @@ A flockmate for a lone budgie. Perchy shows a budgie on a branch, listens for yo
 
 Budgies make two sounds worth answering: contact calls (about 0.1 to 0.3 s, sweeping quickly between about 2 and 4 kHz) and warble, the long rambling song of a sociable budgie, which mixes call-like notes, buzzy notes and clicks and reaches down to about 1 kHz (Tu, Osmanski & Dooling 2011). Perchy listens between 1.15 and 6.5 kHz and accepts both. It ignores a sound when a human voice is underneath it (energy below about 480 Hz that jumps well above the room's usual rumble), when it holds or glides one pitch for a long time (a whistle), when it is noisy from start to end with no notes in it (a hiss), or when it is over in a moment (a knock or click).
 
-Open the GitHub Pages link on a phone or tablet by the cage, tap **Wake Perchy** and allow the microphone. Everything runs in the browser; nothing is recorded or uploaded.
+Open https://chirpifi.app (hosted on Vercel, which publishes main automatically; the old GitHub Pages link forwards there) on a phone or tablet by the cage, tap **Wake Perchy** and allow the microphone. Everything runs in the browser; nothing is recorded or uploaded.
 
 ## Editing
 
