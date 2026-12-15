@@ -337,7 +337,7 @@ function renderPhrases() {
   else { del.textContent = 'Delete'; del.onclick = () => { PHRASES = PHRASES.filter(q => q !== cur); DB.del(cur.id); phraseSel = null; renderPhrases(); }; }
   li.append(sel, play, del); ul.append(li);
 }
-let phraseSel = null, songSel = null;
+let phraseSel = null;
 // Talk page: the on/off choices sit in one Behavior menu (each line says On or Off, choosing it flips it), so the page needs no scroll
 const BEHAVE = [['answerBack', 'Answer back', 1], ['callOut', 'Call out when quiet', 1], ['ownVoice', 'Own-voice warble', 1], ['bgFlock', 'Distant flock', 1], ['longTalk', 'Budgie chatter', 1], ['songVoice', 'Recording voice', 1], ['quietOn', 'Quiet overnight', 1], ['sideBtns', 'Quick buttons'], ['showBird', 'Show bird']];
 function behaveMenu() {
@@ -443,15 +443,13 @@ async function addSong(file) {
   finally { lab.textContent = 'Add a recording'; $('#songFile').value = ''; }
 }
 function renderSongs() {
-  const ul = $('#songList'); ul.innerHTML = '';
+  // the recordings are one menu beside Add (each line sings or deletes one), so the Talk page keeps its height (Kyle, 2026-12-14)
+  const add = $('#songAdd'), old = add.parentNode.querySelector('.recsel'); if (old) old.remove(); add.textContent = SONGS.length ? '+ Add' : 'Add a recording';
   if (!SONGS.length) return;
-  const cur = SONGS.find(q => q.id === songSel) || SONGS[0]; songSel = cur.id;
-  const li = document.createElement('li'), sel = document.createElement('select'); sel.setAttribute('aria-label', 'Recording'); li.className = 'pone';
-  for (const q of SONGS) { const o = document.createElement('option'); o.value = String(q.id); o.textContent = q.name + ' · ' + Math.round(q.buf.duration) + ' s'; sel.append(o); }
-  sel.value = String(cur.id); sel.onchange = () => { const q = SONGS.find(x => String(x.id) === sel.value); if (q) songSel = q.id; renderSongs(); };
-  const p = document.createElement('button'); p.className = 'btn'; p.textContent = '▶ Sing it'; p.onclick = () => { hush(); sing({song: cur}); };
-  const del = document.createElement('button'); del.className = 'btn ghost'; del.textContent = 'Delete'; del.onclick = () => { hush(); SONGS = SONGS.filter(q => q !== cur); DB.del(cur.id, 'songs'); songSel = null; renderSongs(); };
-  li.append(sel, p, del); ul.append(li);
+  const sel = document.createElement('select'); sel.className = 'recsel'; sel.setAttribute('aria-label', 'Recordings'); sel.innerHTML = '<option value="">Recordings</option>';
+  for (const [verb, lab] of [['sing', 'Sing'], ['del', 'Delete']]) { const g = document.createElement('optgroup'); g.label = lab; for (const q of SONGS) { const o = document.createElement('option'); o.value = verb + ':' + q.id; o.textContent = lab + ': ' + q.name; g.append(o); } sel.append(g); }
+  sel.onchange = () => { const [verb, id] = sel.value.split(':'), q = SONGS.find(x => String(x.id) === id); sel.value = ''; if (!q) return; hush(); if (verb === 'sing') sing({song: q}); else { SONGS = SONGS.filter(x => x !== q); DB.del(q.id, 'songs'); renderSongs(); } };
+  add.before(sel);
 }
 // Sing: a long stretch of one bird singing, the way the videos do. From a recording you added if there is one (played as it is,
 // from a different spot each time), otherwise woven from one wild bird's warble with strings of clean notes and the odd pause.
@@ -1480,10 +1478,11 @@ const SONG = {bpm: 88, intro: 4, beats: 40};
 let song = null;
 // the bar under the bird: what is playing (an act's song or the radio), and where in it we are
 function songBar() {
-  const sk = $('#songSeek'); if (!sk) return; const on = !!(song && song.el) || !!(radio && radio.el && radio.el.getAttribute('src'));
+  const sk = $('#songSeek'); if (!sk) return; const playing = !!(song && song.el) || !!(radio && radio.el && radio.el.getAttribute('src')), on = playing || document.body.classList.contains('mode-radio');   // in Radio the progress bar always shows, also before the first song
   document.body.classList.toggle('song-on', on); sk.hidden = !on; const nm = sk.querySelector('.now'); if (!nm) return;
   let txt = ''; if (song && song.el) { txt = '🎵 ' + (song.title || 'Song'); }
   else if (radio && radio.last) { const tr = radioTrack(radio.last); txt = '📻 ' + (tr ? tr.title : '') + ' · ' + stationFor(radio.last).name; }
+  if (!txt && on) txt = '📻 Radio';
   if (nm.textContent !== txt) nm.textContent = txt;
 }
 function songBtns() { for (const b of [$('#songBtn'), $('#songSideBtn')]) if (b) { b.textContent = staging ? (song || castBack ? 'Getting ready' : 'Play song') : song ? 'Stop song' : 'Play song'; b.classList.toggle('on', !!song || staging); } const a = $('#shufAct'), al = $('#shufAll'), se = $('#songAct'); if (a) { a.hidden = !st.act; a.classList.toggle('on', !!shuf && !!shuf.act && shuf.act === st.act); al.classList.toggle('on', !!shuf && !shuf.act); se.textContent = ((allActs().find(x => x.act_id === st.act) || {}).display_name || 'All performers') + ' ▾'; } songBar(); }
@@ -2120,7 +2119,7 @@ $('#songBtn').onclick = playSong;
       else if (range.length === 1) { st.song = range[0][0]; $('#songPick').value = st.song; save(); playSong(0); }
       else { shuf = {act: st.act || '', list: range.map(x => x[0]), queue: [], last: ''}; toast('Playing ' + range.length + ' songs, shuffled'); nextShuffle(); }
       fsBtns(); });
-    r1.append(field('Group', gSel), field('Act', aSel)); r2.append(field('Song', sSel), star, play); actMenu.append(r1, r2);
+    r1.className = 'actsrow three'; r1.append(field('', gSel), field('', aSel), field('', sSel)); hd.lastChild.before(star, play); actMenu.append(r1);   // one row of menus; star and Play sit beside the close button, so the menu is as low as Radio's
     if (actMenu.parentNode !== $('.stage')) $('.stage').append(actMenu); actMenu.hidden = false; };
   openActsFn = openActs;
   const modeBtn = mk('', 'act', () => {

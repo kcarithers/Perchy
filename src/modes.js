@@ -469,7 +469,7 @@ function stbRender() {
   const tFav = cur && isFav('favTr', cur), tNo = cur && isNope(cur);
   const tStar = mk(tFav ? '★' : '☆', tFav, !cur || tNo, () => { if (!cur || tNo) { toast('Choose a song to keep as a favorite'); return; } favToggle('favTr', cur); stbRender(); moTick(true); }, cur ? (tFav ? 'Take this song out of your favorites' : 'Add this song to your favorites') : 'Favorite song');
   const tDown = mk('👎', tNo, !cur, () => { if (!cur) { toast('Choose a song to mark as not for you'); return; } if (tNo) { stbT = ''; nopeBack(cur); } else nopeSong(cur); stbRender(); }, cur ? (tNo ? 'Bring this song back' : 'Not for me: never play this song') : 'Not for me');
-  const r1 = el('div', 'actsrow'), r2 = el('div', 'actsrow'); r1.append(field('Station', sSel), sStar, sDown); r2.append(field('Song', tSel), tStar, tDown); B.append(r1, r2);
+  const r1 = el('div', 'actsrow'), r2 = el('div', 'actsrow'); r1.append(field('', sSel), sStar, sDown); B.append(r1);   // stations only (Kyle, 2026-12-14): the song is chosen with the play row, and starred or marked not for me on the progress bar
 }
 
 // ---------- Acts: favorite performers and songs, marked and listed first ----------
