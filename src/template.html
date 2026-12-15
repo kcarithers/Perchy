@@ -857,6 +857,35 @@ body.no-voice #sheetBody[data-k="talk"]>.card:is([data-sec="phr"],[data-sec="son
 #sheetBody[data-k="stats"] .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;font-size:.9rem}#sheetBody[data-k="stats"] .kv dt{color:inherit;padding:3px 0}#sheetBody[data-k="stats"] .kv dd{text-align:right;font-weight:700;padding:3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #reqList,#reqFind{display:none!important}.reqf{grid-template-columns:1fr 1fr}#reqBird{width:100%;min-width:0;min-height:44px}#sheetBody[data-k="req"] .reqf select{min-height:44px;font-size:.9rem;padding-left:12px}
 #sheetBody[data-k="req"]>#reqCard{gap:10px}
+/* Every bottom panel is the same, lower height (Kyle, 2026-12-14): Radio, Bird, Acts, Mixer and Scene. --pB is the body of a sheet, --pH the whole panel. */
+:root{--pB:200px;--pH:255px}
+#sheet[data-t="bird"] .sheet-body{height:calc(var(--pB) - 2px)!important;max-height:calc(var(--pB) - 2px)!important}
+#sheet .sheet-body,#sheet[data-t="bird"] .sheet-body{height:var(--pB);max-height:var(--pB)!important;box-sizing:border-box;overflow:hidden}
+#stb .stbsheet,.stage>#actMenu{min-height:var(--pH);box-sizing:border-box;justify-content:flex-start}
+#stb .actsrow>.field,.stage>#actMenu .actsrow>.field{margin:0}.stage>#actMenu .actsrow.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.stage>#actMenu .actsrow.three select{width:100%;min-width:0;font-size:.8rem;padding-left:8px;padding-right:2px}.stage>#actMenu .actshd{display:flex;align-items:center;gap:8px}.stage>#actMenu .actshd>.x{margin-left:0}.stage>#actMenu .actshd>.actstar{margin-left:auto}
+/* Shape: three sliders in a row under short names */
+#sheetBody[data-k="bird"][data-v="shape"] #custom .sliders{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 10px}#sheetBody[data-v="shape"] #custom .sliders .field{font-size:.76rem;gap:0;margin:0;white-space:nowrap;line-height:1.2}#sheetBody[data-v="shape"] #custom .sliders input[type=range]{height:26px;min-height:0;margin:0}
+/* Wearables has no Clear button (it is No wearables on the Random page) */
+#sheetBody[data-k="bird"][data-v="wear"]>.dicerow{display:none!important}
+/* Random: six short buttons, three in a row */
+#sheetBody[data-k="bird"][data-v="rand"]>.dicerow{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}#sheetBody[data-k="bird"][data-v="rand"] .dicerow .btn{min-height:56px;font-size:.86rem;padding:4px 6px}
+/* More: saved birds, the name, then Sounds, the two sliders and Moves in one row */
+#custom>.qfield,#sheetBody[data-k="bird"][data-v="more"] #custom>.qfield{display:none!important}.lsm>label input[type=range]{height:24px;min-height:0}.lsm>label{gap:0!important;line-height:1.2}#sheetBody[data-v="more"] #custom :is(select,input[type=text],.btn){min-height:40px!important;height:40px}#sheetBody[data-v="more"] #custom>.row{row-gap:6px}.lsm>label{font-size:.76rem}.lsm>label input{width:100%;min-width:0;margin:0}.lsm{gap:6px}.lsm>.btn{padding:0 10px;font-size:.78rem}
+#sheetBody[data-k="bird"][data-v="more"]{gap:6px}
+/* Scene: the strength slider sits beside the Backdrop menu, and the colour dots are a little smaller, so every backdrop fits the lower panel */
+#sheetBody[data-k="bg"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-content:start}#sheetBody[data-k="bg"]>*{margin:0}
+#sheetBody[data-k="bg"]>.scenetop,#sheetBody[data-k="bg"]>.scnrow2{grid-column:1/-1}#sheetBody[data-k="bg"]>.scnrow1{grid-column:1;align-self:end}#sheetBody[data-k="bg"]>.scnrowS{grid-column:2;min-height:0;align-self:end}
+#sheetBody[data-k="bg"]>.scnrow1 .field{font-size:0;margin:0}#sheetBody[data-k="bg"]>.scnrow1 select{font-size:.86rem;min-height:44px}#sheetBody[data-k="bg"]>.scnrowS .field{font-size:.76rem;gap:2px}
+#sheetBody[data-k="bg"]>.scnrow2.plain{min-height:0}.scnrow2.plain .colrow{gap:8px 6px}.scnrow2.plain .colrow button{width:38px;height:38px}.scnrow2.plain .colrow label{min-height:38px;height:38px}
+/* Stats and Talk tightened to the same height */
+#sheetBody[data-k="stats"]{gap:2px}#sheetBody[data-k="stats"]>.card{gap:2px}.tile,#sheet[data-t="bird"] .tiles>.tile{padding:1px 0}#sheetBody[data-k="stats"] .kv dt,#sheetBody[data-k="stats"] .kv dd{padding:1px 0}#sheetBody[data-k="stats"] .kv,.tile span,.tile b{font-size:.86rem}
+#sheetBody[data-k="talk"]>.card>label.field{font-size:.76rem;gap:0}
+#sheetBody[data-k="talk"] .recsel{flex:1 1 0;min-height:44px;min-width:0}#sheetBody[data-k="talk"]>.card[data-sec="song"]>.row{gap:6px;flex-wrap:nowrap}#sheetBody[data-k="talk"] .recsel+#songAdd{flex:0 0 auto;padding-left:12px;padding-right:12px}#sheetBody[data-k="talk"] #songList{display:none!important}
+/* Wearables, Talk and Stats rows a little lower so each page fits */
+#sheetBody[data-k="bird"][data-v="wear"] #wearBox .field,#sheetBody[data-k="bird"][data-v="wear"] #wearBox label{gap:0;font-size:.76rem;line-height:1.25}#sheetBody[data-k="bird"][data-v="wear"] #wearBox select{min-height:40px;height:40px}#sheetBody[data-k="bird"][data-v="wear"],#sheetBody[data-k="bird"][data-v="wear"] #wearBox{row-gap:4px}
+#sheetBody[data-k="talk"] :is(select,input[type=text],.btn,#songAdd){min-height:40px!important;height:40px}#sheetBody[data-k="talk"]>.card>label.field input[type=range]{height:24px;min-height:0;margin:0}
+#sheetBody[data-k="stats"] .kv,#sheetBody[data-k="stats"] .tile{line-height:1.25}#sheetBody[data-k="stats"] #simBtn{min-height:32px}#sheetBody[data-k="stats"]>.card[data-sec="now"]>.stack{min-height:32px}
+#sheetBody[data-k="bg"]>.scnrow1,#sheetBody[data-k="bg"]>.scnrow1 .field{display:block;width:100%}#sheetBody[data-k="bg"]>.scnrow1 select{width:100%}
 </style>
 </head>
 <body data-tab="bird">
@@ -950,7 +979,7 @@ body.no-voice #sheetBody[data-k="talk"]>.card:is([data-sec="phr"],[data-sec="son
           <label class="bgpick" title="Any colour">Other<input type="color" id="cerePick" value="#5b86d8" aria-label="Any cere colour"></label>
         </div>
         <div data-topic="bird" id="wearBox" class="wearbox"></div>
-        <div data-topic="bird" class="row dicerow"><button type="button" class="btn" id="diceBird">Random bird</button><button type="button" class="btn" id="diceSpec">Random species</button><button type="button" class="btn" id="diceCol">Random color</button><button type="button" class="btn" id="diceShape">Random shape</button><button type="button" class="btn" id="diceWear">Random wearables</button><button type="button" class="btn ghost" id="clearWear">Clear wearables</button></div>
+        <div data-topic="bird" class="row dicerow"><button type="button" class="btn" id="diceBird">Bird</button><button type="button" class="btn" id="diceSpec">Species</button><button type="button" class="btn" id="diceCol">Color</button><button type="button" class="btn" id="diceShape">Shape</button><button type="button" class="btn" id="diceWear">Wearables</button><button type="button" class="btn" id="clearWear">No wearables</button></div>
         <div data-topic="bird" class="design" id="custom" hidden>
           <div class="swatches">
             <label>Body<input type="color" data-k="body"></label>
@@ -959,16 +988,16 @@ body.no-voice #sheetBody[data-k="talk"]>.card:is([data-sec="phr"],[data-sec="son
             <label data-budgie>Cheek patch<input type="color" data-k="cheek"></label>
           </div>
           <div class="sliders">
-            <label class="field" data-budgie>Markings: faint to bold<input type="range" data-k="markAmt" min="0" max="1" step="0.02"></label>
+            <label class="field" data-budgie>Markings<input type="range" data-k="markAmt" min="0" max="1" step="0.02"></label>
             <label class="field">Size<input type="range" data-k="size" min="0.8" max="1.2" step="0.01"></label>
-            <label class="field">Build: slim to plump<input type="range" data-k="build" min="0" max="1" step="0.02"></label>
+            <label class="field">Build<input type="range" data-k="build" min="0" max="1" step="0.02"></label>
             <label class="field">Fluffiness<input type="range" data-k="fluff" min="0" max="1" step="0.02"></label>
             <label class="field">Tail length<input type="range" data-k="tailLen" min="0.6" max="1.4" step="0.02"></label>
-            <label class="field" data-budgie>Head barring: young to older<input type="range" data-k="barStart" min="0" max="1" step="0.05"></label>
-            <label class="field" data-budgie>Forehead: slim to show bird<input type="range" data-k="cap" min="0" max="1" step="0.05"></label>
+            <label class="field" data-budgie>Head barring<input type="range" data-k="barStart" min="0" max="1" step="0.05"></label>
+            <label class="field" data-budgie>Forehead<input type="range" data-k="cap" min="0" max="1" step="0.05"></label>
           </div>
           <div class="row"><select id="myPick2" aria-label="Saved birds"></select><input type="text" id="birdName" maxlength="18" placeholder="Name this bird" aria-label="Name this bird"><button class="btn" id="saveBird">Save</button><button class="btn ghost" id="delBird" hidden>Delete</button></div>
-          <label class="field qfield">Default quickness<input type="range" data-k="quick" min="0" max="1" step="0.05"></label>
+          <label class="field qfield">Quickness<input type="range" data-k="quick" min="0" max="1" step="0.05"></label>
         </div>
       </div>
       <div class="card design" data-in="bird">
