@@ -4552,7 +4552,7 @@ const SHEETS = {bird: {name: 'Bird', subs: [['grp', 'Group'], ['b1', 'Bird 1'], 
 const sheetSub = {}; let sheetKey = '';
 function borrow(el) { const mark = document.createComment('ctl'); el.before(mark); homes.push([el, mark]); $('#sheetBody').append(el); }
 function setSheet(t, sub) {
-  t = SHEETS[t] ? t : ''; const S0 = SHEETS[t]; sub = t ? (sub || sheetSub[t] || (t === 'bird' ? 'b1' : S0.subs[0][0])) : ''; if (t === 'bird') { sub = String(sub).split('.')[0]; if (!birdSecs().some(x => x[0] === sub)) sub = st.solo ? 'b1' : 'grp'; if (!st.solo && /^b[123]$/.test(sub) && !bon()[+sub[1] - 1]) sub = 'b' + (onIdx()[0] + 1); } if (t + '/' + sub === sheetKey) return; sheetKey = t + '/' + sub;
+  t = SHEETS[t] ? t : ''; const S0 = SHEETS[t]; sub = t ? (sub || sheetSub[t] || (t === 'bird' ? 'b1' : S0.subs[0][0])) : ''; if (t === 'bird') { if (!st.solo && onIdx().length < 2) { st.bon = [true, false, false]; st.solo = true; } sub = String(sub).split('.')[0]; if (!birdSecs().some(x => x[0] === sub)) sub = st.solo ? 'b1' : 'grp'; if (!st.solo && /^b[123]$/.test(sub) && !bon()[+sub[1] - 1]) sub = 'b' + (onIdx()[0] + 1); } if (t + '/' + sub === sheetKey) return; sheetKey = t + '/' + sub;
   while (homes.length) { const [el, mark] = homes.pop(); mark.replaceWith(el); }
   $('#sheet').dataset.t = t || ''; colOpen = '';
   { const am = $('#actMenu'); if (am && t) am.hidden = true; }   // a sheet takes over from the Acts panel, which would otherwise sit on top of it
@@ -4570,14 +4570,14 @@ function setSheet(t, sub) {
     if (t === 'bird') {   // Birds sheet (Kyle, 2026-12-13): two menus beside the close button, Group or Solo and the page; no row of tabs
       const body = $('#sheetBody'), busy = () => { if (song || staging || castBack) { toast('The birds can be changed when the song is over'); return true; } return false; };
       const mode = document.createElement('select'), sec = document.createElement('select'); mode.className = 'bsel'; sec.className = 'bsel'; mode.setAttribute('aria-label', 'Group or solo'); sec.setAttribute('aria-label', 'Page');
-      mode.innerHTML = '<option value="g">Group</option><option value="s">Solo</option>'; mode.value = st.solo ? 's' : 'g';
+      mode.innerHTML = '<option value="1">Solo</option><option value="2">Duet</option><option value="3">Trio</option>'; mode.value = String(st.solo ? 1 : onIdx().length);   // how many birds (Kyle, 2026-12-14): Solo, Duet or Trio; the Group page is there for two or three
       for (const [k, nm] of birdSecs()) { const o = document.createElement('option'); o.value = k; o.textContent = nm; sec.append(o); } sec.value = sub;
-      mode.onchange = () => { if (busy()) { mode.value = st.solo ? 's' : 'g'; return; } setSolo1(mode.value === 's'); sheetKey = ''; setSheet('bird', st.solo ? 'b1' : 'grp'); };
-      sec.onchange = () => { const v = sec.value, i = +v[1] - 1; if (!st.solo && /^b[123]$/.test(v) && !bon()[i]) { if (busy()) { sec.value = sub; return; } bon()[i] = true; applyBirds(); sheetKey = ''; } setSheet('bird', v); };
+      mode.onchange = () => { if (busy()) { mode.value = String(st.solo ? 1 : onIdx().length); return; } setCount(+mode.value); sheetKey = ''; setSheet('bird', st.solo ? 'b1' : 'grp'); };
+      sec.onchange = () => setSheet('bird', sec.value);
       hd.lastChild.before(mode, sec);
       if (sub === 'grp') { tp = 'group';   // the group page: a switch per bird (gold on, dark off), then the saved groups
         const row = document.createElement('div'); row.className = 'bswrow sheet-extra'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Birds in the group');
-        for (let i = 0; i < 3; i++) { const b = mkb('Bird ' + (i + 1), '', () => { const B = bon(); if (busy()) return; if (B[i] && onIdx().length < 2) { toast('This is the last bird. Tap Birds to hide it'); return; } B[i] = !B[i]; applyBirds(); sheetKey = ''; setSheet('bird', 'grp'); }); b.setAttribute('aria-pressed', String(!!bon()[i])); row.append(b); }
+        for (let i = 0; i < 3; i++) { const b = mkb('Bird ' + (i + 1), '', () => { const B = bon(); if (busy()) return; if (B[i] && onIdx().length < 3) { toast('A group has two or three birds. Choose Solo for one'); return; } B[i] = !B[i]; applyBirds(); sheetKey = ''; setSheet('bird', 'grp'); }); b.setAttribute('aria-pressed', String(!!bon()[i])); row.append(b); }
         body.append(row); }
       if (/^b[123]$/.test(sub)) { tp = 'bird'; editBird(Math.max(0, onIdx().indexOf(+sub[1] - 1)));
         // one small set of controls at a time: the type with its colours and shape, or the wearables, or More (save, liveliness, sounds, moves)
@@ -4967,7 +4967,9 @@ function applyBirds(quiet) { const A = onIdx(); setFlock(A.length, true); FL.for
 function setSolo1(on) { on = !!on; if (on === !!st.solo) return; if (on) { st.bonG = bon().slice(); st.bon = [true, false, false]; } else st.bon = Array.isArray(st.bonG) && st.bonG.length === 3 && st.bonG.some(Boolean) ? st.bonG.slice() : [true, true, false]; st.solo = on; applyBirds(); }
 // Talk and Stats are short pages chosen in the page menu, not long scrolls (Kyle, 2026-12-13): [key, name, menu group]
 const MORE_SECS = [['talk', 'Talk'], ['stats', 'Stats'], ['req', 'Request']];   // Talk and Stats are one page each (Kyle, 2026-12-14: no separate menus for their parts)
-function birdSecs() { return (st.solo ? [['b1', 'Bird']] : [['grp', 'Group'], ['b1', 'Bird 1'], ['b2', 'Bird 2'], ['b3', 'Bird 3']]).concat(MORE_SECS); }   // all three birds are always in the menu; choosing one that is off turns it on
+function birdSecs() { return (st.solo ? [['b1', 'Bird']] : [['grp', 'Group'], ...onIdx().map(i => ['b' + (i + 1), 'Bird ' + (i + 1)])]).concat(MORE_SECS); }   // Solo has no Group page; Duet and Trio list Group and their birds
+// Solo, Duet or Trio: one bird, or a group of exactly two or three (birds are added from the first free place and taken from the last)
+function setCount(n) { if (n < 2) { setSolo1(true); return; } if (st.solo) setSolo1(false); const B = bon(); for (let i = 0; i < 3 && onIdx().length < n; i++) B[i] = true; for (let i = 2; i >= 0 && onIdx().length > n; i--) B[i] = false; applyBirds(); }
 function editBird(i) {
   i = Math.max(0, Math.min(FL.length - 1, i | 0)); EB = FL[i]; { const k = castBack ? i : (onIdx()[i] == null ? i : onIdx()[i]); es = k ? slotFor(k) : st; }
   $('#flockCur').value = String(i); fillControls(EB.getSpec()); const mine = st.birds.find(b => b.id === es.bird && !es.edited); $('#birdName').value = mine ? mine.name : ''; renderBirds();
