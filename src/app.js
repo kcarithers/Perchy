@@ -17,7 +17,7 @@ var UI = null, lifeDraw = true, MODES_READY = false;   // modes.js: the full scr
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3200); }
 
 // ---------- saved state (this device only) ----------
-const DEFAULTS = {set: {vol: 50, answer: true, callOut: true, flock: true, ownVoice: false, songVoice: true, phraseHigh: 0.15, quiet: false, show: true, sens: 55, bird: 'sky', angle: 8, lively: 1, quick: true, near: 0, lens: 0, drift: true, bg: '', cere: '', birds: [], longTalk: true, sideBtns: true}, n: 0, pitch: 3100, answered: 0, fav: {}, day: {key: '', count: 0}};
+const DEFAULTS = {set: {vol: 50, answer: true, callOut: true, flock: true, ownVoice: false, songVoice: true, phraseHigh: 0.15, quiet: false, show: true, sens: 55, bird: 'sky', angle: 0, lively: 1, quick: true, near: 0, lens: 0, drift: false, bg: '', cere: '', birds: [], longTalk: true, sideBtns: true}, n: 0, pitch: 3100, answered: 0, fav: {}, day: {key: '', count: 0}};
 let S = JSON.parse(JSON.stringify(DEFAULTS));
 try { const raw = JSON.parse(localStorage.getItem('perchy.v3') || 'null'); if (raw) { Object.assign(S, raw); S.set = Object.assign({}, DEFAULTS.set, raw.set || {}); } } catch (e) {}
 // one bird, one voice: the own-voice warble mixed your room's echo and a second bird into Perchy, so it starts off (it can be turned back on)
@@ -337,7 +337,15 @@ function renderPhrases() {
   else { del.textContent = 'Delete'; del.onclick = () => { PHRASES = PHRASES.filter(q => q !== cur); DB.del(cur.id); phraseSel = null; renderPhrases(); }; }
   li.append(sel, play, del); ul.append(li);
 }
-let phraseSel = null;
+let phraseSel = null, songSel = null;
+// Talk page: the on/off choices sit in one Behavior menu (each line says On or Off, choosing it flips it), so the page needs no scroll
+const BEHAVE = [['answerBack', 'Answer back', 1], ['callOut', 'Call out when quiet', 1], ['ownVoice', 'Own-voice warble', 1], ['bgFlock', 'Distant flock', 1], ['longTalk', 'Budgie chatter', 1], ['songVoice', 'Recording voice', 1], ['quietOn', 'Quiet overnight', 1], ['sideBtns', 'Quick buttons'], ['showBird', 'Show bird']];
+function behaveMenu() {
+  const sel = document.createElement('select'); sel.className = 'behsel sheet-extra'; sel.setAttribute('aria-label', 'Behavior');
+  const fill = () => { sel.innerHTML = '<option value="">Behavior</option>'; for (const [id, nm, voice] of BEHAVE) { const inp = $('#' + id); if (!inp || (voice && !hasVoice())) continue; const o = document.createElement('option'); o.value = id; o.textContent = nm + ': ' + (inp.checked ? 'On' : 'Off'); sel.append(o); } sel.value = ''; };
+  sel.onchange = () => { const inp = sel.value && $('#' + sel.value); if (inp) inp.click(); fill(); };
+  fill(); return sel;
+}
 async function loadPhrases() {
   const rows = await DB.all(); ensureAudio();
   const mk = (pcm, sr) => { const b = ctx.createBuffer(1, pcm.length, sr); b.copyToChannel(pcm, 0); return b; };
@@ -436,13 +444,14 @@ async function addSong(file) {
 }
 function renderSongs() {
   const ul = $('#songList'); ul.innerHTML = '';
-  if (!SONGS.length) { const li = document.createElement('li'); li.innerHTML = '<span class="muted small">None added yet. Perchy sings from its wild recordings until you add one.</span>'; ul.append(li); return; }
-  for (const s of SONGS) {
-    const li = document.createElement('li'), t = document.createElement('span'); t.textContent = s.name + ' · ' + Math.round(s.buf.duration) + ' s';
-    const p = document.createElement('button'); p.className = 'btn'; p.textContent = '▶ Sing it'; p.onclick = () => { hush(); sing({song: s}); };
-    const del = document.createElement('button'); del.className = 'btn ghost'; del.textContent = 'Delete'; del.onclick = () => { hush(); SONGS = SONGS.filter(q => q !== s); DB.del(s.id, 'songs'); renderSongs(); };
-    li.append(t, p, del); ul.append(li);
-  }
+  if (!SONGS.length) return;
+  const cur = SONGS.find(q => q.id === songSel) || SONGS[0]; songSel = cur.id;
+  const li = document.createElement('li'), sel = document.createElement('select'); sel.setAttribute('aria-label', 'Recording'); li.className = 'pone';
+  for (const q of SONGS) { const o = document.createElement('option'); o.value = String(q.id); o.textContent = q.name + ' · ' + Math.round(q.buf.duration) + ' s'; sel.append(o); }
+  sel.value = String(cur.id); sel.onchange = () => { const q = SONGS.find(x => String(x.id) === sel.value); if (q) songSel = q.id; renderSongs(); };
+  const p = document.createElement('button'); p.className = 'btn'; p.textContent = '▶ Sing it'; p.onclick = () => { hush(); sing({song: cur}); };
+  const del = document.createElement('button'); del.className = 'btn ghost'; del.textContent = 'Delete'; del.onclick = () => { hush(); SONGS = SONGS.filter(q => q !== cur); DB.del(cur.id, 'songs'); songSel = null; renderSongs(); };
+  li.append(sel, p, del); ul.append(li);
 }
 // Sing: a long stretch of one bird singing, the way the videos do. From a recording you added if there is one (played as it is,
 // from a different spot each time), otherwise woven from one wild bird's warble with strings of clean notes and the odd pause.
@@ -908,7 +917,7 @@ const SHEETS = {bird: {name: 'Bird', subs: [['grp', 'Group'], ['b1', 'Bird 1'], 
 const sheetSub = {}; let sheetKey = '';
 function borrow(el) { const mark = document.createComment('ctl'); el.before(mark); homes.push([el, mark]); $('#sheetBody').append(el); }
 function setSheet(t, sub) {
-  t = SHEETS[t] ? t : ''; const S0 = SHEETS[t]; sub = t ? (sub || sheetSub[t] || (t === 'bird' ? 'b1' : S0.subs[0][0])) : ''; if (t === 'bird' && !birdSecs().some(x => x[0] === sub)) sub = st.solo ? 'b1' : /^b/.test(sub) ? 'b' + (onIdx()[0] + 1) : 'grp'; if (t + '/' + sub === sheetKey) return; sheetKey = t + '/' + sub;
+  t = SHEETS[t] ? t : ''; const S0 = SHEETS[t]; sub = t ? (sub || sheetSub[t] || (t === 'bird' ? 'b1' : S0.subs[0][0])) : ''; if (t === 'bird') { sub = String(sub).split('.')[0]; if (!birdSecs().some(x => x[0] === sub)) sub = st.solo ? 'b1' : 'grp'; if (!st.solo && /^b[123]$/.test(sub) && !bon()[+sub[1] - 1]) sub = 'b' + (onIdx()[0] + 1); } if (t + '/' + sub === sheetKey) return; sheetKey = t + '/' + sub;
   while (homes.length) { const [el, mark] = homes.pop(); mark.replaceWith(el); }
   $('#sheet').dataset.t = t || ''; colOpen = '';
   { const am = $('#actMenu'); if (am && t) am.hidden = true; }   // a sheet takes over from the Acts panel, which would otherwise sit on top of it
@@ -927,9 +936,9 @@ function setSheet(t, sub) {
       const body = $('#sheetBody'), busy = () => { if (song || staging || castBack) { toast('The birds can be changed when the song is over'); return true; } return false; };
       const mode = document.createElement('select'), sec = document.createElement('select'); mode.className = 'bsel'; sec.className = 'bsel'; mode.setAttribute('aria-label', 'Group or solo'); sec.setAttribute('aria-label', 'Page');
       mode.innerHTML = '<option value="g">Group</option><option value="s">Solo</option>'; mode.value = st.solo ? 's' : 'g';
-      { let grp = null; for (const [k, nm, g] of birdSecs()) { const o = document.createElement('option'); o.value = k; o.textContent = nm; if (g) { if (!grp || grp.label !== g) { grp = document.createElement('optgroup'); grp.label = g; sec.append(grp); } grp.append(o); } else { grp = null; sec.append(o); } } } sec.value = sub;
+      for (const [k, nm] of birdSecs()) { const o = document.createElement('option'); o.value = k; o.textContent = nm; sec.append(o); } sec.value = sub;
       mode.onchange = () => { if (busy()) { mode.value = st.solo ? 's' : 'g'; return; } setSolo1(mode.value === 's'); sheetKey = ''; setSheet('bird', st.solo ? 'b1' : 'grp'); };
-      sec.onchange = () => setSheet('bird', sec.value);
+      sec.onchange = () => { const v = sec.value, i = +v[1] - 1; if (!st.solo && /^b[123]$/.test(v) && !bon()[i]) { if (busy()) { sec.value = sub; return; } bon()[i] = true; applyBirds(); sheetKey = ''; } setSheet('bird', v); };
       hd.lastChild.before(mode, sec);
       if (sub === 'grp') { tp = 'group';   // the group page: a switch per bird (gold on, dark off), then the saved groups
         const row = document.createElement('div'); row.className = 'bswrow sheet-extra'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Birds in the group');
@@ -961,8 +970,7 @@ function setSheet(t, sub) {
         const bs = mkb('+ Sounds', 'btn', () => show('s')), bm = mkb('+ Moves', 'btn', () => show('m')); bs.classList.add('voice-only');
         lv.before(mark); homes.push([lv, mark]); lsm.append(bs, lv, bm); body.append(pan, lsm); }
     }
-    { const pp = String(tp).split('.'); tp = pp[0]; $('#sheetBody').dataset.sec = pp[1] || ''; }
-    $('#sheetBody').dataset.k = tp; if (tp === 'req') renderReq();
+    $('#sheetBody').dataset.k = tp; if (tp === 'req') renderReq(); if (tp === 'talk') $('#sheetBody').append(behaveMenu());
     for (const el of document.querySelectorAll('[data-topic="' + tp + '"]')) if (!el.closest('#sheetBody')) borrow(el);
   }
   topic = t; document.body.classList.toggle('sheet-open', !!t); $('#sheet').setAttribute('aria-hidden', t ? 'false' : 'true'); $('#sheet').setAttribute('aria-label', t ? S0.name : 'Settings');
@@ -1188,6 +1196,8 @@ for (const [label, act] of [['Spread wing', 'spread'], ['Stretch', 'stretch'], [
 }
 
 if (st.spec) st.spec.cere = st.cere;
+// Kyle, 2026-12-14: the starting state is Proximity off and a flat branch. Applied once to everyone, since an untouched older setup cannot be told from a chosen one.
+if (!st.defV2) { st.defV2 = 1; st.nearMode = 'off'; st.drift = false; st.angleMode = 'off'; st.angle = 0; save(); }
 Bird.init($('#stage'), {getEnv: voiceEnv, spec: st.spec || Object.assign({}, allBirds().find(b => b.id === st.bird) || Bird.PRESETS[0], {cere: st.cere}), angle: st.angle, lively: st.lively, near: st.near, drift: st.drift !== false});
 setBg(st.bg || ''); Bird.setLens(st.lens || 0);
 // Home's wall and curtains have their own colours, apart from the plain backdrop's (Kyle, 2026-12-11). A wall colour chosen before this carries over to Home once.
@@ -1321,9 +1331,8 @@ function applyBirds(quiet) { const A = onIdx(); setFlock(A.length, true); FL.for
 // Solo is one bird (Bird 1) with the group's switches kept for later; Group is whichever of the three are switched on
 function setSolo1(on) { on = !!on; if (on === !!st.solo) return; if (on) { st.bonG = bon().slice(); st.bon = [true, false, false]; } else st.bon = Array.isArray(st.bonG) && st.bonG.length === 3 && st.bonG.some(Boolean) ? st.bonG.slice() : [true, true, false]; st.solo = on; applyBirds(); }
 // Talk and Stats are short pages chosen in the page menu, not long scrolls (Kyle, 2026-12-13): [key, name, menu group]
-const MORE_SECS = [['talk.phr', 'Phrases', 'Talk'], ['talk.song', 'Songs', 'Talk'], ['talk.snd', 'Sounds', 'Talk'], ['talk.scr', 'Listening', 'Talk'], ['stats.now', 'Now', 'Stats'], ['stats.sum', 'Totals', 'Stats'], ['req', 'Request']];
-function birdSecs() { return birdSecs0().filter(x => hasVoice() || !/^talk\.(phr|song|snd)$/.test(x[0])); }   // a bird with no voice has no Phrases, Songs or Sounds pages
-function birdSecs0() { return (st.solo ? [['b1', 'Bird']] : [['grp', 'Group'], ...onIdx().map(i => ['b' + (i + 1), 'Bird ' + (i + 1)])]).concat(MORE_SECS); }
+const MORE_SECS = [['talk', 'Talk'], ['stats', 'Stats'], ['req', 'Request']];   // Talk and Stats are one page each (Kyle, 2026-12-14: no separate menus for their parts)
+function birdSecs() { return (st.solo ? [['b1', 'Bird']] : [['grp', 'Group'], ['b1', 'Bird 1'], ['b2', 'Bird 2'], ['b3', 'Bird 3']]).concat(MORE_SECS); }   // all three birds are always in the menu; choosing one that is off turns it on
 function editBird(i) {
   i = Math.max(0, Math.min(FL.length - 1, i | 0)); EB = FL[i]; { const k = castBack ? i : (onIdx()[i] == null ? i : onIdx()[i]); es = k ? slotFor(k) : st; }
   $('#flockCur').value = String(i); fillControls(EB.getSpec()); const mine = st.birds.find(b => b.id === es.bird && !es.edited); $('#birdName').value = mine ? mine.name : ''; renderBirds();
@@ -2145,6 +2154,9 @@ $('#songBtn').onclick = playSong;
   }
   // Shuffle likes: the songs you starred, from every station, in a random order
   function shuffleLikes() {
+    if ((st.fsMode || 'bird') === 'acts') {   // in Acts: the act songs you starred, and every song of an act you starred (Kyle, 2026-12-14)
+      const l = grpSongs('fav').map(x => x[0]); if (!l.length) { toast('No liked songs yet. Tap ☆ on a song or an act in the Acts menu'); return; }
+      shuf = {act: '', list: l, likes: true, queue: [], last: song ? st.song : ''}; toast('★ Shuffling the songs you liked'); nextShuffle(); setTimeout(fsBtns, 60); return; }
     if (!(st.favTr || []).some(id => radioTrack(id) && radioTrack(id).src && vocalOk(id))) { toast('No liked songs yet. Tap ☆ on a song to like it'); return; }
     st.radioFav = true; st.radioSet = null; st.radioAll = true; save(); toast('★ Shuffling the songs you liked');
     if ((st.fsMode || 'bird') !== 'radio') setMode('radio'); else if (radio) { radio.queue = []; radioNext(); } else playRadio();
@@ -2173,8 +2185,8 @@ $('#songBtn').onclick = playSong;
     tPlay.textContent = playing ? '⏸' : '▶'; tPlay.classList.toggle('on', playing);
     tAll.innerHTML = '🔀<small>All</small>'; tThis.innerHTML = '🔀<small>' + (m === 'radio' ? 'Station' : 'Act') + '</small>';
     tAll.setAttribute('aria-label', m === 'radio' ? 'Shuffle every station' : 'Shuffle every act'); tThis.setAttribute('aria-label', m === 'radio' ? 'Shuffle this station' : 'Shuffle this act');
-    tFav.hidden = m !== 'radio'; tFav.classList.toggle('on', m === 'radio' && !!radio && !!st.radioFav);
-    tAll.classList.toggle('on', m === 'radio' ? !!radio && !!st.radioAll && !st.radioFav : !!shuf && !shuf.act); tThis.classList.toggle('on', m === 'radio' ? !!radio && !st.radioAll : !!shuf && !!shuf.act);
+    tFav.hidden = m === 'bird'; tFav.classList.toggle('on', m === 'radio' ? !!radio && !!st.radioFav : !!shuf && !!shuf.likes);
+    tAll.classList.toggle('on', m === 'radio' ? !!radio && !!st.radioAll && !st.radioFav : !!shuf && !shuf.act && !shuf.likes); tThis.classList.toggle('on', m === 'radio' ? !!radio && !st.radioAll : !!shuf && !!shuf.act);
     void el;
   }
   UI = {setMode, fsBtns, closeAll, openP, radioRow, playPause, stepMode, shuffleMode, mixP, actMenu};
