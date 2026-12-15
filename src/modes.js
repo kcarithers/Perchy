@@ -459,7 +459,8 @@ function stbRender() {
     if (!v) { stbT = ''; if (stbS === 'fav') stbPlayFav(); else if (isSt) pickStation(stbS); return; }
     if (isNope(v)) { stbT = v; return; }                      // chosen to be brought back, not played
     stbT = ''; const pair = songs.find(x => x[0] === v); playRadioTrack(v, pair ? pair[1] : stnOfTrack(v)); });
-  const mk = (ch, on, dim, fn, aria) => btn(ch, 'actstar' + (on ? ' on' : '') + (dim ? ' dim' : ''), fn, aria);
+  const THUMB = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.790 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>';   // a line drawing like the star: white until it is on (the emoji was always yellow)
+  const mk = (ch, on, dim, fn, aria) => { const b = btn(ch === '👎' ? '' : ch, 'actstar' + (on ? ' on' : '') + (dim ? ' dim' : ''), fn, aria); if (ch === '👎') { b.innerHTML = THUMB; b.classList.add('thumb'); } return b; };
   const sFav = isSt && isFav('favSt', stbS), sNo = isSt && out.includes(stbS);
   const sStar = mk(sFav ? '★' : '☆', sFav, !isSt, () => { if (!isSt) { toast('Choose one station to keep as a favorite'); return; } if (favToggle('favSt', stbS)) { const a = nopeSt(), i = a.indexOf(stbS); if (i >= 0) a.splice(i, 1); save(); } stbRender(); moTick(true); }, isSt ? (sFav ? 'Take this station out of your favorites' : 'Add this station to your favorites') : 'Favorite station');
   const sDown = mk('👎', sNo, !isSt, () => { if (!isSt) { toast('Choose one station to mark as not for you'); return; } const a = nopeSt(), i = a.indexOf(stbS);
@@ -572,7 +573,7 @@ function nopeSong(id) {
   if (stb && !stb.hidden) stbRender(); uiTick();
 }
 function nopeBack(id) { const a = favs('nope'), i = a.indexOf(id); if (i >= 0) a.splice(i, 1); save(); if (radio) radio.queue = []; if (stb && !stb.hidden) stbRender(); toast('Back on the radio'); }
-const NOPE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="m6 18 12-12"/></svg>';
+const NOPE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.790 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>';
 { const sk = $('#songSeek'); if (sk) { seekFav = btn('', 'seekfav', () => { if (radio && radio.last) { const on = favToggle('favTr', radio.last); toast(on ? '★ Song added to your favorites' : 'Song taken out of your favorites'); uiTick(); } }, 'Favorite this song'); seekFav.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.500 2.600 5.400 5.900.800-4.300 4.100 1.100 5.900L12 16.900l-5.300 2.800 1.100-5.900-4.300-4.100 5.900-.800z"/></svg>'; seekFav.hidden = true; const nw = sk.querySelector('.now'); if (nw) nw.before(seekFav); else sk.prepend(seekFav);
   seekNope = btn('', 'seekfav seeknope', () => { if (radio && radio.last) nopeAsk(radio.last); }, 'Not for me: never play this song again (asks first)'); seekNope.innerHTML = NOPE_SVG; seekNope.title = 'Not for me'; seekNope.hidden = true; if (nw) nw.after(seekNope); else seekFav.after(seekNope); } }
 

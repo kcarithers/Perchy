@@ -2145,6 +2145,9 @@ $('#songBtn').onclick = playSong;
   }
   // Shuffle likes: the songs you starred, from every station, in a random order
   function shuffleLikes() {
+    if ((st.fsMode || 'bird') === 'acts') {   // in Acts: the act songs you starred, and every song of an act you starred (Kyle, 2026-12-14)
+      const l = grpSongs('fav').map(x => x[0]); if (!l.length) { toast('No liked songs yet. Tap ☆ on a song or an act in the Acts menu'); return; }
+      shuf = {act: '', list: l, likes: true, queue: [], last: song ? st.song : ''}; toast('★ Shuffling the songs you liked'); nextShuffle(); setTimeout(fsBtns, 60); return; }
     if (!(st.favTr || []).some(id => radioTrack(id) && radioTrack(id).src && vocalOk(id))) { toast('No liked songs yet. Tap ☆ on a song to like it'); return; }
     st.radioFav = true; st.radioSet = null; st.radioAll = true; save(); toast('★ Shuffling the songs you liked');
     if ((st.fsMode || 'bird') !== 'radio') setMode('radio'); else if (radio) { radio.queue = []; radioNext(); } else playRadio();
@@ -2173,8 +2176,8 @@ $('#songBtn').onclick = playSong;
     tPlay.textContent = playing ? '⏸' : '▶'; tPlay.classList.toggle('on', playing);
     tAll.innerHTML = '🔀<small>All</small>'; tThis.innerHTML = '🔀<small>' + (m === 'radio' ? 'Station' : 'Act') + '</small>';
     tAll.setAttribute('aria-label', m === 'radio' ? 'Shuffle every station' : 'Shuffle every act'); tThis.setAttribute('aria-label', m === 'radio' ? 'Shuffle this station' : 'Shuffle this act');
-    tFav.hidden = m !== 'radio'; tFav.classList.toggle('on', m === 'radio' && !!radio && !!st.radioFav);
-    tAll.classList.toggle('on', m === 'radio' ? !!radio && !!st.radioAll && !st.radioFav : !!shuf && !shuf.act); tThis.classList.toggle('on', m === 'radio' ? !!radio && !st.radioAll : !!shuf && !!shuf.act);
+    tFav.hidden = m === 'bird'; tFav.classList.toggle('on', m === 'radio' ? !!radio && !!st.radioFav : !!shuf && !!shuf.likes);
+    tAll.classList.toggle('on', m === 'radio' ? !!radio && !!st.radioAll && !st.radioFav : !!shuf && !shuf.act && !shuf.likes); tThis.classList.toggle('on', m === 'radio' ? !!radio && !st.radioAll : !!shuf && !!shuf.act);
     void el;
   }
   UI = {setMode, fsBtns, closeAll, openP, radioRow, playPause, stepMode, shuffleMode, mixP, actMenu};

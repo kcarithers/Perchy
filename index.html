@@ -830,6 +830,9 @@ body.mode-acts .rest-btn,body.bird-away .rest-btn,body.immersive .rest-btn,body.
 /* the header never makes the page wider than the phone: with the trial chip beside the mic pill it did, which pushed the song rows and the tabs off the screen */
 .top{min-width:0}.top>.brand{flex:0 1 auto;min-width:0}.top-r{flex:1 1 auto;min-width:0;justify-content:flex-end}.top-r>*{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:520px){.top{gap:6px}.top-r{gap:5px}.top-r>*{font-size:.6rem;padding-left:8px;padding-right:8px;letter-spacing:.02em}.top-r>#statusPill{flex:0 0 auto}}
+
+/* the not-for-me thumb is a line drawing like the star: white, and yellow only when it is on */
+#stb button.actstar.thumb{display:grid;place-items:center}#stb button.actstar.thumb svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#stb button.actstar.thumb.on svg{fill:currentColor;fill-opacity:.35}
 </style>
 </head>
 <body data-tab="bird">
@@ -5726,6 +5729,9 @@ $('#songBtn').onclick = playSong;
   }
   // Shuffle likes: the songs you starred, from every station, in a random order
   function shuffleLikes() {
+    if ((st.fsMode || 'bird') === 'acts') {   // in Acts: the act songs you starred, and every song of an act you starred (Kyle, 2026-12-14)
+      const l = grpSongs('fav').map(x => x[0]); if (!l.length) { toast('No liked songs yet. Tap ☆ on a song or an act in the Acts menu'); return; }
+      shuf = {act: '', list: l, likes: true, queue: [], last: song ? st.song : ''}; toast('★ Shuffling the songs you liked'); nextShuffle(); setTimeout(fsBtns, 60); return; }
     if (!(st.favTr || []).some(id => radioTrack(id) && radioTrack(id).src && vocalOk(id))) { toast('No liked songs yet. Tap ☆ on a song to like it'); return; }
     st.radioFav = true; st.radioSet = null; st.radioAll = true; save(); toast('★ Shuffling the songs you liked');
     if ((st.fsMode || 'bird') !== 'radio') setMode('radio'); else if (radio) { radio.queue = []; radioNext(); } else playRadio();
@@ -5754,8 +5760,8 @@ $('#songBtn').onclick = playSong;
     tPlay.textContent = playing ? '⏸' : '▶'; tPlay.classList.toggle('on', playing);
     tAll.innerHTML = '🔀<small>All</small>'; tThis.innerHTML = '🔀<small>' + (m === 'radio' ? 'Station' : 'Act') + '</small>';
     tAll.setAttribute('aria-label', m === 'radio' ? 'Shuffle every station' : 'Shuffle every act'); tThis.setAttribute('aria-label', m === 'radio' ? 'Shuffle this station' : 'Shuffle this act');
-    tFav.hidden = m !== 'radio'; tFav.classList.toggle('on', m === 'radio' && !!radio && !!st.radioFav);
-    tAll.classList.toggle('on', m === 'radio' ? !!radio && !!st.radioAll && !st.radioFav : !!shuf && !shuf.act); tThis.classList.toggle('on', m === 'radio' ? !!radio && !st.radioAll : !!shuf && !!shuf.act);
+    tFav.hidden = m === 'bird'; tFav.classList.toggle('on', m === 'radio' ? !!radio && !!st.radioFav : !!shuf && !!shuf.likes);
+    tAll.classList.toggle('on', m === 'radio' ? !!radio && !!st.radioAll && !st.radioFav : !!shuf && !shuf.act && !shuf.likes); tThis.classList.toggle('on', m === 'radio' ? !!radio && !st.radioAll : !!shuf && !!shuf.act);
     void el;
   }
   UI = {setMode, fsBtns, closeAll, openP, radioRow, playPause, stepMode, shuffleMode, mixP, actMenu};
@@ -6316,7 +6322,8 @@ function stbRender() {
     if (!v) { stbT = ''; if (stbS === 'fav') stbPlayFav(); else if (isSt) pickStation(stbS); return; }
     if (isNope(v)) { stbT = v; return; }                      // chosen to be brought back, not played
     stbT = ''; const pair = songs.find(x => x[0] === v); playRadioTrack(v, pair ? pair[1] : stnOfTrack(v)); });
-  const mk = (ch, on, dim, fn, aria) => btn(ch, 'actstar' + (on ? ' on' : '') + (dim ? ' dim' : ''), fn, aria);
+  const THUMB = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.790 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>';   // a line drawing like the star: white until it is on (the emoji was always yellow)
+  const mk = (ch, on, dim, fn, aria) => { const b = btn(ch === '👎' ? '' : ch, 'actstar' + (on ? ' on' : '') + (dim ? ' dim' : ''), fn, aria); if (ch === '👎') { b.innerHTML = THUMB; b.classList.add('thumb'); } return b; };
   const sFav = isSt && isFav('favSt', stbS), sNo = isSt && out.includes(stbS);
   const sStar = mk(sFav ? '★' : '☆', sFav, !isSt, () => { if (!isSt) { toast('Choose one station to keep as a favorite'); return; } if (favToggle('favSt', stbS)) { const a = nopeSt(), i = a.indexOf(stbS); if (i >= 0) a.splice(i, 1); save(); } stbRender(); moTick(true); }, isSt ? (sFav ? 'Take this station out of your favorites' : 'Add this station to your favorites') : 'Favorite station');
   const sDown = mk('👎', sNo, !isSt, () => { if (!isSt) { toast('Choose one station to mark as not for you'); return; } const a = nopeSt(), i = a.indexOf(stbS);
@@ -6429,7 +6436,7 @@ function nopeSong(id) {
   if (stb && !stb.hidden) stbRender(); uiTick();
 }
 function nopeBack(id) { const a = favs('nope'), i = a.indexOf(id); if (i >= 0) a.splice(i, 1); save(); if (radio) radio.queue = []; if (stb && !stb.hidden) stbRender(); toast('Back on the radio'); }
-const NOPE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="m6 18 12-12"/></svg>';
+const NOPE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.790 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>';
 { const sk = $('#songSeek'); if (sk) { seekFav = btn('', 'seekfav', () => { if (radio && radio.last) { const on = favToggle('favTr', radio.last); toast(on ? '★ Song added to your favorites' : 'Song taken out of your favorites'); uiTick(); } }, 'Favorite this song'); seekFav.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.500 2.600 5.400 5.900.800-4.300 4.100 1.100 5.900L12 16.900l-5.300 2.800 1.100-5.900-4.300-4.100 5.900-.800z"/></svg>'; seekFav.hidden = true; const nw = sk.querySelector('.now'); if (nw) nw.before(seekFav); else sk.prepend(seekFav);
   seekNope = btn('', 'seekfav seeknope', () => { if (radio && radio.last) nopeAsk(radio.last); }, 'Not for me: never play this song again (asks first)'); seekNope.innerHTML = NOPE_SVG; seekNope.title = 'Not for me'; seekNope.hidden = true; if (nw) nw.after(seekNope); else seekFav.after(seekNope); } }
 

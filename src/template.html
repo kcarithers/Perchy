@@ -830,6 +830,9 @@ body.mode-acts .rest-btn,body.bird-away .rest-btn,body.immersive .rest-btn,body.
 /* the header never makes the page wider than the phone: with the trial chip beside the mic pill it did, which pushed the song rows and the tabs off the screen */
 .top{min-width:0}.top>.brand{flex:0 1 auto;min-width:0}.top-r{flex:1 1 auto;min-width:0;justify-content:flex-end}.top-r>*{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:520px){.top{gap:6px}.top-r{gap:5px}.top-r>*{font-size:.6rem;padding-left:8px;padding-right:8px;letter-spacing:.02em}.top-r>#statusPill{flex:0 0 auto}}
+
+/* the not-for-me thumb is a line drawing like the star: white, and yellow only when it is on */
+#stb button.actstar.thumb{display:grid;place-items:center}#stb button.actstar.thumb svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#stb button.actstar.thumb.on svg{fill:currentColor;fill-opacity:.35}
 </style>
 </head>
 <body data-tab="bird">
