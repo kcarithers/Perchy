@@ -227,15 +227,15 @@ const makeBird = () => {
     // a sun conure (Kyle, 2026-12-17: its own shape, not a recoloured budgie): a big round head on a deep, full chest, a long graduated tail, a heavy black
     // hooked bill with a deep lower half, a wide ring of bare white skin round the eye, and thick scaly grey toes. Yellow above, orange below, a red-orange face,
     // yellow wing coverts edged into green, blue in the flight feathers, an olive tail tipped blue
-    conure: {mesh: () => conureMesh(), lean: 20, prof: pr(11.5, 23.5, 29, 31.2, 30.4, 27, 24.2, 21.4, 19), HS: 1.27, BK: 0.9, BKX: 0.92, NKW: 1.24, td: [0, -0.7, -0.71], hx: 1.03, hy: 1.04, hz: 1.02, eyeR: 2.45, ring: 1.72, skin: [244, 242, 236], skinD: [206, 202, 196], iris: IRD,
-      foot: ['#86807f', '#aaa4a2', '#5a5454', '#1c1a1c'], toeW: 3.4, scales: 1, footS: 1,
+    conure: {mesh: () => conureMesh(), lean: 20, prof: pr(11.5, 23.5, 29, 31.2, 30.4, 27, 24.2, 21.4, 19), HS: 1.27, BK: 0.9, BKX: 0.92, NKW: 1.24, td: [0, -0.7, -0.71], hx: 1.03, hy: 1.04, hz: 1.02, eyeR: 2.45, ring: 1.62, skin: [244, 242, 236], skinD: [206, 202, 196], iris: IRD,
+      foot: ['#7c7878', '#a29e9c', '#54504f', '#1c1a1c'], toeW: 3.4, scales: 1, footS: 1,
       beakU: [46, 46, 52], beakT: [70, 70, 78], beakL: [40, 40, 46], cere: [58, 56, 60], tail: tails(104, 94, 80, 66, 7.4), tailW: 13,
       ground: p => Math.abs(p[0]) < 6 - 0.12 * Math.max(0, -12 - p[1]) && p[1] > -18.5 && p[1] < 4 && p[2] > 12.5 + 0.3 * Math.max(0, p[1]) - 0.4 * Math.max(0, -12 - p[1]),   // no feathers across the root of the bill or in its mouth
       cols: (b, f, c) => ({body: b, mantle: mixc(b, [250, 238, 70], 0.4), gold: mixc(b, f, 0.66), belly: mixc(f, [236, 84, 24], 0.32), face: {c: mixc(f, c, 0.25), soft: 1}, cheek: {c: mixc(f, [236, 60, 24], 0.72), soft: 1},
         lemon: mixc(b, [236, 240, 64], 0.6), ygreen: {c: [84, 160, 70], p: 'scallop', dark: mixc(b, [150, 190, 40], 0.2)}, green: [70, 156, 72]}),
       blades: b => ({tail: [[110, 150, 56], [56, 104, 176]], prim: [[30, 56, 140], [58, 130, 96]], second: [[52, 138, 66], [48, 108, 150]]}),
       body: (t, cs, back, r) => { if (back) return 'mantle'; const x = t + 0.07 * noise(t * 23, cs * 5) + 0.05 * (r() - 0.5) - 0.18 * Math.max(0, -cs); return x < 0.68 ? 'belly' : x < 0.82 ? 'gold' : cs > 0.1 && x < 0.92 ? 'gold' : 'body'; },
-      neck: (y, cl, r) => cl < -0.2 ? 'body' : cl > 0.35 && y < 84 + 4 * r() ? 'gold' : cl > 0.2 && y > 92 ? 'face' : 'body',
+      neck: (y, cl, r) => cl < -0.25 ? 'body' : cl > 0.1 ? (y > 86 + 5 * r() ? 'face' : 'gold') : y > 90 && r() < 0.5 ? 'face' : 'gold',
       head: (p, r) => { const n = 0.9 * noise(p[1] * 0.7, p[0] * 0.5), ax = Math.abs(p[0]); if (Math.hypot((ax - 9) / 8.5, (p[1] - 1) / 8.5, (p[2] - 7) / 11) < 1 + 0.08 * n || (p[2] > 7 && p[1] > -17 && p[1] < 10)) return 'cheek';
         return p[2] > -3 + n + 0.35 * Math.max(0, p[1] - 8) ? 'face' : p[2] > -8 + n ? 'gold' : 'body'; },
       wing: (k, u, r) => { const x = k + 0.06 * (r() - 0.5) - 0.06 * u; return x < 0.5 ? 'lemon' : x < 0.68 ? 'ygreen' : 'green'; }},
@@ -2379,7 +2379,7 @@ const makeBird = () => {
     const sg = g.createLinearGradient(X((top + y1) / 2) - w * 0.5, 0, X((top + y1) / 2) + w * 0.5, 0); sg.addColorStop(0, 'rgba(255,246,240,.28)'); sg.addColorStop(0.45, 'rgba(255,246,240,0)'); sg.addColorStop(1, 'rgba(96,60,60,.42)');
     g.fillStyle = sg; g.fillRect(x0 - w * 2 - 14, top - 2, w * 4 + 28, y1 - top + 6);          // round across its width
     g.strokeStyle = 'rgba(120,78,76,.6)'; g.lineWidth = 0.34; g.lineCap = 'round';
-    for (let k = 1; k < 18; k++) { const t = k / 18, main = k % 6 === 0, y = Y(A1 * t), h = hw(t), bow = 0.75 * Math.cos(A1 * t * RAD) ; g.strokeStyle = main ? 'rgba(128,84,72,.42)' : G && G.scales ? 'rgba(70,46,48,.22)' : 'rgba(140,100,90,.1)'; g.lineWidth = main ? 0.4 : G && G.scales ? 0.3 : 0.22; g.beginPath(); g.moveTo(X(y) - h, y); g.quadraticCurveTo(X(y), y - bow * 1.6, X(y) + h, y); g.stroke(); }   // joint creases, bowed the way the toe bends
+    for (let k = 1; k < 18; k++) { const t = k / 18, main = k % 6 === 0, y = Y(A1 * t), h = hw(t), bow = 0.75 * Math.cos(A1 * t * RAD) ; g.strokeStyle = main ? 'rgba(128,84,72,.42)' : G && G.scales ? 'rgba(70,56,58,.14)' : 'rgba(140,100,90,.1)'; g.lineWidth = main ? 0.4 : G && G.scales ? 0.3 : 0.22; g.beginPath(); g.moveTo(X(y) - h, y); g.quadraticCurveTo(X(y), y - bow * 1.6, X(y) + h, y); g.stroke(); }   // joint creases, bowed the way the toe bends
     g.restore();
   }
   function drawToes(over) {                                         // the front pair of toes on each foot lie side by side over the top of the branch (the back pair is hidden behind it)
