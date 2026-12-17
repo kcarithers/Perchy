@@ -1040,7 +1040,7 @@ if ({blue: 1, green: 1, yellow: 1}[st.bird]) st.bird = st.bird === 'blue' ? 'sky
 const allBirds = () => [...Bird.PRESETS, ...st.birds];
 // Which kinds of bird have a voice of their own. Every sound is a real recording, and so far only the budgie has any: a kind with none
 // stays silent (Kyle, 2026-12-13) and its sound buttons are hidden. Add a kind here when its recordings arrive.
-const VOICED = new Set(['budgie', 'potoo', 'tiel']);
+const VOICED = new Set(['budgie', 'potoo', 'tiel', 'macaw']);
 const hasVoice = () => VOICED.has(typeOf(st));
 // A kind other than the budgie has one sound of its own, its call, in real recordings tagged with the kind's name (kind 'typecall' in the
 // sound library). It never chirps, warbles, talks or sings like a budgie. How it uses the call is its own too: a common potoo sings its
@@ -1048,12 +1048,16 @@ const hasVoice = () => VOICED.has(typeOf(st));
 // A cockatiel is a chatty daytime bird: it answers most calls with a short whistled call, and left to itself it often whistles a longer
 // run (kind 'typesong'). answer: how often it answers; dayCall: how often it calls by day (it always may after dark); wait: extra seconds of
 // silence after an unprompted call; song: how often an unprompted sound is a long one.
-const TYPE_VOICE = {potoo: {name: 'Potoo call', answer: 0.3, dayCall: 0.25, wait: [45, 150], song: 0}, tiel: {name: 'Cockatiel', answer: 0.85, dayCall: 1, wait: [0, 10], song: 0.4}};
+const TYPE_VOICE = {potoo: {name: 'Potoo call', answer: 0.3, dayCall: 0.25, wait: [45, 150], song: 0}, tiel: {name: 'Cockatiel', answer: 0.85, dayCall: 1, wait: [0, 10], song: 0.4},
+  // a macaw's squawk is loud and it does not chatter: it answers about half the time, one or two squawks, and is quiet for a good while between
+  macaw: {name: 'Macaw squawk', answer: 0.5, dayCall: 0.6, wait: [25, 90], song: 0, twice: 0.35}};
 const ownVoice = () => { const ty = typeOf(st); return ty !== 'budgie' && VOICED.has(ty) ? ty : ''; };
 const typeSongs = () => LIB.calls.some(c => c.kind === 'typesong' && c.xc === ownVoice());
 function typeCall(level, long) {
   const ty = ownVoice(), kind = long && typeSongs() ? 'typesong' : 'typecall', all = LIB.calls.filter(c => c.kind === kind && c.xc === ty && bufs.has(c.id)), fresh = all.filter(c => !recent.slice(-3).includes(c.id));
   if (!all.length) return 0; const c = pick(fresh.length ? fresh : all), d = say(c, {rate: rand(0.99, 1.01), level: level == null ? 0.9 : level});
+  let d2 = 0; if (kind === 'typecall' && Math.random() < (TYPE_VOICE[ty].twice || 0)) { voiceFree += rand(0.25, 0.5); const c2 = pick(all.filter(x => x !== c).length ? all.filter(x => x !== c) : all); d2 = say(c2, {rate: rand(0.99, 1.01), level: (level == null ? 0.9 : level) * rand(0.85, 1)}); }
+  if (d2) { const dd = d2; pending = {id: null, t: Date.now() + dd * 1000}; $('#lastReply').textContent = TYPE_VOICE[ty].name + ', twice · ' + dd.toFixed(2) + ' s'; return dd; }
   pending = {id: null, t: Date.now() + d * 1000}; $('#lastReply').textContent = TYPE_VOICE[ty].name + (kind === 'typesong' ? ' whistling' : ty === 'tiel' ? ' call' : '') + ' · ' + d.toFixed(2) + ' s'; return d;
 }
 function voiceUi() { const on = hasVoice(); document.body.classList.toggle('no-voice', !on); document.body.classList.toggle('own-voice', !!ownVoice()); document.body.classList.toggle('own-song', !!ownVoice() && typeSongs()); if ((!on || ownVoice()) && ctx && Date.now() < singing) hush(); }
