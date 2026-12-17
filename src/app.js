@@ -154,7 +154,7 @@ let RUNS = null;
 function warble(o = {}) {
   if (!RUNS) {
     RUNS = [];
-    for (const c of LIB.calls) { const N = c.notes || []; if (c.xc === 'pk' || N.length < (c.kind === 'own' ? 1 : 2)) continue;   // the Phrases clips are played whole, never cut into runs
+    for (const c of LIB.calls) { const N = c.notes || []; if (c.xc === 'pk' || c.kind === 'typecall' || c.kind === 'typesong' || N.length < (c.kind === 'own' ? 1 : 2)) continue;   // the Phrases clips are played whole, never cut into runs
       for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) { const a = Math.max(0, N[i][0] - 0.03), b = Math.min(c.dur, N[j][1] + 0.06); if (b - a > 3.2) break; RUNS.push({c, a, b, n: j - i + 1}); } }
   }
   // One bird at a time: a warble comes from one recording (one bird at one distance), in your bird's own voice or a wild
@@ -464,7 +464,7 @@ async function builtSongs() {
   return BUILT;
 }
 async function sing(o = {}) {
-  if (!hasVoice()) return 0;
+  if (!hasVoice() || ownVoice()) return 0;
   ensureAudio(); await loadSounds(); if (!bufs.size && !SONGS.length) return 0;
   const len = o.sec || rand(30, 60), lvl = o.level == null ? 0.85 : o.level; let d;
   const built = SONGS.length || o.song ? [] : await builtSongs();
@@ -638,6 +638,7 @@ function onCall(f, pretend) {
 }
 function reply(f, tries = 0) {
   if (!bufs.size || !hasVoice()) return;
+  if (ownVoice()) { if (Math.random() < TYPE_VOICE[ownVoice()].answer && !Mic.cur) { typeCall(rand(0.7, 0.9)); nextCallOut = Math.max(nextCallOut, Date.now() + 40000); } return; }
   const target = f.pitch * 0.6 + S.pitch * 0.4;
   if (isWarble(f)) {
     // Your bird is warbling, which budgies do when they feel sociable. Join in softly once it pauses, but not after every
@@ -687,6 +688,10 @@ function reply(f, tries = 0) {
 }
 function callOut(manual) {
   if (!bufs.size || !hasVoice()) return;
+  if (ownVoice()) { const V = TYPE_VOICE[ownVoice()], h = new Date().getHours(), night = h >= 19 || h < 6;
+    if (manual || (night && V.dayCall < 1) || Math.random() < V.dayCall) typeCall(manual ? 0.95 : rand(0.6, 0.85), !manual && Math.random() < V.song);
+    if (!manual) setTimeout(() => { nextCallOut = Math.max(nextCallOut, Date.now() + rand(V.wait[0], V.wait[1]) * 1000); }, 0);   // after the usual rescheduling: a long silence before the next one
+    return; }
   // Unprompted calls follow Perchy's mood: drowsy or busy grooming it mostly keeps quiet and calls softly when it does;
   // in a sociable or playful spell it sometimes warbles to itself, the sound a contented budgie makes.
   const mood = manual ? '' : Bird.mood, quiet = mood === 'sleepy' || mood === 'grooming';
@@ -841,6 +846,7 @@ $('#sayBtn').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key =
 async function fsSound(k) {
   if (!hasVoice()) return;
   await loadSounds(); if (!bufs.size) return;
+  if (ownVoice()) { hush(); typeCall(0.95, k === 'tsong'); nextCallOut = Math.max(nextCallOut, Date.now() + 25000); return; }
   if (k === 'sing') { await toggleSing(); return; }
   hush();
   const lv = 0.9, tgt = S.pitch || 3100; let d = 0, what = '';
@@ -854,7 +860,7 @@ async function fsSound(k) {
   pending = {id: null, t: Date.now() + d * 1000}; nextCallOut = Math.max(nextCallOut, Date.now() + 25000);
   $('#lastReply').textContent = what + ' · ' + d.toFixed(2) + ' s';
 }
-const FS_SOUNDS = [['Chirp', 'chirp'], ['Chatter', 'chatter'], ['Scratch', 'scratch'], ['Warble', 'warble'], ['Talk', 'talk'], ['Long talk', 'long'], ['Sing', 'sing']];
+const FS_SOUNDS = [['Chirp', 'chirp'], ['Chatter', 'chatter'], ['Scratch', 'scratch'], ['Warble', 'warble'], ['Talk', 'talk'], ['Long talk', 'long'], ['Sing', 'sing'], ['Call', 'call'], ['Whistle', 'tsong']];   // Call is the one sound of a kind with its own voice, shown in place of the budgie's
 const FS_MOVES = [['Wing', 'spread'], ['Stretch', 'stretch'], ['Shuffle', 'shuffle'], ['Preen', 'preen'], ['Yawn', 'yawn'], ['Shake', 'shake'], ['Tail wag', 'tailwag'], ['Peer', 'peer'], ['Turn', 'turn'], ['Head bob', 'bob'], ['Grind', 'grind'], ['Forehead', 'puff'], ['Fly', 'fly'], ['Look', 'notice']];
 // Three-state controls (Kyle, 2026-12-10): Proximity, Quickness and Branch. Each is a name with its state while it is left to the bird ("Varies") or switched off,
 // and a name with a slider once you set it yourself. One tap on the name moves on to the next state; sliding sets the amount. Every copy on screen stays in step.
@@ -899,7 +905,7 @@ for (const [box, list, run] of [['#sideL', FS_SOUNDS, fsSound], ['#sideR', FS_MO
     { const c = triCtl(L ? 'near' : 'quick', 'alone'); c.id = L ? 'nearCtl' : 'quickCtl';
       $(box).prepend(c); } }
   for (const [label, k] of list) {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (k === 'sing') b.id = 'singSideBtn'; if (box === '#sideL') b.classList.add('voice-only');
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (k === 'sing') b.id = 'singSideBtn'; if (box === '#sideL') b.classList.add('voice-only', k === 'call' ? 'type-call' : k === 'tsong' ? 'type-song' : 'budgie-voice');
     b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); ensureAudio(); if (!awake) { toast('Tap Perchy to wake it first'); return; } run(k); });
     $(box).append(b);
   }
@@ -964,7 +970,7 @@ function setSheet(t, sub) {
         // More: Sounds on the left and Moves on the right of Liveliness, as in full screen; each opens upward, and a move is done by this page's bird only
         const lsm = document.createElement('div'), pan = document.createElement('div'), lv = $('label[for="lively"]'), mark = document.createComment('ctl'); lsm.className = 'lsm sheet-extra'; pan.className = 'lsmp sheet-extra'; pan.hidden = true; let open = '';
         const show = k => { open = open === k ? '' : k; pan.hidden = !open; pan.innerHTML = ''; body.classList.toggle('lsm-open', !!open); bs.textContent = (open === 's' ? '− ' : '+ ') + 'Sounds'; bm.textContent = (open === 'm' ? '− ' : '+ ') + 'Moves'; bs.setAttribute('aria-expanded', String(open === 's')); bm.setAttribute('aria-expanded', String(open === 'm'));
-          for (const [label, key] of open === 's' ? FS_SOUNDS : open === 'm' ? FS_MOVES : []) pan.append(mkb(label, '', () => { ensureAudio(); if (open === 's') fsSound(key); else if (key === 'notice') (EB === Bird ? noticeOne : EB.notice)(); else EB.actNow(key); })); };
+          for (const [label, key] of open === 's' ? FS_SOUNDS.filter(x => ownVoice() ? x[1] === 'call' || (x[1] === 'tsong' && typeSongs()) : x[1] !== 'call' && x[1] !== 'tsong') : open === 'm' ? FS_MOVES : []) pan.append(mkb(label, '', () => { ensureAudio(); if (open === 's') fsSound(key); else if (key === 'notice') (EB === Bird ? noticeOne : EB.notice)(); else EB.actNow(key); })); };
         const bs = mkb('+ Sounds', 'btn', () => show('s')), bm = mkb('+ Moves', 'btn', () => show('m')); bs.classList.add('voice-only');
         lv.before(mark); homes.push([lv, mark]); lsm.append(bs, lv, bm); body.append(pan, lsm); }
     }
@@ -1008,6 +1014,7 @@ async function touched(e) {
   if (Date.now() < touchBusy || Date.now() < singing) return;   // mid-song it just looks; the song carries on
   if (!hasVoice()) return;   // a bird with no voice of its own still looks at the touch
   touchBusy = Date.now() + 1200; await loadSounds(); if (!awake || !bufs.size) return;
+  if (ownVoice()) { const d = typeCall(0.95); touchBusy = Date.now() + Math.max(900, d * 1000 + 350); return; }
   const clip = choose(Math.random() < 0.75 ? 'chirp' : 'phrase', S.pitch); if (!clip) return;
   const d = say(clip, {level: 0.95, rate: rand(0.98, 1.02)});
   pending = {id: clip.id, t: Date.now() + d * 1000}; touchBusy = Date.now() + Math.max(900, d * 1000 + 350);
@@ -1033,9 +1040,23 @@ if ({blue: 1, green: 1, yellow: 1}[st.bird]) st.bird = st.bird === 'blue' ? 'sky
 const allBirds = () => [...Bird.PRESETS, ...st.birds];
 // Which kinds of bird have a voice of their own. Every sound is a real recording, and so far only the budgie has any: a kind with none
 // stays silent (Kyle, 2026-12-13) and its sound buttons are hidden. Add a kind here when its recordings arrive.
-const VOICED = new Set(['budgie']);
+const VOICED = new Set(['budgie', 'potoo', 'tiel']);
 const hasVoice = () => VOICED.has(typeOf(st));
-function voiceUi() { const on = hasVoice(); document.body.classList.toggle('no-voice', !on); if (!on && ctx && Date.now() < singing) hush(); }
+// A kind other than the budgie has one sound of its own, its call, in real recordings tagged with the kind's name (kind 'typecall' in the
+// sound library). It never chirps, warbles, talks or sings like a budgie. How it uses the call is its own too: a common potoo sings its
+// slow falling whistles mostly after dark, seldom answers, and leaves long silences.
+// A cockatiel is a chatty daytime bird: it answers most calls with a short whistled call, and left to itself it often whistles a longer
+// run (kind 'typesong'). answer: how often it answers; dayCall: how often it calls by day (it always may after dark); wait: extra seconds of
+// silence after an unprompted call; song: how often an unprompted sound is a long one.
+const TYPE_VOICE = {potoo: {name: 'Potoo call', answer: 0.3, dayCall: 0.25, wait: [45, 150], song: 0}, tiel: {name: 'Cockatiel', answer: 0.85, dayCall: 1, wait: [0, 10], song: 0.4}};
+const ownVoice = () => { const ty = typeOf(st); return ty !== 'budgie' && VOICED.has(ty) ? ty : ''; };
+const typeSongs = () => LIB.calls.some(c => c.kind === 'typesong' && c.xc === ownVoice());
+function typeCall(level, long) {
+  const ty = ownVoice(), kind = long && typeSongs() ? 'typesong' : 'typecall', all = LIB.calls.filter(c => c.kind === kind && c.xc === ty && bufs.has(c.id)), fresh = all.filter(c => !recent.slice(-3).includes(c.id));
+  if (!all.length) return 0; const c = pick(fresh.length ? fresh : all), d = say(c, {rate: rand(0.99, 1.01), level: level == null ? 0.9 : level});
+  pending = {id: null, t: Date.now() + d * 1000}; $('#lastReply').textContent = TYPE_VOICE[ty].name + (kind === 'typesong' ? ' whistling' : ty === 'tiel' ? ' call' : '') + ' · ' + d.toFixed(2) + ' s'; return d;
+}
+function voiceUi() { const on = hasVoice(); document.body.classList.toggle('no-voice', !on); document.body.classList.toggle('own-voice', !!ownVoice()); document.body.classList.toggle('own-song', !!ownVoice() && typeSongs()); if ((!on || ownVoice()) && ctx && Date.now() < singing) hush(); }
 const typeOf = e => ((e.spec && e.spec.type) || (allBirds().find(b => b.id === e.bird) || {}).type || 'budgie');
 const SPEC_KEYS = ['body', 'face', 'marks', 'cheek', 'cere', 'markAmt', 'size', 'build', 'fluff', 'tailLen', 'barStart', 'cap', 'wear'];
 function fillControls(sp) { document.querySelectorAll('#custom [data-k]').forEach(el => { const k = el.dataset.k; el.value = k === 'quick' && (sp.quick == null || sp.quick === '') ? EB.pace.quickDef : sp[k]; }); renderWear(sp.wear || ''); }
