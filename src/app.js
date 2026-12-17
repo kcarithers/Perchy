@@ -502,7 +502,14 @@ const Mic = {stream: null, an: null, timer: null, fd: null, floor: null, lowFloo
 // The browser's microphone question is only ever raised by a tap on the status pill (Kyle, 2026-12-09: in a private window it came up at every wake and threw the app out of full screen).
 // Waking the bird starts listening by itself only where the microphone is already allowed.
 async function micState() { try { return (await navigator.permissions.query({name: 'microphone'})).state; } catch (e) { return 'unknown'; } }
+// Battery (2026-12-17): two starts could overlap (waking, and the music check every 0.7 s), and the second one overwrote the first, whose
+// microphone and 50-a-second sound check then ran on for good, even with the bird asleep. Now only one start runs at a time, and a start
+// that finds the bird gone to sleep (or a stop) while it waited for the microphone lets go of what it got.
 async function startListening(asked) {
+  if (Mic.on || Mic.starting) return Mic.on; Mic.starting = true; const gen = Mic.gen;
+  try { return await startListening1(asked, gen); } finally { Mic.starting = false; }
+}
+async function startListening1(asked, gen) {
   ensureAudio();
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { micUnavailable(); return false; }
   if (!asked && (await micState()) === 'prompt') { Mic.ask = true; setStatus(); return false; }
@@ -510,14 +517,15 @@ async function startListening(asked) {
   try {
     Mic.stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
   } catch (e) { micUnavailable(); return false; }
+  if (gen !== Mic.gen || !awake) { Mic.stream.getTracks().forEach(t => t.stop()); Mic.stream = null; return false; }   // stopped (or asleep) while the phone was asking
   const src = ctx.createMediaStreamSource(Mic.stream);
   Mic.an = ctx.createAnalyser(); Mic.an.fftSize = 1024; Mic.an.smoothingTimeConstant = 0;
   src.connect(Mic.an); Mic.fd = new Float32Array(Mic.an.frequencyBinCount);
-  Mic.floor = null; Mic.lowHist = []; Mic.timer = setInterval(detect, 20); Mic.on = true; $('#micNote').hidden = true;
+  Mic.floor = null; Mic.lowHist = []; clearInterval(Mic.timer); Mic.timer = setInterval(detect, 20); Mic.on = true; $('#micNote').hidden = true;
   return true;
 }
 function stopListening() {
-  clearInterval(Mic.timer); Mic.timer = null; Mic.on = false; Mic.cur = null;
+  Mic.gen = (Mic.gen || 0) + 1; clearInterval(Mic.timer); Mic.timer = null; Mic.on = false; Mic.cur = null;
   if (Mic.stream) Mic.stream.getTracks().forEach(t => t.stop());
   Mic.stream = null; $('#levelBar').style.width = '0'; $('#levelTxt').textContent = 'mic off';
 }
@@ -600,14 +608,16 @@ let recentCalls = [];
 // Left alone, a bird dozes. After ten minutes with no touch and no call heard from your bird (Kyle, 2026-12-14, to save battery; music no longer
 // keeps it up, the song plays on), Perchy tucks in and sleeps by itself, and the picture goes still. It is still listening: a call or a touch wakes it.
 const NAP_AFTER = 10 * 60 * 1000; let lastStim = Date.now(), napping = false;
-function stim() { lastStim = Date.now(); if (!napping) return; napping = false; if (awake) { for (const b of FL) b.setAsleep(false); setCap('Waking up'); nextCallOut = Math.max(nextCallOut, Date.now() + 8000); } setStatus(); }
+function stim() { lastStim = Date.now(); if (!napping) return; napping = false; if (ctx && ctx.state === 'suspended' && !lifeQuiet()) ctx.resume().catch(() => {}); if (awake) { for (const b of FL) b.setAsleep(false); setCap('Waking up'); nextCallOut = Math.max(nextCallOut, Date.now() + 8000); } setStatus(); }
 function napCheck() {
   if (!awake || napping) return; const now = Date.now();
   if (song || staging || now < singing || performance.now() < outputUntil && now - lastHeardAt < 5000) { lastStim = Math.max(lastStim, now - NAP_AFTER + 60000); return; }   // music or a conversation keeps it up, and for a minute after
   if (now - lastStim < NAP_AFTER) return;
   napping = true; hush(); for (const b of FL) b.setAsleep(true); setCap('Dozing · tap to wake'); setStatus();
 }
-document.addEventListener('pointerdown', e => { if (!(e.target.closest && e.target.closest('#restBtn'))) stim(); }, true);   // any touch on the app counts (the Sleep button has its own say)
+// Any touch on the app keeps the bird from dozing off, but only a touch on the picture (touched) or the Wake button wakes a bird that has
+// already dozed off: a tap on the radio, a menu or a slider leaves it asleep (Kyle, 2026-12-17: turning on the radio must not wake the bird)
+document.addEventListener('pointerdown', e => { if (!(e.target.closest && e.target.closest('#restBtn'))) lastStim = Date.now(); }, true);
 let awake = false, wakeLock = null, lastReplyAt = 0, pending = null, streak = 0, lastHeardAt = 0, missedCallOuts = 0, nextCallOut = 0, nextFlock = 0;
 function describe(f) { return (isWarble(f) ? 'Warble' : 'Call') + ' · ' + kHz(f.pitch) + ' · ' + f.syl + (f.syl === 1 ? ' note' : ' notes') + ' · ' + f.dur.toFixed(2) + ' s'; }
 function setCap(t) { $('#cap').textContent = t === 'Listening' || t === 'Quiet hours' ? '' : t; }   // the line under the clock says what the bird is doing; the mic state is the badge's job, so nothing is said twice
@@ -728,8 +738,19 @@ function playFlock() {
   setCap('A flock passing'); setTimeout(() => { if (awake) setCap(quietNow() ? 'Quiet hours' : 'Listening'); }, len * 1000);
 }
 // Once a second: the gentle things Perchy does unprompted.
+// Battery (2026-12-17): the phone's sound engine kept running, silent, the whole time the bird slept, which keeps the phone's audio
+// hardware awake. With the bird asleep or dozing, the microphone off, no rain sound and nothing said for a few seconds it is now paused;
+// any tap that makes a sound (ensureAudio), waking, or a rain sound being wanted starts it again. The radio and act songs never use it.
+const sceneSndWanted = () => ((st.room === 'rain' && (st.homeWx || 'rain') === 'rain') || st.room === 'rainforest') && st.rainSnd !== false && !!RAIN_SND;
+const audioIdle = () => (!awake || napping) && !rainSnd && !sceneSndWanted() && !Mic.on && !Mic.starting && !LIVE.size && ctx.currentTime > voiceFree + 2;
+let idleN = 0;
+function idleAudio() {
+  if (!ctx) return;
+  if (ctx.state === 'running') { if (audioIdle()) { if (++idleN >= 4) { idleN = 0; ctx.suspend().catch(() => {}); } } else idleN = 0; }
+  else if (ctx.state === 'suspended' && !audioIdle() && !lifeQuiet() && !document.hidden) ctx.resume().catch(() => {});
+}
 function tick() {
-  napCheck(); setStatus();
+  napCheck(); setStatus(); idleAudio();
   if (!awake || napping || quietNow() || !bufs.size || lifeQuiet() || document.body.classList.contains('bird-away')) return;
   const now = Date.now(), busy = performance.now() < outputUntil + 1500 || Mic.cur || now - lastHeardAt < 5000;
   if (busy) return;
@@ -782,7 +803,7 @@ async function wake() {
 }
 let wlAsk = false;
 async function requestWakeLock() { if (wlAsk) return; wlAsk = true; try { if (navigator.wakeLock && awake && !moOn() && !wakeLock && document.body.classList.contains('solo')) { const w = await navigator.wakeLock.request('screen'); w.addEventListener('release', () => { if (wakeLock === w) wakeLock = null; }); if (document.body.classList.contains('solo') && awake) wakeLock = w; else w.release(); } } catch (e) {} wlAsk = false; }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && awake) { requestWakeLock(); if (ctx && ctx.state === 'suspended') ctx.resume(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && awake) { requestWakeLock(); if (ctx && ctx.state === 'suspended' && !audioIdle()) ctx.resume(); } });
 
 const st = S.set;
 $('#wakeBtn').onclick = wake;
@@ -1264,7 +1285,7 @@ function ambientBus() {
   const on = !Bird.sceneOn; if (on !== ambient.on) { ambient.on = on; const t = ctx.currentTime; ambient.gain.cancelScheduledValues(t); ambient.gain.setValueAtTime(ambient.gain.value, t); ambient.gain.linearRampToValueAtTime(on ? 1 : 0, t + 1.6); }
   return ambient;
 }
-setInterval(() => { if (ambient && ctx) ambientBus(); }, 150);
+setInterval(() => { if (ambient && ctx && ctx.state === 'running') ambientBus(); }, 150);
 function rainSound() {
   const want = !moOn() && ((st.room === 'rain' && (st.homeWx || 'rain') === 'rain') || st.room === 'rainforest') && st.rainSnd !== false && ctx && ctx.state === 'running' && RAIN_SND, amt = sceneAmt(st.room);
   if (!want) { if (rainSnd) { const r = rainSnd; rainSnd = null; r.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.2); setTimeout(() => { try { for (const l of Object.values(r.layers)) l.src.stop(); r.bus.disconnect(); } catch (e) {} }, 1500); } return; }
@@ -1900,7 +1921,7 @@ function musicMood(src) {
 function radioWarble(r) {
   clearTimeout(r.wt); r.wt = setTimeout(() => {
     if (radio !== r) return; radioWarble(r);
-    if (!awake || song || staging || lifeQuiet() || Date.now() < (r.busy || 0) || mixG('bird') === 0 || r.el.paused || quietNow() || !bufs.size || Mic.cur || ctx.currentTime < voiceFree + 1.5 || Date.now() < singing) return;
+    if (!awake || napping || song || staging || lifeQuiet() || Date.now() < (r.busy || 0) || mixG('bird') === 0 || r.el.paused || quietNow() || !bufs.size || Mic.cur || ctx.currentTime < voiceFree + 1.5 || Date.now() < singing) return;
     const d = warble({sec: rand(1.6, 4.5), level: rand(0.5, 0.72), words: false}); if (!(d > 0)) return;
     pending = {id: null, t: Date.now() + d * 1000}; $('#lastReply').textContent = 'Warbled along with the radio · ' + d.toFixed(2) + ' s';
     if (Math.random() < 0.5) setTimeout(() => Bird.startAct('bob', performance.now()), rand(200, 700));
@@ -1916,7 +1937,7 @@ function radioGroove(r) {
   clearTimeout(r.gt); r.gt = setTimeout(() => {
     if (radio !== r) return; radioGroove(r);
     const el = r.el, tp = TEMPO[(el.getAttribute('src') || '').replace(/^.*?(songs\/)/, '$1')];
-    if (!awake || song || staging || lifeQuiet() || !tp || el.paused || el.currentTime < 4 || !(el.duration - el.currentTime > 25) || Date.now() < (r.busy || 0)) return;
+    if (!awake || napping || song || staging || lifeQuiet() || !tp || el.paused || el.currentTime < 4 || !(el.duration - el.currentTime > 25) || Date.now() < (r.busy || 0)) return;
     const beat = 60 / tp.bpm, per = beat * (tp.bpm > 96 ? 2 : 1), n = Math.round(rand(10, 20) / per);
     const k = Math.ceil((el.currentTime - tp.off) / per + 0.05), wait = (tp.off + k * per - el.currentTime) * 1000;
     r.busy = Date.now() + wait + n * per * 1000 + 2000;
@@ -1930,7 +1951,7 @@ function radioBang(r) {
   clearInterval(r.hb); r.hb = setInterval(() => {
     if (radio !== r) { clearInterval(r.hb); return; }
     const el = r.el, tp = TEMPO[(el.getAttribute('src') || '').replace(/^.*?(songs\/)/, '$1')];
-    if (!awake || song || staging || lifeQuiet() || !tp || !tp.hot || !tp.hot.length || el.paused || Date.now() < (r.busy || 0)) return;
+    if (!awake || napping || song || staging || lifeQuiet() || !tp || !tp.hot || !tp.hot.length || el.paused || Date.now() < (r.busy || 0)) return;
     const now = el.currentTime, seg = tp.hot.find(s => now >= s[0] - 0.5 && now < s[1] - 6); if (!seg) return;
     const beat = 60 / tp.bpm, per = beat, n = Math.max(8, Math.round(Math.min(seg[1] - now - 1, rand(10, 18)) / per));   // a bang on every beat: 1, 2, 3, 4
     const k = Math.ceil((now - tp.off) / per + 0.05), wait = (tp.off + k * per - now) * 1000, secs = n * per * 1000;
@@ -1942,7 +1963,7 @@ function radioBang(r) {
 function playRadio() {
   if (radio) { stopRadio(); return; }
   if (staging) { toast('One moment, the birds are changing over'); return; }
-  ensureAudio(); if (!awake) { Promise.resolve(wake()).then(() => { if (awake && !radio) playRadio(); else if (!awake) toast('Wake Perchy first'); }).catch(() => toast('Wake Perchy first')); return; }
+  ensureAudio();   // the radio no longer wakes a sleeping or dozing bird (Kyle, 2026-12-17): it sleeps on, and the music plays
   if (song) { shuf = null; stopSong(); }                        // a performance ends: the act flies off and your own birds come back
   // the radio plays straight from the phone's own music player, not through the app's sound engine, so the songs sound as they do anywhere else
   const el = new Audio(); el.preload = 'auto'; el.volume = radioVol();

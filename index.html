@@ -2699,7 +2699,8 @@ const makeBird = () => {
         const a = i * W + j, bq = a + 1, c = a + W + 1, d = a + W, la = w[a * 4 + 3], lb = w[bq * 4 + 3], lc = w[c * 4 + 3], ld = w[d * 4 + 3];
         if (la < 0 && lb < 0 && lc < 0 && ld < 0) continue;
         const dec = x => x < 0 ? [0.3, 0] : [x % 2, Math.floor(x / 2) / 100], A = dec(la), Bq = dec(lb), C = dec(lc), D = dec(ld), lit = (A[0] + Bq[0] + C[0] + D[0]) / 4, spc = (A[1] + Bq[1] + C[1] + D[1]) / 4;
-        let base = col, occ = 1;
+        let base = col, occ = 1; const bc = ms._bs === beakStamp ? ms._bc : (ms._bs = beakStamp, ms._bc = []), hit = bc[a];   // battery: each patch's own colour is worked out once per bird, not every frame; only the light changes
+        if (hit) { base = hit[0]; occ = hit[1]; } else {
         if (ms.cf) { base = ms.cf(i / ms.nu, j / ms.nv); occ = ms.inner ? 0.9 : 1; } else if (ms.jay) { occ = 1; if (G) base = ms.bone === 1 ? mixc(G.beakU, G.beakT, sstep(0.3, 1, i / ms.nu)) : G.beakL; } else if (G && ms.col) { base = ms.bone === 1 ? mixc(G.beakU, G.beakT, 0.6 * sstep(0.45, 1, i / ms.nu)) : G.beakL; occ = ms.bone === 1 ? lerp(0.75, 1, sstep(0, 0.18, i / ms.nu)) : 0.85; } else if ((TOO || TIEL) && ms.col) { base = TIEL ? (ms.bone === 1 ? mixc([128, 128, 134], [84, 84, 92], 0.6 * sstep(0.45, 1, i / ms.nu)) : [112, 112, 118]) : ms.bone === 1 ? mixc([56, 56, 62], [96, 96, 104], 0.5 * sstep(0.5, 1, i / ms.nu)) : [50, 50, 56]; occ = ms.bone === 1 ? lerp(0.75, 1, sstep(0, 0.18, i / ms.nu)) : 0.85; } else if (ms.bone === 1 && ms.col) {                             // horn: a touch olive and shaded under the cere, paler and faintly grey toward the tip, with fine streaks running its length
           const u = i / ms.nu, st = 0.5 + 0.5 * Math.sin(j * 2.7 + 1.3 * Math.sin(j * 0.9));
           const rq = (j / ms.nv - 0.5) / 0.11; if (BEAKV) base = mixc(mixc(mixc(col, [156, 150, 92], 0.5 * (1 - sstep(0, 0.2, u))), [232, 222, 160], 0.7 * sstep(0.4, 1, u)), cere, 0.42 * (1 - sstep(0.0, 0.26, u))); else base = mixc(mixc(mixc([214, 204, 160], mixc(cere, [236, 232, 226], 0.45), 0.85 * (1 - sstep(0.02, 0.3, u))), [242, 238, 214], 0.6 * sstep(0.45, 1, u)), [150, 144, 120], 0.12 * (1 - sstep(0, 0.12, u))); base = mixc(mixc(base, [176, 156, 70], 0.06 * st * (1 - 0.6 * u)), [236, 224, 150], 0.22 * Math.exp(-rq * rq)); occ = lerp(0.88, 1, sstep(0, 0.18, u));
@@ -2707,6 +2708,7 @@ const makeBird = () => {
           const v = ms.v[a], dx = Math.abs(v[0]) - 1.9, dy = v[1] - 2.2, nr = Math.exp(-(dx * dx + dy * dy) / 1.6) * (v[2] > 15.8 ? 1 : 0);
           base = mixc(mixc(col, [255, 250, 244], 0.12 * nr), [40, 30, 40], 0.07 * Math.exp(-v[0] * v[0] / 0.4) + 0.07 * noise(v[0] * 2.6 + 7, v[1] * 2.6)); if (BUD) base = mixc(base, BEAKV ? [196, 180, 104] : [196, 184, 136], (BEAKV ? 0.45 : 0.4) * sstep(BEAKV ? 1.6 : 1.2, -0.8, v[1]));   // a budgie's cere fades into the horn of the beak rather than ending on a line occ = lerp(0.86, 1, sstep(-1, 1.2, v[1]));
         } else occ = 0.8;
+        bc[a] = [base, occ]; }
         const cc = mixc(shade(base, (0.06 + 0.8 * (ms.glow ? 0.55 + 0.45 * lit : lit)) * occ), [255, 252, 236], spc * (ms.col ? 0.5 : 0.22));
         quads.push({z: (w[a * 4 + 2] + w[c * 4 + 2]) / 2 + (BUD && !ms.col && !ms.cf ? 50 : 0), a, b: bq, c, d, w, col: css(cc)});   // a budgie's cere always lies over the root of its beak
       }
@@ -3572,8 +3574,9 @@ const makeBird = () => {
   function repaint() { if (resting && visible && !manual) { resize(); draw(); } }
   setInterval(() => { const m = new Date().getMinutes(); if (m !== restMin) { restMin = m; repaint(); } }, 1000);
   addEventListener('resize', () => setTimeout(repaint, 60));   // a canvas that changes size is wiped, so paint the still picture again
+  let beakStamp = 0;
   function setSpec(s) {
-    const old = spec; spec = Object.assign({}, DEFAULT, s); JAY = spec.type === 'jay'; TOO = spec.type === 'too'; TIEL = spec.type === 'tiel'; G = KINDS[spec.type] || null; BUD = !G && !JAY && !TOO && !TIEL; HS = TOO ? 1.14 : JAY ? 0.95 : TIEL ? 0.94 : 1; BK = TOO ? 1.4 : TIEL ? 0.9 : BUD && !BEAKV ? 0.9 : 1; BKX = TOO ? 1.3 : TIEL ? 0.95 : BUD && !BEAKV ? 0.94 : 1; NKW = TOO ? 1.13 : JAY || TIEL ? 0.92 : 1; PROF = TOO ? PROF_T : JAY ? PROF_J : TIEL ? PROF_C : PROF_B; FOOT = JAY ? FOOT_J : TOO || TIEL ? FOOT_T : FOOT_B; BKZ = BK; if (G) { HS = G.HS; BK = G.BK; BKX = G.BKX; BKZ = G.BKZ || G.BK; NKW = G.NKW; PROF = G.prof; FOOT = G.foot; if (G.wide) MESHP = potooMesh(); if (G.tou) MESHP = toucanMesh(); }
+    beakStamp++; const old = spec; spec = Object.assign({}, DEFAULT, s); JAY = spec.type === 'jay'; TOO = spec.type === 'too'; TIEL = spec.type === 'tiel'; G = KINDS[spec.type] || null; BUD = !G && !JAY && !TOO && !TIEL; HS = TOO ? 1.14 : JAY ? 0.95 : TIEL ? 0.94 : 1; BK = TOO ? 1.4 : TIEL ? 0.9 : BUD && !BEAKV ? 0.9 : 1; BKX = TOO ? 1.3 : TIEL ? 0.95 : BUD && !BEAKV ? 0.94 : 1; NKW = TOO ? 1.13 : JAY || TIEL ? 0.92 : 1; PROF = TOO ? PROF_T : JAY ? PROF_J : TIEL ? PROF_C : PROF_B; FOOT = JAY ? FOOT_J : TOO || TIEL ? FOOT_T : FOOT_B; BKZ = BK; if (G) { HS = G.HS; BK = G.BK; BKX = G.BKX; BKZ = G.BKZ || G.BK; NKW = G.NKW; PROF = G.prof; FOOT = G.foot; if (G.wide) MESHP = potooMesh(); if (G.tou) MESHP = toucanMesh(); }
     for (const k of ['size', 'build', 'fluff', 'tailLen', 'markAmt', 'barStart', 'cap']) spec[k] = +spec[k];
     spec.size = clamp(spec.size, 0.8, 1.2); pace();
     spec.size = clamp(+s.size || spec.size, 0.8, TOO || (G && G.big) ? 1.3 : 1.2); buildAtlas(); if (!NS || old.type !== spec.type || old.build !== spec.build || old.tailLen !== spec.tailLen || old.markAmt !== spec.markAmt || old.barStart !== spec.barStart || old.cap !== spec.cap || old.wear !== spec.wear) build();
@@ -4140,7 +4143,14 @@ const Mic = {stream: null, an: null, timer: null, fd: null, floor: null, lowFloo
 // The browser's microphone question is only ever raised by a tap on the status pill (Kyle, 2026-12-09: in a private window it came up at every wake and threw the app out of full screen).
 // Waking the bird starts listening by itself only where the microphone is already allowed.
 async function micState() { try { return (await navigator.permissions.query({name: 'microphone'})).state; } catch (e) { return 'unknown'; } }
+// Battery (2026-12-17): two starts could overlap (waking, and the music check every 0.7 s), and the second one overwrote the first, whose
+// microphone and 50-a-second sound check then ran on for good, even with the bird asleep. Now only one start runs at a time, and a start
+// that finds the bird gone to sleep (or a stop) while it waited for the microphone lets go of what it got.
 async function startListening(asked) {
+  if (Mic.on || Mic.starting) return Mic.on; Mic.starting = true; const gen = Mic.gen;
+  try { return await startListening1(asked, gen); } finally { Mic.starting = false; }
+}
+async function startListening1(asked, gen) {
   ensureAudio();
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { micUnavailable(); return false; }
   if (!asked && (await micState()) === 'prompt') { Mic.ask = true; setStatus(); return false; }
@@ -4148,14 +4158,15 @@ async function startListening(asked) {
   try {
     Mic.stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
   } catch (e) { micUnavailable(); return false; }
+  if (gen !== Mic.gen || !awake) { Mic.stream.getTracks().forEach(t => t.stop()); Mic.stream = null; return false; }   // stopped (or asleep) while the phone was asking
   const src = ctx.createMediaStreamSource(Mic.stream);
   Mic.an = ctx.createAnalyser(); Mic.an.fftSize = 1024; Mic.an.smoothingTimeConstant = 0;
   src.connect(Mic.an); Mic.fd = new Float32Array(Mic.an.frequencyBinCount);
-  Mic.floor = null; Mic.lowHist = []; Mic.timer = setInterval(detect, 20); Mic.on = true; $('#micNote').hidden = true;
+  Mic.floor = null; Mic.lowHist = []; clearInterval(Mic.timer); Mic.timer = setInterval(detect, 20); Mic.on = true; $('#micNote').hidden = true;
   return true;
 }
 function stopListening() {
-  clearInterval(Mic.timer); Mic.timer = null; Mic.on = false; Mic.cur = null;
+  Mic.gen = (Mic.gen || 0) + 1; clearInterval(Mic.timer); Mic.timer = null; Mic.on = false; Mic.cur = null;
   if (Mic.stream) Mic.stream.getTracks().forEach(t => t.stop());
   Mic.stream = null; $('#levelBar').style.width = '0'; $('#levelTxt').textContent = 'mic off';
 }
@@ -4238,14 +4249,16 @@ let recentCalls = [];
 // Left alone, a bird dozes. After ten minutes with no touch and no call heard from your bird (Kyle, 2026-12-14, to save battery; music no longer
 // keeps it up, the song plays on), Perchy tucks in and sleeps by itself, and the picture goes still. It is still listening: a call or a touch wakes it.
 const NAP_AFTER = 10 * 60 * 1000; let lastStim = Date.now(), napping = false;
-function stim() { lastStim = Date.now(); if (!napping) return; napping = false; if (awake) { for (const b of FL) b.setAsleep(false); setCap('Waking up'); nextCallOut = Math.max(nextCallOut, Date.now() + 8000); } setStatus(); }
+function stim() { lastStim = Date.now(); if (!napping) return; napping = false; if (ctx && ctx.state === 'suspended' && !lifeQuiet()) ctx.resume().catch(() => {}); if (awake) { for (const b of FL) b.setAsleep(false); setCap('Waking up'); nextCallOut = Math.max(nextCallOut, Date.now() + 8000); } setStatus(); }
 function napCheck() {
   if (!awake || napping) return; const now = Date.now();
   if (song || staging || now < singing || performance.now() < outputUntil && now - lastHeardAt < 5000) { lastStim = Math.max(lastStim, now - NAP_AFTER + 60000); return; }   // music or a conversation keeps it up, and for a minute after
   if (now - lastStim < NAP_AFTER) return;
   napping = true; hush(); for (const b of FL) b.setAsleep(true); setCap('Dozing · tap to wake'); setStatus();
 }
-document.addEventListener('pointerdown', e => { if (!(e.target.closest && e.target.closest('#restBtn'))) stim(); }, true);   // any touch on the app counts (the Sleep button has its own say)
+// Any touch on the app keeps the bird from dozing off, but only a touch on the picture (touched) or the Wake button wakes a bird that has
+// already dozed off: a tap on the radio, a menu or a slider leaves it asleep (Kyle, 2026-12-17: turning on the radio must not wake the bird)
+document.addEventListener('pointerdown', e => { if (!(e.target.closest && e.target.closest('#restBtn'))) lastStim = Date.now(); }, true);
 let awake = false, wakeLock = null, lastReplyAt = 0, pending = null, streak = 0, lastHeardAt = 0, missedCallOuts = 0, nextCallOut = 0, nextFlock = 0;
 function describe(f) { return (isWarble(f) ? 'Warble' : 'Call') + ' · ' + kHz(f.pitch) + ' · ' + f.syl + (f.syl === 1 ? ' note' : ' notes') + ' · ' + f.dur.toFixed(2) + ' s'; }
 function setCap(t) { $('#cap').textContent = t === 'Listening' || t === 'Quiet hours' ? '' : t; }   // the line under the clock says what the bird is doing; the mic state is the badge's job, so nothing is said twice
@@ -4366,8 +4379,19 @@ function playFlock() {
   setCap('A flock passing'); setTimeout(() => { if (awake) setCap(quietNow() ? 'Quiet hours' : 'Listening'); }, len * 1000);
 }
 // Once a second: the gentle things Perchy does unprompted.
+// Battery (2026-12-17): the phone's sound engine kept running, silent, the whole time the bird slept, which keeps the phone's audio
+// hardware awake. With the bird asleep or dozing, the microphone off, no rain sound and nothing said for a few seconds it is now paused;
+// any tap that makes a sound (ensureAudio), waking, or a rain sound being wanted starts it again. The radio and act songs never use it.
+const sceneSndWanted = () => ((st.room === 'rain' && (st.homeWx || 'rain') === 'rain') || st.room === 'rainforest') && st.rainSnd !== false && !!RAIN_SND;
+const audioIdle = () => (!awake || napping) && !rainSnd && !sceneSndWanted() && !Mic.on && !Mic.starting && !LIVE.size && ctx.currentTime > voiceFree + 2;
+let idleN = 0;
+function idleAudio() {
+  if (!ctx) return;
+  if (ctx.state === 'running') { if (audioIdle()) { if (++idleN >= 4) { idleN = 0; ctx.suspend().catch(() => {}); } } else idleN = 0; }
+  else if (ctx.state === 'suspended' && !audioIdle() && !lifeQuiet() && !document.hidden) ctx.resume().catch(() => {});
+}
 function tick() {
-  napCheck(); setStatus();
+  napCheck(); setStatus(); idleAudio();
   if (!awake || napping || quietNow() || !bufs.size || lifeQuiet() || document.body.classList.contains('bird-away')) return;
   const now = Date.now(), busy = performance.now() < outputUntil + 1500 || Mic.cur || now - lastHeardAt < 5000;
   if (busy) return;
@@ -4420,7 +4444,7 @@ async function wake() {
 }
 let wlAsk = false;
 async function requestWakeLock() { if (wlAsk) return; wlAsk = true; try { if (navigator.wakeLock && awake && !moOn() && !wakeLock && document.body.classList.contains('solo')) { const w = await navigator.wakeLock.request('screen'); w.addEventListener('release', () => { if (wakeLock === w) wakeLock = null; }); if (document.body.classList.contains('solo') && awake) wakeLock = w; else w.release(); } } catch (e) {} wlAsk = false; }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && awake) { requestWakeLock(); if (ctx && ctx.state === 'suspended') ctx.resume(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && awake) { requestWakeLock(); if (ctx && ctx.state === 'suspended' && !audioIdle()) ctx.resume(); } });
 
 const st = S.set;
 $('#wakeBtn').onclick = wake;
@@ -4902,7 +4926,7 @@ function ambientBus() {
   const on = !Bird.sceneOn; if (on !== ambient.on) { ambient.on = on; const t = ctx.currentTime; ambient.gain.cancelScheduledValues(t); ambient.gain.setValueAtTime(ambient.gain.value, t); ambient.gain.linearRampToValueAtTime(on ? 1 : 0, t + 1.6); }
   return ambient;
 }
-setInterval(() => { if (ambient && ctx) ambientBus(); }, 150);
+setInterval(() => { if (ambient && ctx && ctx.state === 'running') ambientBus(); }, 150);
 function rainSound() {
   const want = !moOn() && ((st.room === 'rain' && (st.homeWx || 'rain') === 'rain') || st.room === 'rainforest') && st.rainSnd !== false && ctx && ctx.state === 'running' && RAIN_SND, amt = sceneAmt(st.room);
   if (!want) { if (rainSnd) { const r = rainSnd; rainSnd = null; r.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.2); setTimeout(() => { try { for (const l of Object.values(r.layers)) l.src.stop(); r.bus.disconnect(); } catch (e) {} }, 1500); } return; }
@@ -5538,7 +5562,7 @@ function musicMood(src) {
 function radioWarble(r) {
   clearTimeout(r.wt); r.wt = setTimeout(() => {
     if (radio !== r) return; radioWarble(r);
-    if (!awake || song || staging || lifeQuiet() || Date.now() < (r.busy || 0) || mixG('bird') === 0 || r.el.paused || quietNow() || !bufs.size || Mic.cur || ctx.currentTime < voiceFree + 1.5 || Date.now() < singing) return;
+    if (!awake || napping || song || staging || lifeQuiet() || Date.now() < (r.busy || 0) || mixG('bird') === 0 || r.el.paused || quietNow() || !bufs.size || Mic.cur || ctx.currentTime < voiceFree + 1.5 || Date.now() < singing) return;
     const d = warble({sec: rand(1.6, 4.5), level: rand(0.5, 0.72), words: false}); if (!(d > 0)) return;
     pending = {id: null, t: Date.now() + d * 1000}; $('#lastReply').textContent = 'Warbled along with the radio · ' + d.toFixed(2) + ' s';
     if (Math.random() < 0.5) setTimeout(() => Bird.startAct('bob', performance.now()), rand(200, 700));
@@ -5554,7 +5578,7 @@ function radioGroove(r) {
   clearTimeout(r.gt); r.gt = setTimeout(() => {
     if (radio !== r) return; radioGroove(r);
     const el = r.el, tp = TEMPO[(el.getAttribute('src') || '').replace(/^.*?(songs\/)/, '$1')];
-    if (!awake || song || staging || lifeQuiet() || !tp || el.paused || el.currentTime < 4 || !(el.duration - el.currentTime > 25) || Date.now() < (r.busy || 0)) return;
+    if (!awake || napping || song || staging || lifeQuiet() || !tp || el.paused || el.currentTime < 4 || !(el.duration - el.currentTime > 25) || Date.now() < (r.busy || 0)) return;
     const beat = 60 / tp.bpm, per = beat * (tp.bpm > 96 ? 2 : 1), n = Math.round(rand(10, 20) / per);
     const k = Math.ceil((el.currentTime - tp.off) / per + 0.05), wait = (tp.off + k * per - el.currentTime) * 1000;
     r.busy = Date.now() + wait + n * per * 1000 + 2000;
@@ -5568,7 +5592,7 @@ function radioBang(r) {
   clearInterval(r.hb); r.hb = setInterval(() => {
     if (radio !== r) { clearInterval(r.hb); return; }
     const el = r.el, tp = TEMPO[(el.getAttribute('src') || '').replace(/^.*?(songs\/)/, '$1')];
-    if (!awake || song || staging || lifeQuiet() || !tp || !tp.hot || !tp.hot.length || el.paused || Date.now() < (r.busy || 0)) return;
+    if (!awake || napping || song || staging || lifeQuiet() || !tp || !tp.hot || !tp.hot.length || el.paused || Date.now() < (r.busy || 0)) return;
     const now = el.currentTime, seg = tp.hot.find(s => now >= s[0] - 0.5 && now < s[1] - 6); if (!seg) return;
     const beat = 60 / tp.bpm, per = beat, n = Math.max(8, Math.round(Math.min(seg[1] - now - 1, rand(10, 18)) / per));   // a bang on every beat: 1, 2, 3, 4
     const k = Math.ceil((now - tp.off) / per + 0.05), wait = (tp.off + k * per - now) * 1000, secs = n * per * 1000;
@@ -5580,7 +5604,7 @@ function radioBang(r) {
 function playRadio() {
   if (radio) { stopRadio(); return; }
   if (staging) { toast('One moment, the birds are changing over'); return; }
-  ensureAudio(); if (!awake) { Promise.resolve(wake()).then(() => { if (awake && !radio) playRadio(); else if (!awake) toast('Wake Perchy first'); }).catch(() => toast('Wake Perchy first')); return; }
+  ensureAudio();   // the radio no longer wakes a sleeping or dozing bird (Kyle, 2026-12-17): it sleeps on, and the music plays
   if (song) { shuf = null; stopSong(); }                        // a performance ends: the act flies off and your own birds come back
   // the radio plays straight from the phone's own music player, not through the app's sound engine, so the songs sound as they do anywhere else
   const el = new Audio(); el.preload = 'auto'; el.volume = radioVol();
@@ -6125,7 +6149,7 @@ function applyLife() {
   const draw = st.show !== false && !moOn() && !document.hidden;
   if (draw !== lifeDraw) { lifeDraw = draw; Bird.setVisible(draw); }
   document.body.classList.toggle('music-only', moOn()); applyAway();
-  if (ctx) { if (lifeQuiet()) { if (ctx.state === 'running') ctx.suspend().catch(() => {}); } else if (ctx.state === 'suspended' && !document.hidden && awake) ctx.resume().catch(() => {}); }
+  if (ctx) { if (lifeQuiet()) { if (ctx.state === 'running') ctx.suspend().catch(() => {}); } else if (ctx.state === 'suspended' && !document.hidden && awake && !audioIdle()) ctx.resume().catch(() => {}); }
   if (moOn()) { if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; } if (Mic.on) { stopListening(); setStatus(); } }
   else if (awake && !wakeLock && !document.hidden) requestWakeLock();
   rainSound();
@@ -6555,7 +6579,7 @@ function homeTick() {
 }
 // A tap on one of the three opens it in full screen, where its controls are. Bird and Radio work as the switches they are there.
 async function xpHome(m) {
-  if (!awake) await wake();
+  if (!awake && m !== 'radio') await wake();   // Radio opens without waking the bird
   if (!document.body.classList.contains('solo')) setSolo(true);
   if (st.immersive) setImmersive(false);
   const cur = st.fsMode || 'bird';
