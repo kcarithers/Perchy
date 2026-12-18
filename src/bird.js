@@ -22,7 +22,8 @@ const makeBird = () => {
   // A budgie is 1, so the musical acts (always budgies) are unchanged.
   const LEN = {budgie: 18, canary: 12.5, love: 15, caique: 23, jay: 28, lori: 28, conure: 30, tiel: 32, agrey: 33, potoo: 35, too: 48, toucan: 58, macaw: 85};
   let SIZE_POW = Math.log(1.5) / Math.log(85 / 18);
-  const baseSize = t => Math.pow((LEN[t] || 18) / 18, SIZE_POW);
+  const FIT = {lori: 1.12};   // a kind whose model is drawn smaller than a budgie's at the same size (the lorikeet stood no taller than a budgie)
+  const baseSize = t => Math.pow((LEN[t] || 18) / 18, SIZE_POW) * (FIT[t] || 1);
   const PRESETS = [
     {id: 'sky', name: 'Sky blue', body: '#45bfe6', face: '#f7f7f3', cheek: '#5a4fd0', cere: '#b98f66'},
     {id: 'queeny', name: 'Queeny (with crown)', body: '#45bfe6', face: '#f7f7f3', cheek: '#5a4fd0', cere: '#b98f66', wear: 'crown', own: 1},   // Kyle's own bird: offered beside the saved birds, not among the varieties
