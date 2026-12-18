@@ -173,10 +173,10 @@ function applyLife() {
   const draw = st.show !== false && !moOn() && !document.hidden;
   if (draw !== lifeDraw) { lifeDraw = draw; Bird.setVisible(draw); }
   document.body.classList.toggle('music-only', moOn()); applyAway();
-  if (ctx) { if (lifeQuiet()) { if (ctx.state === 'running') ctx.suspend().catch(() => {}); } else if (ctx.state === 'suspended' && !document.hidden && awake) ctx.resume().catch(() => {}); }
+  if (ctx) { if (lifeQuiet()) { if (ctx.state === 'running') ctx.suspend().catch(() => {}); } else if (ctx.state === 'suspended' && !document.hidden && awake && !audioIdle()) ctx.resume().catch(() => {}); }
   if (moOn()) { if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; } if (Mic.on) { stopListening(); setStatus(); } }
   else if (awake && !wakeLock && !document.hidden) requestWakeLock();
-  rainSound();
+  rainSound(); sceneSound();
 }
 document.addEventListener('visibilitychange', () => { applyLife(); if (!document.hidden) { moTick(true); mediaState(); } });
 
@@ -400,9 +400,9 @@ function stbNowTick() {
   stbNowT.textContent = tr ? tr.title : 'Nothing playing'; stbNowS.textContent = st.radioFav ? 'Your likes' : st.radioSet ? st.radioSetName || 'Several stations' : st.radioAll ? 'Every station' : stationOf(st.station).name;
   const playing = !!(radio && radio.el && !radio.el.paused); stbPlay.textContent = playing ? '⏸' : '▶'; stbPlay.setAttribute('aria-label', playing ? 'Pause the radio' : 'Play the radio');
 }
-function openBrowser() { if (!stb.hidden) { closeBrowser(); return; } if (UI) UI.closeAll(); host(stb); stb.hidden = false; stbT = ''; if (radio && radio.last) stbS = st.radioFav ? 'fav' : st.radioAll ? (st.radioSetName === 'Recent' && st.radioSet ? 'recent' : '') : stationOf(st.station).id; stbRender(); stbNowTick(); document.body.classList.add('stb-open'); history.pushState({stb: 1}, ''); }
-function closeBrowser() { if (stb.hidden) return; stb.hidden = true; document.body.classList.remove('stb-open'); if (history.state && history.state.stb) history.back(); }
-addEventListener('popstate', () => { if (!stb.hidden) { stb.hidden = true; document.body.classList.remove('stb-open'); } });   // the phone's back button closes the browser
+function openBrowser() { if (!stb.hidden) { closeBrowser(); return; } if (UI) UI.closeAll(); host(stb); stb.hidden = false; stbT = ''; if (radio && radio.last) stbS = st.radioFav ? 'fav' : st.radioAll ? (st.radioSetName === 'Recent' && st.radioSet ? 'recent' : '') : stationOf(st.station).id; stbRender(); stbNowTick(); document.body.classList.add('stb-open'); history.pushState({stb: 1}, ''); if (UI) UI.fsBtns(); }
+function closeBrowser() { if (stb.hidden) return; stb.hidden = true; document.body.classList.remove('stb-open'); if (UI) UI.fsBtns(); if (history.state && history.state.stb) history.back(); }
+addEventListener('popstate', () => { if (!stb.hidden) { stb.hidden = true; document.body.classList.remove('stb-open'); if (UI) UI.fsBtns(); } });   // the phone's back button closes the browser
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !stb.hidden) { e.stopPropagation(); closeBrowser(); } }, true);
 const playingStn = () => radio && radio.last && !st.radioFav ? (st.radioAll ? 'all' : st.station) : '';
 function card(id, big) {
@@ -603,7 +603,7 @@ function homeTick() {
 }
 // A tap on one of the three opens it in full screen, where its controls are. Bird and Radio work as the switches they are there.
 async function xpHome(m) {
-  if (!awake) await wake();
+  if (!awake && m !== 'radio') await wake();   // Radio opens without waking the bird
   if (!document.body.classList.contains('solo')) setSolo(true);
   if (st.immersive) setImmersive(false);
   const cur = st.fsMode || 'bird';
@@ -644,7 +644,7 @@ function songWrap() {
   const panels = [stb.hidden ? null : stb.querySelector('.stbsheet'), document.getElementById('actMenu')].filter(p => p && !p.hidden && p.getClientRects().length);
   const on = !!(panels.length && rows.length && B.classList.contains('fs-music') && !B.classList.contains('sheet-open')); if (B.classList.contains('menu-rows') !== on) B.classList.toggle('menu-rows', on);
   for (const p of [stb.querySelector('.stbsheet'), document.getElementById('actMenu')]) { if (!p) continue;
-    let pad = ''; if (on && panels.includes(p)) { const top = Math.min(...rows.map(e => e.getBoundingClientRect().top)), bot = p.getBoundingClientRect().bottom; if (bot - top > 0) pad = Math.round(bot - top + 10) + 'px'; }
+    let pad = ''; if (on && panels.includes(p)) { const top = Math.min(...rows.map(e => e.getBoundingClientRect().top)), bot = p.getBoundingClientRect().bottom; if (bot - top > 0) pad = Math.round(bot - top + 6) + 'px'; }
     if (p.style.paddingBottom !== pad) p.style.paddingBottom = pad; }
 }
 { const mo2 = new MutationObserver(songWrap); mo2.observe(document.body, {attributes: true, attributeFilter: ['class']}); mo2.observe(stb, {attributes: true, attributeFilter: ['hidden']});

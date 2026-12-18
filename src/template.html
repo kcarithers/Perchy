@@ -887,6 +887,10 @@ body:is(.no-voice,.own-voice) #sheetBody[data-k="talk"]>.card:is([data-sec="phr"
 #sheetBody[data-k="talk"] :is(select,input[type=text],.btn,#songAdd){min-height:40px!important;height:40px}#sheetBody[data-k="talk"]>.card>label.field input[type=range]{height:24px;min-height:0;margin:0}
 #sheetBody[data-k="stats"] .kv,#sheetBody[data-k="stats"] .tile{line-height:1.25}#sheetBody[data-k="stats"] #simBtn{min-height:32px}#sheetBody[data-k="stats"]>.card[data-sec="now"]>.stack{min-height:32px}
 #sheetBody[data-k="bg"]>.scnrow1,#sheetBody[data-k="bg"]>.scnrow1 .field{display:block;width:100%}#sheetBody[data-k="bg"]>.scnrow1 select{width:100%}
+/* the header keeps one height: a longer status ("Tap for mic") squeezed the brand until "Quillfire Labs" wrapped, which pushed the picture and the song rows down 15px. The trial chip gives way instead */
+.top>.brand{flex:0 0 auto}.top .maker{white-space:nowrap}
+/* the progress bar is one height with or without a song, so the Radio menu around it is too */
+body:not(.solo) #songSeek{min-height:74px;align-content:center}#stb .stbsheet{gap:6px;padding-top:8px}.stage>#actMenu{gap:6px;padding-top:8px}
 </style>
 </head>
 <body data-tab="bird">
@@ -1133,6 +1137,7 @@ body:is(.no-voice,.own-voice) #sheetBody[data-k="talk"]>.card:is([data-sec="phr"
 <script type="application/json" id="tracksData">/*TRACKS*/</script>
 <script type="application/json" id="wishData">/*WISH*/</script>
 <script type="application/json" id="rainData">/*RAIN*/</script>
+<script type="application/json" id="sceneData">/*SCENE*/</script>
 <script type="application/json" id="voxData">/*VOX*/</script>
 <script type="application/json" id="tempoData">/*TEMPO*/</script>
 <script>
