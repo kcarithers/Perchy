@@ -1128,7 +1128,7 @@ function chooseBird(id) {
   es.bird = b.id; es.spec = Object.assign({}, b, keep, {cere: es.cere}); es.edited = false; EB.setSpec(es.spec); fillControls(EB.getSpec()); $('#birdName').value = own ? b.name : '';
   if (es === st) $('#stage').setAttribute('aria-label', 'Perchy, a ' + b.name.toLowerCase() + ({jay: '', too: ' cockatoo', tiel: ' cockatiel', love: ' lovebird', agrey: ' African grey parrot', conure: '', canary: ' canary', macaw: ' macaw', caique: ' caique', lori: ' lorikeet', potoo: '', toucan: ''}[b.type] ?? ' budgie') + ' on a branch'); renderBirds(); save();
 }
-const SHIP = new Set(['budgie', 'tiel', 'macaw', 'potoo', 'lori', 'love']);   // the bird types offered (Kyle's launch pick, 2026-12-13, plus the lorikeet and lovebird once they had their own shapes, 2026-12-18); the others stay in bird.js for later, and saved birds of those types still show
+const SHIP = new Set(['budgie', 'tiel', 'macaw', 'potoo', 'lori', 'love', 'conure']);   // the bird types offered (Kyle's launch pick, 2026-12-13, plus the lorikeet, lovebird and sun conure once they had their own shapes, 2026-12-17/18); the others stay in bird.js for later, and saved birds of those types still show
 const shipped = b => SHIP.has(b.type || 'budgie');
 $('#typePick').querySelectorAll('option').forEach(o => { if (o.value !== '__saved' && !SHIP.has(o.value)) o.remove(); });
 let savedView = false;   // Bird type "Saved": the menu beside it lists the saved birds in place of the varieties
@@ -1256,7 +1256,7 @@ if (st.spec) st.spec.cere = st.cere;
 // Kyle, 2026-12-14: the starting state is Proximity off and a flat branch. Applied once to everyone, since an untouched older setup cannot be told from a chosen one.
 // Kyle, 2026-12-17: each kind of bird now has a base size (src/bird.js baseSize) and Size adjusts around it. The built-in birds used to carry
 // their kind's size in Size itself; a saved bird still on that old built-in size is set back to the middle once, so it is not counted twice.
-if (!st.sizeV2) { const OLD = {jay: 1.08, too: 0.95, tiel: 1.02, love: 0.9, agrey: 1.04, conure: 0.98, canary: 0.86, macaw: 1.12, caique: 0.92, toucan: 0.86, lori: 0.98}, fix = b => { if (b && OLD[b.type] && +b.size === OLD[b.type]) b.size = 1; };
+if (!st.sizeV2) { const OLD = {jay: 1.08, too: 0.95, tiel: 1.02, love: 0.9, agrey: 1.04, conure: 0.9, canary: 0.86, macaw: 1.12, caique: 0.92, toucan: 0.86, lori: 0.98}, fix = b => { if (b && OLD[b.type] && +b.size === OLD[b.type]) b.size = 1; };
   st.sizeV2 = 1; fix(st.spec); (st.birds || []).forEach(fix); (st.slots || []).forEach(sl => sl && fix(sl.spec)); (st.flocks || []).forEach(f => (f && f.birds || []).forEach(b => fix(b && b.spec || b))); save(); }
 if (!st.defV2) { st.defV2 = 1; st.nearMode = 'off'; st.drift = false; st.angleMode = 'off'; st.angle = 0; save(); }
 Bird.init($('#stage'), {getEnv: voiceEnv, spec: st.spec || Object.assign({}, allBirds().find(b => b.id === st.bird) || Bird.PRESETS[0], {cere: st.cere}), angle: st.angle, lively: st.lively, near: st.near, drift: st.drift !== false});
