@@ -19,5 +19,6 @@ html = html.replace('/*WISH*/', (src / 'wishes.json').read_text().replace('</', 
 html = html.replace('/*VOX*/', (src / 'vox.json').read_text())   # the singing in each act song, measured ahead (tools/vox.py)
 html = html.replace('/*TEMPO*/', (src / 'tempo.json').read_text())   # the beat of each radio song (tools/tempo.py)
 html = html.replace('/*RAIN*/', (src / 'rain.json').read_text())   # three looping rain recordings, as base64 mp3
+html = html.replace('/*SCENE*/', (src / 'scene.json').read_text())   # scene sounds from Ariosifi: loop and clip times in sounds/*.m4a (tools/scene_sounds.py)
 (src.parent / 'index.html').write_text(html)
 print('index.html', len(html) // 1024, 'KB')
