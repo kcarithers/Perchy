@@ -1128,7 +1128,7 @@ function chooseBird(id) {
   es.bird = b.id; es.spec = Object.assign({}, b, keep, {cere: es.cere}); es.edited = false; EB.setSpec(es.spec); fillControls(EB.getSpec()); $('#birdName').value = own ? b.name : '';
   if (es === st) $('#stage').setAttribute('aria-label', 'Perchy, a ' + b.name.toLowerCase() + ({jay: '', too: ' cockatoo', tiel: ' cockatiel', love: ' lovebird', agrey: ' African grey parrot', conure: '', canary: ' canary', macaw: ' macaw', caique: ' caique', lori: ' lorikeet', potoo: '', toucan: ''}[b.type] ?? ' budgie') + ' on a branch'); renderBirds(); save();
 }
-const SHIP = new Set(['budgie', 'tiel', 'macaw', 'potoo', 'lori', 'love', 'too']);   // the bird types offered (Kyle's launch pick, 2026-12-13, plus the lorikeet, lovebird and cockatoo once they had their own shapes, 2026-12-18); the others stay in bird.js for later, and saved birds of those types still show
+const SHIP = new Set(['budgie', 'tiel', 'macaw', 'potoo', 'lori', 'love', 'conure', 'too']);   // the bird types offered (Kyle's launch pick, 2026-12-13, plus the lorikeet, lovebird, sun conure and cockatoo once they had their own shapes, 2026-12-17/18); the others stay in bird.js for later, and saved birds of those types still show
 const shipped = b => SHIP.has(b.type || 'budgie');
 $('#typePick').querySelectorAll('option').forEach(o => { if (o.value !== '__saved' && !SHIP.has(o.value)) o.remove(); });
 let savedView = false;   // Bird type "Saved": the menu beside it lists the saved birds in place of the varieties
