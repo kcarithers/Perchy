@@ -502,7 +502,14 @@ const Mic = {stream: null, an: null, timer: null, fd: null, floor: null, lowFloo
 // The browser's microphone question is only ever raised by a tap on the status pill (Kyle, 2026-12-09: in a private window it came up at every wake and threw the app out of full screen).
 // Waking the bird starts listening by itself only where the microphone is already allowed.
 async function micState() { try { return (await navigator.permissions.query({name: 'microphone'})).state; } catch (e) { return 'unknown'; } }
+// Battery (2026-12-17): two starts could overlap (waking, and the music check every 0.7 s), and the second one overwrote the first, whose
+// microphone and 50-a-second sound check then ran on for good, even with the bird asleep. Now only one start runs at a time, and a start
+// that finds the bird gone to sleep (or a stop) while it waited for the microphone lets go of what it got.
 async function startListening(asked) {
+  if (Mic.on || Mic.starting) return Mic.on; Mic.starting = true; const gen = Mic.gen;
+  try { return await startListening1(asked, gen); } finally { Mic.starting = false; }
+}
+async function startListening1(asked, gen) {
   ensureAudio();
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { micUnavailable(); return false; }
   if (!asked && (await micState()) === 'prompt') { Mic.ask = true; setStatus(); return false; }
@@ -510,14 +517,15 @@ async function startListening(asked) {
   try {
     Mic.stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
   } catch (e) { micUnavailable(); return false; }
+  if (gen !== Mic.gen || !awake) { Mic.stream.getTracks().forEach(t => t.stop()); Mic.stream = null; return false; }   // stopped (or asleep) while the phone was asking
   const src = ctx.createMediaStreamSource(Mic.stream);
   Mic.an = ctx.createAnalyser(); Mic.an.fftSize = 1024; Mic.an.smoothingTimeConstant = 0;
   src.connect(Mic.an); Mic.fd = new Float32Array(Mic.an.frequencyBinCount);
-  Mic.floor = null; Mic.lowHist = []; Mic.timer = setInterval(detect, 20); Mic.on = true; $('#micNote').hidden = true;
+  Mic.floor = null; Mic.lowHist = []; clearInterval(Mic.timer); Mic.timer = setInterval(detect, 20); Mic.on = true; $('#micNote').hidden = true;
   return true;
 }
 function stopListening() {
-  clearInterval(Mic.timer); Mic.timer = null; Mic.on = false; Mic.cur = null;
+  Mic.gen = (Mic.gen || 0) + 1; clearInterval(Mic.timer); Mic.timer = null; Mic.on = false; Mic.cur = null;
   if (Mic.stream) Mic.stream.getTracks().forEach(t => t.stop());
   Mic.stream = null; $('#levelBar').style.width = '0'; $('#levelTxt').textContent = 'mic off';
 }
@@ -600,14 +608,16 @@ let recentCalls = [];
 // Left alone, a bird dozes. After ten minutes with no touch and no call heard from your bird (Kyle, 2026-12-14, to save battery; music no longer
 // keeps it up, the song plays on), Perchy tucks in and sleeps by itself, and the picture goes still. It is still listening: a call or a touch wakes it.
 const NAP_AFTER = 10 * 60 * 1000; let lastStim = Date.now(), napping = false;
-function stim() { lastStim = Date.now(); if (!napping) return; napping = false; if (awake) { for (const b of FL) b.setAsleep(false); setCap('Waking up'); nextCallOut = Math.max(nextCallOut, Date.now() + 8000); } setStatus(); }
+function stim() { lastStim = Date.now(); if (!napping) return; napping = false; if (ctx && ctx.state === 'suspended' && !lifeQuiet()) ctx.resume().catch(() => {}); if (awake) { for (const b of FL) b.setAsleep(false); setCap('Waking up'); nextCallOut = Math.max(nextCallOut, Date.now() + 8000); } setStatus(); }
 function napCheck() {
   if (!awake || napping) return; const now = Date.now();
   if (song || staging || now < singing || performance.now() < outputUntil && now - lastHeardAt < 5000) { lastStim = Math.max(lastStim, now - NAP_AFTER + 60000); return; }   // music or a conversation keeps it up, and for a minute after
   if (now - lastStim < NAP_AFTER) return;
   napping = true; hush(); for (const b of FL) b.setAsleep(true); setCap('Dozing · tap to wake'); setStatus();
 }
-document.addEventListener('pointerdown', e => { if (!(e.target.closest && e.target.closest('#restBtn'))) stim(); }, true);   // any touch on the app counts (the Sleep button has its own say)
+// Any touch on the app keeps the bird from dozing off, but only a touch on the picture (touched) or the Wake button wakes a bird that has
+// already dozed off: a tap on the radio, a menu or a slider leaves it asleep (Kyle, 2026-12-17: turning on the radio must not wake the bird)
+document.addEventListener('pointerdown', e => { if (!(e.target.closest && e.target.closest('#restBtn'))) lastStim = Date.now(); }, true);
 let awake = false, wakeLock = null, lastReplyAt = 0, pending = null, streak = 0, lastHeardAt = 0, missedCallOuts = 0, nextCallOut = 0, nextFlock = 0;
 function describe(f) { return (isWarble(f) ? 'Warble' : 'Call') + ' · ' + kHz(f.pitch) + ' · ' + f.syl + (f.syl === 1 ? ' note' : ' notes') + ' · ' + f.dur.toFixed(2) + ' s'; }
 function setCap(t) { $('#cap').textContent = t === 'Listening' || t === 'Quiet hours' ? '' : t; }   // the line under the clock says what the bird is doing; the mic state is the badge's job, so nothing is said twice
@@ -728,8 +738,19 @@ function playFlock() {
   setCap('A flock passing'); setTimeout(() => { if (awake) setCap(quietNow() ? 'Quiet hours' : 'Listening'); }, len * 1000);
 }
 // Once a second: the gentle things Perchy does unprompted.
+// Battery (2026-12-17): the phone's sound engine kept running, silent, the whole time the bird slept, which keeps the phone's audio
+// hardware awake. With the bird asleep or dozing, the microphone off, no rain sound and nothing said for a few seconds it is now paused;
+// any tap that makes a sound (ensureAudio), waking, or a rain sound being wanted starts it again. The radio and act songs never use it.
+const sceneSndWanted = () => st.rainSnd !== false && sceneHasSnd(st.room);   // Home's rain or any scene's own sounds (PR 123) keep it running
+const audioIdle = () => (!awake || napping) && !rainSnd && !scnNow && !sceneSndWanted() && !Mic.on && !Mic.starting && !LIVE.size && ctx.currentTime > voiceFree + 2;
+let idleN = 0;
+function idleAudio() {
+  if (!ctx) return;
+  if (ctx.state === 'running') { if (audioIdle()) { if (++idleN >= 4) { idleN = 0; ctx.suspend().catch(() => {}); } } else idleN = 0; }
+  else if (ctx.state === 'suspended' && !audioIdle() && !lifeQuiet() && !document.hidden) ctx.resume().catch(() => {});
+}
 function tick() {
-  napCheck(); setStatus();
+  napCheck(); setStatus(); idleAudio();
   if (!awake || napping || quietNow() || !bufs.size || lifeQuiet() || document.body.classList.contains('bird-away')) return;
   const now = Date.now(), busy = performance.now() < outputUntil + 1500 || Mic.cur || now - lastHeardAt < 5000;
   if (busy) return;
@@ -782,7 +803,7 @@ async function wake() {
 }
 let wlAsk = false;
 async function requestWakeLock() { if (wlAsk) return; wlAsk = true; try { if (navigator.wakeLock && awake && !moOn() && !wakeLock && document.body.classList.contains('solo')) { const w = await navigator.wakeLock.request('screen'); w.addEventListener('release', () => { if (wakeLock === w) wakeLock = null; }); if (document.body.classList.contains('solo') && awake) wakeLock = w; else w.release(); } } catch (e) {} wlAsk = false; }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && awake) { requestWakeLock(); if (ctx && ctx.state === 'suspended') ctx.resume(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && awake) { requestWakeLock(); if (ctx && ctx.state === 'suspended' && !audioIdle()) ctx.resume(); } });
 
 const st = S.set;
 $('#wakeBtn').onclick = wake;
@@ -1264,9 +1285,9 @@ function ambientBus() {
   const on = !Bird.sceneOn; if (on !== ambient.on) { ambient.on = on; const t = ctx.currentTime; ambient.gain.cancelScheduledValues(t); ambient.gain.setValueAtTime(ambient.gain.value, t); ambient.gain.linearRampToValueAtTime(on ? 1 : 0, t + 1.6); }
   return ambient;
 }
-setInterval(() => { if (ambient && ctx) ambientBus(); }, 150);
+setInterval(() => { if (ambient && ctx && ctx.state === 'running') ambientBus(); }, 150);
 function rainSound() {
-  const want = !moOn() && ((st.room === 'rain' && (st.homeWx || 'rain') === 'rain') || st.room === 'rainforest') && st.rainSnd !== false && ctx && ctx.state === 'running' && RAIN_SND, amt = sceneAmt(st.room);
+  const want = !moOn() && st.room === 'rain' && (st.homeWx || 'rain') === 'rain' && st.rainSnd !== false && ctx && ctx.state === 'running' && RAIN_SND, amt = sceneAmt(st.room);
   if (!want) { if (rainSnd) { const r = rainSnd; rainSnd = null; r.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.2); setTimeout(() => { try { for (const l of Object.values(r.layers)) l.src.stop(); r.bus.disconnect(); } catch (e) {} }, 1500); } return; }
   if (!rainBufs) {                                             // decode the three loops once; the next tick starts them
     rainBufs = {}; const b64 = t => { const bin = atob(t), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
@@ -1286,46 +1307,105 @@ function rainSound() {
   rainSnd.lp.frequency.setTargetAtTime(m.filterCutoffHz, t, 0.05); rainSnd.bus.gain.setTargetAtTime(m.trim * rv, t, tc);
 }
 setInterval(rainSound, 1200);
+// Scene sounds from Ariosifi (Kyle, 2026-12-17: "use from them what works for chirpifi"). Each file in sounds/ is a looping bed with short
+// one-shot clips stored after it (a wave, a fire pop, a loon); src/scene.json says where the loop and each clip sit. A scene plays one or
+// more of them as layers. For each layer: g = level with the scene slider at its left and right end; at = slider point below which it is
+// silent; busy = how much the quiet between clips is stretched at the left and right end (2 = twice as long); only = which clips it uses;
+// calls = the clips are animal calls, so the microphone ignores them while they play and Perchy never answers a gull or a loon.
+// Home's own rain stays on the three rain recordings above; the layers here sit beside it.
+const SCN_SND = (() => { try { return JSON.parse($('#sceneData').textContent); } catch (e) { return null; } })();
+const SCENE_MIX = {
+  'rain/rain': [{f: 'amb-gutter-drips', g: [0.32, 0.14]}, {f: 'amb-thunder-far', g: [0.25, 0.7], at: 0.6, busy: [1.6, 0.6], bed: false}],
+  'rain/snow': [{f: 'amb-draft-door', g: [0.12, 0.42]}],
+  fire: [{f: 'amb-fire-crackle', g: [0.22, 0.6], busy: [2, 0.7]}],
+  treehouse: [{f: 'amb-cabin-porch', g: [0.22, 0.45]}, {f: 'amb-summit-wind', g: [0, 0.22], at: 0.2}],
+  treetops: [{f: 'amb-cicadas', g: [0.2, 0.32]}, {f: 'amb-summit-wind', g: [0.04, 0.3]}, {f: 'amb-woodpecker', g: [0.5, 0.5], bed: false}],
+  forest: [{f: 'amb-pine-owls', g: [0.25, 0.48], only: []}, {f: 'amb-woodpecker', g: [0.55, 0.55], busy: [1, 0.8], bed: false}],
+  jungle: [{f: 'amb-rainforest', g: [0.22, 0.4], only: [0, 1, 2, 3, 4, 5], calls: true}, {f: 'amb-summit-wind', g: [0, 0.16], at: 0.3}],
+  rainforest: [{f: 'amb-rain-showers', g: [0.4, 0.1]}, {f: 'amb-rainforest-rain', g: [0.06, 0.5], busy: [1.5, 0.7]}],
+  lake: [{f: 'amb-lake-loons', g: [0.2, 0.42], busy: [1.8, 0.8], calls: true}],
+  beach: [{f: 'amb-waves-slow', g: [0.2, 0.45], busy: [1.8, 0.5]}, {f: 'amb-gulls', g: [0.3, 0.4], busy: [2, 1.3], bed: false, calls: true}],
+  shore: [{f: 'amb-waves-slow', g: [0.32, 0.6], busy: [1.3, 0.35]}, {f: 'amb-gulls', g: [0.22, 0.3], busy: [3, 2], bed: false, calls: true}],
+  snow: [{f: 'amb-summit-wind', g: [0.3, 0.1]}, {f: 'amb-blizzard', g: [0, 0.5], at: 0.25}],
+  desert: [{f: 'amb-summit-wind', g: [0.1, 0.36]}, {f: 'amb-blizzard', g: [0, 0.22], at: 0.6}],
+};
+const sceneMixKey = id => id === 'rain' ? 'rain/' + (st.homeWx || 'rain') : id;
+const sceneHasSnd = id => !!(SCN_SND && SCENE_MIX[sceneMixKey(id)]) || (id === 'rain' && (st.homeWx || 'rain') === 'rain');
+const scnBufs = {}; let scnNow = null;
+function scnBuf(f) {                                           // fetched and decoded the first time a scene needs it; the next tick starts it
+  const b = scnBufs[f]; if (b) return b.buf || null;
+  scnBufs[f] = {}; fetch(SCN_SND.base + f + '.m4a').then(r => { if (!r.ok) throw new Error('scene'); return r.arrayBuffer(); }).then(a => ctx.decodeAudioData(a)).then(x => { scnBufs[f].buf = x; sceneSound(); }).catch(() => { scnBufs[f].failed = true; });
+  return null;
+}
+const scnLvl = (L, a) => L.at && a < L.at ? 0 : L.g[0] + (L.g[1] - L.g[0]) * (L.at ? (a - L.at) / (1 - L.at) : a);
+function scnStart(L, buf) {
+  const d = SCN_SND.files[L.f], g = ctx.createGain(), t = ctx.currentTime + 0.05, o = {L, g, srcs: new Set(), on: true}; g.gain.value = 0; g.connect(scnNow.bus);
+  if (L.bed !== false) { const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.loopStart = d.loop[0]; s.loopEnd = d.loop[1]; s.connect(g); s.start(t, d.loop[0] + Math.random() * (d.loop[1] - d.loop[0]) * 0.9); o.srcs.add(s); }
+  if (d.swell) { o.sw = ctx.createGain(); g.disconnect(); g.connect(o.sw); o.sw.connect(scnNow.bus); let dry = false;   // rain that comes and goes in showers
+    const step = () => { if (!o.on) return; const q = !dry && Math.random() < d.swell.dry; dry = q; const lv = q ? d.swell.floor : 0.55 + 0.45 * Math.random(), p = d.swell.period, s = p[0] + (p[1] - p[0]) * Math.random();
+      o.sw.gain.setTargetAtTime(lv, ctx.currentTime, s / 3); o.swT = setTimeout(step, s * 1000); }; step(); }
+  const sc = d.scatter, clips = sc && (L.only ? L.only.map(i => sc.clips[i]).filter(Boolean) : sc.clips);
+  if (clips && clips.length) { let last = -1;                 // one clip at a time with quiet between, never the same one twice in a row
+    const next = first => { if (!o.on) return; const a = sceneAmt(st.room), bz = L.busy ? L.busy[0] + (L.busy[1] - L.busy[0]) * a : 1, gap = (sc.gap[0] + (sc.gap[1] - sc.gap[0]) * Math.random()) * bz;
+      if (first) { o.cT = setTimeout(() => next(false), gap * Math.random() * 1000); return; }
+      let i = Math.floor(Math.random() * clips.length); if (clips.length > 1 && i === last) i = (i + 1 + Math.floor(Math.random() * (clips.length - 1))) % clips.length; last = i;
+      const [c0, c1] = clips[i], s = ctx.createBufferSource(), cg = ctx.createGain(), p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+      s.buffer = buf; cg.gain.value = sc.gain[0] + (sc.gain[1] - sc.gain[0]) * Math.random(); s.connect(cg); if (p) { p.pan.value = (Math.random() * 2 - 1) * sc.pan; cg.connect(p); p.connect(g); } else cg.connect(g);
+      s.start(ctx.currentTime + 0.05, c0, c1 - c0); o.srcs.add(s); s.onended = () => o.srcs.delete(s); if (L.calls) markOutput((c1 - c0) * 1000 + 300);
+      o.cT = setTimeout(() => next(false), (c1 - c0 + gap) * 1000); };
+    next(true); }
+  return o;
+}
+function scnStop(o) { o.on = false; clearTimeout(o.cT); clearTimeout(o.swT); for (const s of o.srcs) { try { s.stop(); } catch (e) {} } try { o.g.disconnect(); } catch (e) {} }
+function sceneSound() {
+  const key = sceneMixKey(st.room), mix = SCN_SND && SCENE_MIX[key], want = mix && !moOn() && st.rainSnd !== false && ctx && ctx.state === 'running';
+  if (scnNow && (!want || scnNow.key !== key)) { const old = scnNow; scnNow = null; old.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.4); setTimeout(() => { for (const o of old.layers) if (o) scnStop(o); try { old.bus.disconnect(); } catch (e) {} }, 2500); }
+  if (!want) return;
+  if (!scnNow) { const bus = ctx.createGain(); bus.gain.value = 0; bus.connect(ambientBus()); scnNow = {key, bus, layers: mix.map(() => null), first: true}; }
+  const a = sceneAmt(st.room), t = ctx.currentTime;
+  mix.forEach((L, i) => { if (!scnNow.layers[i]) { const b = scnBuf(L.f); if (!b) return; scnNow.layers[i] = scnStart(L, b); } scnNow.layers[i].g.gain.setTargetAtTime(scnLvl(L, a), t, 0.08); });
+  scnNow.bus.gain.setTargetAtTime(mixG('rain'), t, scnNow.first ? 0.6 : 0.05); scnNow.first = false;
+}
+setInterval(sceneSound, 1200);
 // the places that can be behind the bird. 'rain' is the rainy window; the rest are drawn by Bird.setView. snd: which have a sound so far
 const SCENES = [['', '⬜', 'Plain'], ['rain', '🏠', 'Home'], ['fire', '🔥', 'Fireplace'], ['treehouse', '🛖', 'Treehouse'], ['treetops', '🌳', 'Treetops'], ['forest', '🌲', 'Forest'], ['jungle', '🌴', 'Jungle'], ['rainforest', '💦', 'Rainforest'], ['lake', '🛶', 'Lake'], ['beach', '🏖', 'Beach'], ['shore', '🐚', 'On the beach'], ['snow', '🏔', 'Snowy mountain'], ['desert', '🏜', 'Desert']];
 // Home is a room with a window: what is outside it, and the weather
 const HOME_VIEWS = [['street', 'Neighborhood'], ['mountain', 'Mountains'], ['snow', 'Snowy'], ['lake', 'Lake'], ['forest', 'Forest'], ['city', 'City']], HOME_WX = [['rain', 'Rain'], ['snow', 'Snow'], ['clear', 'Clear']];
 const SCENE_AMT = {rain: 'Rain: drizzle to downpour', fire: 'Fire: embers to roaring', snow: 'Snow: light to blizzard', forest: 'Leaves: a few to many', desert: 'Wind: calm to blowing sand', jungle: 'Breeze: still to windy', rainforest: 'Rain: light to heavy', treehouse: 'Breeze: still to windy', treetops: 'Breeze: still to windy', lake: 'Ripples: still to lively', beach: 'Waves: calm to rough', shore: 'Waves: gentle to big'};
 const homeAmtLbl = () => ({rain: 'Rain: drizzle to downpour', snow: 'Snow: light to heavy', clear: 'Breeze: still to windy'})[st.homeWx || 'rain'];
-const SCENE_SND = {rain: 1, rainforest: 1};
 const sceneAmt = id => id === 'rain' ? (st.rainAmt == null ? 0.5 : st.rainAmt) : ((st.sceneAmt || {})[id] == null ? 0.5 : st.sceneAmt[id]);
-function setRainSnd(on) { st.rainSnd = !!on; save(); if (on && SCENE_SND[st.room]) ensureAudio(); setRoom(st.room); }
+function setRainSnd(on) { st.rainSnd = !!on; save(); if (on && sceneHasSnd(st.room)) ensureAudio(); setRoom(st.room); }
 function setRoom(room, amt) {
   st.room = SCENES.some(x => x[0] === room) ? room : ''; const id = st.room, on = !!id;
   if (amt != null && on) { const a = Math.max(0, Math.min(1, +amt || 0)); if (id === 'rain') st.rainAmt = a; else (st.sceneAmt || (st.sceneAmt = {}))[id] = a; }
-  if (st.rainAmt == null) st.rainAmt = 0.5; save(); const a = sceneAmt(id), snd = !!SCENE_SND[id];
+  if (st.rainAmt == null) st.rainAmt = 0.5; save(); const a = sceneAmt(id), snd = sceneHasSnd(id);
   Bird.setRain(id === 'rain', st.rainAmt, st.homeView || 'street', st.homeWx || 'rain'); Bird.setView(id === 'rain' ? '' : id, a); const lbl = id === 'rain' ? homeAmtLbl() : SCENE_AMT[id] || '';
   document.querySelectorAll('.homeView button').forEach(b => b.classList.toggle(b.classList.contains('btn') ? 'on' : 'cur', b.dataset.v === (st.homeView || 'street'))); document.querySelectorAll('.homeWx button').forEach(b => b.classList.toggle(b.classList.contains('btn') ? 'on' : 'cur', b.dataset.v === (st.homeWx || 'rain'))); document.querySelectorAll('.homeOpts').forEach(e => { e.hidden = id !== 'rain'; }); { const a = $('#scnSel'); if (a && a.options.length) { a.value = id; $('#viewSel').value = st.homeView || 'street'; $('#wxSel').value = st.homeWx || 'rain'; $('#viewSelBox').hidden = $('#wxSelBox').hidden = id !== 'rain'; } }
   document.querySelectorAll('#roomRow button').forEach(b => b.classList.toggle('on', (b.dataset.room || '') === id)); $('#rainAmtBox').hidden = !on; $('#rainAmt').value = a; $('#rainAmtLbl').textContent = lbl; $('#bgLbl').textContent = 'Wall'; $('#bgLbl').parentNode.hidden = on;   // the wall colours are for the Plain backdrop only
-  const sc = SCENES.find(x => x[0] === id), rt = $('#rainTool'), snd2 = snd && (id !== 'rain' || (st.homeWx || 'rain') === 'rain');
+  const sc = SCENES.find(x => x[0] === id), rt = $('#rainTool'), snd2 = snd;
   if (rt) { rt.textContent = (on ? sc[1] + ' ' + sc[2] : '🏞 Scene') + ' ▾'; rt.classList.toggle('on', on); document.querySelectorAll('#rainPanel .scn').forEach(b => b.classList.toggle('cur', (b.dataset.room || '') === id));
     const fs = $('#rainFs'), fl = $('#rainFsLbl'); fs.hidden = fl.hidden = !on; fs.value = a; fl.textContent = lbl; const sb = $('#rainSndFs'); sb.hidden = !snd2; sb.textContent = st.rainSnd !== false ? '🔊 Sound on' : '🔇 Sound off'; sb.setAttribute('aria-pressed', st.rainSnd !== false); }
   sceneCols();
-  $('#rainSndBox').hidden = !snd2; $('#rainSnd').checked = st.rainSnd !== false; rainSound(); mixBtns();
+  $('#rainSndBox').hidden = !snd2; $('#rainSnd').checked = st.rainSnd !== false; rainSound(); sceneSound(); mixBtns();
 }
 $('#rainSnd').onchange = e => setRainSnd(e.target.checked);
 // a small picture for each place in the backdrop picker: its colours and its sign (drawn here, nothing is downloaded)
 const SCENE_ART = {'': ['#93bd95', '#6f9e7a'], rain: ['#5d6f86', '#c9a26b'], fire: ['#3a1c12', '#e0782f'], treehouse: ['#6b4a2b', '#9fc06a'], treetops: ['#3f7d4a', '#bfe08a'], forest: ['#1f4a33', '#6fa46b'], jungle: ['#0f5a3c', '#7fd08a'], rainforest: ['#12463f', '#5fb8a8'], lake: ['#3a6f96', '#bfe0e8'], beach: ['#3aa0c8', '#f0d9a0'], shore: ['#e9cf9a', '#6fc0d8'], snow: ['#7f98b8', '#f2f6fa'], desert: ['#b8642f', '#f0c98a']};
 function sceneArt(id, ic) { const a = document.createElement('span'); a.className = 'scnart'; a.setAttribute('aria-hidden', 'true'); const c = SCENE_ART[id] || SCENE_ART['']; a.style.background = 'linear-gradient(160deg,' + c[0] + ',' + c[1] + ')'; a.textContent = id ? ic : ''; return a; }
-{ const rw = $('#roomRow'); rw.innerHTML = ''; for (const [id, ic, name] of SCENES) { const b = document.createElement('button'); b.type = 'button'; b.dataset.room = id; const nm = document.createElement('span'); nm.textContent = name; b.append(sceneArt(id, ic), nm); b.onclick = () => { if (id && SCENE_SND[id] && st.rainSnd !== false) ensureAudio(); setRoom(id); }; rw.append(b); } }
+{ const rw = $('#roomRow'); rw.innerHTML = ''; for (const [id, ic, name] of SCENES) { const b = document.createElement('button'); b.type = 'button'; b.dataset.room = id; const nm = document.createElement('span'); nm.textContent = name; b.append(sceneArt(id, ic), nm); b.onclick = () => { if (id && sceneHasSnd(id) && st.rainSnd !== false) ensureAudio(); setRoom(id); }; rw.append(b); } }
 $('#rainAmt').oninput = e => setRoom(st.room, e.target.value);
 function homeOpts(cls) {                                       // two rows of choices for Home: the view out of the window and the weather
   const box = document.createElement('div'); box.className = 'homeOpts' + (cls === 'btn' ? ' field' : ''); if (cls === 'btn') box.dataset.in = 'scene';
   for (const [list, key, rowCls] of [[HOME_VIEWS, 'homeView', 'homeView'], [HOME_WX, 'homeWx', 'homeWx']]) { const row = document.createElement('div'); row.className = 'row ' + rowCls;
-    for (const [v, name] of list) { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.dataset.v = v; b.textContent = name; b.onclick = () => { st[key] = v; save(); if (key === 'homeWx' && v === 'rain' && st.rainSnd !== false) ensureAudio(); setRoom('rain'); }; row.append(b); } box.append(row); }
+    for (const [v, name] of list) { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.dataset.v = v; b.textContent = name; b.onclick = () => { st[key] = v; save(); if (key === 'homeWx' && sceneHasSnd('rain') && st.rainSnd !== false) ensureAudio(); setRoom('rain'); }; row.append(b); } box.append(row); }
   return box;
 }
 $('#roomRow').parentNode.after(homeOpts('btn'));
 // In the Scene sheet the backdrop, the view from Home's window and its weather are three short menus on one line (Kyle, 2026-12-11)
 { const fill = (id, list) => { const s = $(id); for (const o of list) { const e = document.createElement('option'); e.value = o[0]; e.textContent = o[1]; s.append(e); } return s; };
-  fill('#scnSel', SCENES.map(x => [x[0], x[2]])).onchange = e => { const id = e.target.value; if (id && SCENE_SND[id] && st.rainSnd !== false) ensureAudio(); setRoom(id); };
+  fill('#scnSel', SCENES.map(x => [x[0], x[2]])).onchange = e => { const id = e.target.value; if (id && sceneHasSnd(id) && st.rainSnd !== false) ensureAudio(); setRoom(id); };
   fill('#viewSel', HOME_VIEWS).onchange = e => { st.homeView = e.target.value; save(); setRoom('rain'); };
-  fill('#wxSel', HOME_WX).onchange = e => { st.homeWx = e.target.value; save(); if (st.homeWx === 'rain' && st.rainSnd !== false) ensureAudio(); setRoom('rain'); }; }
+  fill('#wxSel', HOME_WX).onchange = e => { st.homeWx = e.target.value; save(); if (sceneHasSnd('rain') && st.rainSnd !== false) ensureAudio(); setRoom('rain'); }; }
 setRoom(st.room || '');
 fillControls(Bird.getSpec()); renderBirds();
 
@@ -1833,7 +1913,7 @@ function mixG(k) { const m = st.mix || (st.mix = {}); return m[k + 'Mute'] ? 0 :
 const mixMuted = k => k === 'rain' ? st.rainSnd === false : !!(st.mix || {})[k + 'Mute'];
 function applyMix() {
   if (ctx && voice) { const t = ctx.currentTime, b = mixG('bird'); voice.gain.setTargetAtTime(b, t, 0.05); far.gain.setTargetAtTime(0.7 * b, t, 0.05); }
-  applyVolume(); rainSound(); mixBtns();
+  applyVolume(); rainSound(); sceneSound(); mixBtns();
 }
 function mixBtns() {
   const mb = $('#mixBtn'); if (!mb) return; const off = ['bird', 'radio', 'rain'].filter(mixMuted), ma = $('#muteAll');
@@ -1851,9 +1931,10 @@ let micBusy = false, micUsed = false;
 function freshAudio() {
   if (!ctx) return; const old = ctx; hush();
   try { if (rainSnd) for (const l of Object.values(rainSnd.layers)) l.src.stop(); } catch (e) {}
+  if (scnNow) { for (const o of scnNow.layers) if (o) scnStop(o); scnNow = null; }
   rainSnd = null; ambient = null; ctx = master = voice = far = voiceAn = bg = null; Mic.an = null; voiceFree = 0; micUsed = false;
   setTimeout(() => { try { old.close(); } catch (e) {} }, 200);
-  ensureAudio(); rainSound();
+  ensureAudio(); rainSound(); sceneSound();
 }
 function musicMic() {
   const music = !!radio || !!song, want = awake && !st.micOff && !music && !moOn();
@@ -1900,7 +1981,7 @@ function musicMood(src) {
 function radioWarble(r) {
   clearTimeout(r.wt); r.wt = setTimeout(() => {
     if (radio !== r) return; radioWarble(r);
-    if (!awake || song || staging || lifeQuiet() || Date.now() < (r.busy || 0) || mixG('bird') === 0 || r.el.paused || quietNow() || !bufs.size || Mic.cur || ctx.currentTime < voiceFree + 1.5 || Date.now() < singing) return;
+    if (!awake || napping || song || staging || lifeQuiet() || Date.now() < (r.busy || 0) || mixG('bird') === 0 || r.el.paused || quietNow() || !bufs.size || Mic.cur || ctx.currentTime < voiceFree + 1.5 || Date.now() < singing) return;
     const d = warble({sec: rand(1.6, 4.5), level: rand(0.5, 0.72), words: false}); if (!(d > 0)) return;
     pending = {id: null, t: Date.now() + d * 1000}; $('#lastReply').textContent = 'Warbled along with the radio · ' + d.toFixed(2) + ' s';
     if (Math.random() < 0.5) setTimeout(() => Bird.startAct('bob', performance.now()), rand(200, 700));
@@ -1916,7 +1997,7 @@ function radioGroove(r) {
   clearTimeout(r.gt); r.gt = setTimeout(() => {
     if (radio !== r) return; radioGroove(r);
     const el = r.el, tp = TEMPO[(el.getAttribute('src') || '').replace(/^.*?(songs\/)/, '$1')];
-    if (!awake || song || staging || lifeQuiet() || !tp || el.paused || el.currentTime < 4 || !(el.duration - el.currentTime > 25) || Date.now() < (r.busy || 0)) return;
+    if (!awake || napping || song || staging || lifeQuiet() || !tp || el.paused || el.currentTime < 4 || !(el.duration - el.currentTime > 25) || Date.now() < (r.busy || 0)) return;
     const beat = 60 / tp.bpm, per = beat * (tp.bpm > 96 ? 2 : 1), n = Math.round(rand(10, 20) / per);
     const k = Math.ceil((el.currentTime - tp.off) / per + 0.05), wait = (tp.off + k * per - el.currentTime) * 1000;
     r.busy = Date.now() + wait + n * per * 1000 + 2000;
@@ -1930,7 +2011,7 @@ function radioBang(r) {
   clearInterval(r.hb); r.hb = setInterval(() => {
     if (radio !== r) { clearInterval(r.hb); return; }
     const el = r.el, tp = TEMPO[(el.getAttribute('src') || '').replace(/^.*?(songs\/)/, '$1')];
-    if (!awake || song || staging || lifeQuiet() || !tp || !tp.hot || !tp.hot.length || el.paused || Date.now() < (r.busy || 0)) return;
+    if (!awake || napping || song || staging || lifeQuiet() || !tp || !tp.hot || !tp.hot.length || el.paused || Date.now() < (r.busy || 0)) return;
     const now = el.currentTime, seg = tp.hot.find(s => now >= s[0] - 0.5 && now < s[1] - 6); if (!seg) return;
     const beat = 60 / tp.bpm, per = beat, n = Math.max(8, Math.round(Math.min(seg[1] - now - 1, rand(10, 18)) / per));   // a bang on every beat: 1, 2, 3, 4
     const k = Math.ceil((now - tp.off) / per + 0.05), wait = (tp.off + k * per - now) * 1000, secs = n * per * 1000;
@@ -1942,7 +2023,7 @@ function radioBang(r) {
 function playRadio() {
   if (radio) { stopRadio(); return; }
   if (staging) { toast('One moment, the birds are changing over'); return; }
-  ensureAudio(); if (!awake) { Promise.resolve(wake()).then(() => { if (awake && !radio) playRadio(); else if (!awake) toast('Wake Perchy first'); }).catch(() => toast('Wake Perchy first')); return; }
+  ensureAudio();   // the radio no longer wakes a sleeping or dozing bird (Kyle, 2026-12-17): it sleeps on, and the music plays
   if (song) { shuf = null; stopSong(); }                        // a performance ends: the act flies off and your own birds come back
   // the radio plays straight from the phone's own music player, not through the app's sound engine, so the songs sound as they do anywhere else
   const el = new Audio(); el.preload = 'auto'; el.volume = radioVol();
@@ -2078,7 +2159,7 @@ $('#songBtn').onclick = playSong;
   // the scene behind the bird: one button for each place, how strong (rain, snow, fire...), and its sound
   const rnt = mk('🏞 Scene ▾', '', () => openP(rainP)); rnt.id = 'rainTool';
   const grid = document.createElement('div'); grid.className = 'scngrid';
-  for (const [id, ic, name] of SCENES) { const b = mk(name, 'scn', () => { if (id && SCENE_SND[id] && st.rainSnd !== false) ensureAudio(); setRoom(id); }); b.prepend(sceneArt(id, ic)); b.dataset.room = id; grid.append(b); }
+  for (const [id, ic, name] of SCENES) { const b = mk(name, 'scn', () => { if (id && sceneHasSnd(id) && st.rainSnd !== false) ensureAudio(); setRoom(id); }); b.prepend(sceneArt(id, ic)); b.dataset.room = id; grid.append(b); }
   const rnf = document.createElement('input'), rfl = document.createElement('div'); rfl.id = 'rainFsLbl'; rfl.className = 'lbl';
   rnf.id = 'rainFs'; rnf.type = 'range'; rnf.min = 0; rnf.max = 1; rnf.step = 0.05; rnf.hidden = true; rnf.setAttribute('aria-label', 'How strong'); rnf.oninput = () => setRoom(st.room, rnf.value);
   for (const ev of ['pointerdown', 'touchstart', 'mousedown']) rnf.addEventListener(ev, e => e.stopPropagation());
@@ -2256,7 +2337,7 @@ $('#actFile').onchange = e => { const f = e.target.files && e.target.files[0]; e
     const m = new Map(st.acts.map(a => [a.act_id, a])); for (const a of acts) m.set(a.act_id, a); st.acts = [...m.values()].slice(-60); save(); renderActs(); const miss = missingWear(acts);
     toast(acts.length + (acts.length > 1 ? ' acts' : ' act') + ' imported' + (miss.length ? '. Wearables not made yet: ' + miss.length : '')); }).catch(() => toast('That file could not be read as acts')); };
 // the Wearing list comes from the bird model, so new items show up by themselves
-window.__perchy = {pace: () => Bird.pace, napping: () => napping, stim, stimAt: t => { lastStim = t; }, playRadio, stopRadio, radio: () => radio, STATIONS, startShuffle, shuf: () => shuf, st, allActs, loadAct, actSpecs, cleanActs, missingWear, S, Mic, LIB, Bird, playSong, stopSong, songEl: () => song && song.el, FL, setFlock, editBird, warble, sing, hush, songs: () => SONGS, addSong, chirpRun, reply, callOut, loadSounds, budgify, sayPhrase, phrases: () => PHRASES, out: () => voice, ctx: () => ctx, state: () => ({awake, streak, heard: S.n, answered: S.answered, lastCall: $('#lastCall').textContent, lastReply: $('#lastReply').textContent})};
+window.__perchy = {pace: () => Bird.pace, napping: () => napping, stim, stimAt: t => { lastStim = t; }, playRadio, stopRadio, radio: () => radio, STATIONS, startShuffle, shuf: () => shuf, st, allActs, loadAct, actSpecs, cleanActs, missingWear, S, Mic, LIB, Bird, playSong, stopSong, songEl: () => song && song.el, FL, setFlock, editBird, warble, sing, hush, songs: () => SONGS, addSong, chirpRun, reply, callOut, loadSounds, budgify, sayPhrase, phrases: () => PHRASES, out: () => voice, ctx: () => ctx, ensureAudio, setRoom, scene: () => scnNow, rainOn: () => !!rainSnd, state: () => ({awake, streak, heard: S.n, answered: S.answered, lastCall: $('#lastCall').textContent, lastReply: $('#lastReply').textContent})};
 // ---------- request a bird ----------
 // A long list of birds people can ask for (src/wishes.json): perching birds whose feet grip a branch, nothing web-footed, nothing eagle-sized.
 // Filter by type and by where the bird lives, or search; Other takes a typed name. A bird drops off the list by itself once it is offered
