@@ -1510,7 +1510,7 @@ $('#delFlock').onclick = () => { st.flocks = st.flocks.filter(f => f.id !== st.f
 renderFlocks();
 // Flying off together: one after another, each at its own angle and back within a moment, so the branch is never left bare for long.
 // ----- musical acts: casts of one to three performers, read from data (src/acts.json, or a file the person imports) -----
-// Every performer is a budgie. A performer's "bird_mesh" only picks its colouring, its wearables are looked up by id, its "anim_profile" is a way of moving
+// Performers are budgies, except where a bird_mesh names another kind (potoo_common: Antonio Potootti, 2026-12-18). A performer's "bird_mesh" picks its colouring, its wearables are looked up by id, its "anim_profile" is a way of moving
 // and its "voice_role" says which part of a song's cue sheet it sings.
 const ACT_SLOTS = ['left', 'left_mid', 'center', 'right_mid', 'right'];
 const MESH = {
@@ -1523,8 +1523,9 @@ const MESH = {
   duck_mallard: {body: '#9a8468', face: '#1f7a4a', cheek: '#f2f2ee'}, duckling_yellow: {body: '#f7df5a', face: '#fbe97a', cheek: '#f6c84a', markAmt: 0, tail: '#f4eccb'}, duck_pekin: {body: '#f6f5ef', face: '#fbfbf6', cheek: '#f2f0e8', cere: '#f09a3a', markAmt: 0, tail: '#f4f2ea'},
   sparrow_house: {body: '#a57a52', face: '#b9b2a6', cheek: '#3a2f2a'}, sparrow_song: {body: '#b08c62', face: '#efe6d2', cheek: '#6a4a34'}, sparrow_english: {body: '#96704c', face: '#c9c0b2', cheek: '#2e2622'},
   lovebird_silver: {body: '#b9c0c8', face: '#dfe4ea', cheek: '#8e97a6', markAmt: 0.3}, lovebird_gold: {body: '#e0b23a', face: '#f2cf5c', cheek: '#c98a1e', markAmt: 0.3},
-  goldfinch_yellow: {body: '#f2cf2e', face: '#f7dc48', cheek: '#2a2622'}, songbird_white: {body: '#f7f7f4', face: '#fdfdfb', cheek: '#e9e9f0', markAmt: 0, tail: '#f4f2ea'}};
-const MESH_WORDS = [['grey', 'budgie_grey'], ['gray', 'budgie_grey'], ['silver', 'lovebird_silver'], ['gold', 'lovebird_gold'], ['yellow', 'budgie_yellow'], ['white', 'budgie_white'], ['green', 'budgie_green'], ['red', 'macaw_scarlet'], ['scarlet', 'macaw_scarlet'], ['dark', 'pigeon_dark'], ['black', 'pigeon_dark'], ['brown', 'sparrow_house'], ['blue', 'budgie_blue']];
+  goldfinch_yellow: {body: '#f2cf2e', face: '#f7dc48', cheek: '#2a2622'}, songbird_white: {body: '#f7f7f4', face: '#fdfdfb', cheek: '#e9e9f0', markAmt: 0, tail: '#f4f2ea'},
+  potoo_common: (({id, name, ...look}) => look)(Bird.PRESETS.find(p => p.type === 'potoo') || {})};   // the whole bird: its own shape, not a budgie in potoo colours
+const MESH_WORDS = [['potoo', 'potoo_common'], ['grey', 'budgie_grey'], ['gray', 'budgie_grey'], ['silver', 'lovebird_silver'], ['gold', 'lovebird_gold'], ['yellow', 'budgie_yellow'], ['white', 'budgie_white'], ['green', 'budgie_green'], ['red', 'macaw_scarlet'], ['scarlet', 'macaw_scarlet'], ['dark', 'pigeon_dark'], ['black', 'pigeon_dark'], ['brown', 'sparrow_house'], ['blue', 'budgie_blue']];
 const PREFAB = {hat_fedora_grey: 'fedora_grey', hat_fedora_black: 'fedora_black', hat_fedora: 'fedora', neck_gold_chain: 'chain', eyes_sunglasses_gold: 'shades', eyes_sunglasses: 'shades', hat_crown: 'crown', hat_party: 'party', hat_witch: 'witch',
   hat_visor_blue: 'visor_blue', hat_beanie_grunge: 'beanie', hat_beanie: 'beanie', neck_choker: 'choker', hat_cap_red: 'cap_red', neck_silver_chain: 'chain_silver', hat_flower_crown: 'flowers', neck_scarf: 'scarf', hat_bandana: 'bandana', hat_top_velvet: 'tophat',
   neck_lace_scarf: 'scarf_lace', hat_mini_top_crooked: 'minitop', neck_plaid_collar: 'collar_plaid', neck_collar_plaid: 'collar_plaid', neck_scarf_floral: 'scarf_floral', neck_pearls: 'pearls', neck_disco_purple: 'collar_purple', neck_disco_green: 'collar_green',
@@ -1560,7 +1561,7 @@ const wearFor = q => q.wearables.map(w => PREFAB[w.prefab_id] || (Bird.WEARS.som
 const missingWear = acts => [...new Set([].concat(...acts.map(a => [].concat(...a.performers.map(q => q.wearables.map(w => w.prefab_id).filter(p => !PREFAB[p] && !Bird.WEARS.some(x => x[0] === p)))))))];
 // the settings for each bird of an act, left to right
 function actSpecs(act) { return act.performers.slice().sort((a, b) => ACT_SLOTS.indexOf(a.slot) - ACT_SLOTS.indexOf(b.slot)).map(q => Object.assign({}, Bird.DEFAULT, meshLook(q.bird_mesh), q.colors || {}, {name: q.name, wear: wearFor(q).join('+'), prof: q.anim_profile, role: q.voice_role, pid: q.performer_id})); }
-const sameCast = specs => FL.length === specs.length && FL.every((b, i) => { const s = b.getSpec(); return ['body', 'face', 'cheek', 'wear', 'prof'].every(k => (s[k] || '') === (specs[i][k] || '')); });
+const sameCast = specs => FL.length === specs.length && FL.every((b, i) => { const s = b.getSpec(); return ['type', 'body', 'face', 'cheek', 'wear', 'prof'].every(k => (s[k] || '') === (specs[i][k] || '')); });
 let staging = false, castBack = null, pendingPlay = false;
 // put these birds on the branch without touching the person's own saved birds; any extra ones fly in
 function applyCast(specs) {
@@ -1680,7 +1681,9 @@ const MOVE_KEYS = {head_bob: 'bob', tail_wag: 'tailwag', wing: 'spread', forehea
 function sheetTrack(sh) {
   const L = {left: 'L', center: 'C', middle: 'C', right: 'R', left_mid: 'L', right_mid: 'R', all: 'LCR'}, EN = {low: 0, medium: 1, high: 2, max: 2}, str = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').slice(0, n);
   const cues = (Array.isArray(sh.events) ? sh.events : []).slice(0, 400).map(e => [+e.start || 0, +e.end || 0, (Array.isArray(e.singers) ? e.singers : []).map(x => L[x] || '').join(''), L[e.listeners_look_at] || '', str(e.action, 60).toLowerCase(), e.intensity != null ? (+e.intensity < 0.34 ? 0 : +e.intensity < 0.6 ? 1 : 2) : EN[e.energy] ?? 1,
-    e.move ? {move: MOVE_KEYS[String(e.move).toLowerCase()] || '', second: MOVE_KEYS[String(e.secondary_move || '').toLowerCase()] || '', inten: clampN(+e.intensity || 0.5, 0, 1), pre: clampN(+e.pre_trigger_sec || 0, 0, 2), target: L[e.target] || '', cam: /camera/i.test(e.lyric_ref || ''), look: /camera/i.test(e.look_at || '') ? 'cam' : (L[e.look_at] || '').length === 1 ? L[e.look_at] : ''} : null, e.beak_open != null || e.beak_max != null ? {open: e.beak_open != null ? clampN(+e.beak_open || 0, 0, 1) : null, max: e.beak_max != null ? clampN(+e.beak_max || 0, 0, 1) : null} : null]).filter(c => c[1] > c[0]).sort((a, b) => a[0] - b[0]);
+    e.move ? {move: MOVE_KEYS[String(e.move).toLowerCase()] || '', second: MOVE_KEYS[String(e.secondary_move || '').toLowerCase()] || '', inten: clampN(+e.intensity || 0.5, 0, 1), pre: clampN(+e.pre_trigger_sec || 0, 0, 2), target: L[e.target] || '', cam: /camera/i.test(e.lyric_ref || ''), look: /camera/i.test(e.look_at || '') ? 'cam' : (L[e.look_at] || '').length === 1 ? L[e.look_at] : ''} : null, e.beak_open != null || e.beak_max != null ? {open: e.beak_open != null ? clampN(+e.beak_open || 0, 0, 1) : null, max: e.beak_max != null ? clampN(+e.beak_max || 0, 0, 1) : null} : null,
+    // a stage pose held for the whole event: head_up, wings, bow, chest (0 to 1), gape (how much wider than usual the mouth may open, 1 to 1.6), eyes_wide (no lowered lids)
+    ['head_up', 'wings', 'bow', 'chest', 'gape', 'eyes_wide'].some(k => e[k] != null) ? {lift: clampN(+e.head_up || 0, 0, 1), wings: clampN(+e.wings || 0, 0, 1), bow: clampN(+e.bow || 0, 0, 1), chest: clampN(+e.chest || 0, 0, 1), gape: clampN(+e.gape || 1, 1, 1.6), wide: e.eyes_wide ? 1 : 0, who: (Array.isArray(e.posers) ? e.posers : [e.target || 'all']).map(x => L[x] || '').join('') || 'LCR'} : null]).filter(c => c[1] > c[0]).sort((a, b) => a[0] - b[0]);
   return {title: str(sh.title, 60), src: /^songs\/[\w.-]+\.(mp3|m4a|ogg|wav)$/i.test(sh.audio || '') ? sh.audio : '', bpm: clampN(+sh.bpm || 120, 40, 240), off: +sh.first_beat_sec || 0, secs: +sh.duration_sec || (cues.length ? cues[cues.length - 1][1] : 60), cues, moves: cues.some(c => c[6]), act: str(sh.act_id, 40), pic: /^songs\/[\w.-]+\.(jpg|jpeg|png|webp)$/i.test(sh.backdrop || '') ? sh.backdrop : ''};
 }
 function clampN(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -2084,7 +2087,7 @@ function playTrack(tr, from) {
     return vox; };
   // how far a singer's beak may open: small and crisp in a verse, wider in a big chorus (as shares of the widest the beak can go)
   const CAPS = [0.36, 0.43, 0.66];
-  const singOf = (g, k) => { if (!g) return 0; const v = vocal(), o = g.open != null ? g.open : v.open * g.cap; return {open: o, throat: 0.25 * (g.open != null ? g.open : v.open), tilt: Math.max(v.hi, v.hold), side: k % 2 ? 1 : -1}; };
+  const singOf = (g, k, P) => { if (!g) return P ? {open: 0, throat: 0, tilt: 0, side: 1, pose: P, wide: P.wide} : 0; const v = vocal(), o = g.open != null ? g.open : v.open * g.cap; return {open: o, throat: 0.25 * (g.open != null ? g.open : v.open), tilt: Math.max(v.hi, v.hold), side: k % 2 ? 1 : -1, pose: P || null, gape: P ? P.gape : 1, wide: P ? P.wide : 0}; };
   const gateOf = c => ({cap: c[7] && c[7].max != null ? c[7].max : CAPS[c[5]] ?? CAPS[1], open: c[7] && c[7].open != null ? c[7].open : null});
   const live = () => vocal().open;
   let places = n === 1 ? ['LCR'] : n === 2 ? ['LC', 'R'] : ['L', 'C', 'R']; const idx = {};
@@ -2111,9 +2114,9 @@ function playTrack(tr, from) {
   let mvT = 0;
   if (tr.moves) {
     // a song led by named moves: the bird is not dancing, it sings and does its own moves when the sheet calls them, then rests
-    const state = FL.map(() => ({cue: -1, last: 0, n: 0, done: {}})), sings = FL.map(() => null);
+    const state = FL.map(() => ({cue: -1, last: 0, n: 0, done: {}})), sings = FL.map(() => null), poses = FL.map(() => null);
     const doMv = (b, mv, inten) => { if (!mv) return; if (mv === 'notice') (b === Bird ? noticeOne : b.notice)(); else if (mv === 'fly') b.flyOff({away: 1.6}); else b.actNow(mv, 0.3 + inten * 0.8); };
-    FL.forEach((b, k) => b.setSing(() => song === s ? singOf(sings[k], k) : 0));   // a bird that is not one of the singers of the moment keeps its beak shut
+    FL.forEach((b, k) => b.setSing(() => song === s ? singOf(sings[k], k, poses[k]) : 0));   // a bird that is not one of the singers of the moment keeps its beak shut
     // each bird follows its own part: the latest cue aimed at its place (or at everyone), so three parts can run at once
     const mine = (c, me) => (c[6] && c[6].target || c[2] || 'LCR').split('').some(q => me.includes(q));
     const lookAt = (b, k, x) => { if (!x.look) return false; if (x.look === 'cam') b.glance(0); else { const to = idx[x.look]; if (to === k) return false; b.glance((to > k ? 1 : -1) * (50 + Math.random() * 12)); } return true; };
@@ -2122,6 +2125,7 @@ function playTrack(tr, from) {
         for (let q = 0; q < tr.cues.length; q++) { const c = tr.cues[q]; if (t >= c[1]) continue; if (t >= c[0] && !sg && [...me].some(l => c[2].includes(l))) sg = c; if (c[6] && t >= c[0] - c[6].pre && mine(c, me)) j = q; }
         const c = j < 0 ? null : tr.cues[j], x = c && c[6];
         sings[k] = sg ? gateOf(sg) : null;
+        { let P = null; for (const c of tr.cues) if (c[8] && t >= c[0] && t < c[1] && [...me].some(l => c[8].who.includes(l))) P = c[8]; poses[k] = P; }   // the stage pose the sheet holds at this moment, if any
         if (!x) return;
         const go = mv => { if (mv === 'notice' && lookAt(b, k, x)) return; doMv(b, mv, x.inten); };
         if (stt.cue !== j) { stt.cue = j; stt.n = 1; stt.last = t; stt.done = {[x.move]: 1}; go(x.move); return; }
@@ -2211,7 +2215,7 @@ $('#songBtn').onclick = playSong;
   const lbl = t => { const d = document.createElement('div'); d.className = 'lbl'; d.textContent = t; return d; };
   // The Acts button's panel (Kyle, 2026-12-13): three short menus, from wide to narrow. Group (everything, favorites, a genre, or solo / duo / trio), then the act,
   // then the song. Each menu's first choice is "all", so Play runs a whole group, a whole act, or the one song chosen. The star keeps the chosen song or act as a favorite
-  const ACT_GENRE = {the_funky_flock: 'Funk & Soul', the_quackson_fly: 'Funk & Soul', beak_street_boys: 'Pop', one_migration: 'Pop', tailor_swift: 'Pop', nella_jay: 'Jazz', peepwood_macaw: 'Rock', the_egg_carton_kids: 'Folk', sparrow_and_goldfinch: 'Folk', dapper_plunk: 'Electronic'};
+  const ACT_GENRE = {antonio_potootti: 'Opera', the_funky_flock: 'Funk & Soul', the_quackson_fly: 'Funk & Soul', beak_street_boys: 'Pop', one_migration: 'Pop', tailor_swift: 'Pop', nella_jay: 'Jazz', peepwood_macaw: 'Rock', the_egg_carton_kids: 'Folk', sparrow_and_goldfinch: 'Folk', dapper_plunk: 'Electronic'};
   const ACT_SIZE = {1: 'Solo', 2: 'Duo', 3: 'Trio'};
   const actOfSong = id => (songAct(id) || {}).act_id || '';
   const grpSongs = g => songsOf('').filter(x => { const a = allActs().find(y => y.act_id === actOfSong(x[0])); if (!a) return false;

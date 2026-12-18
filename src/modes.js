@@ -497,7 +497,7 @@ function showIntro() {
 // ---------- kept in step every half second (called by the full screen controls) ----------
 let lastSave = 0, fabB = 0;
 // Acts: the performer's name across the top in lettering that suits the act, with the song under it (Kyle, 2026-12-09)
-const ACT_FONT = {the_funky_flock: ['Bungee', ''], beak_street_boys: ['Righteous', ''], nella_jay: ['Playfair Display', 'font-style:italic'], peepwood_macaw: ['Abril Fatface', ''], one_migration: ['Permanent Marker', ''],
+const ACT_FONT = {antonio_potootti: ['Playfair Display', 'font-style:italic;font-weight:700'], the_funky_flock: ['Bungee', ''], beak_street_boys: ['Righteous', ''], nella_jay: ['Playfair Display', 'font-style:italic'], peepwood_macaw: ['Abril Fatface', ''], one_migration: ['Permanent Marker', ''],
   the_quackson_fly: ['Shrikhand', ''], the_egg_carton_kids: ['Special Elite', ''], dapper_plunk: ['Orbitron', 'font-weight:800;letter-spacing:.06em;text-transform:uppercase'], sparrow_and_goldfinch: ['Playfair Display', ''], tailor_swift: ['Satisfy', '']};
 let actEl = null, actKey = '', actFonts = false;
 // The title of the Radio browser and of the Bird sheet is that mode's switch: tap it to turn Radio or the bird on or off (the way to do it on the small screen)

@@ -1,6 +1,9 @@
 {
  "launch_note": "Acts the app shows. The rest stay here and come back by adding their act_id to launch (build.py leaves them out of the app).",
- "launch": ["the_funky_flock"],
+ "launch": [
+  "the_funky_flock",
+  "antonio_potootti"
+ ],
  "acts": [
   {
    "act_id": "the_funky_flock",
@@ -510,6 +513,30 @@
     }
    ],
    "inspired_by": "Taylor Swift"
+  },
+  {
+   "act_id": "antonio_potootti",
+   "display_name": "Antonio Potootti",
+   "genre": "Classical opera",
+   "tagline": "A voice that moves millions. A face that moves nothing.",
+   "performer_count": 1,
+   "performers": [
+    {
+     "slot": "center",
+     "performer_id": "antonio",
+     "name": "Antonio",
+     "bird_mesh": "potoo_common",
+     "wearables": [
+      {
+       "attach_bone": "neck",
+       "prefab_id": "bowtie"
+      }
+     ],
+     "anim_profile": "still_maestro",
+     "voice_role": "lead",
+     "notes": "Maestro Potootti. Remarkably still unless singing; a huge gape on the high notes, both wings slowly opened at the climax, a slow bow at the end."
+    }
+   ]
   }
  ]
 }

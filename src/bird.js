@@ -540,7 +540,7 @@ const makeBird = () => {
   sp('hyaw', 21, 0.88); sp('hpitch', 20, 0.88); sp('hroll', 17, 0.85); sp('hx', 15, 0.75); sp('hy', 15, 0.7); sp('hz', 14, 0.8);
   sp('jaw', 42, 1); sp('lid', 55, 1, 1); sp('fluff', 3.2, 1, 1); sp('ruffle', 9, 1); sp('throat', 30, 0.9);
   sp('tpitch', 10, 0.42); sp('tyaw', 10, 0.4); sp('tfan', 8, 0.8); sp('wingR', 6.5, 0.85); sp('wingL', 6.5, 0.85); sp('spR', 5.2, 0.88); sp('spL', 5.2, 0.88); sp('dim', 1.4, 1, 1); sp('angle', 5, 1); sp('bx', 8, 0.85); sp('crest', 4.5, 1); sp('fore', 7, 0.8); sp('zoom', 1.5, 1);
-  let singFn = null, singNow = 0, singX = null, singTilt = 0;                                // a song's own singing level for this bird (0 to 1), when it performs with its everyday moves
+  let singFn = null, singNow = 0, singX = null, singTilt = 0, stg = {lift: 0, wings: 0, bow: 0, chest: 0};   // stg: a stage pose that a song's sheet holds (an opera singer's raised head, filled chest, opened wings, bow)                                // a song's own singing level for this bird (0 to 1), when it performs with its everyday moves
   let held = false, T = 0, asleep = true, getEnv = () => 0, lively = 1, branchAngle = 0;
   const TOUCH_YAW = 85, TOUCH_PITCH = 40;
   const gaze = {yaw: 0, pitch: 0, roll: 0, ext: 0};
@@ -808,8 +808,8 @@ const makeBird = () => {
     if (!asleep && !held && !act && T > moodUntil) setMood(pickW(MOODS[mood].next, null, k => habit('moods', k) * (LIVELY_MOODS[k] ? lively : k === 'sleepy' ? 1 / (lively * lively) : 1)));
     const MD = MOODS[mood], idle = !asleep && !held && T > stillUntil;
     // now and then the bird comes up close to the camera for a look, stays a while, and backs away again, as one does in a real video
-    if (!drift || asleep) zoomT = near;
-    if (quick && !asleep && !overlay && slotN <= 1 && zoomT < 0.3) zoomT = Math.max(near, 0.3);   // close up, like the phone video
+    if (!drift || asleep || singFn) zoomT = near;
+    if (quick && !asleep && !overlay && slotN <= 1 && zoomT < 0.3 && !singFn) zoomT = Math.max(near, 0.3);   // close up, like the phone video (not while it performs a song: a soloist on stage is seen whole, wings and all)
     else if (T > nextDrift && !act) { const r0 = rnd(); zoomT = r0 < 0.4 ? near : r0 < 0.75 ? rr(0.25, 0.6) : rr(0.7, 1); nextDrift = T + (zoomT > 0.65 ? rr(7, 16) : rr(14, 38)) * REST / Math.sqrt(lively);
       if (zoomT > c.zoom.x + 0.15) { gq.length = 0; gaze.yaw = rr(-14, 14); gaze.pitch = rr(-4, 6); gaze.roll = rr(-14, 14); gaze.ext = 2; nextLook = T + rr(1.2, 2.4); } }
     while (gq.length && T >= gq[0].t) { const q = gq.shift(); if (!idle && !q.force) continue; if (q.set) { gaze.yaw = q.set.yaw; gaze.pitch = q.set.pitch; gaze.roll = q.set.roll; } else { gaze.yaw = clamp(gaze.yaw + q.d[0], -88, 88); gaze.pitch += q.d[1]; gaze.roll += q.d[2]; } }
@@ -834,9 +834,16 @@ const makeBird = () => {
     let gy = gaze.yaw; if (o.hyawW != null && T > stillUntil) gy = lerp(gy, o.hyawW, 0.5);
     let hyaw = clamp(gy - c.byaw.x, -128, 128) + o.hyaw, hpitch = gaze.pitch - 0.8 * c.bpitch.x + o.hpitch, hroll = gaze.roll - 0.8 * c.broll.x + o.hroll;
     if (o.hold) { hyaw = lerp(hyaw, o.hyawL + o.hyaw, o.hold); hpitch = lerp(hpitch, o.hpitchL, o.hold); hroll = lerp(hroll, o.hrollL, o.hold); }
+    // A stage pose the song's sheet asks for and holds (Antonio Potootti, 2026-12-18): the head raised on the big notes, the chest filled before a phrase,
+    // both wings opened slowly at the climax, and a slow, dignified bow at the end. Each part eases in and out, the wings and the bow slowest, so nothing snaps.
+    { const P = singX && singX.pose; for (const k in stg) { const tg = P ? clamp(+P[k] || 0, 0, 1) : 0; stg[k] += (tg - stg[k]) * (1 - Math.exp(-dt / (k === 'wings' || k === 'bow' ? 1.1 : k === 'chest' ? 0.45 : 0.7))); if (!P && stg[k] < 0.002) stg[k] = 0; }
+      const L = stg.lift, W = stg.wings, Bw = stg.bow, Cs = stg.chest;
+      if (L + W + Bw + Cs > 0) { hpitch -= 17 * L - 30 * Bw; o.hy += 2 * L + 1.2 * Cs - 4 * Bw; o.hz += 3 * Bw; o.bpitch += 26 * Bw - 3 * L; o.by += 0.9 * Cs + 0.5 * L - 2.4 * Bw; o.fluffAdd += 0.28 * Cs;
+        o.spR = Math.max(o.spR || 0, 0.85 * W); o.spL = Math.max(o.spL || 0, 0.85 * W); o.tfan = Math.max(o.tfan || 0, 0.6 * W); o.lidAdd = Math.max(o.lidAdd, 0.25 * Bw); } }
     let fluff = spec.fluff + o.fluffAdd + (T < fluffHoldUntil ? fluffHold : 0) - (T < sleekUntil ? 0.3 : 0) - o.sleek, lid = Math.max(o.lid, T < blinkUntil ? 1 : 0, musicMode === 'intense' ? 0 : Math.max(o.lidAdd, musicMode === 'calm' ? 0.38 * sstep(-0.2, 0.5, Math.sin(T * 0.11) + 0.4 * Math.sin(T * 0.29)) : 0));
+    if (singX && singX.wide && T >= blinkUntil) lid = Math.min(lid, 0.06 + 0.3 * stg.bow);   // a sheet that asks for a wide stare keeps the eyes open (a potoo otherwise lets its lids droop); blinks still happen
     if (speaking) { o.jaw = Math.max(o.jaw, env * 0.75); hpitch -= 7 * env; o.hy += 1.6 * env; o.by -= 0.8 * env; o.tpitch += 6 * env; o.throat = env; }
-    if (singX) { const s = singNow, tl = clamp(singX.tilt || 0, 0, 1); singTilt += (tl - singTilt) * 0.08; o.jaw = Math.max(o.jaw, 2.3 * s); hpitch -= 2 + 3 * singTilt; hroll += (singX.side || 1) * 2.5 * singTilt; o.hy += 0.5 * s + 0.6 * singTilt; o.throat = Math.max(o.throat || 0, clamp(singX.throat || 0, 0, 0.25)); o.lidAdd = Math.max(o.lidAdd, 0.2 * singTilt); }   // singing a song: quick, small beak movements that follow the syllables, the throat feathers stirring, and the head tipping up and a little aside on the high and the long notes, all laid over whatever move the bird is doing
+    if (singX) { const s = singNow, tl = clamp(singX.tilt || 0, 0, 1); singTilt += (tl - singTilt) * 0.08; o.jaw = Math.max(o.jaw, 2.3 * s * clamp(singX.gape || 1, 1, 1.6)); hpitch -= 2 + 3 * singTilt; hroll += (singX.side || 1) * 2.5 * singTilt; o.hy += 0.5 * s + 0.6 * singTilt; o.throat = Math.max(o.throat || 0, clamp(singX.throat || 0, 0, 0.25)); if (!singX.wide) o.lidAdd = Math.max(o.lidAdd, 0.2 * singTilt); }   // singing a song: quick, small beak movements that follow the syllables, the throat feathers stirring, and the head tipping up and a little aside on the high and the long notes, all laid over whatever move the bird is doing
     else { singTilt *= 0.9; if (singNow > 0.03) { const s = singNow; o.jaw = Math.max(o.jaw, 0.25 + 1.6 * s); hpitch -= 6 * s + 12 * s * s; o.hy += 1.2 * s; o.throat = Math.max(o.throat || 0, s); o.lidAdd = Math.max(o.lidAdd, 0.3 * s); } }
     // the head stays put in space while the body sways and bumps under it
     o.hx += clamp(95 * Math.sin((c.broll.x - branchAngle * 0.12) * RAD) * 0.6, -8, 8); o.hy -= clamp(0.045 * c.by.v, -2.5, 2.5);
