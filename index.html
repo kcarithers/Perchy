@@ -1249,7 +1249,8 @@ const makeBird = () => {
       const bx = w / 2;
       for (let i = 0; i < 5; i++) {
         const s = 1 - i * 0.12, W = w * 0.46 * s; c.fillStyle = css(i < 2 && o.edge ? o.edge : col, 0.4);
-        c.beginPath(); c.moveTo(bx, h * 0.01); c.bezierCurveTo(bx - W, h * 0.2, bx - W, h * 0.8, bx, h * 0.985); c.bezierCurveTo(bx + W, h * 0.8, bx + W, h * 0.2, bx, h * 0.01); c.fill();
+        c.beginPath(); if (o.broad) { const V = W * 1.04; c.moveTo(bx - V * 0.45, h * 0.01); c.bezierCurveTo(bx - V, h * 0.12, bx - V, h * 0.3, bx - V, h * 0.6); c.bezierCurveTo(bx - V, h * 0.9, bx - V * 0.6, h * 0.985, bx, h * 0.985); c.bezierCurveTo(bx + V * 0.6, h * 0.985, bx + V, h * 0.9, bx + V, h * 0.6); c.bezierCurveTo(bx + V, h * 0.3, bx + V, h * 0.12, bx + V * 0.45, h * 0.01); c.closePath(); }   // broad: a wide vane with a rounded end (a cockatoo's tail and flight feathers)
+        else { c.moveTo(bx, h * 0.01); c.bezierCurveTo(bx - W, h * 0.2, bx - W, h * 0.8, bx, h * 0.985); c.bezierCurveTo(bx + W, h * 0.8, bx + W, h * 0.2, bx, h * 0.01); } c.fill();
       }
       c.globalCompositeOperation = 'source-atop';
       const gr = c.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, css(shade(col, 0.4), 0.3)); gr.addColorStop(0.5, 'rgba(255,255,255,.1)'); gr.addColorStop(1, css(shade(col, 0.35), 0.35));
@@ -1262,7 +1263,7 @@ const makeBird = () => {
     },
     plume(c, w, h, col, o, r) {                                  // one length of a cockatoo's crest plume: narrow, soft-edged, with a pale shaft and fine barbs; o.from is the colour at its root end, o.tip narrows it to a point
       const bx = w / 2, W0 = w * 0.36, W1 = o.tip ? w * 0.05 : w * 0.3;
-      for (let i = 0; i < 5; i++) { const k = 1 - i * 0.11, gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, css(o.from, 0.42)); gr.addColorStop(o.tip ? 0.3 : 0.75, css(col, 0.42)); gr.addColorStop(1, css(col, 0.42)); c.fillStyle = gr;
+      for (let i = 0; i < 5; i++) { const k = 1 - i * 0.11, gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, css(o.from, 0.42)); gr.addColorStop(o.tip ? 0.3 : 0.75, css(col, 0.42)); gr.addColorStop(o.fade ? 0.82 : 1, css(col, 0.42)); if (o.fade) gr.addColorStop(1, css(col, 0)); c.fillStyle = gr;   // fade: the far end melts into the next length instead of stopping square
         c.beginPath(); c.moveTo(bx - W0 * k, 0); c.bezierCurveTo(bx - W0 * k * 1.15, h * 0.4, bx - W1 * k * 1.3, h * 0.8, bx - W1 * k * (o.tip ? 0.2 : 1), h * (o.tip ? 0.98 : 1)); c.lineTo(bx + W1 * k * (o.tip ? 0.2 : 1), h * (o.tip ? 0.98 : 1)); c.bezierCurveTo(bx + W1 * k * 1.3, h * 0.8, bx + W0 * k * 1.15, h * 0.4, bx + W0 * k, 0); c.closePath(); c.fill(); }
       c.globalCompositeOperation = 'source-atop';
       const sg = c.createLinearGradient(0, 0, w, 0); sg.addColorStop(0, css(shade(col, 0.42), 0.34)); sg.addColorStop(0.42, 'rgba(255,255,255,.12)'); sg.addColorStop(1, css(shade(col, 0.36), 0.42)); c.fillStyle = sg; c.fillRect(0, 0, w, h);   // one edge turned from the light: the plume is a curved blade, not a flat strip
@@ -1300,13 +1301,13 @@ const makeBird = () => {
       ['mouth', 'disc', 20, 20, [58, 30, 30], {hard: 0.5}], ['nostril', 'disc', 12, 12, [70, 66, 68], {hard: 0.3}],
       ['tail', 'blade', 26, 150, gdk, {edge: body}], ['prim', 'blade', 26, 120, mixc(gdk, [30, 32, 40], 0.3), {edge: gdk}], ['second', 'blade', 30, 80, gdk, {edge: mixc(gdk, [246, 246, 242], 0.5)}]
     ] : TOO ? [
-      ['body', 'feather', 44, 58, body, {}], ['belly', 'feather', 44, 58, mixc(body, [255, 255, 255], 0.3), {}], ['face', 'feather', 30, 38, face, {soft: 1}],
+      ['body', 'feather', 44, 58, body, {plush: 1}], ['belly', 'feather', 44, 58, mixc(body, [255, 255, 255], 0.3), {plush: 1}], ['face', 'feather', 30, 38, face, {soft: 1}],
       ['bodyU', 'disc', 24, 24, mixc(body, [200, 200, 196], 0.25), {hard: 0.25}], ['faceU', 'disc', 24, 24, mixc(face, [210, 210, 206], 0.2), {hard: 0.25}], ['down', 'disc', 24, 24, mixc(body, [255, 255, 255], 0.5), {hard: 0.12}],
-      ['bar', 'scallop', 30, 34, body, {dark: mixc(body, [212, 216, 226], 0.5)}], ['hbar', 'feather', 30, 34, face, {soft: 1}], ['mantle', 'scallop', 40, 46, body, {dark: mixc(body, [204, 208, 220], 0.55)}], ['scallop', 'scallop', 40, 50, body, {dark: mixc(body, [200, 205, 218], 0.6)}],
-      ['cheek', 'feather', 30, 38, mixc(face, yel, 0.16), {soft: 1}], ['crest0', 'plume', 30, 64, mixc(yel, face, 0.15), {from: mixc(yel, face, 0.7)}], ['crest1', 'plume', 30, 64, yel, {from: mixc(yel, face, 0.15)}], ['crest2', 'plume', 30, 64, mixc(yel, [240, 196, 40], 0.3), {from: yel, tip: 1}], ['crestW', 'feather', 30, 64, face, {}],
+      ['bar', 'scallop', 30, 34, mixc(body, [212, 218, 232], 0.2), {dark: mixc(body, [172, 180, 202], 0.62)}], ['hbar', 'feather', 30, 34, face, {soft: 1}], ['wedge', 'scallop', 30, 34, mixc(body, [170, 178, 198], 0.42), {dark: mixc(body, [128, 136, 158], 0.62)}], ['mantle', 'scallop', 40, 46, body, {dark: mixc(body, [210, 214, 224], 0.35)}], ['scallop', 'scallop', 40, 50, mixc(body, [212, 218, 232], 0.2), {dark: mixc(body, [184, 192, 210], 0.4)}],
+      ['cheek', 'feather', 30, 38, mixc(face, yel, 0.16), {soft: 1}], ['crest0', 'plume', 30, 64, mixc(yel, face, 0.15), {from: mixc(yel, face, 0.7), fade: 1}], ['crest1', 'plume', 30, 64, yel, {from: mixc(yel, face, 0.15), fade: 1}], ['crest2', 'plume', 30, 64, mixc(yel, [240, 196, 40], 0.3), {from: yel, tip: 1}], ['crestW', 'feather', 30, 64, face, {}],
       ['spot', 'disc', 20, 20, [40, 40, 46], {hard: 0.5}], ['cere', 'disc', 20, 20, hex(s.cere), {hard: 0.5}], ['beak', 'disc', 20, 20, [58, 58, 64], {hard: 0.35}], ['beak2', 'disc', 20, 20, [50, 50, 56], {hard: 0.35}],
       ['mouth', 'disc', 20, 20, [58, 30, 30], {hard: 0.5}], ['nostril', 'disc', 12, 12, [60, 56, 58], {hard: 0.3}],
-      ['tail', 'blade', 30, 150, wash, {edge: body}], ['prim', 'blade', 26, 120, mixc(body, yel, 0.12), {edge: body}], ['second', 'blade', 30, 80, mixc(body, yel, 0.08), {edge: body}]
+      ['tail', 'blade', 30, 150, mixc(body, yel, 0.4), {edge: body, broad: 1}], ['prim', 'blade', 26, 120, mixc(mixc(body, [196, 202, 216], 0.22), yel, 0.1), {edge: mixc(body, [178, 186, 204], 0.4), broad: 1}], ['second', 'blade', 30, 80, mixc(mixc(body, [204, 210, 222], 0.16), yel, 0.06), {edge: mixc(body, [182, 190, 206], 0.4), broad: 1}]
     ] : JAY ? [
       ['body', 'feather', 44, 58, body, {}], ['belly', 'feather', 44, 58, grey, {}], ['face', 'feather', 30, 38, face, {soft: 1}],
       ['bodyU', 'disc', 24, 24, mixc(body, [0, 0, 0], 0.06), {hard: 0.25}], ['bellyU', 'disc', 24, 24, mixc(grey, [0, 0, 0], 0.04), {hard: 0.25}], ['faceU', 'disc', 24, 24, face, {hard: 0.25}], ['down', 'disc', 24, 24, mixc(grey, [250, 252, 255], 0.5), {hard: 0.12}],
@@ -1341,7 +1342,7 @@ const makeBird = () => {
   const AX0 = [0, 4, -34], AXD = [0, 0.8762, 0.4819], AXL = 91.3, FR = [0, -0.4819, 0.8762];   // body axis from rump to neck, and "front" across it
   let HS = 1.0, BK = 1, BKX = 1, NKW = 1, BUD = true; const BCY = -1, BCZ = 13.5;   // head scale; beak scale (about a point at its root) and the neck's girth: each kind of bird sets its own
   const HC = [0, 97.5, 14], HPIV = [0, -9.5, -3.2], HR = [16.6, 16.7, 17.6];                        // head centre, the point it turns about, its radii
-  const PROF_T = [[-0.05, 0], [0.03, 12], [0.15, 23], [0.3, 28], [0.45, 30.2], [0.6, 30], [0.8, 26.8], [0.9, 23.6], [1, 20.4], [1.1, 18]];   // a cockatoo: deep-chested and heavy all the way down
+  const PROF_T = [[-0.05, 0], [0.03, 8.6], [0.15, 17], [0.3, 22.4], [0.45, 26], [0.6, 27.8], [0.8, 27], [0.9, 24.4], [1, 21.2], [1.1, 18.8]];   // a cockatoo: a deep heavy chest tapering to a slim vent, so the long wings and tail carry the line on down
   const PROF_C = [[-0.05, 0], [0.03, 7.4], [0.15, 14.6], [0.3, 18.2], [0.45, 19.8], [0.6, 19.6], [0.8, 17.6], [0.9, 15.8], [1, 14.2], [1.1, 12.8]];   // a cockatiel: slender, long in the body
   const PROF_J = [[-0.05, 0], [0.03, 8.5], [0.15, 17.5], [0.3, 22], [0.45, 24.2], [0.6, 23.6], [0.8, 20.4], [0.9, 17.8], [1, 15.4], [1.1, 13.6]];   // a jay: longer and sleeker than a budgie, with a flatter belly
   const PROF_B = [[-0.05, 0], [0.03, 9.5], [0.15, 19.5], [0.3, 24], [0.45, 26.8], [0.6, 26.6], [0.8, 22.8], [0.9, 19.6], [1, 16.6], [1.1, 14.5]];
@@ -1508,7 +1509,7 @@ const makeBird = () => {
     const d = headDir(th, ps), up = Math.max(0, d[1]), dn = Math.max(0, -d[1]);
     const fr = sstep(-0.25, 0.45, d[2]);
     const cw = CAP * capW(d);                                     // a show bird's forehead: the front of the crown swells up, out and forward over the cere
-    const rx = 13.4 * (G ? G.hx : TOO ? 1.08 + 0.1 * dn : JAY ? 0.95 : TIEL ? 0.98 : 0.96 + 0.04 * up) * (1 + 0.06 * dn - 0.06 * up) * (1 + 0.12 * cw) + off, ry = (d[1] > 0 ? 16.8 * (G ? G.hy : TOO ? 1.1 : JAY ? 0.9 : 1) * (1 + 0.26 * cw) : (21 + 7.2 * fr) * (G && G.hd || 1)) + off, rz = (d[2] > 0 ? 17 * (G ? G.hz : JAY ? 1.1 : 1) * (1 - 0.04 * up - 0.24 * dn) * (1 + 0.3 * cw) : 19.5 * (G && G.hzb || 1) * (1 + 0.1 * dn - 0.08 * up)) + off;
+    const rx = 13.4 * (G ? G.hx : TOO ? 1.08 + 0.1 * dn : JAY ? 0.95 : TIEL ? 0.98 : 0.96 + 0.04 * up) * (1 + 0.06 * dn - 0.06 * up) * (1 + 0.12 * cw) + off, ry = (d[1] > 0 ? 16.8 * (G ? G.hy : TOO ? 1.0 : JAY ? 0.9 : 1) * (1 + 0.26 * cw) : (21 + 7.2 * fr) * (G && G.hd || 1)) + off, rz = (d[2] > 0 ? 17 * (G ? G.hz : JAY ? 1.1 : 1) * (1 - 0.04 * up - 0.24 * dn) * (1 + 0.3 * cw) : 19.5 * (G && G.hzb || 1) * (1 + 0.1 * dn - 0.08 * up)) + off;
     const h = Math.max(1e-4, 1 - d[1] * d[1]), box = Math.pow(h, d[1] > 0 ? (G && G.tou ? -0.16 * sstep(-0.5, 0.3, d[2]) : -0.16) : -0.3 * fr - 0.05);       // squares the dome's shoulders, and keeps the bib nearly as wide as the face
     return [d[0] * rx * box, d[1] * ry, d[2] * rz * (d[2] > 0 ? box : 1)];
   }
@@ -1550,7 +1551,7 @@ const makeBird = () => {
       for (const q of shoulderF) if (q.sd === sd) { const k = clamp((1.03 - q.tt) / 0.43, 0, 1); add(bone, {p: [q.f.p[0] + q.f.n[0] * 0.8, q.f.p[1] + q.f.n[1] * 0.8, q.f.p[2] + q.f.n[2] * 0.8], n: q.f.n, t: q.f.t}, q.w, q.l, G && G.shoulder ? G.shoulder(q.f.p, r) : 'mantle', Object.assign({bias: 1.5, br: 0.4}, open(0.01 + 0.12 * k, 0.04 + 0.22 * noise(q.tt * 31, q.f.p[2] * 0.7 + 3), 0.1, 3), {sw: q.w * 1.15, sl: q.l * 1.15})); }
       for (let t = 0.83; t > (BUD ? 0.53 : 0.2);) {              // a budgie's small patterned coverts cover the shoulder only; below them the long flight feathers show (Kyle, 2026-12-05)
         const k = (0.83 - t) / 0.63, l = BUD ? 5 + 7 * k : 5.5 + 10.5 * k, w = l * 0.86, rad = prof(t, B) + 3, a0 = (88 - 30 * Math.sin(PI * Math.pow(Math.min(1, k * 1.15), 0.6))) * RAD, a1 = (179 - (G && G.wgap || 0)) * RAD, n = Math.max(2, Math.round((a1 - a0) * rad / (w * 0.52)));
-        for (let i = 0; i <= n; i++) { const phi = a0 + (i + (r() - 0.5) * 0.4) / n * (a1 - a0); add(bone, bodyFrame(t + (r() - 0.5) * 0.01, sd * phi, 1 + 2.8 * Math.min(1, k * 2.5), B), k < 0.3 && r() > k / 0.3 ? w * 0.9 : w, k < 0.3 && r() > k / 0.3 ? l * 0.8 : l, G ? G.wing(k, i / n, r) : TIEL && i / n < 0.32 && k > 0.22 ? 'white' : r() > k / (JAY ? 0.62 : 0.26) ? 'bar' : 'scallop', Object.assign({bias: 3, lift: 0.1, fl: 0.6, br: 0.3}, open(0.02 + k * 0.84 + (r() - 0.5) * 0.05, (i / n) * 0.5, k * 0.6, 2.4 - (i / n) * 1.6), {sw: w * 1.25, sl: l * 1.25})); }
+        for (let i = 0; i <= n; i++) { const phi = a0 + (i + (r() - 0.5) * 0.4) / n * (a1 - a0); add(bone, bodyFrame(t + (r() - 0.5) * 0.01, sd * phi, 1 + 2.8 * Math.min(1, k * 2.5), B), k < 0.3 && r() > k / 0.3 ? w * 0.9 : w, k < 0.3 && r() > k / 0.3 ? l * 0.8 : l, G ? G.wing(k, i / n, r) : TIEL && i / n < 0.32 && k > 0.22 ? 'white' : TOO && i === 0 && k > 0.12 ? 'wedge' : r() > k / (JAY ? 0.62 : 0.26) ? 'bar' : 'scallop', Object.assign({bias: 3, lift: 0.1, fl: 0.6, br: 0.3}, open(0.02 + k * 0.84 + (r() - 0.5) * 0.05, (i / n) * 0.5, k * 0.6, 2.4 - (i / n) * 1.6), {sw: w * 1.25, sl: l * 1.25})); }
         t -= l * 0.4 / AXL;
       }
       for (let i = 0; i < (BUD ? 13 : 10); i++) {                              // secondaries
@@ -1560,15 +1561,15 @@ const makeBird = () => {
         add(bone, {p: f.p, n: f.n, t: norm(d)}, BUD ? 11.5 : 8, L, 'second', Object.assign({anchor: 0.04, bias: 4 + i * 0.2, lift: 0, fl: 0.2, fan: sd * (i - 1) * 0.3, two: 1}, open(0.03 + i * 0.056, 0.4, 0.02 + i * 0.04, 0.6 - i * 0.08), {sl: 42 + i * 0.6, sw: 16}));
       }
       for (let i = 0; i < 10; i++) {                              // primaries, their tips crossing over the base of the tail
-        const f = bodyFrame(0.44 - 0.024 * i, sd * (140 + 3.4 * i) * RAD, 4.8, B), tip = G && G.tou ? bodyPos(-0.06 + 0.022 * i, sd * 168 * RAD, 4.6 + i * 0.3, B) : bodyPos(-0.46 + 0.04 * i, sd * 173 * RAD, 5 + i * 0.8, B), d = sub(tip, f.p), L = Math.hypot(d[0], d[1], d[2]);
-        add(bone, {p: f.p, n: f.n, t: norm(d)}, G && G.tou ? 9.5 : 6.6, L, 'prim', Object.assign({anchor: 0.04, bias: 5 + i * 0.2, lift: 0, fl: 0.15, fan: sd * (i + 1) * 0.6, two: 1}, open(0.58 + i * 0.044, 0.42 - i * 0.03, 0.4 + i * 0.125, -0.2 - i * 0.1), {sl: 54 - i * 1.2, sw: 14.5}));
+        const f = bodyFrame(0.44 - 0.024 * i, sd * (140 + 3.4 * i) * RAD, 4.8, B), tip = G && G.tou ? bodyPos(-0.06 + 0.022 * i, sd * 168 * RAD, 4.6 + i * 0.3, B) : TOO ? bodyPos(-0.8 + 0.05 * i, sd * 172 * RAD, 5 + i * 0.8, B) : bodyPos(-0.46 + 0.04 * i, sd * 173 * RAD, 5 + i * 0.8, B), d = sub(tip, f.p), L = Math.hypot(d[0], d[1], d[2]);
+        add(bone, {p: f.p, n: f.n, t: norm(d)}, G && G.tou ? 9.5 : TOO ? 8.4 : 6.6, L, 'prim', Object.assign({anchor: 0.04, bias: 5 + i * 0.2, lift: 0, fl: 0.15, fan: sd * (i + 1) * 0.6, two: 1}, open(0.58 + i * 0.044, 0.42 - i * 0.03, 0.4 + i * 0.125, -0.2 - i * 0.1), {sl: 54 - i * 1.2, sw: 14.5}));
       }
     }
     // tail: long feathers from the rump, the middle pair longest
     const TD = norm(G && G.td || [0, -0.8 - (G && G.tailDn || 0), -0.6]), TN = G && G.td ? norm(cross(TD, [1, 0, 0])) : [0, -0.6, 0.8], rump = bodyPos(0.04, PI, -5, B);
-    for (const [ix, len, bx] of G ? G.tail : TOO ? [[0.3, 50, 1], [-0.3, 50, -1], [1, 49, 3.2], [-1, 49, -3.2], [2, 47, 5.4], [-2, 47, -5.4], [3, 44, 7.4], [-3, 44, -7.4]] : JAY ? [[0.3, 76, 0.9], [-0.3, 76, -0.9], [1, 74, 2.8], [-1, 74, -2.8], [2, 70, 4.8], [-2, 70, -4.8], [3, 64, 6.6], [-3, 64, -6.6]] : [[0.3, 82, 0.8], [-0.3, 80, -0.8], [1, 63, 2.6], [-1, 63, -2.6], [2, 50, 4.4], [-2, 50, -4.4], [3, 38, 6], [-3, 38, -6]]) {
+    for (const [ix, len, bx] of G ? G.tail : TOO ? [[0.3, 86, 1], [-0.3, 86, -1], [1, 84, 3.2], [-1, 84, -3.2], [2, 81, 5.4], [-2, 81, -5.4], [3, 77, 7.4], [-3, 77, -7.4]] : JAY ? [[0.3, 76, 0.9], [-0.3, 76, -0.9], [1, 74, 2.8], [-1, 74, -2.8], [2, 70, 4.8], [-2, 70, -4.8], [3, 64, 6.6], [-3, 64, -6.6]] : [[0.3, 82, 0.8], [-0.3, 80, -0.8], [1, 63, 2.6], [-1, 63, -2.6], [2, 50, 4.4], [-2, 50, -4.4], [3, 38, 6], [-3, 38, -6]]) {
       const a = ix * 3.2 * RAD, d = norm([TD[0] + Math.sin(a), TD[1], TD[2]]);
-      add(BONE.tail, {p: [rump[0] + bx, rump[1] + 3 - Math.abs(ix) * 0.6, rump[2] + 2 - Math.abs(ix) * 0.4], n: G && G.tailV ? (k => norm([TN[0] * Math.cos(k) + Math.sign(ix) * Math.sin(k), TN[1] * Math.cos(k), TN[2] * Math.cos(k)]))(G.tailV * RAD) : TN, t: d}, G ? G.tailW : TOO ? 13 : JAY ? 10.5 : 7, len * TL, JAY && Math.abs(ix) < 1 ? 'tailM' : 'tail', {anchor: 0.03, lift: 0, fl: 0, fan: ix, two: 1, lag: 0.35 + 0.65 * len / 82, bias: -Math.abs(ix) * 0.6, v: Math.abs(Math.round(ix)) % V});
+      add(BONE.tail, {p: [rump[0] + bx, rump[1] + 3 - Math.abs(ix) * 0.6, rump[2] + 2 - Math.abs(ix) * 0.4], n: G && G.tailV ? (k => norm([TN[0] * Math.cos(k) + Math.sign(ix) * Math.sin(k), TN[1] * Math.cos(k), TN[2] * Math.cos(k)]))(G.tailV * RAD) : TN, t: d}, G ? G.tailW : TOO ? 17 : JAY ? 10.5 : 7, len * TL, JAY && Math.abs(ix) < 1 ? 'tailM' : 'tail', {anchor: 0.03, lift: 0, fl: 0, fan: ix, two: 1, lag: 0.35 + 0.65 * len / 82, bias: -Math.abs(ix) * 0.6, v: Math.abs(Math.round(ix)) % V});
     }
     // neck: a sleeve of feathers from inside the back of the head down to the shoulders. Its top matches the head and its foot
     // matches the back, so the nape is one line from crown to back; it follows the head part-way when the head moves.
@@ -1612,7 +1613,7 @@ const makeBird = () => {
         if (G && G.wide) { const hd = headDir(tj, ps); if (hd[2] > 0.1 && hd[1] < YR + 0.012 && hd[1] > YR - 0.13) continue; }
         else if (G && G.tou) { if (Math.abs(f.p[0]) < 6.6 && f.p[1] > -13.4 && f.p[1] < 12.6 && f.p[2] > 7) continue; }
         else if (G && G.ground) { if (G.ground(f.p)) continue; }
-        else if (Math.abs(f.p[0]) < 4.4 * BKX && f.p[1] > BCY - (G && G.cone ? 5.2 : 9.6) * BK && f.p[1] < BCY + 0.5 * BK && f.p[2] > 8) continue;      // the beak's own ground: no feathers across it or in the mouth
+        else if (TOO ? Math.abs(f.p[0]) < 5.2 && f.p[1] > -14 && f.p[1] < 1.5 && f.p[2] > 9 : Math.abs(f.p[0]) < 4.4 * BKX && f.p[1] > BCY - (G && G.cone ? 5.2 : 9.6) * BK && f.p[1] < BCY + 0.5 * BK && f.p[2] > 8) continue;      // the beak's own ground: no feathers across it or in the mouth
         let mat = 'face', l = l0, w = l0 * 0.86;
         if (deg > lim) { if (cp < -0.8) { mat = 'face'; l = 6; w = 5; } else mat = 'bar'; }
         const ap = Math.abs(((ps % (2 * PI)) + 3 * PI) % (2 * PI) - PI) / RAD;                 // 0 = up ... 180 = down
@@ -1656,7 +1657,8 @@ const makeBird = () => {
       for (let i = 0; i < 30; i++) { const u = (i + r()) / 30, ps = (r() - 0.5) * 1.1, f = headFrame((22 + 34 * u) * RAD, ps, 0.5); add(1, f, 6, lerp(9, 16, u), 'crestW', {lift: 0.1, fl: 0.2, cr: 0.2 + 0.3 * u, anchor: 0.05, bias: 0.4 + 3 * u}); }   // white feathers of the forehead lie over the roots of the plumes
       const NP = 15; for (let i = 0; i < NP; i++) {
         const u = i / (NP - 1), ps = ((i * 7) % 5 - 2) * 0.13 + (r() - 0.5) * 0.08, f = headFrame((40 + 46 * u) * RAD, ps, 0.6), L = lerp(26, 42, sstep(0, 0.5, u)) * (1 - 0.2 * Math.abs(ps) / 0.3) * (0.94 + 0.12 * r()); f.t = norm([f.t[0] + ps * 2.4, f.t[1], f.t[2]]); const sgl = L / 3, ph = r() * 6.283, cr = 0.75 + 0.55 * sstep(0, 0.6, u);
-        for (let k = 0; k < 3; k++) add(1, f, 10.5 - 1.6 * k, sgl * 1.3, 'crest' + k, {lift: 0.05, fl: 0.15, cr, ph, seg: k, sgl, curl: 0.5 + 0.1 * u + 0.06 * (r() - 0.5), anchor: 0.06, bias: 0.6 + 2.5 * u + 0.25 * k, v: i % V});
+        const cu = 0.5 + 0.1 * u + 0.06 * (r() - 0.5), k = sstep(0.1, 0.85, u), jt = 0.04 * (r() - 0.5), ra = [lerp(6, 34, k) * RAD + jt, lerp(10, 66, k) * RAD + jt, lerp(16, 104, k) * RAD + jt];   // at rest, each length's angle up from straight back
+        for (let k = 0; k < 3; k++) add(1, f, 9 - 0.5 * k, sgl * 1.3, 'crest' + k, {lift: 0.05, fl: 0.15, cr, ph, seg: k, sgl, curl: cu, ra, u, anchor: 0.06, bias: 0.6 + 2.5 * u + 0.25 * k, v: i % V});
       }
     }
     if (TIEL) {                                                   // a cockatiel's crest: a few fine plumes rooted on the crown, sweeping up and back with their tips tilting forward; yellow at the root, grey at the tip
@@ -1978,7 +1980,7 @@ const makeBird = () => {
     const rate = (asleep ? 5 : 8.2) * (1 + 0.22 * noise(T * 0.11, 11)); bphase += dt * rate; breath = (Math.sin(bphase) + 0.18 * Math.sin(2 * bphase + 0.6)) * (asleep ? 1.25 : 1);   // never quite regular
     // what the bird would do left alone: breathe, shift its weight, keep its head busy
     const q = calm * L;                                          // the body holds a posture and corrects it now and then, with only a trace of drift between
-    const o = {perch: c.perch.t, byaw: baseYaw + post.byaw + 1.3 * noise(T * 0.31, 1) * q, bpitch: post.bpitch + (G && G.lean || 0) + 0.7 * noise(T * 0.4, 2) * q, broll: post.broll + 0.6 * noise(T * 0.27, 3) * q, by: post.by + 0.25 * breath - (G && G.sit || 0),
+    const o = {perch: c.perch.t, byaw: baseYaw + post.byaw + 1.3 * noise(T * 0.31, 1) * q, bpitch: post.bpitch + (G ? G.lean || 0 : TOO ? 7 : 0) + 0.7 * noise(T * 0.4, 2) * q, broll: post.broll + 0.6 * noise(T * 0.27, 3) * q, by: post.by + 0.25 * breath - (G && G.sit || 0),
       hyaw: 0.3 * noise(T * 1.5, 5) * calm * (quick ? 1 - qS : 1), hpitch: 0.3 * noise(T * 1.2, 6) * calm * (quick ? 1 - qS : 1) - 0.4 * breath, hroll: 0.3 * noise(T * 0.8, 7) * calm * (quick ? 1 - qS : 1), hx: 0, hy: 0.3 * breath + gaze.ext + post.hy + (G && G.neckUp || 0), hz: 0, jaw: 0, lid: 0, lidAdd: 0, fluffAdd: 0, sleek: 0, ruffle: 0, throat: 0,
       tpitch: 1.6 * breath + 1.2 * noise(T * 0.6, 8) * calm, tyaw: 1.6 * noise(T * 0.45, 9) * q, tfan: 0, wingR: 0, wingL: 0, spR: 0, spL: 0, hold: 0, hyawL: 0, hpitchL: 0, hrollL: 0, hyawW: null, bx: 0, crest: MD.crest || 0, fore: T < foreUntil ? 1 : 0, leg: -1, legK: 0, tap: 0, tapF: 0, whip: 0};
     o.hy += MD.ext * (T < stillUntil ? 0.3 : 1); o.lidAdd = MD.lid || 0; o.fluffAdd = MD.fl;
@@ -2080,16 +2082,16 @@ const makeBird = () => {
   }
   const LX = -0.58, LY = 0.72, LZ = 0.38;
   function project() {
-    const c = ch, s = spec.size, fluff = c.fluff.x, ruf = c.ruffle.x, thr = c.throat.x, jawOpen = c.jaw.x, fanT = c.tfan.x, crest = c.crest.x, fore = c.fore.x, wR = c.wingR.x, wL = c.wingL.x, spR = c.spR.x, spL = c.spL.x;
+    const c = ch, s = spec.size, fluff = c.fluff.x, ruf = c.ruffle.x, thr = c.throat.x, jawOpen = c.jaw.x, fanT = c.tfan.x, crest = c.crest.x, tooUp = sstep(0.72, 1, crest), fore = c.fore.x, wR = c.wingR.x, wL = c.wingL.x, spR = c.spR.x, spL = c.spL.x;
     let n = 0;
     for (let i = 0; i < NS; i++) {
       const f = S[i]; let b = M[f.bone];
       if (f.sk >= 0) { const a = f.sk * NL, k = Math.min(NL - 1, a | 0), u = a - k, A = SK[k], B2 = SK[k + 1]; for (let j = 0; j < 9; j++) BL.m[j] = A.m[j] + (B2.m[j] - A.m[j]) * u; for (let j = 0; j < 3; j++) BL.t[j] = A.t[j] + (B2.t[j] - A.t[j]) * u; b = BL; }
       const m = b.m;
       if (f.mouth && jawOpen < 0.08) continue;
-      let lift = f.lift + f.fl * (0.3 * fluff + ruf * 0.55 * (0.5 + 0.5 * Math.sin(T * 31 + f.ph * 3))) + 0.02 * Math.sin(T * 1.7 + f.ph) + (f.th ? thr * 0.22 : 0) + (f.hd ? crest * 0.2 * f.fl : 0) + (f.fh ? fore * 0.5 * f.fh : 0) + (f.cr ? f.cr * (0.06 + 0.62 * crest) + (TOO ? 0.12 * f.cr * Math.sin(T * 1.1 + f.ph) * crest : 0) : 0);
+      let lift = f.lift + f.fl * (0.3 * fluff + ruf * 0.55 * (0.5 + 0.5 * Math.sin(T * 31 + f.ph * 3))) + 0.02 * Math.sin(T * 1.7 + f.ph) + (f.th ? thr * 0.22 : 0) + (f.hd ? crest * 0.2 * f.fl : 0) + (f.fh ? fore * 0.5 * f.fh : 0) + (f.cr ? (TOO ? f.cr * (0.02 + 0.72 * tooUp) + 0.12 * f.cr * Math.sin(T * 1.1 + f.ph) * tooUp : f.cr * (0.06 + 0.62 * crest)) : 0);
       const dsp = f.fl * 2.6 * fluff + f.br * 1.0 * breath + (f.th ? thr * 1.1 : 0) + (f.fh ? fore * 1.5 * f.fh : 0);
-      let tx = f.tx, ty = f.ty, tz = f.tz;
+      let tx = f.tx, ty = f.ty, tz = f.tz; if (TOO && f.sgl) tx *= 0.15 + 0.85 * tooUp;   // a resting crest is gathered into one sheaf; raised, it opens into a fan
       if (f.fan) { const a = f.fan * (f.bone === 4 ? 0.05 * fanT + 0.004 * breath : 0.075 * (f.bone === 5 ? wR : wL)); tx += a; }
       if (f.bone === 4) tx += tz * tailBend * f.lag;
       let fnx = f.nx, fny = f.ny, fnz = f.nz, px, py, pz, len = f.l, wid = f.w;
@@ -2099,7 +2101,12 @@ const makeBird = () => {
         tx = tx * u + f.stx * w; ty = ty * u + f.sty * w; tz = tz * u + f.stz * w; const tl = Math.hypot(tx, ty, tz) || 1; tx /= tl; ty /= tl; tz /= tl;
         px = (f.x + f.nx * dsp) * u + f.sx * w; py = (f.y + f.ny * dsp) * u + f.sy * w; pz = (f.z + f.nz * dsp) * u + f.sz * w; if (f.sl) len = f.l * u + f.sl * w; lift *= u; wid = f.sw ? f.w * u + f.sw * w : f.w;
       } else { px = f.x + f.nx * dsp; py = f.y + f.ny * dsp + (f.up ? jawOpen * 0.5 : 0); pz = f.z + f.nz * dsp; }
-      if (f.seg) { const L = f.sgl * HS, cu = f.curl * (TOO ? 0.25 + 0.75 * clamp(crest, 0, 1) : 1); for (let j = 0; j < f.seg; j++) { const a = lift + j * cu, ca = Math.cos(a), sa = Math.sin(a); px += (tx * ca + fnx * sa) * L; py += (ty * ca + fny * sa) * L; pz += (tz * ca + fnz * sa) * L; } lift += f.seg * cu; }   // a later length of a crest plume starts where the one before it ends, and bends further
+      if (TOO && f.sgl) {                                         // (every length of a plume, the first one too)                                         // a cockatoo's crest: at rest it lies back over the crown in one sheaf and only the tips sweep up (as in the photos Kyle's bird was matched to);
+        // raised, every length bends a little further than the last, so the plumes open into a forward-curling fan. Each length's direction is a blend of the two
+        const L = f.sgl * HS * lerp(lerp(0.4, 0.85, f.u), 1, tooUp), cu = f.curl * tooUp, dir = j => { const a = lift + j * cu, ca = Math.cos(a), sa = Math.sin(a), E = [tx * ca + fnx * sa, ty * ca + fny * sa, tz * ca + fnz * sa]; if (tooUp > 0.999) return E;
+          const R = norm([tx * 0.15, Math.sin(f.ra[Math.min(j, 2)]), -Math.cos(f.ra[Math.min(j, 2)])]); return norm([lerp(R[0], E[0], tooUp), lerp(R[1], E[1], tooUp), lerp(R[2], E[2], tooUp)]); };
+        for (let j = 0; j < f.seg; j++) { const d = dir(j); px += d[0] * L; py += d[1] * L; pz += d[2] * L; } const d = dir(f.seg); tx = d[0]; ty = d[1]; tz = d[2]; lift = 0; wid *= lerp(0.6, 1, tooUp);   // at rest each length has its own angle up from straight back (f.ra): the rear plumes rise steeply and curl forward at the tip, the front ones lie low beneath them
+      } else if (f.seg) { const L = f.sgl * HS, cu = f.curl; for (let j = 0; j < f.seg; j++) { const a = lift + j * cu, ca = Math.cos(a), sa = Math.sin(a); px += (tx * ca + fnx * sa) * L; py += (ty * ca + fny * sa) * L; pz += (tz * ca + fnz * sa) * L; } lift += f.seg * cu; }   // a later length of a crest plume starts where the one before it ends, and bends further
       if (f.two && f.bone !== 4 && w <= 0.002) wid = f.w * (1 + 1.5 * (f.bone === 5 ? wR : wL));     // a lifted wing shows the breadth of its flight feathers
       const cl = Math.cos(lift), sl = Math.sin(lift); tx = tx * cl + fnx * sl; ty = ty * cl + fny * sl; tz = tz * cl + fnz * sl;
       const nx = m[0] * fnx + m[1] * fny + m[2] * fnz, ny = m[3] * fnx + m[4] * fny + m[5] * fnz, both = f.two || f.cr || w > 0.15 || (f.bone === 5 ? wR > 0.08 : f.bone === 6 && wL > 0.08);   // a wing held away from the body shows its underside too
@@ -2148,12 +2155,12 @@ const makeBird = () => {
     const fl = Math.max(0.3, Math.hypot(fx, fy)), ul = Math.max(0.5, Math.hypot(ux, uy)); if (Math.hypot(fx, fy) < 0.3) { fx = 0.3; fy = 0; } if (Math.hypot(ux, uy) < 0.5) { ux = 0; uy = 0.5; }
     { const sq = 1 - 0.45 * sstep(0.6, 1, lid); ux *= sq; uy *= sq; }                              // shut tight, the eye is a narrow slit, not a disc
     g.setTransform(fx * R, -fy * R, -ux * R, uy * R, X, Y); g.globalAlpha = a;      // local y points down the head
-    const IR = G ? G.iris : JAY || TOO || TIEL ? IRD : IRB, SKIN = G ? G.skin : JAY ? [58, 58, 68] : TOO ? [224, 230, 238] : TIEL ? [150, 152, 160] : [176, 184, 204], skinD = G ? G.skinD : JAY ? [30, 30, 38] : TOO ? [176, 184, 198] : TIEL ? [104, 106, 116] : [128, 136, 160];        // a budgie's lid skin is pale blue-grey whatever colour its feathers are
+    const IR = G ? G.iris : JAY || TOO || TIEL ? IRD : IRB, SKIN = G ? G.skin : JAY ? [58, 58, 68] : TOO ? [214, 226, 242] : TIEL ? [150, 152, 160] : [176, 184, 204], skinD = G ? G.skinD : JAY ? [30, 30, 38] : TOO ? [176, 184, 198] : TIEL ? [104, 106, 116] : [128, 136, 160];        // a budgie's lid skin is pale blue-grey whatever colour its feathers are
     // the soft shadow the eyeball throws on the feathers below it
     let gr = g.createRadialGradient(0, 0.34, 0.7, 0, 0.34, 1.6); gr.addColorStop(0, 'rgba(60,62,84,.42)'); gr.addColorStop(1, 'rgba(60,62,84,0)');
     g.fillStyle = gr; g.beginPath(); g.arc(0, 0.34, 1.6, 0, 7); g.fill();
     // the lid ring
-    const LR = G && G.ring ? G.ring : BUD ? 1.08 : G && G.tou ? 1.5 : 1.22; gr = g.createRadialGradient(0, 0, 0.78, 0, 0, LR); gr.addColorStop(0, css(skinD, 0.95)); if (G && G.ring) { gr.addColorStop(0.2, css(SKIN, 1)); gr.addColorStop(0.86, css(SKIN, 1)); gr.addColorStop(1, css(SKIN, 0)); } else { gr.addColorStop(0.45, css(SKIN, BUD ? 0.7 : 0.9)); gr.addColorStop(0.8, css(SKIN, BUD ? 0.35 : 0.55)); gr.addColorStop(1, css(SKIN, 0)); }   // a lovebird's ring of bare white skin is broad and has a clean edge
+    const LR = G && G.ring ? G.ring : BUD ? 1.08 : G && G.tou ? 1.5 : TOO ? 1.5 : 1.22; gr = g.createRadialGradient(0, 0, 0.78, 0, 0, LR); gr.addColorStop(0, css(skinD, 0.95)); if (G && G.ring) { gr.addColorStop(0.2, css(SKIN, 1)); gr.addColorStop(0.86, css(SKIN, 1)); gr.addColorStop(1, css(SKIN, 0)); } else { gr.addColorStop(0.45, css(SKIN, BUD ? 0.7 : 0.9)); gr.addColorStop(0.8, css(SKIN, BUD ? 0.35 : 0.55)); gr.addColorStop(1, css(SKIN, 0)); }   // a lovebird's ring of bare white skin is broad and has a clean edge
     g.fillStyle = gr; g.beginPath(); g.arc(0, 0, LR, 0, 7); g.fill();
     // the eyeball: black pupil, a narrow grey iris, dark at the rim where it curves away under the lids
     gr = g.createRadialGradient(0, 0.02, 0, 0, 0, 0.94); const pk = BUD ? 0.62 : 0.4; gr.addColorStop(0, '#050404'); gr.addColorStop(pk, '#0a0808'); gr.addColorStop(pk + 0.07, IR[0]); gr.addColorStop(pk + 0.12, IR[1]); gr.addColorStop(BUD ? 0.82 : 0.8, IR[2]); gr.addColorStop(0.9, IR[3]); gr.addColorStop(0.97, '#2c2828'); gr.addColorStop(1, 'rgba(34,30,32,.9)');
@@ -2205,6 +2212,27 @@ const makeBird = () => {
       const x = d[0] * 5.1, ax = Math.abs(x), mid = Math.exp(-x * x / 1.4), side = sstep(1.5, 5, ax), yy = sl > 0 ? sl * 2.9 * (1 - 0.1 * mid - 0.22 * side * side) : sl * (2.1 + 1.3 * side);
       return [x, 1.5 + yy, 15.7 + d[2] * 1.9 * (1 - 0.07 * mid) * Math.pow(Math.max(0.05, Math.cos(lo)), 0.25), ...norm([d[0] / 5.1 - Math.sign(x) * 0.05 * mid * Math.min(1, ax), d[1] / 3.4, d[2] / 2.2])];
     });
+    return out;
+  })();
+  // A cockatoo's bill: deep and strongly hooked, the upper half arching well out from the face and curling down and back to a sharp point over a broad, rounded lower half.
+  // There is no bare cere: the face feathers grow down over the root of the bill, so the bill comes straight out of the feathers as one dark grey piece.
+  const MESHT = (() => {
+    const out = [], cb = (u, a, b, c, d) => { const v = 1 - u; return v * v * v * a + 3 * v * v * u * b + 3 * v * u * u * c + u * u * u * d; }, C = [0, -4, 11];
+    // each half is a surface between two curves seen from the side: the upper half between its ridge and its cutting edge, the lower half between its rim and its chin.
+    // Across it the surface bows out to the full width at the middle, so it reads as one solid piece of horn, not a tube
+    function surf(bone, col, nu, nv, P, cf) {
+      const v = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const u = i / nu, q = j / nv, e = 0.004, p = P(u, q), a = sub(P(Math.min(1, u + e), q), P(Math.max(0, u - e), q)), b = sub(P(u, Math.min(1, q + e)), P(u, Math.max(0, q - e)));
+        let n = norm(cross(a, b)); if (n[0] * (p[0] - C[0]) + n[1] * (p[1] - C[1]) + n[2] * (p[2] - C[2]) < 0) n = [-n[0], -n[1], -n[2]]; v.push([p[0], p[1], p[2], n[0], n[1], n[2]]); }
+      out.push({bone, col, nu, nv, v, w: new Float32Array(v.length * 4), cf});
+    }
+    const Ry = u => cb(u, 4.6, 4.6, -4.6, -13.6), Rz = u => cb(u, 17.0, 22.4, 24.4, 19.8);           // the ridge: out from the feathers, over in a high arch, down to the point
+    const Ey = u => cb(u, -5.4, -6.6, -9.6, -13.4), Ez = u => cb(u, 15.2, 17.4, 19.4, 19.8);         // the cutting edge, from the corner of the mouth to the same point
+    surf(1, [56, 56, 62], 40, 32, (u, q) => { const al = (2 * q - 1) * PI / 2, c = Math.pow(Math.cos(al), 0.55), w = 4.9 * Math.pow(Math.max(0, 1 - Math.pow(u, 1.6)), 0.6) * Math.min(1, (1 - u) * 3.2) + 0.05;
+      return [w * Math.sin(al), lerp(Ey(u), Ry(u), c), lerp(Ez(u), Rz(u), c) - 1.6 * (1 - c) * (1 - u)]; }, (u, q) => { const e = Math.abs(2 * q - 1); return mixc(mixc([64, 66, 74], [104, 108, 118], 0.55 * sstep(0.55, 1, u) * (1 - e)), [22, 22, 26], 0.75 * sstep(0.86, 1, e)); });   // slate grey, paler toward the point, darkening to the cutting edge
+    const Ty = u => cb(u, -5.2, -6.0, -8.4, -10.6), Tz = u => cb(u, 14.4, 16.2, 17.6, 18.2);          // the lower half's rim, tucked inside the upper's cutting edge
+    const By = u => cb(u, -11.2, -14.6, -14.2, -10.6), Bz = u => cb(u, 12.8, 14.2, 17.0, 18.2);        // and its rounded chin
+    surf(2, [50, 50, 56], 22, 24, (u, q) => { const al = (2 * q - 1) * PI / 2, c = Math.pow(Math.cos(al), 0.7), w = 4.8 * Math.pow(Math.max(0, 1 - Math.pow(u, 2.2)), 0.55) + 0.05;
+      return [w * Math.sin(al), lerp(Ty(u), By(u), c), lerp(Tz(u), Bz(u), c) + 0.8 * c * (1 - u)]; }, (u, q) => { const e = Math.abs(2 * q - 1); return mixc([72, 74, 82], [26, 26, 30], 0.7 * sstep(0.8, 1, e)); });
     return out;
   })();
   // A lovebird's beak is big for its size: deep and broad at the root, its ridge bowing well forward before the short hook, and a heavy rounded lower beak
@@ -2784,7 +2812,7 @@ const makeBird = () => {
   function drawBeak() {
     const s = spec.size, ss = s * sc * pz1(M[1].t[2]), HX = LX, HY = LY, HZ = LZ + 1, hl = Math.hypot(HX, HY, HZ), STR = JAY || !!(G && (G.cone || G.wide || G.tou || G.mesh)), WIDE = !!(G && G.wide), OWN = !!(G && (G.wide || G.tou || G.mesh)), MC = G ? mixc(G.beakL, [20, 16, 16], 0.3) : TOO ? [44, 44, 50] : TIEL ? [92, 92, 98] : [138, 124, 62], cere = G ? G.cere : TOO ? [84, 84, 92] : TIEL ? [158, 156, 160] : hex(spec.cere);   // a cockatoo's cere is dark like its beak, whatever cere colour was chosen for a budgie
     quads.length = 0; UA = OWN ? 0 : clamp(ch.jaw.x * 5 + 19 * sstep(0.9, 2.3, ch.jaw.x), 0, 33) * RAD; UC = Math.cos(UA); US = Math.sin(UA);   // a little for a chirp, a lot for a yawn
-    for (const ms of OWN ? MESHP : STR ? MESHJ : G && G.lb ? MESHL : MESH) { if (ms.inner && ch.jaw.x < 0.03) continue;
+    for (const ms of OWN ? MESHP : STR ? MESHJ : G && G.lb ? MESHL : TOO ? MESHT : MESH) { if (ms.inner && ch.jaw.x < 0.03) continue;
       const b = M[ms.bone], m = b.m, w = ms.w, col = ms.col || cere, up1 = ms.bone === 1;       // the cere is part of the upper beak: both swing up and out together on a hinge at the forehead when the beak opens
       for (let i = 0; i < ms.v.length; i++) { let v = ms.v[i]; if (BUD && ms.col) { const q = up1 ? budU(v[1], v[2]) : budL(v[1], v[2]); v = [v[0] * (up1 ? budW(v[1]) : BEAKV ? 1 : 0.85), q[0], q[1], v[3], v[4], v[5]]; }
         else if (BUD && !ms.col && !ms.cf && !ms.jay) { const ax = Math.abs(v[0]), lo = sstep(2.2, -1.2, v[1]), sd = sstep(1.5, 5, ax); v = BEAKV ? [v[0] * lerp(0.95, 0.88, lo), v[1] < 1.5 ? 1.5 + (v[1] - 1.5) * (1 - 0.32 * sd) : v[1], 15.7 + (v[2] - 15.7) * 0.62 - 0.5 * sstep(2.5, 5.2, ax), v[3], v[4], v[5]] : [v[0] * 1.08, v[1] - 1.1 * sd * lo, 15.7 + (v[2] - 15.7) * 0.62 - 0.5 * sstep(2.5, 5.2, ax), v[3], v[4], v[5]]; }   // one piece with the beak (Kyle): the cere is barely wider than the beak's root and its lower edge runs straight into it   // a budgie's cere: a smooth flat saddle whose sides wrap down round the root of the beak   // a budgie's hook is short and curls back under the face (Kyle)
@@ -2833,7 +2861,7 @@ const makeBird = () => {
     }
     g.lineWidth = Math.max(0.5, 0.1 * ss);
     for (const q of quads) { const w = q.w; g.fillStyle = g.strokeStyle = q.col; g.beginPath(); g.moveTo(w[q.a * 4], w[q.a * 4 + 1]); g.lineTo(w[q.b * 4], w[q.b * 4 + 1]); g.lineTo(w[q.c * 4], w[q.c * 4 + 1]); g.lineTo(w[q.d * 4], w[q.d * 4 + 1]); g.closePath(); g.fill(); g.stroke(); }
-    if (!STR && !(G && G.lb)) for (const sg of [1, -1]) {                                  // nostrils (a lovebird's are hidden in its forehead feathers)
+    if (!STR && !TOO && !(G && G.lb)) for (const sg of [1, -1]) {                                  // nostrils (a lovebird's and a cockatoo's are hidden in the feathers over the beak)
       const m = M[1].m, t = M[1].t, uq = upr(2.2, 17.55), p = [sg * 1.9 * BKX * HS, (BCY + (uq[0] - BCY) * BK) * HS, (BCZ + (uq[1] - BCZ) * BK) * HS], nz = m[6] * sg * 0.25 + m[7] * 0.1 + m[8] * 0.96; if (nz < 0.25) continue;
       const Z_ = t[2] + s * (m[6] * p[0] + m[7] * p[1] + m[8] * p[2]), X = SX(t[0] + s * (m[0] * p[0] + m[1] * p[1] + m[2] * p[2]), Z_), Y = SY(t[1] + s * (m[3] * p[0] + m[4] * p[1] + m[5] * p[2]), Z_), r = 0.44 * HS * ss, sq = clamp(nz * 1.15, 0.35, 1);
       g.save(); g.translate(X, Y); g.scale(sq, 1);                 // a round hole with a soft raised rim, narrowing as the head turns away
@@ -3548,7 +3576,7 @@ const makeBird = () => {
     gr = c.createRadialGradient(34, 26, 0, 34, 26, 70); gr.addColorStop(0, 'rgba(255,250,214,.42)'); gr.addColorStop(1, 'rgba(255,250,214,0)'); c.fillStyle = gr; c.fillRect(0, 0, 120, 120);
     bgC = c0;
   }
-  const FOOT_B = ['#e6bcb0', '#f6ddd4', '#bb8c80', '#6a5650'], FOOT_J = ['#4a4a54', '#7a7a86', '#2c2c34', '#141418'], FOOT_T = ['#6c6c76', '#a0a0aa', '#46464e', '#1a1a1e']; let FOOT = FOOT_B;      // pale flesh pink, with dark-tipped claws
+  const FOOT_B = ['#e6bcb0', '#f6ddd4', '#bb8c80', '#6a5650'], FOOT_J = ['#4a4a54', '#7a7a86', '#2c2c34', '#141418'], FOOT_T = ['#6c6c76', '#a0a0aa', '#46464e', '#1a1a1e'], FOOT_K = ['#5a5c64', '#8a8c96', '#383a42', '#16161a']; let FOOT = FOOT_B;      // pale flesh pink, with dark-tipped claws
   function footPt(i) { const an = ch.angle.x * RAD, f = feet[i], s = spec.size, P = [f.u * Math.cos(an), f.u * Math.sin(an) + ((f.lift + 0.55 * f.tap) * 3.2 + 0.7 * Math.sin(PI * f.flex)) * s]; if (f.tk <= 0) return P;
     const m = M[0], a = [(i ? 1 : -1) * 4, 15, 4], k = ease(f.tk); return [lerp(P[0], m.t[0] + s * (m.m[0] * a[0] + m.m[1] * a[1] + m.m[2] * a[2]), k), lerp(P[1], m.t[1] + s * (m.m[3] * a[0] + m.m[4] * a[1] + m.m[5] * a[2]), k) + 2.5 * s * Math.sin(PI * k)]; }
   function drawShanks() {                                       // the lower leg stands clear in front of the belly feathers, fading up into them
@@ -3558,7 +3586,7 @@ const makeBird = () => {
       const az = m.t[2] + s * (m.m[6] * a[0] + m.m[7] * a[1] + m.m[8] * a[2]), ax = SX(m.t[0] + s * (m.m[0] * a[0] + m.m[1] * a[1] + m.m[2] * a[2]), az), ay = SY(m.t[1] + s * (m.m[3] * a[0] + m.m[4] * a[1] + m.m[5] * a[2]), az), fx = SX(F[0], F[2] || 0), fy = SY(F[1] + 1.2 * s, F[2] || 0);
       const ux = (ax - fx) * 0.45, uy = ay - fy, ul = Math.hypot(ux, uy) || 1, L = Math.min(ul * 0.75, 5.5 * s * sc), tx = fx + ux / ul * L, ty = fy + uy / ul * L;
       g.setTransform(1, 0, 0, 1, 0, 0); g.lineCap = 'round'; g.globalAlpha = al;
-      for (const [w, col, dx] of [[4.3, FOOT[2], 0.25], [3.6, FOOT[0], 0], [1.3, FOOT[1], -0.6]]) { const c = hex(col), gr = g.createLinearGradient(fx, fy, tx, ty); gr.addColorStop(0, css(c, 1)); gr.addColorStop(0.55, css(c, 1)); gr.addColorStop(1, css(c, 0)); g.strokeStyle = gr; g.lineWidth = w * s * sc * (G && G.footS || 1); g.beginPath(); g.moveTo(fx + dx * s * sc, fy); g.lineTo(tx + dx * s * sc, ty); g.stroke(); }
+      for (const [w, col, dx] of [[4.3, FOOT[2], 0.25], [3.6, FOOT[0], 0], [1.3, FOOT[1], -0.6]]) { const c = hex(col), gr = g.createLinearGradient(fx, fy, tx, ty); gr.addColorStop(0, css(c, 1)); gr.addColorStop(0.55, css(c, 1)); gr.addColorStop(1, css(c, 0)); g.strokeStyle = gr; g.lineWidth = w * s * sc * (G ? G.footS || 1 : TOO ? 1.45 : 1); g.beginPath(); g.moveTo(fx + dx * s * sc, fy); g.lineTo(tx + dx * s * sc, ty); g.stroke(); }
       g.globalAlpha = 1;
     }
   }
@@ -3568,7 +3596,7 @@ const makeBird = () => {
       const sd = i ? 1 : -1, a = [sd * 5, 13, 3], F = footPt(i);
       const az = m.t[2] + s * (m.m[6] * a[0] + m.m[7] * a[1] + m.m[8] * a[2]), ax = SX(m.t[0] + s * (m.m[0] * a[0] + m.m[1] * a[1] + m.m[2] * a[2]), az), ay = SY(m.t[1] + s * (m.m[3] * a[0] + m.m[4] * a[1] + m.m[5] * a[2]), az), fx = SX(F[0], F[2] || 0), fy = SY(F[1] + 1.2 * s, F[2] || 0);
       g.setTransform(1, 0, 0, 1, 0, 0); g.lineCap = 'round';
-      for (const [w, col, dx] of [[4.6, FOOT[2], 0.25], [3.9, FOOT[0], 0], [1.5, FOOT[1], -0.6]]) { g.strokeStyle = col; g.lineWidth = w * s * sc * (G && G.footS || 1); g.beginPath(); g.moveTo(ax + dx * s * sc, ay); g.quadraticCurveTo((ax + fx) / 2 + sd * 0.8 * s * sc + dx * s * sc, (ay + fy) / 2, fx + dx * s * sc, fy); g.stroke(); }
+      for (const [w, col, dx] of [[4.6, FOOT[2], 0.25], [3.9, FOOT[0], 0], [1.5, FOOT[1], -0.6]]) { g.strokeStyle = col; g.lineWidth = w * s * sc * (G ? G.footS || 1 : TOO ? 1.45 : 1); g.beginPath(); g.moveTo(ax + dx * s * sc, ay); g.quadraticCurveTo((ax + fx) / 2 + sd * 0.8 * s * sc + dx * s * sc, (ay + fy) / 2, fx + dx * s * sc, fy); g.stroke(); }
     }
   }
   // One front toe, seen from the front: a single jointed finger that comes over the top of the branch, runs down its face and hooks under.
@@ -3592,11 +3620,11 @@ const makeBird = () => {
     const sg = g.createLinearGradient(X((top + y1) / 2) - w * 0.5, 0, X((top + y1) / 2) + w * 0.5, 0); sg.addColorStop(0, 'rgba(255,246,240,.28)'); sg.addColorStop(0.45, 'rgba(255,246,240,0)'); sg.addColorStop(1, 'rgba(96,60,60,.42)');
     g.fillStyle = sg; g.fillRect(x0 - w * 2 - 14, top - 2, w * 4 + 28, y1 - top + 6);          // round across its width
     g.strokeStyle = 'rgba(120,78,76,.6)'; g.lineWidth = 0.34; g.lineCap = 'round';
-    for (let k = 1; k < 18; k++) { const t = k / 18, main = k % 6 === 0, y = Y(A1 * t), h = hw(t), bow = 0.75 * Math.cos(A1 * t * RAD) ; g.strokeStyle = main ? 'rgba(128,84,72,.42)' : G && G.scales ? 'rgba(70,56,58,.14)' : 'rgba(140,100,90,.1)'; g.lineWidth = main ? 0.4 : G && G.scales ? 0.3 : 0.22; g.beginPath(); g.moveTo(X(y) - h, y); g.quadraticCurveTo(X(y), y - bow * 1.6, X(y) + h, y); g.stroke(); }   // joint creases, bowed the way the toe bends
+    for (let k = 1; k < 18; k++) { const t = k / 18, main = k % 6 === 0, y = Y(A1 * t), h = hw(t), bow = 0.75 * Math.cos(A1 * t * RAD) ; g.strokeStyle = TOO ? (main ? 'rgba(20,20,26,.5)' : 'rgba(24,24,30,.34)') : main ? 'rgba(128,84,72,.42)' : G && G.scales ? 'rgba(70,56,58,.14)' : 'rgba(140,100,90,.1)'; g.lineWidth = main ? 0.4 : TOO || G && G.scales ? 0.3 : 0.22; g.beginPath(); g.moveTo(X(y) - h, y); g.quadraticCurveTo(X(y), y - bow * 1.6, X(y) + h, y); g.stroke(); }   // joint creases, bowed the way the toe bends
     g.restore();
   }
   function drawToes(over) {                                         // the front pair of toes on each foot lie side by side over the top of the branch (the back pair is hidden behind it)
-    const s = spec.size * sc * (G && G.footS || 1), an = ch.angle.x * RAD;
+    const s = spec.size * sc * (G ? G.footS || 1 : TOO ? 1.45 : 1), an = ch.angle.x * RAD;
     for (let i = 0; i < 2; i++) {
       if (over) { const al = 1 - sstep(0.1, 0.5, feet[i].tk); if (al < 0.02) continue; g.globalAlpha = al; }   // a foot drawn up into the belly is skipped without leaving the see-through setting behind (it used to hide the branch on the next frame)
       const F = footPt(i), f = feet[i], sd = i ? 1 : -1, sq = 0.09 * Math.sin(PI * f.grip), fx = k => 0.34 * Math.sin(PI * clamp(f.flex * 1.5 - k * 0.5, 0, 1)), curl = 1 - 0.5 * f.lift - 0.9 * f.tap + sq - fx(0), curl2 = 1 - 0.5 * f.lift - 0.9 * f.tap + sq - fx(1), tks = 1 - 0.45 * ease(f.tk);
@@ -3674,7 +3702,7 @@ const makeBird = () => {
   addEventListener('resize', () => setTimeout(repaint, 60));   // a canvas that changes size is wiped, so paint the still picture again
   let beakStamp = 0;
   function setSpec(s) {
-    beakStamp++; const old = spec; spec = Object.assign({}, DEFAULT, s); JAY = spec.type === 'jay'; TOO = spec.type === 'too'; TIEL = spec.type === 'tiel'; G = KINDS[spec.type] || null; BUD = !G && !JAY && !TOO && !TIEL; HS = TOO ? 1.14 : JAY ? 0.95 : TIEL ? 0.94 : 1; BK = TOO ? 1.4 : TIEL ? 0.9 : BUD && !BEAKV ? 0.9 : 1; BKX = TOO ? 1.3 : TIEL ? 0.95 : BUD && !BEAKV ? 0.94 : 1; NKW = TOO ? 1.13 : JAY || TIEL ? 0.92 : 1; PROF = TOO ? PROF_T : JAY ? PROF_J : TIEL ? PROF_C : PROF_B; FOOT = JAY ? FOOT_J : TOO || TIEL ? FOOT_T : FOOT_B; BKZ = BK; if (G) { HS = G.HS; BK = G.BK; BKX = G.BKX; BKZ = G.BKZ || G.BK; NKW = G.NKW; PROF = G.prof; FOOT = G.foot; if (G.wide) MESHP = potooMesh(); if (G.tou) MESHP = toucanMesh(); if (G.mesh) MESHP = G.mesh(); }
+    beakStamp++; const old = spec; spec = Object.assign({}, DEFAULT, s); JAY = spec.type === 'jay'; TOO = spec.type === 'too'; TIEL = spec.type === 'tiel'; G = KINDS[spec.type] || null; BUD = !G && !JAY && !TOO && !TIEL; HS = TOO ? 1.04 : JAY ? 0.95 : TIEL ? 0.94 : 1; BK = TOO ? 1.05 : TIEL ? 0.9 : BUD && !BEAKV ? 0.9 : 1; BKX = TOO ? 1.02 : TIEL ? 0.95 : BUD && !BEAKV ? 0.94 : 1; NKW = TOO ? 1.13 : JAY || TIEL ? 0.92 : 1; PROF = TOO ? PROF_T : JAY ? PROF_J : TIEL ? PROF_C : PROF_B; FOOT = JAY ? FOOT_J : TOO ? FOOT_K : TIEL ? FOOT_T : FOOT_B; BKZ = BK; if (G) { HS = G.HS; BK = G.BK; BKX = G.BKX; BKZ = G.BKZ || G.BK; NKW = G.NKW; PROF = G.prof; FOOT = G.foot; if (G.wide) MESHP = potooMesh(); if (G.tou) MESHP = toucanMesh(); if (G.mesh) MESHP = G.mesh(); }
     for (const k of ['size', 'build', 'fluff', 'tailLen', 'markAmt', 'barStart', 'cap']) spec[k] = +spec[k];
     spec.size = clamp(spec.size, 0.8, 1.2); pace();
     spec.size = clamp(+s.size || spec.size, 0.8, TOO || (G && G.big) ? 1.3 : 1.2); buildAtlas(); if (!NS || old.type !== spec.type || old.build !== spec.build || old.tailLen !== spec.tailLen || old.markAmt !== spec.markAmt || old.barStart !== spec.barStart || old.cap !== spec.cap || old.wear !== spec.wear) build();
@@ -4867,7 +4895,7 @@ function chooseBird(id) {
   es.bird = b.id; es.spec = Object.assign({}, b, keep, {cere: es.cere}); es.edited = false; EB.setSpec(es.spec); fillControls(EB.getSpec()); $('#birdName').value = own ? b.name : '';
   if (es === st) $('#stage').setAttribute('aria-label', 'Perchy, a ' + b.name.toLowerCase() + ({jay: '', too: ' cockatoo', tiel: ' cockatiel', love: ' lovebird', agrey: ' African grey parrot', conure: '', canary: ' canary', macaw: ' macaw', caique: ' caique', lori: ' lorikeet', potoo: '', toucan: ''}[b.type] ?? ' budgie') + ' on a branch'); renderBirds(); save();
 }
-const SHIP = new Set(['budgie', 'tiel', 'macaw', 'potoo', 'lori', 'love', 'conure']);   // the bird types offered (Kyle's launch pick, 2026-12-13, plus the lorikeet, lovebird and sun conure once they had their own shapes, 2026-12-17/18); the others stay in bird.js for later, and saved birds of those types still show
+const SHIP = new Set(['budgie', 'tiel', 'macaw', 'potoo', 'lori', 'love', 'conure', 'too']);   // the bird types offered (Kyle's launch pick, 2026-12-13, plus the lorikeet, lovebird, sun conure and cockatoo once they had their own shapes, 2026-12-17/18); the others stay in bird.js for later, and saved birds of those types still show
 const shipped = b => SHIP.has(b.type || 'budgie');
 $('#typePick').querySelectorAll('option').forEach(o => { if (o.value !== '__saved' && !SHIP.has(o.value)) o.remove(); });
 let savedView = false;   // Bird type "Saved": the menu beside it lists the saved birds in place of the varieties
