@@ -7538,6 +7538,336 @@
    "backdrop": "songs/garden-stage.jpg",
    "first_beat_sec": 0.02,
    "timing_note": "Times used as written; the recording measures 180.6 s and exactly 90 BPM and its sections match. The sound has faded by about 176 s, so the song is closed at 177. Title taken from the file name."
+  },
+  {
+   "track_id": "antonio_potootti_la_voce_della_notte",
+   "act_id": "antonio_potootti",
+   "title": "La Voce della Notte",
+   "bpm": 72,
+   "time_signature": "4/4",
+   "duration_sec": 223.9,
+   "move_set_version": "14_core_moves_v1",
+   "performer_slots": {
+    "center": "antonio"
+   },
+   "audio": "songs/la-voce-della-notte.mp3",
+   "backdrop": "songs/lounge-stage.jpg",
+   "timing_note": "Section times measured from the recording (2026-12-18) without a vocal-only file; refine with the isolated vocal when there is one.",
+   "events": [
+    {
+     "section": "intro",
+     "start": 0,
+     "end": 15.4,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.25,
+     "eyes_wide": true,
+     "cue_note": "Orchestral intro: motionless noble stance, vacant stare"
+    },
+    {
+     "section": "verse_1",
+     "start": 15.4,
+     "end": 16.9,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.35,
+     "eyes_wide": true,
+     "cue_note": "Pre-entrance breath: chest fills, posture lifts",
+     "chest": 1,
+     "head_up": 0.15
+    },
+    {
+     "section": "verse_1",
+     "start": 16.9,
+     "end": 34.2,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.45,
+     "eyes_wide": true,
+     "cue_note": "E il silenzio... warm lower register, small mouth movements",
+     "beak_max": 0.4,
+     "head_up": 0.1
+    },
+    {
+     "section": "verse_1",
+     "start": 22,
+     "end": 24.5,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.3,
+     "eyes_wide": true,
+     "cue_note": "Subtle head turn on the legato line",
+     "move": "turn",
+     "pre_trigger_sec": 0.2
+    },
+    {
+     "section": "verse_1",
+     "start": 34.2,
+     "end": 35.2,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.35,
+     "eyes_wide": true,
+     "cue_note": "Breath",
+     "chest": 0.8,
+     "head_up": 0.1
+    },
+    {
+     "section": "verse_1",
+     "start": 35.2,
+     "end": 53.8,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.5,
+     "eyes_wide": true,
+     "cue_note": "...il respiro della terra e la sua pace",
+     "beak_max": 0.45,
+     "head_up": 0.15
+    },
+    {
+     "section": "interlude",
+     "start": 53.8,
+     "end": 56.4,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.3,
+     "eyes_wide": true,
+     "cue_note": "Orchestra alone: back to the vacant stare"
+    },
+    {
+     "section": "chorus_1",
+     "start": 56.4,
+     "end": 57.6,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.5,
+     "eyes_wide": true,
+     "cue_note": "Deep operatic breath before the swell",
+     "chest": 1,
+     "head_up": 0.2
+    },
+    {
+     "section": "chorus_1",
+     "start": 57.6,
+     "end": 77,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.65,
+     "eyes_wide": true,
+     "cue_note": "Oh, amore e solitudine... crescendo, head rising",
+     "beak_max": 0.6,
+     "head_up": 0.35
+    },
+    {
+     "section": "chorus_1",
+     "start": 77,
+     "end": 97.6,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.75,
+     "eyes_wide": true,
+     "cue_note": "Chorus peak, neck extended",
+     "beak_max": 0.7,
+     "head_up": 0.55,
+     "gape": 1.15
+    },
+    {
+     "section": "verse_2",
+     "start": 97.6,
+     "end": 98.6,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.4,
+     "eyes_wide": true,
+     "cue_note": "Breath",
+     "chest": 0.8
+    },
+    {
+     "section": "verse_2",
+     "start": 98.6,
+     "end": 127,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.5,
+     "eyes_wide": true,
+     "cue_note": "Second verse, warmer and fuller",
+     "beak_max": 0.45,
+     "head_up": 0.2
+    },
+    {
+     "section": "verse_2",
+     "start": 111,
+     "end": 113.5,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.3,
+     "eyes_wide": true,
+     "cue_note": "Subtle head turn",
+     "move": "turn",
+     "pre_trigger_sec": 0.2
+    },
+    {
+     "section": "chorus_2",
+     "start": 127,
+     "end": 131,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.82,
+     "eyes_wide": true,
+     "cue_note": "Brass swell and cymbal crash: sharp chest accent",
+     "move": "forehead",
+     "pre_trigger_sec": 0.2,
+     "chest": 0.9,
+     "head_up": 0.2
+    },
+    {
+     "section": "chorus_2",
+     "start": 131,
+     "end": 154,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.75,
+     "eyes_wide": true,
+     "cue_note": "Second chorus",
+     "beak_max": 0.7,
+     "head_up": 0.5
+    },
+    {
+     "section": "chorus_2",
+     "start": 154,
+     "end": 160,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.92,
+     "eyes_wide": true,
+     "cue_note": "Ti prego, portami con te... high note, enormous mouth, neck extended",
+     "beak_max": 1,
+     "gape": 1.45,
+     "head_up": 0.9
+    },
+    {
+     "section": "chorus_2",
+     "start": 160,
+     "end": 171,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.92,
+     "eyes_wide": true,
+     "cue_note": "...prendimi e fammi volare: wings extend dramatically",
+     "beak_max": 1,
+     "gape": 1.45,
+     "head_up": 0.9,
+     "wings": 0.6
+    },
+    {
+     "section": "chorus_2",
+     "start": 171,
+     "end": 184,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.7,
+     "eyes_wide": true,
+     "cue_note": "Chorus tail, wings settle",
+     "beak_max": 0.65,
+     "head_up": 0.45
+    },
+    {
+     "section": "bridge",
+     "start": 184,
+     "end": 195,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.2,
+     "eyes_wide": true,
+     "cue_note": "String tremolo and oboe: stillness, a long stare straight into the camera",
+     "move": "look",
+     "pre_trigger_sec": 0.2,
+     "look_at": "camera"
+    },
+    {
+     "section": "final_chorus",
+     "start": 195,
+     "end": 196.4,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.6,
+     "eyes_wide": true,
+     "cue_note": "Breath before the final chorus",
+     "chest": 1,
+     "head_up": 0.3
+    },
+    {
+     "section": "final_chorus",
+     "start": 196.4,
+     "end": 209,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 1,
+     "eyes_wide": true,
+     "cue_note": "Final chorus climax: maximum mouth, full wing flare, head high",
+     "beak_max": 1,
+     "gape": 1.5,
+     "head_up": 1,
+     "wings": 1
+    },
+    {
+     "section": "final_chorus",
+     "start": 209,
+     "end": 216.2,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.98,
+     "eyes_wide": true,
+     "cue_note": "...fammi vivere nell aria della notte: final sustained note",
+     "beak_max": 1,
+     "gape": 1.5,
+     "head_up": 1,
+     "wings": 1
+    },
+    {
+     "section": "outro",
+     "start": 216.2,
+     "end": 218.5,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.3,
+     "eyes_wide": true,
+     "cue_note": "Mouth shuts at once, wings fold, vacant stare again"
+    },
+    {
+     "section": "outro",
+     "start": 218.5,
+     "end": 223.9,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.2,
+     "eyes_wide": true,
+     "cue_note": "Fading strings and harp: slow, dignified bow",
+     "bow": 1
+    }
+   ]
   }
  ]
 }
