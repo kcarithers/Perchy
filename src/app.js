@@ -1254,6 +1254,10 @@ for (const [label, act] of [['Spread wing', 'spread'], ['Stretch', 'stretch'], [
 
 if (st.spec) st.spec.cere = st.cere;
 // Kyle, 2026-12-14: the starting state is Proximity off and a flat branch. Applied once to everyone, since an untouched older setup cannot be told from a chosen one.
+// Kyle, 2026-12-17: each kind of bird now has a base size (src/bird.js baseSize) and Size adjusts around it. The built-in birds used to carry
+// their kind's size in Size itself; a saved bird still on that old built-in size is set back to the middle once, so it is not counted twice.
+if (!st.sizeV2) { const OLD = {jay: 1.08, too: 0.95, tiel: 1.02, love: 0.9, agrey: 1.04, conure: 0.9, canary: 0.86, macaw: 1.12, caique: 0.92, toucan: 0.86, lori: 0.98}, fix = b => { if (b && OLD[b.type] && +b.size === OLD[b.type]) b.size = 1; };
+  st.sizeV2 = 1; fix(st.spec); (st.birds || []).forEach(fix); (st.slots || []).forEach(sl => sl && fix(sl.spec)); (st.flocks || []).forEach(f => (f && f.birds || []).forEach(b => fix(b && b.spec || b))); save(); }
 if (!st.defV2) { st.defV2 = 1; st.nearMode = 'off'; st.drift = false; st.angleMode = 'off'; st.angle = 0; save(); }
 Bird.init($('#stage'), {getEnv: voiceEnv, spec: st.spec || Object.assign({}, allBirds().find(b => b.id === st.bird) || Bird.PRESETS[0], {cere: st.cere}), angle: st.angle, lively: st.lively, near: st.near, drift: st.drift !== false});
 setBg(st.bg || ''); Bird.setLens(st.lens || 0);
@@ -1463,7 +1467,7 @@ function setFlock(n, quiet) {
     if (awake && !napping) b.setAsleep(false); b.setVisible(st.show !== false && $('#stage').style.visibility !== 'hidden');
   }
   while (FL.length > n) { const b = FL.pop(); b.setVisible(false); b.cv.remove(); }
-  FL.forEach((b, i) => b.setPlace(i, n));
+  FL.forEach((b, i) => b.setPlace(i, n, FL));
   for (const b of FL.slice(1)) b.cv.style.visibility = $('#stage').style.visibility;
   document.body.classList.toggle('flock2', n === 2); document.body.classList.toggle('flock3', n === 3);
   Bird.setNear(st.near); Bird.setDrift(st.drift !== false); $('#near').disabled = $('#drift').disabled = n > 1; nearSide();

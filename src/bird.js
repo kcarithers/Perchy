@@ -17,6 +17,13 @@ const makeBird = () => {
 
   // ----- what a bird is made of: every one of these can be changed in the app -----
   const DEFAULT = {name: 'Sky blue', body: '#45bfe6', face: '#f7f7f3', marks: '#1d1d24', markAmt: 1, cheek: '#5a4fd0', cere: '#b98f66', tail: '', size: 1, build: 0.5, fluff: 0.25, tailLen: 1, barStart: 0.85, cap: 0, wear: '', type: 'budgie'};
+  // Each kind of bird has a base size, and the Size setting adjusts around it (Kyle, 2026-12-17: a budgie next to a potoo was the same size).
+  // Not true to life: real length (beak to tail tip, cm) is squeezed so the biggest launch bird, the macaw, is only half again a budgie's size.
+  // A budgie is 1, so the musical acts (always budgies) are unchanged.
+  const LEN = {budgie: 18, canary: 12.5, love: 15, caique: 23, jay: 28, lori: 28, conure: 30, tiel: 32, agrey: 33, potoo: 35, too: 48, toucan: 58, macaw: 85};
+  let SIZE_POW = Math.log(1.5) / Math.log(85 / 18);
+  const FIT = {lori: 1.12};   // a kind whose model is drawn smaller than a budgie's at the same size (the lorikeet stood no taller than a budgie)
+  const baseSize = t => Math.pow((LEN[t] || 18) / 18, SIZE_POW) * (FIT[t] || 1);
   const PRESETS = [
     {id: 'sky', name: 'Sky blue', body: '#45bfe6', face: '#f7f7f3', cheek: '#5a4fd0', cere: '#b98f66'},
     {id: 'queeny', name: 'Queeny (with crown)', body: '#45bfe6', face: '#f7f7f3', cheek: '#5a4fd0', cere: '#b98f66', wear: 'crown', own: 1},   // Kyle's own bird: offered beside the saved birds, not among the varieties
@@ -27,22 +34,23 @@ const makeBird = () => {
     {id: 'grey', name: 'Grey', body: '#97a1ab', face: '#f7f7f3', cheek: '#69788a', cere: '#b98f66', tail: '#30343c'},
     {id: 'white', name: 'White', body: '#f3f3ee', face: '#fbfbf8', cheek: '#f0f0f4', cere: '#dba99b', markAmt: 0, tail: '#f4f2ea'},
     // another kind of bird altogether: a blue jay (crest, straight black bill, black necklace, barred wings and tail)
-    {id: 'jay', type: 'jay', name: 'Blue jay', body: '#4c82d2', face: '#f2f3f5', marks: '#16171c', cheek: '#f2f3f5', cere: '#30303a', size: 1.08, build: 0.45, fluff: 0.15, tailLen: 1.05, barStart: 0},
+    {id: 'jay', type: 'jay', name: 'Blue jay', body: '#4c82d2', face: '#f2f3f5', marks: '#16171c', cheek: '#f2f3f5', cere: '#30303a', size: 1, build: 0.45, fluff: 0.15, tailLen: 1.05, barStart: 0},
     // a sulphur-crested cockatoo: white all over, a long yellow crest, a dark hooked beak and a short square tail (its "cheek" colour is the crest's yellow)
-    {id: 'too', type: 'too', name: 'Sulphur-crested', body: '#f3f2ec', face: '#fbfaf5', marks: '#3a3a42', cheek: '#f4d84a', cere: '#e6e5e0', size: 0.95, build: 0.5, fluff: 0.3, tailLen: 1, barStart: 0, markAmt: 0},
+    {id: 'too', type: 'too', name: 'Sulphur-crested', body: '#f3f2ec', face: '#fbfaf5', marks: '#3a3a42', cheek: '#f4d84a', cere: '#e6e5e0', size: 1, build: 0.5, fluff: 0.3, tailLen: 1, barStart: 0, markAmt: 0},
     // a cockatiel: slim and grey, a yellow face, an orange cheek patch, a wispy upswept crest, a white bar down the wing and a long pointed tail
-    {id: 'tiel', type: 'tiel', name: 'Grey', body: '#74767c', face: '#f0dd6a', marks: '#3a3c42', cheek: '#ec7426', cere: '#a9a9ae', size: 1.02, build: 0.35, fluff: 0.15, tailLen: 1.32, barStart: 0.85, markAmt: 0},
-    {id: 'love', type: 'love', name: 'Peach-faced', body: '#5cb84a', face: '#f29a84', marks: '#1d1d24', cheek: '#e2564c', cere: '#e4d0a4', size: 0.9, build: 0.5, fluff: 0.25, tailLen: 1, barStart: 0, markAmt: 0},
-    {id: 'agrey', type: 'agrey', name: 'Congo grey', body: '#6c727c', face: '#efede8', marks: '#1d1d24', cheek: '#cc2c28', cere: '#cecccb', size: 1.04, build: 0.5, fluff: 0.2, tailLen: 1, barStart: 0, markAmt: 0},
-    {id: 'conure', type: 'conure', name: 'Sun conure', body: '#f8cc30', face: '#f28c24', marks: '#1d1d24', cheek: '#e4521c', cere: '#d8d2ca', size: 0.9, build: 0.45, fluff: 0.2, tailLen: 1, barStart: 0, markAmt: 0},
-    {id: 'canary', type: 'canary', name: 'Yellow', body: '#f6da3c', face: '#f8de44', marks: '#1d1d24', cheek: '#f8de44', cere: '#eecebc', size: 0.86, build: 0.5, fluff: 0.3, tailLen: 1, barStart: 0, markAmt: 0},
-    {id: 'macaw', type: 'macaw', name: 'Blue and gold', body: '#2f86d6', face: '#f6f4f0', marks: '#1d1d24', cheek: '#f6ba20', cere: '#eeece8', size: 1.12, build: 0.5, fluff: 0.15, tailLen: 1, barStart: 0, markAmt: 0},
-    {id: 'caique', type: 'caique', name: 'Black-headed', body: '#3fa650', face: '#f4b43c', marks: '#1d1d24', cheek: '#ee8a2c', cere: '#48464a', size: 0.92, build: 0.55, fluff: 0.25, tailLen: 1, barStart: 0, markAmt: 0},
+    {id: 'tiel', type: 'tiel', name: 'Grey', body: '#74767c', face: '#f0dd6a', marks: '#3a3c42', cheek: '#ec7426', cere: '#a9a9ae', size: 1, build: 0.35, fluff: 0.15, tailLen: 1.32, barStart: 0.85, markAmt: 0},
+    {id: 'love', type: 'love', name: 'Peach-faced', body: '#5cb84a', face: '#f29a84', marks: '#1d1d24', cheek: '#e2564c', cere: '#e4d0a4', size: 1, build: 0.5, fluff: 0.25, tailLen: 1, barStart: 0, markAmt: 0},
+    {id: 'agrey', type: 'agrey', name: 'Congo grey', body: '#6c727c', face: '#efede8', marks: '#1d1d24', cheek: '#cc2c28', cere: '#cecccb', size: 1, build: 0.5, fluff: 0.2, tailLen: 1, barStart: 0, markAmt: 0},
+    {id: 'conure', type: 'conure', name: 'Sun conure', body: '#f8cc30', face: '#f28c24', marks: '#1d1d24', cheek: '#e4521c', cere: '#d8d2ca', size: 1, build: 0.45, fluff: 0.2, tailLen: 1, barStart: 0, markAmt: 0},
+    {id: 'canary', type: 'canary', name: 'Yellow', body: '#f6da3c', face: '#f8de44', marks: '#1d1d24', cheek: '#f8de44', cere: '#eecebc', size: 1, build: 0.5, fluff: 0.3, tailLen: 1, barStart: 0, markAmt: 0},
+    {id: 'macaw', type: 'macaw', name: 'Blue and gold', body: '#2f86d6', face: '#f6f4f0', marks: '#1d1d24', cheek: '#f6ba20', cere: '#eeece8', size: 1, build: 0.5, fluff: 0.15, tailLen: 1, barStart: 0, markAmt: 0},
+    {id: 'caique', type: 'caique', name: 'Black-headed', body: '#3fa650', face: '#f4b43c', marks: '#1d1d24', cheek: '#ee8a2c', cere: '#48464a', size: 1, build: 0.55, fluff: 0.25, tailLen: 1, barStart: 0, markAmt: 0},
     {id: 'potoo', type: 'potoo', name: 'Common potoo', body: '#857869', face: '#c2b5a2', marks: '#1d1d24', cheek: '#c2b5a2', cere: '#5a5048', size: 1, build: 0.4, fluff: 0.2, tailLen: 1, barStart: 0, markAmt: 0},
-    {id: 'toucan', type: 'toucan', name: 'Toco toucan', body: '#1c1c22', face: '#f6f3ea', marks: '#1d1d24', cheek: '#f39a1e', cere: '#1e1c1e', size: 0.86, build: 0.5, fluff: 0.15, tailLen: 1, barStart: 0, markAmt: 0},
-    {id: 'lori', type: 'lori', name: 'Rainbow', body: '#3cae4a', face: '#3c50c4', marks: '#1d1d24', cheek: '#f0602a', cere: '#5c525c', size: 0.98, build: 0.42, fluff: 0.15, tailLen: 1, barStart: 0, markAmt: 0}
+    {id: 'toucan', type: 'toucan', name: 'Toco toucan', body: '#1c1c22', face: '#f6f3ea', marks: '#1d1d24', cheek: '#f39a1e', cere: '#1e1c1e', size: 1, build: 0.5, fluff: 0.15, tailLen: 1, barStart: 0, markAmt: 0},
+    {id: 'lori', type: 'lori', name: 'Rainbow', body: '#3cae4a', face: '#3c50c4', marks: '#1d1d24', cheek: '#f0602a', cere: '#5c525c', size: 1, build: 0.42, fluff: 0.15, tailLen: 1, barStart: 0, markAmt: 0}
   ].map(p => Object.assign({}, DEFAULT, p));
   let spec = Object.assign({}, PRESETS[0]), JAY = false, TOO = false, TIEL = false, G = null, BKZ = 1;
+  let SZ = 1;   // the size the bird is drawn at: its own Size setting times its kind's base size (baseSize)
 
   // ----- colour -----
   const hex = h => { const n = parseInt(String(h).replace('#', ''), 16) || 0; return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
@@ -567,7 +575,7 @@ const makeBird = () => {
   const FAST = {byaw: 0, broll: 0, hyaw: 0, hroll: 0, tyaw: 0, bx: 0};   // quick shakes and wags, added straight onto the pose (the springs would swallow anything this fast)
   let foreUntil = 0;
   let tlag = 0, tailBend = 0, mood = 'relaxed', moodUntil = 8, moodAt = 0, sleptAt = 0, heard = 0, heardAt = -99, tuckSide = 0;
-  let overlay = false, slotI = 0, slotN = 1, home = 0;        // a companion is drawn on its own clear layer over the first bird's picture; each bird has its own stretch of branch
+  let overlay = false, slotI = 0, slotN = 1, home = 0, peers = null;        // a companion is drawn on its own clear layer over the first bird's picture; each bird has its own stretch of branch
   let near = 0, drift = false, zoomT = 0, nextDrift = 12;      // how close the bird is to the camera: 0 is the whole bird, 1 is head and shoulders filling the view
   let roam = 34;
   // Quick style (Kyle's video of a lively budgie that Queeny watched closely, 2026-12-06): the head snaps to a new spot in about a tenth of a second,
@@ -792,7 +800,7 @@ const makeBird = () => {
     fly: {make(A) { A = A || {}; const dir = A.dir || (rnd() < 0.5 ? -1 : 1), away = A.away != null ? A.away : rr(2.2, 5.5); gq.length = 0; gaze.yaw = dir * rr(30, 55); gaze.pitch = rr(6, 14); gaze.roll = 0; gaze.ext = 2.4; return {dur: 1.25 + away + 1.75, away, dir, back: A.back || (rnd() < 0.65 ? -dir : dir), hz: rr(8.5, 10), rise: A.rise || rr(0.85, 1.15), xk: A.xk || rr(0.75, 1.15)}; },
       run(a, p, o) {
         const t = p * a.dur, tIn = t - 1.25 - a.away, cr = sstep(0, 0.2, t) * (1 - sstep(0.27, 0.42, t));      // a crouch, wings out, then the legs push off on the first downstroke
-        o.by -= 5.4 * cr; o.bpitch += 13 * cr; if (!a.pushed && t > 0.3) { a.pushed = 1; SHARED.dipV += 52 * spec.size; } o.sleek = 0.25; o.crest = 0; o.lid = 0;
+        o.by -= 5.4 * cr; o.bpitch += 13 * cr; if (!a.pushed && t > 0.3) { a.pushed = 1; SHARED.dipV += 52 * SZ; } o.sleek = 0.25; o.crest = 0; o.lid = 0;
         if (t < 1.25) {                                            // up and away
           const u = clamp((t - 0.33) / 0.92, 0, 1), k = sstep(0.04, 0.18, t);
           FLY.x = a.dir * 170 * a.xk * Math.pow(u, 1.7); FLY.y = 215 * a.rise * Math.pow(u, 1.35); o.spR = o.spL = k; FLY.flap = k * (18 + 52 * Math.cos((t - 0.26) * 2 * PI * a.hz));
@@ -802,7 +810,7 @@ const makeBird = () => {
           const v = clamp(tIn / 1.15, 0, 1), e = 1 - Math.pow(1 - v, 2.2), k = 1 - sstep(1.12, 1.5, tIn), land = sstep(1.1, 1.2, tIn) * (1 - sstep(1.2, 1.6, tIn));
           FLY.x = a.back * 170 * (1 - e); FLY.y = 190 * Math.pow(1 - e, 1.25); o.spR = o.spL = k; FLY.flap = k * (16 + (40 + 22 * v) * Math.sin(tIn * 2 * PI * a.hz * (1 - 0.15 * v)));
           o.byaw = lerp(a.back * -62, o.byaw, sstep(0.55, 1.15, tIn)); o.bpitch += 12 * (1 - v) - 20 * sstep(0.45, 1, v) * k; o.tfan = k; o.tpitch += 18 * sstep(0.4, 1, v) * k; o.hpitch += 8 * sstep(0.4, 1, v) * k;
-          o.by -= 5.6 * land; o.bpitch += 11 * land; if (!a.landed && tIn > 1.12) { a.landed = 1; SHARED.dipV += 70 * spec.size; } o.wingR = o.wingL = 0.25 * (1 - k) * (1 - sstep(1.5, 1.75, tIn)); if (tIn > 1.2) o.ruffle = 0.35 * (1 - sstep(1.3, 1.75, tIn));
+          o.by -= 5.6 * land; o.bpitch += 11 * land; if (!a.landed && tIn > 1.12) { a.landed = 1; SHARED.dipV += 70 * SZ; } o.wingR = o.wingL = 0.25 * (1 - k) * (1 - sstep(1.5, 1.75, tIn)); if (tIn > 1.2) o.ruffle = 0.35 * (1 - sstep(1.3, 1.75, tIn));
         }
       },
       end() { const k = rnd() < 0.5 ? 'tailwag' : 'shake'; if (habit('acts', k) > 0) queue.unshift([k]); nextLook = T + 0.2; } },
@@ -884,7 +892,7 @@ const makeBird = () => {
     }
     { const ty = c.tyaw.x + FAST.tyaw; tlag += (ty - tlag) * Math.min(1, dt * 14); tailBend = clamp((tlag - ty) * RAD * 1.1, -0.45, 0.45); }   // the long tail feathers trail behind the rump
     // feet: each one steps on its own when the body has moved far enough away from it
-    const half = 11 * spec.size * Math.max(0.62, Math.cos(c.byaw.x * RAD));
+    const half = 11 * SZ * Math.max(0.62, Math.cos(c.byaw.x * RAD));
     let worst = -1, we = 2.6; const moving = feet[0].p < 1 || feet[1].p < 1;
     for (let i = 0; i < 2; i++) {
       const f = feet[i], rest = c.perch.x + (i ? half : -half) + c.perch.v * 0.1;
@@ -917,11 +925,11 @@ const makeBird = () => {
   const O = [0, 0, 0];                                          // where the body's perch point is, in stage units
   const NL = 12, SK = [], BL = {m: new Float64Array(9), t: new Float64Array(3)}; for (let i = 0; i <= NL; i++) SK.push({m: new Float64Array(9), t: new Float64Array(3)});
   function child(bone, local, piv, off, q0) {                       // a part that turns about a point on its parent (the body)
-    const b = M[0], q = q0 || M[bone], lp = app(local, piv), tl = [piv[0] + off[0] - lp[0], piv[1] + off[1] - lp[1], piv[2] + off[2] - lp[2]], w = app(b.m, tl), s = spec.size;
+    const b = M[0], q = q0 || M[bone], lp = app(local, piv), tl = [piv[0] + off[0] - lp[0], piv[1] + off[1] - lp[1], piv[2] + off[2] - lp[2]], w = app(b.m, tl), s = SZ;
     mul(b.m, local, q.m); q.t[0] = b.t[0] + s * w[0]; q.t[1] = b.t[1] + s * w[1]; q.t[2] = b.t[2] + s * w[2];
   }
   function pose() {
-    const c = ch, s = spec.size, an = c.angle.x * RAD;
+    const c = ch, s = SZ, an = c.angle.x * RAD;
     const px = c.perch.x + c.bx.x + FAST.bx; O[0] = px * Math.cos(an) + FLY.x * s; O[1] = px * Math.sin(an) + (c.by.x - 6.5) * s + FLY.y * s; O[2] = 0;
     rot(c.byaw.x + FAST.byaw, c.bpitch.x, c.broll.x + FAST.broll, M[0].m); M[0].t.set(O);
     const hoff = [c.hx.x, c.hy.x, c.hz.x], hyw = c.hyaw.x + FAST.hyaw, hrl = c.hroll.x + FAST.hroll, hl = rot(hyw, c.hpitch.x, hrl, tmpA);
@@ -941,7 +949,7 @@ const makeBird = () => {
   }
   const LX = -0.58, LY = 0.72, LZ = 0.38;
   function project() {
-    const c = ch, s = spec.size, fluff = c.fluff.x, ruf = c.ruffle.x, thr = c.throat.x, jawOpen = c.jaw.x, fanT = c.tfan.x, crest = c.crest.x, tooUp = sstep(0.72, 1, crest), fore = c.fore.x, wR = c.wingR.x, wL = c.wingL.x, spR = c.spR.x, spL = c.spL.x;
+    const c = ch, s = SZ, fluff = c.fluff.x, ruf = c.ruffle.x, thr = c.throat.x, jawOpen = c.jaw.x, fanT = c.tfan.x, crest = c.crest.x, tooUp = sstep(0.72, 1, crest), fore = c.fore.x, wR = c.wingR.x, wL = c.wingL.x, spR = c.spR.x, spL = c.spL.x;
     let n = 0;
     for (let i = 0; i < NS; i++) {
       const f = S[i]; let b = M[f.bone];
@@ -984,7 +992,7 @@ const makeBird = () => {
     return n;
   }
   function drawItems(from, to) {
-    const s = spec.size * sc;
+    const s = SZ * sc;
     for (let q = from; q < to; q++) {
       const i = order[q], f = S[i], o8 = i * 8, X = cx + scr[o8] * sc, Y = cy - scr[o8 + 1] * sc;
       if (f.kind === 2) { drawEye(f, X, Y, o8); continue; }
@@ -1009,7 +1017,7 @@ const makeBird = () => {
   }
   function drawEye(f, X, Y, o8) {                                // a glossy dark bead standing a little proud of the feathers, in a ring of bare blue-grey lid skin
     const nz = scr[o8 + 7]; if (nz < 0.04) return;
-    const a = sstep(0.04, 0.22, nz), s = spec.size * sc * pzs[o8 >> 3], R = (G ? G.eyeR : TOO ? 2.6 : BUD ? 2.45 : 2.7) * HS * s, m = M[1].m, lid = clamp(ch.lid.x, 0, 1);
+    const a = sstep(0.04, 0.22, nz), s = SZ * sc * pzs[o8 >> 3], R = (G ? G.eyeR : TOO ? 2.6 : BUD ? 2.45 : 2.7) * HS * s, m = M[1].m, lid = clamp(ch.lid.x, 0, 1);
     // the eye's own "up" and "forward" on the head, as they fall on the screen
     let ux = m[1], uy = m[4], fx = m[2] * 0.8 - m[0] * f.side * 0.6, fy = m[5] * 0.8 - m[3] * f.side * 0.6;
     const fl = Math.max(0.3, Math.hypot(fx, fy)), ul = Math.max(0.5, Math.hypot(ux, uy)); if (Math.hypot(fx, fy) < 0.3) { fx = 0.3; fy = 0; } if (Math.hypot(ux, uy) < 0.5) { ux = 0; uy = 0.5; }
@@ -1196,7 +1204,7 @@ const makeBird = () => {
     return {v, col, nu: nr, nv: na, w: new Float32Array(v.length * 4)};
   }
   function drawSkin(side) {
-    if (!AGS) return; const ms = AGS[side > 0 ? 0 : 1], b = M[1], m = b.m, s = spec.size, w = ms.w, hl = Math.hypot(LX, LY, LZ + 1), qs = [];
+    if (!AGS) return; const ms = AGS[side > 0 ? 0 : 1], b = M[1], m = b.m, s = SZ, w = ms.w, hl = Math.hypot(LX, LY, LZ + 1), qs = [];
     for (let i = 0; i < ms.v.length; i++) { const v = ms.v[i], x = v[0] * HS, y = v[1] * HS, z = v[2] * HS, zr = m[6] * x + m[7] * y + m[8] * z, Z = b.t[2] + s * zr;
       w[i * 4] = SX(b.t[0] + s * (m[0] * x + m[1] * y + m[2] * z), Z); w[i * 4 + 1] = SY(b.t[1] + s * (m[3] * x + m[4] * y + m[5] * z), Z); w[i * 4 + 2] = zr;
       const nx = m[0] * v[3] + m[1] * v[4] + m[2] * v[5], ny = m[3] * v[3] + m[4] * v[4] + m[5] * v[5], nz = m[6] * v[3] + m[7] * v[4] + m[8] * v[5];
@@ -1675,7 +1683,7 @@ const makeBird = () => {
   }
   function drawWear(front, bone) {
     const parts = wearOf(spec.wear); if (!parts) return;
-    const s = spec.size, ss = s * sc * pz1(M[bone].t[2]), b = M[bone], m = b.m, HX = LX, HY = LY, HZ = LZ + 1, hl = Math.hypot(HX, HY, HZ);
+    const s = SZ, ss = s * sc * pz1(M[bone].t[2]), b = M[bone], m = b.m, HX = LX, HY = LY, HZ = LZ + 1, hl = Math.hypot(HX, HY, HZ);
     const P = v => { const x = v[0] * HS, y = v[1] * HS, z = v[2] * HS; const zr = m[6] * x + m[7] * y + m[8] * z, Z = b.t[2] + s * zr; return [SX(b.t[0] + s * (m[0] * x + m[1] * y + m[2] * z), Z), SY(b.t[1] + s * (m[3] * x + m[4] * y + m[5] * z), Z), zr]; };
     const N = v => [m[0] * v[3] + m[1] * v[4] + m[2] * v[5], m[3] * v[3] + m[4] * v[4] + m[5] * v[5], m[6] * v[3] + m[7] * v[4] + m[8] * v[5]];
     // a bigger forehead lifts and widens whatever sits on it, so a hat always rests on the head and never sinks in or floats
@@ -1726,7 +1734,7 @@ const makeBird = () => {
   }
   const quads = []; let UA = 0, UC = 1, US = 0; const UH = [3.4, 13.0], upr = (y, z) => { const dy = y - UH[0], dz = z - UH[1]; return [UH[0] + dy * UC + dz * US, UH[1] - dy * US + dz * UC]; };
   function drawBeak() {
-    const s = spec.size, ss = s * sc * pz1(M[1].t[2]), HX = LX, HY = LY, HZ = LZ + 1, hl = Math.hypot(HX, HY, HZ), STR = JAY || !!(G && (G.cone || G.wide || G.tou || G.mesh || G.ag)), WIDE = !!(G && G.wide), OWN = !!(G && (G.wide || G.tou || G.mesh || G.ag)), MC = G ? mixc(G.beakL, [20, 16, 16], 0.3) : TOO ? [44, 44, 50] : TIEL ? [92, 92, 98] : [138, 124, 62], cere = G ? G.cere : TOO ? [84, 84, 92] : TIEL ? [158, 156, 160] : hex(spec.cere);   // a cockatoo's cere is dark like its beak, whatever cere colour was chosen for a budgie
+    const s = SZ, ss = s * sc * pz1(M[1].t[2]), HX = LX, HY = LY, HZ = LZ + 1, hl = Math.hypot(HX, HY, HZ), STR = JAY || !!(G && (G.cone || G.wide || G.tou || G.mesh || G.ag)), WIDE = !!(G && G.wide), OWN = !!(G && (G.wide || G.tou || G.mesh || G.ag)), MC = G ? mixc(G.beakL, [20, 16, 16], 0.3) : TOO ? [44, 44, 50] : TIEL ? [92, 92, 98] : [138, 124, 62], cere = G ? G.cere : TOO ? [84, 84, 92] : TIEL ? [158, 156, 160] : hex(spec.cere);   // a cockatoo's cere is dark like its beak, whatever cere colour was chosen for a budgie
     quads.length = 0; UA = OWN ? 0 : clamp(ch.jaw.x * 5 + 19 * sstep(0.9, 2.3, ch.jaw.x), 0, 33) * RAD; UC = Math.cos(UA); US = Math.sin(UA);   // a little for a chirp, a lot for a yawn
     for (const ms of OWN ? MESHP : STR ? MESHJ : G && G.lb ? MESHL : TOO ? MESHT : MESH) { if (ms.inner && ch.jaw.x < 0.03) continue;
       const b = M[ms.bone], m = b.m, w = ms.w, col = ms.col || cere, up1 = ms.bone === 1;       // the cere is part of the upper beak: both swing up and out together on a hinge at the forehead when the beak opens
@@ -2493,10 +2501,10 @@ const makeBird = () => {
     bgC = c0;
   }
   const FOOT_B = ['#e6bcb0', '#f6ddd4', '#bb8c80', '#6a5650'], FOOT_J = ['#4a4a54', '#7a7a86', '#2c2c34', '#141418'], FOOT_T = ['#6c6c76', '#a0a0aa', '#46464e', '#1a1a1e'], FOOT_K = ['#5a5c64', '#8a8c96', '#383a42', '#16161a']; let FOOT = FOOT_B;      // pale flesh pink, with dark-tipped claws
-  function footPt(i) { const an = ch.angle.x * RAD, f = feet[i], s = spec.size, P = [f.u * Math.cos(an), f.u * Math.sin(an) + ((f.lift + 0.55 * f.tap) * 3.2 + 0.7 * Math.sin(PI * f.flex)) * s]; if (f.tk <= 0) return P;
+  function footPt(i) { const an = ch.angle.x * RAD, f = feet[i], s = SZ, P = [f.u * Math.cos(an), f.u * Math.sin(an) + ((f.lift + 0.55 * f.tap) * 3.2 + 0.7 * Math.sin(PI * f.flex)) * s]; if (f.tk <= 0) return P;
     const m = M[0], a = [(i ? 1 : -1) * 4, 15, 4], k = ease(f.tk); return [lerp(P[0], m.t[0] + s * (m.m[0] * a[0] + m.m[1] * a[1] + m.m[2] * a[2]), k), lerp(P[1], m.t[1] + s * (m.m[3] * a[0] + m.m[4] * a[1] + m.m[5] * a[2]), k) + 2.5 * s * Math.sin(PI * k)]; }
   function drawShanks() {                                       // the lower leg stands clear in front of the belly feathers, fading up into them
-    const s = spec.size, m = M[0];
+    const s = SZ, m = M[0];
     for (let i = 0; i < 2; i++) {
       const sd = i ? 1 : -1, a = [sd * 5, 13, 3], F = footPt(i), al = 1 - sstep(0.1, 0.5, feet[i].tk); if (al < 0.02) continue;
       const az = m.t[2] + s * (m.m[6] * a[0] + m.m[7] * a[1] + m.m[8] * a[2]), ax = SX(m.t[0] + s * (m.m[0] * a[0] + m.m[1] * a[1] + m.m[2] * a[2]), az), ay = SY(m.t[1] + s * (m.m[3] * a[0] + m.m[4] * a[1] + m.m[5] * a[2]), az), fx = SX(F[0], F[2] || 0), fy = SY(F[1] + 1.2 * s, F[2] || 0);
@@ -2507,7 +2515,7 @@ const makeBird = () => {
     }
   }
   function drawLegs() {                                         // only a short length of leg shows below the belly feathers, angled out to the foot
-    const s = spec.size, m = M[0];
+    const s = SZ, m = M[0];
     for (let i = 0; i < 2; i++) {
       const sd = i ? 1 : -1, a = [sd * 5, 13, 3], F = footPt(i);
       const az = m.t[2] + s * (m.m[6] * a[0] + m.m[7] * a[1] + m.m[8] * a[2]), ax = SX(m.t[0] + s * (m.m[0] * a[0] + m.m[1] * a[1] + m.m[2] * a[2]), az), ay = SY(m.t[1] + s * (m.m[3] * a[0] + m.m[4] * a[1] + m.m[5] * a[2]), az), fx = SX(F[0], F[2] || 0), fy = SY(F[1] + 1.2 * s, F[2] || 0);
@@ -2544,7 +2552,7 @@ const makeBird = () => {
     g.restore();
   }
   function drawToes(over) {                                         // the front pair of toes on each foot lie side by side over the top of the branch (the back pair is hidden behind it)
-    const s = spec.size * sc * (G ? G.footS || 1 : TOO ? 1.45 : 1), an = ch.angle.x * RAD;
+    const s = SZ * sc * (G ? G.footS || 1 : TOO ? 1.45 : 1), an = ch.angle.x * RAD;
     for (let i = 0; i < 2; i++) {
       if (over) { const al = 1 - sstep(0.1, 0.5, feet[i].tk); if (al < 0.02) continue; g.globalAlpha = al; }   // a foot drawn up into the belly is skipped without leaving the see-through setting behind (it used to hide the branch on the next frame)
       const F = footPt(i), f = feet[i], sd = i ? 1 : -1, sq = 0.09 * Math.sin(PI * f.grip), fx = k => 0.34 * Math.sin(PI * clamp(f.flex * 1.5 - k * 0.5, 0, 1)), curl = 1 - 0.5 * f.lift - 0.9 * f.tap + sq - fx(0), curl2 = 1 - 0.5 * f.lift - 0.9 * f.tap + sq - fx(1), tks = 1 - 0.45 * ease(f.tk);
@@ -2573,9 +2581,9 @@ const makeBird = () => {
     { const e = sc * PF; g.setTransform(Math.cos(an) * e, -Math.sin(an) * e, Math.sin(an) * e, Math.cos(an) * e, cx + PCX * (1 - PF) * sc, cyB - PCY * (1 - PF) * sc); }   // the branch lies at the bird's own depth, so it takes the same camera
     if (!overlay) g.drawImage(branchC.c, -branchC.L / 2 - home, -branchC.H / 2 + RB, branchC.L, branchC.H);
     else if (SHARED.branch) { const B = SHARED.branch; g.globalCompositeOperation = 'source-atop'; g.drawImage(B.c, -B.L / 2 - home, -B.H / 2 + RB, B.L, B.H); g.globalCompositeOperation = 'source-over'; }   // a companion's tail hangs behind the branch: the branch is painted again over just those feathers
-    const sh = g.createRadialGradient(ch.perch.x, 2, 0, ch.perch.x, 2, 34 * spec.size); sh.addColorStop(0, 'rgba(24,16,22,' + (0.42 * (1 - clamp(FLY.y / 30, 0, 1))).toFixed(3) + ')'); sh.addColorStop(1, 'rgba(24,16,22,0)');
+    const sh = g.createRadialGradient(ch.perch.x, 2, 0, ch.perch.x, 2, 34 * SZ); sh.addColorStop(0, 'rgba(24,16,22,' + (0.42 * (1 - clamp(FLY.y / 30, 0, 1))).toFixed(3) + ')'); sh.addColorStop(1, 'rgba(24,16,22,0)');
     g.save(); g.beginPath(); g.rect(-750, 0.4, 1500, RB * 2 - 0.6); g.clip(); g.fillStyle = sh; g.scale(1, 0.5); g.fillRect(ch.perch.x - 60, -20, 120, 80); g.restore();
-    if (FLY.y < 3) { g.save(); g.beginPath(); g.rect(-750, 0.2, 1500, RB * 2 - 0.4); g.clip(); for (const f of feet) { const fs = spec.size, gr = g.createRadialGradient(f.u, 0, 0, f.u, 0, 7.5 * fs); gr.addColorStop(0, 'rgba(20,12,14,' + (0.5 * (1 - f.lift)).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(20,12,14,0)'); g.fillStyle = gr; g.save(); g.translate(0, 0.9); g.scale(1, 0.62); g.fillRect(f.u - 9 * fs, -2, 18 * fs, 12); g.restore(); } g.restore(); }   // a soft shadow where each foot grips
+    if (FLY.y < 3) { g.save(); g.beginPath(); g.rect(-750, 0.2, 1500, RB * 2 - 0.4); g.clip(); for (const f of feet) { const fs = SZ, gr = g.createRadialGradient(f.u, 0, 0, f.u, 0, 7.5 * fs); gr.addColorStop(0, 'rgba(20,12,14,' + (0.5 * (1 - f.lift)).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(20,12,14,0)'); g.fillStyle = gr; g.save(); g.translate(0, 0.9); g.scale(1, 0.62); g.fillRect(f.u - 9 * fs, -2, 18 * fs, 12); g.restore(); } g.restore(); }   // a soft shadow where each foot grips
     if (FLY.y < 3) { drawLegs(); drawToes(); } drawItems(split, n); if (FLY.y < 3) { drawShanks(); drawToes(true); }      // the feet and lower legs stand clear in front of the belly feathers
     g.setTransform(1, 0, 0, 1, 0, 0);
     if (ch.dim.x > 0.01) { if (overlay) g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(8,12,34,' + (0.46 * ch.dim.x).toFixed(3) + ')'; g.fillRect(0, 0, cw, ch_); g.globalCompositeOperation = 'source-over'; }
@@ -2586,11 +2594,14 @@ const makeBird = () => {
     cw = cv.width; ch_ = cv.height; sc = Math.min(cw / 118, ch_ / 192); cx = cw / 2; cy = ch_ * 0.775;
     roam = clamp(cw / sc / 2 - 44, 4, 60); home = 0;
     if (slotN > 1) {                                             // several birds share the branch: each keeps to its own stretch, and all shrink a little if the picture is narrow
-      sc = Math.min(sc, cw / (slotN * 62 + 10)); const slot = Math.min(84, (cw / sc - 16) / slotN), an = ch.angle.x * RAD; home = (slotI - (slotN - 1) / 2) * slot; roam = clamp(slot / 2 - 25, 1.5, 30);
+      // a bigger kind of bird takes a longer stretch, and the camera steps back far enough for the biggest one (all birds there see the same sizes)
+      const ok = peers && peers.length === slotN, sz = ok ? peers.map(b => b.drawnSize()) : Array(slotN).fill(SZ), sum = sz.reduce((a, b) => a + b, 0), big = ok ? Math.max(...peers.map(b => b.kindSize())) : baseSize(spec.type);
+      sc = Math.min(cw / 118, ch_ / 192 / big, cw / (sum * 62 + 10)); const unit = Math.min(84, (cw / sc - 16) / sum), an = ch.angle.x * RAD;
+      let at = -unit * sum / 2; for (let i = 0; i < slotI; i++) at += unit * sz[i]; const slot = unit * sz[slotI]; home = at + slot / 2; roam = clamp(slot / 2 - 25 * sz[slotI], 1.5, 30);
       cx += home * Math.cos(an) * sc; cy -= home * Math.sin(an) * sc;
-    }
+    } else sc /= baseSize(spec.type);                            // alone, the camera steps back for a bigger kind so it fits the picture as a budgie does; the branch looks thinner beside it
     const k = slotN > 1 ? 0 : ease(clamp(ch.zoom.x, 0, 1));                      // close up, the view grows about the head and chest, and follows the bird along the branch
-    if (k > 0.001) { const z = 1 + 1.35 * k; sc *= z; cx = cw / 2 - k * ch.perch.x * sc * spec.size; cy = lerp(0.775, 0.5, k) * ch_ + (84 + ({party: 15, witch: 22, shades: 0, gangster: 0}[spec.wear] ?? (wearOf(spec.wear) ? 9 : 0))) * k * spec.size * sc; }   // close up, leave room for whatever is worn on the head
+    if (k > 0.001) { const z = 1 + 1.35 * k; sc *= z; cx = cw / 2 - k * ch.perch.x * sc * SZ; cy = lerp(0.775, 0.5, k) * ch_ + (84 + ({party: 15, witch: 22, shades: 0, gangster: 0}[spec.wear] ?? (wearOf(spec.wear) ? 9 : 0))) * k * SZ * sc; }   // close up, leave room for whatever is worn on the head
     zoomK = k; PK = Math.min(1 / 65, k / 105 + camL / 92); PCX = (cw / 2 - cx) / sc; PCY = (cy - ch_ / 2) / sc;
     ZF += ((M[1].t[2] || 0) * 0.7 - ZF) * 0.08; PF = 1 - clamp(camL / 92 * ZF, -0.3, 0.3);   // the camera stays focused on the face: the face keeps its size while nearer parts grow and further ones shrink
     { const hx = M[1].t[0] || 0, hy = M[1].t[1] || 0; HXs += (hx - HXs) * 0.06; HYs += (hy - HYs) * 0.06; const w = Math.min(1, camL * 2.5); PCX = lerp(PCX, HXs, w); PCY = lerp(PCY, HYs - 6, w); }   // and level with the face, so the head is not seen from below
@@ -2625,14 +2636,14 @@ const makeBird = () => {
     beakStamp++; const old = spec; spec = Object.assign({}, DEFAULT, s); JAY = spec.type === 'jay'; TOO = spec.type === 'too'; TIEL = spec.type === 'tiel'; G = KINDS[spec.type] || null; BUD = !G && !JAY && !TOO && !TIEL; HS = TOO ? 1.04 : JAY ? 0.95 : TIEL ? 0.94 : 1; BK = TOO ? 1.05 : TIEL ? 0.9 : BUD && !BEAKV ? 0.9 : 1; BKX = TOO ? 1.02 : TIEL ? 0.95 : BUD && !BEAKV ? 0.94 : 1; NKW = TOO ? 1.13 : JAY || TIEL ? 0.92 : 1; PROF = TOO ? PROF_T : JAY ? PROF_J : TIEL ? PROF_C : PROF_B; FOOT = JAY ? FOOT_J : TOO ? FOOT_K : TIEL ? FOOT_T : FOOT_B; BKZ = BK; if (G) { HS = G.HS; BK = G.BK; BKX = G.BKX; BKZ = G.BKZ || G.BK; NKW = G.NKW; PROF = G.prof; FOOT = G.foot; if (G.wide) MESHP = potooMesh(); if (G.tou) MESHP = toucanMesh(); if (G.mesh) MESHP = G.mesh(); if (G.ag) MESHP = agMesh(); }
     for (const k of ['size', 'build', 'fluff', 'tailLen', 'markAmt', 'barStart', 'cap']) spec[k] = +spec[k];
     spec.size = clamp(spec.size, 0.8, 1.2); pace();
-    spec.size = clamp(+s.size || spec.size, 0.8, TOO || (G && G.big) ? 1.3 : 1.2); buildAtlas(); if (!NS || old.type !== spec.type || old.build !== spec.build || old.tailLen !== spec.tailLen || old.markAmt !== spec.markAmt || old.barStart !== spec.barStart || old.cap !== spec.cap || old.wear !== spec.wear) build();
+    spec.size = clamp(+s.size || spec.size, 0.8, TOO || (G && G.big) ? 1.3 : 1.2); SZ = spec.size * baseSize(spec.type); buildAtlas(); if (!NS || old.type !== spec.type || old.build !== spec.build || old.tailLen !== spec.tailLen || old.markAmt !== spec.markAmt || old.barStart !== spec.barStart || old.cap !== spec.cap || old.wear !== spec.wear) build();
   }
   const api = {
     PRESETS, DEFAULT, WEARS, CATALOG,
     get mood() { return mood; },
     init(canvas, opts) { cv = canvas; g = cv.getContext('2d'); getEnv = opts.getEnv; overlay = !!opts.overlay; if (!overlay) { paintBg(); paintBranch(); } setSpec(opts.spec || spec); branchAngle = opts.angle || 0; ch.angle.x = ch.angle.t = branchAngle; livelyU = clamp(+opts.lively || 1, 0.4, 2); pace(); near = zoomT = ch.zoom.x = clamp(+opts.near || 0, 0, 1); drift = !!opts.drift; ch.hyaw.x = 124; ch.hpitch.x = 16; ch.hy.x = -5; },
     setSpec, getSpec: () => Object.assign({}, spec),
-    setPlace(i, n) { slotI = i; slotN = Math.max(1, n); },
+    setPlace(i, n, all) { slotI = i; slotN = Math.max(1, n); peers = all || null; }, drawnSize: () => SZ, kindSize: () => baseSize(spec.type),   // all: every bird on the branch, in order, so each knows how much room the others take
     setScene(src, on) { if (src && (!SCENE.img || SCENE.src !== src)) { if (on && SCENE.a > 0.05 && SCENE.img) { SCENE.pimg = SCENE.img; SCENE.px = 1; } SCENE.src = src; SCENE.img = new Image(); SCENE.img.src = src; } SCENE.t = on ? 1 : 0; },
     get sceneOn() { return SCENE.t > 0; },
     setMusic(m) { musicMode = m === 'intense' || m === 'calm' ? m : null; },
@@ -2673,13 +2684,13 @@ const makeBird = () => {
     test: {
       manual(seed) { manual = true; drift = false; rnd = rng(seed || 1); resize(); },
       step(dt) { resize(); update(dt); draw(); },
-      get ch() { return ch; }, get act() { return act; }, get T() { return T; }, get mood() { return mood; }, setMood, start, feet, marks() { const m = M[1]; return {head: [m.t[0], m.t[1]], body: [M[0].t[0], M[0].t[1]], beak: [m.t[0] + spec.size * (m.m[2] * 20 - m.m[1] * 8), m.t[1] + spec.size * (m.m[5] * 20 - m.m[4] * 8)], tail: [M[4].t[0] + spec.size * (M[4].m[1] * -60 + M[4].m[2] * -45), M[4].t[1] + spec.size * (M[4].m[4] * -60 + M[4].m[5] * -45)]}; },
+      get ch() { return ch; }, get act() { return act; }, get T() { return T; }, get mood() { return mood; }, setMood, start, feet, marks() { const m = M[1]; return {head: [m.t[0], m.t[1]], body: [M[0].t[0], M[0].t[1]], beak: [m.t[0] + SZ * (m.m[2] * 20 - m.m[1] * 8), m.t[1] + SZ * (m.m[5] * 20 - m.m[4] * 8)], tail: [M[4].t[0] + SZ * (M[4].m[1] * -60 + M[4].m[2] * -45), M[4].t[1] + SZ * (M[4].m[4] * -60 + M[4].m[5] * -45)]}; },
       busy: () => busy(), vel: () => [ch.hyaw.v, ch.hpitch.v, ch.hroll.v, ch.byaw.v, ch.perch.v], setMoveFast(v) { MOVE_FAST = v; },
       setGaze(y, p, r) { gq.length = 0; gaze.ext = 0; gaze.yaw = y; gaze.pitch = p; gaze.roll = r; held = true; queue = []; }, setBase(y) { baseYaw = y; }, lensInfo: () => ({built: VIEW.L ? [VIEW.L.W, VIEW.L.H] : null, lensB, camL, cw, ch_, PF, ZF, PK, PCX, PCY, sc, cx, cy}), free() { held = false; nextLook = T; nextIdle = T + 1; }, count: () => NS
     }
   };
   // any call that changes the bird or the picture (a setting, a touch, waking) starts the drawing again for a few seconds, if it was resting
-  for (const k of Object.keys(api)) { const d = Object.getOwnPropertyDescriptor(api, k); if (typeof d.value === 'function' && !/^(setVisible|getSpec|setAway)$/.test(k)) { const f = d.value; api[k] = function () { kick(); return f.apply(this, arguments); }; } }
+  for (const k of Object.keys(api)) { const d = Object.getOwnPropertyDescriptor(api, k); if (typeof d.value === 'function' && !/^(setVisible|getSpec|setAway|drawnSize|kindSize)$/.test(k)) { const f = d.value; api[k] = function () { kick(); return f.apply(this, arguments); }; } }
   api.kick = kick; api.repaint = repaint; Object.defineProperty(api, 'resting', {get: () => resting});
   return api;
 };
