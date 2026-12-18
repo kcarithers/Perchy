@@ -1142,7 +1142,7 @@
    "act_id": "nella_jay",
    "title": "Morning in Your Eyes",
    "audio": "songs/morning-in-your-eyes.mp3",
-   "backdrop": "songs/lounge-stage.jpg",
+   "backdrop": "songs/disco-stage.jpg",
    "bpm": 81.3,
    "time_signature": "4/4",
    "duration_sec": 178.5,
@@ -7551,7 +7551,7 @@
     "center": "antonio"
    },
    "audio": "songs/la-voce-della-notte.mp3",
-   "backdrop": "songs/lounge-stage.jpg",
+   "backdrop": "songs/disco-stage.jpg",
    "timing_note": "Section times measured from the recording (2026-12-18) without a vocal-only file; refine with the isolated vocal when there is one.",
    "events": [
     {
