@@ -176,7 +176,7 @@ function applyLife() {
   if (ctx) { if (lifeQuiet()) { if (ctx.state === 'running') ctx.suspend().catch(() => {}); } else if (ctx.state === 'suspended' && !document.hidden && awake && !audioIdle()) ctx.resume().catch(() => {}); }
   if (moOn()) { if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; } if (Mic.on) { stopListening(); setStatus(); } }
   else if (awake && !wakeLock && !document.hidden) requestWakeLock();
-  rainSound();
+  rainSound(); sceneSound();
 }
 document.addEventListener('visibilitychange', () => { applyLife(); if (!document.hidden) { moTick(true); mediaState(); } });
 
