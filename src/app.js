@@ -1598,7 +1598,7 @@ const SONG = {bpm: 88, intro: 4, beats: 40};
 let song = null;
 // the bar under the bird: what is playing (an act's song or the radio), and where in it we are
 function songBar() {
-  const sk = $('#songSeek'); if (!sk) return; const playing = !!(song && song.el) || !!(radio && radio.el && radio.el.getAttribute('src')), on = playing || document.body.classList.contains('mode-radio');   // in Radio the progress bar always shows, also before the first song
+  const sk = $('#songSeek'); if (!sk) return; const playing = !!(song && song.el) || !!(radio && radio.el && radio.el.getAttribute('src')), on = playing || document.body.classList.contains('mode-radio') || document.body.classList.contains('radio-peek');   // in Radio the progress bar always shows, also before the first song
   document.body.classList.toggle('song-on', on); sk.hidden = !on; const nm = sk.querySelector('.now'); if (!nm) return;
   let txt = ''; if (song && song.el) { txt = '🎵 ' + (song.title || 'Song'); }
   else if (radio && radio.last) { const tr = radioTrack(radio.last); txt = '📻 ' + (tr ? tr.title : '') + ' · ' + stationFor(radio.last).name; }
@@ -2267,24 +2267,29 @@ $('#songBtn').onclick = playSong;
     else if (m === 'acts') { if (!song && !staging) playSong(); }
     fsBtns(); modeChanged(was, m);
   }
+  // The Radio menu always shows the progress bar and the play row, also while Radio is off (Kyle, 2026-12-17): peek() is that state, and any button
+  // of the play row then turns Radio on first, keeping the menu open
+  const peek = () => (st.fsMode || 'bird') !== 'radio' && document.body.classList.contains('stb-open');
+  const radioUp = () => { if (!peek()) return false; goMode('radio'); setTimeout(() => { if (stb.hidden) openBrowser(); modeSwSync(); fsBtns(); }, 160); modeSwSync(); return true; };
   function playPause() {
+    if (radioUp()) { setTimeout(fsBtns, 60); return; }
     if ((st.fsMode || 'bird') === 'radio') { if (!radio) playRadio(); else if (radio.el.paused) radio.el.play().catch(() => {}); else { radio.userPaused = true; radio.el.pause(); } }
     else if (!song) { if (!staging) playSong(); } else if (song.el) { if (song.el.paused) song.el.play().catch(() => {}); else song.el.pause(); }
     setTimeout(fsBtns, 60);
   }
   // Shuffle likes: the songs you starred, from every station, in a random order
   function shuffleLikes() {
-    if ((st.fsMode || 'bird') === 'acts') {   // in Acts: the act songs you starred, and every song of an act you starred (Kyle, 2026-12-14)
+    if ((st.fsMode || 'bird') === 'acts' && !peek()) {   // in Acts: the act songs you starred, and every song of an act you starred (Kyle, 2026-12-14)
       const l = grpSongs('fav').map(x => x[0]); if (!l.length) { toast('No liked songs yet. Tap ☆ on a song or an act in the Acts menu'); return; }
       shuf = {act: '', list: l, likes: true, queue: [], last: song ? st.song : ''}; toast('★ Shuffling the songs you liked'); nextShuffle(); setTimeout(fsBtns, 60); return; }
     if (!(st.favTr || []).some(id => radioTrack(id) && radioTrack(id).src && vocalOk(id))) { toast('No liked songs yet. Tap ☆ on a song to like it'); return; }
     st.radioFav = true; st.radioSet = null; st.radioAll = true; save(); toast('★ Shuffling the songs you liked');
-    if ((st.fsMode || 'bird') !== 'radio') setMode('radio'); else if (radio) { radio.queue = []; radioNext(); } else playRadio();
+    if (radioUp()) { } else if ((st.fsMode || 'bird') !== 'radio') setMode('radio'); else if (radio) { radio.queue = []; radioNext(); } else playRadio();
     setTimeout(fsBtns, 60);
   }
-  function stepMode(d) { if ((st.fsMode || 'bird') === 'radio') { if (!radio) { playRadio(); return; } if (d > 0) radioNext(); else radioBack(); } else stepSong(d); setTimeout(fsBtns, 60); }
+  function stepMode(d) { if (radioUp()) { setTimeout(fsBtns, 60); return; } if ((st.fsMode || 'bird') === 'radio') { if (!radio) { playRadio(); return; } if (d > 0) radioNext(); else radioBack(); } else stepSong(d); setTimeout(fsBtns, 60); }
   function shuffleMode(all) {
-    if ((st.fsMode || 'bird') === 'radio') { st.radioFav = false; st.radioSet = null; st.radioAll = !!all; save(); if (radio) { radio.queue = []; radioNext(); } else playRadio(); toast(all ? '🔀 Shuffling every station' : '🔀 Shuffling ' + stationOf(st.station).name); }
+    if ((st.fsMode || 'bird') === 'radio' || peek()) { st.radioFav = false; st.radioSet = null; st.radioAll = !!all; save(); if (radioUp()) { } else if (radio) { radio.queue = []; radioNext(); } else playRadio(); toast(all ? '🔀 Shuffling every station' : '🔀 Shuffling ' + stationOf(st.station).name); }
     else { const a = st.act || ((songAct(st.song || 'perch') || {}).act_id) || ''; if (all) startShuffle(''); else if (a) startShuffle(a); else startShuffle(''); }
     setTimeout(fsBtns, 60);
   }
@@ -2297,16 +2302,16 @@ $('#songBtn').onclick = playSong;
     tMic.querySelector('.lb').textContent = st.micOff ? 'Mic off' : 'Mic'; tMic.classList.toggle('red', !!st.micOff);
     modeBtn.textContent = m === 'bird' ? '🎲 Random bird ▾' : m === 'radio' ? (st.radioAll ? '🔀 All genres' : stationOf(st.station).name) + ' ▾' : ((allActs().find(x => x.act_id === st.act) || {}).display_name || 'All performers') + ' ▾';
     tRep.classList.toggle('on', !!st.repeat); tRep.setAttribute('aria-pressed', String(!!st.repeat));
-    document.body.classList.toggle('fs-music', m !== 'bird'); for (const k of ['bird', 'radio', 'acts']) document.body.classList.toggle('mode-' + k, m === k);
+    const dm = peek() ? 'radio' : m; document.body.classList.toggle('radio-peek', peek()); document.body.classList.toggle('fs-music', dm !== 'bird'); for (const k of ['bird', 'radio', 'acts']) document.body.classList.toggle('mode-' + k, m === k);
     for (const t of [tBird, tRadio, tActs]) { const on = xpOn(t.dataset.m); t.classList.toggle('on', on); t.setAttribute('aria-pressed', String(on)); }   // Bird and Radio are switches: both on is the bird with music, Radio alone is Music Only
     modeBtn.setAttribute('aria-label', m === 'bird' ? 'Random bird and wearables' : m === 'radio' ? 'Radio stations: ' + modeBtn.textContent : 'Performers and songs'); if (m === 'radio') modeBtn.textContent = '📻 ' + modeBtn.textContent;
     uiTick();
-    const el = m === 'radio' ? radio && radio.el : song && song.el, playing = m === 'radio' ? !!radio && !radio.el.paused : !!song && !!song.el && !song.el.paused;
+    const el = dm === 'radio' ? radio && radio.el : song && song.el, playing = dm === 'radio' ? !!radio && !radio.el.paused : !!song && !!song.el && !song.el.paused;
     tPlay.textContent = playing ? '⏸' : '▶'; tPlay.classList.toggle('on', playing);
-    tAll.innerHTML = '🔀<small>All</small>'; tThis.innerHTML = '🔀<small>' + (m === 'radio' ? 'Station' : 'Act') + '</small>';
-    tAll.setAttribute('aria-label', m === 'radio' ? 'Shuffle every station' : 'Shuffle every act'); tThis.setAttribute('aria-label', m === 'radio' ? 'Shuffle this station' : 'Shuffle this act');
-    tFav.hidden = m === 'bird'; tFav.classList.toggle('on', m === 'radio' ? !!radio && !!st.radioFav : !!shuf && !!shuf.likes);
-    tAll.classList.toggle('on', m === 'radio' ? !!radio && !!st.radioAll && !st.radioFav : !!shuf && !shuf.act && !shuf.likes); tThis.classList.toggle('on', m === 'radio' ? !!radio && !st.radioAll : !!shuf && !!shuf.act);
+    tAll.innerHTML = '🔀<small>All</small>'; tThis.innerHTML = '🔀<small>' + (dm === 'radio' ? 'Station' : 'Act') + '</small>';
+    tAll.setAttribute('aria-label', dm === 'radio' ? 'Shuffle every station' : 'Shuffle every act'); tThis.setAttribute('aria-label', dm === 'radio' ? 'Shuffle this station' : 'Shuffle this act');
+    tFav.hidden = dm === 'bird'; tFav.classList.toggle('on', dm === 'radio' ? !!radio && !!st.radioFav : !!shuf && !!shuf.likes);
+    tAll.classList.toggle('on', dm === 'radio' ? !!radio && !!st.radioAll && !st.radioFav : !!shuf && !shuf.act && !shuf.likes); tThis.classList.toggle('on', dm === 'radio' ? !!radio && !st.radioAll : !!shuf && !!shuf.act); songBar();
     void el;
   }
   UI = {setMode, fsBtns, closeAll, openP, radioRow, playPause, stepMode, shuffleMode, mixP, actMenu};
