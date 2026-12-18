@@ -4383,8 +4383,8 @@ function playFlock() {
 // Battery (2026-12-17): the phone's sound engine kept running, silent, the whole time the bird slept, which keeps the phone's audio
 // hardware awake. With the bird asleep or dozing, the microphone off, no rain sound and nothing said for a few seconds it is now paused;
 // any tap that makes a sound (ensureAudio), waking, or a rain sound being wanted starts it again. The radio and act songs never use it.
-const sceneSndWanted = () => ((st.room === 'rain' && (st.homeWx || 'rain') === 'rain') || st.room === 'rainforest') && st.rainSnd !== false && !!RAIN_SND;
-const audioIdle = () => (!awake || napping) && !rainSnd && !sceneSndWanted() && !Mic.on && !Mic.starting && !LIVE.size && ctx.currentTime > voiceFree + 2;
+const sceneSndWanted = () => st.rainSnd !== false && sceneHasSnd(st.room);   // Home's rain or any scene's own sounds (PR 123) keep it running
+const audioIdle = () => (!awake || napping) && !rainSnd && !scnNow && !sceneSndWanted() && !Mic.on && !Mic.starting && !LIVE.size && ctx.currentTime > voiceFree + 2;
 let idleN = 0;
 function idleAudio() {
   if (!ctx) return;
