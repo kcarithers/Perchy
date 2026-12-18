@@ -1236,6 +1236,7 @@ const makeBird = () => {
     },
     scallop(c, w, h, col, o, r) {                                // a dark feather with a pale edge: the wing pattern
       softTear(c, w, h, col); c.globalCompositeOperation = 'source-atop';
+      if (o.flatp && o.cres) { c.fillStyle = css(o.dark, 0.95); c.translate(0, -h * 0.13); tear(c, w, h, 0.9); c.fill(); c.translate(0, h * 0.13); barbs(c, w, h, r, o.dark, 3, 0.05); return; }   // an African grey's feather: slate all over, pale only in a thin crescent at its tip
       if (o.flatp) { c.translate(0, -h * 0.07); c.fillStyle = css(o.dark, 0.5); tear(c, w, h, 0.8); c.fill(); c.fillStyle = css(o.dark, 0.9); tear(c, w, h, 0.74); c.fill(); c.translate(0, h * 0.07); barbs(c, w, h, r, o.dark, 3, 0.05); return; }   // the dark centre is pigment on a flat feather, with a clean pale rim (Kyle, 2026-12-05)
       c.fillStyle = css(o.dark, 0.36); c.translate(0, -h * 0.06);
       for (let i = 0; i < 5; i++) { tear(c, w, h, 0.7 - i * 0.075); c.fill(); }
@@ -1282,7 +1283,7 @@ const makeBird = () => {
     const gdk = mixc(body, [40, 42, 50], 0.3), cyel = mixc(face, [246, 226, 90], 0.3);
     let gdefs = null;
     if (G) { const C = G.cols(body, face, yel), BL = G.blades(body, face); for (const k of ['belly', 'mantle', 'face', 'cheek', 'bar', 'hbar', 'scallop']) if (!C[k]) C[k] = C[k === 'belly' || k === 'face' || k === 'cheek' ? 'body' : 'mantle'] || C.body;
-      gdefs = []; for (const k in C) { const v = Array.isArray(C[k]) ? {c: C[k]} : C[k]; gdefs.push([k, v.p || 'feather', 40, 50, v.c, v.hard ? {hard: v.hard} : v.dark ? {dark: v.dark, flatp: v.flatp} : v.plush ? {plush: 1} : v.soft ? {soft: 1} : {}], [k + 'U', 'disc', 24, 24, mixc(v.dark ? mixc(v.c, v.dark, 0.3) : v.c, [0, 0, 0], 0.03), {hard: 0.25}]); }
+      gdefs = []; for (const k in C) { const v = Array.isArray(C[k]) ? {c: C[k]} : C[k]; gdefs.push([k, v.p || 'feather', 40, 50, v.c, v.hard ? {hard: v.hard} : v.dark ? {dark: v.dark, flatp: v.flatp, cres: v.cres} : v.plush ? {plush: 1} : v.soft ? {soft: 1} : {}], [k + 'U', 'disc', 24, 24, mixc(v.dark ? mixc(v.c, v.dark, 0.3) : v.c, [0, 0, 0], 0.03), {hard: 0.25}]); }
       const bl = Array.isArray(C.belly) ? C.belly : C.belly.c;
       gdefs.push(['down', 'disc', 24, 24, mixc(bl, [250, 252, 255], 0.55), {hard: 0.12}], ['spot', 'disc', 20, 20, [40, 40, 46], {hard: 0.5}], ['cere', 'disc', 20, 20, G.cere, {hard: 0.5}], ['beak', 'disc', 20, 20, G.beakU, {hard: 0.35}], ['beak2', 'disc', 20, 20, G.beakL, {hard: 0.35}],
         ['mouth', 'disc', 20, 20, [58, 30, 30], {hard: 0.5}], ['nostril', 'disc', 12, 12, [60, 56, 58], {hard: 0.3}],
@@ -1363,10 +1364,10 @@ const makeBird = () => {
     // the wings; the long flight feathers are charcoal; the rump and lower belly fade to near white; the short square tail and the feathers under it are
     // scarlet. A large patch of bare white skin runs from the beak back round the pale eye, the heavy black beak has a long hook, and the grey feet are scaly.
     // The skin patch, beak and feet are the grey's own (agMesh, agSkin, AGP below and the scales in toe()).
-    agrey: {ag: 1, lean: 8, prof: pr(8.6, 17.4, 21.6, 23.6, 23.4, 21.4, 19.2, 16.8, 15), HS: 1.14, BK: 1.12, BKX: 0.98, NKW: 1.0, hx: 1.0, hy: 0.93, hz: 1.1, eyeR: 2.1, skin: [236, 234, 228], skinD: [178, 176, 172], iris: IRY, foot: ['#585c64', '#83878f', '#383b42', '#1a1a1e'], footS: 1.16,
+    agrey: {ag: 1, lean: 8, prof: pr(8.4, 17, 20.8, 22.6, 22.4, 20.8, 18.8, 16.6, 15), HS: 1.14, BK: 1.12, BKX: 0.98, NKW: 1.0, neckUp: 3.6, neckFwd: -0.6, hx: 1.0, hy: 0.93, hz: 1.1, eyeR: 2.1, skin: [236, 234, 228], skinD: [178, 176, 172], iris: IRY, foot: ['#585c64', '#83878f', '#383b42', '#1a1a1e'], footS: 1.16,
       beakU: [40, 40, 46], beakT: [72, 72, 80], beakL: [34, 34, 40], cere: [214, 211, 205], tail: tails(46, 46, 45, 44, 7.6), tailW: 15,
-      cols: (b, f) => ({body: {c: mixc(b, W3, 0.32), p: 'scallop', flatp: 1, dark: mixc(b, W3, 0.06)}, belly: {c: mixc(b, W3, 0.44), p: 'scallop', flatp: 1, dark: mixc(b, W3, 0.2)},
-        mantle: {c: mixc(b, W3, 0.1), p: 'scallop', flatp: 1, dark: mixc(b, K3, 0.2)}, head: {c: mixc(b, W3, 0.64), p: 'scallop', flatp: 1, dark: mixc(b, W3, 0.3)}, lower: {c: mixc(b, W3, 0.58), p: 'scallop', flatp: 1, dark: mixc(b, W3, 0.42)},
+      cols: (b, f) => ({body: {c: mixc(b, W3, 0.32), p: 'scallop', flatp: 1, cres: 1, dark: mixc(b, W3, 0.06)}, belly: {c: mixc(b, W3, 0.44), p: 'scallop', flatp: 1, cres: 1, dark: mixc(b, W3, 0.2)},
+        mantle: {c: mixc(b, W3, 0.1), p: 'scallop', flatp: 1, cres: 1, dark: mixc(b, K3, 0.2)}, head: {c: mixc(b, W3, 0.5), p: 'scallop', flatp: 1, cres: 1, dark: mixc(b, W3, 0.2)}, lower: {c: mixc(b, W3, 0.56), p: 'scallop', flatp: 1, cres: 1, dark: mixc(b, W3, 0.34)},
         pale: {c: mixc(b, W3, 0.68), soft: 1}, face: {c: mixc(b, W3, 0.6), soft: 1}, red: [198, 30, 40]}),
       blades: b => ({tail: [[202, 30, 42], [224, 58, 62]], prim: [mixc(b, K3, 0.66), mixc(b, K3, 0.42)], second: [mixc(b, K3, 0.4), mixc(b, W3, 0.06)]}),
       body: (t, cs, back, r) => { const x = t + 0.1 * (r() - 0.5); return back ? (t < 0.28 ? 'pale' : 'mantle') : t < 0.08 ? 'red' : x < 0.2 ? 'pale' : x < 0.34 ? 'lower' : cs > 0.2 && x < 0.55 ? 'belly' : 'body'; },
@@ -1578,7 +1579,7 @@ const makeBird = () => {
     // head: rings of small feathers spreading back from the beak, so the barring falls into lines the way it does on a real bird
     let ring = 0; const CK = TIEL ? 1.3 : 1 + 0.4 * CAP;
     for (let th = 9 * RAD; th < 174 * RAD; ring++) {
-      const l0 = G && G.tou ? 2.9 : th < 0.5 ? 3.9 : 4.4, n = Math.max(6, Math.round(2 * PI * Math.sin(th) * 17.2 / (l0 * 0.5))), o0 = r() * 6.28;
+      const l0 = G && G.tou ? 2.9 : G && G.ag ? (th < 0.5 ? 2.9 : 3.2) : th < 0.5 ? 3.9 : 4.4, n = Math.max(6, Math.round(2 * PI * Math.sin(th) * 17.2 / (l0 * 0.5))), o0 = r() * 6.28;
       for (let i = 0; i < n; i++) {
         const ps = o0 + (i + (r() - 0.5) * 0.35) * 2 * PI / n, cp = Math.cos(ps), tj = th + (r() - 0.5) * 0.008 + 0.03 * noise(ps * 4.3 + ring * 1.7, ring * 0.37) * sstep(0.9, 1.15, th), deg = tj / RAD;
         const lim = barLim(cp, ps);
@@ -1954,7 +1955,7 @@ const makeBird = () => {
     // what the bird would do left alone: breathe, shift its weight, keep its head busy
     const q = calm * L;                                          // the body holds a posture and corrects it now and then, with only a trace of drift between
     const o = {perch: c.perch.t, byaw: baseYaw + post.byaw + 1.3 * noise(T * 0.31, 1) * q, bpitch: post.bpitch + (G && G.lean || 0) + 0.7 * noise(T * 0.4, 2) * q, broll: post.broll + 0.6 * noise(T * 0.27, 3) * q, by: post.by + 0.25 * breath,
-      hyaw: 0.3 * noise(T * 1.5, 5) * calm * (quick ? 1 - qS : 1), hpitch: 0.3 * noise(T * 1.2, 6) * calm * (quick ? 1 - qS : 1) - 0.4 * breath, hroll: 0.3 * noise(T * 0.8, 7) * calm * (quick ? 1 - qS : 1), hx: 0, hy: 0.3 * breath + gaze.ext + post.hy, hz: 0, jaw: 0, lid: 0, lidAdd: 0, fluffAdd: 0, sleek: 0, ruffle: 0, throat: 0,
+      hyaw: 0.3 * noise(T * 1.5, 5) * calm * (quick ? 1 - qS : 1), hpitch: 0.3 * noise(T * 1.2, 6) * calm * (quick ? 1 - qS : 1) - 0.4 * breath, hroll: 0.3 * noise(T * 0.8, 7) * calm * (quick ? 1 - qS : 1), hx: 0, hy: 0.3 * breath + gaze.ext + post.hy + (G && G.neckUp || 0), hz: G && G.neckFwd || 0, jaw: 0, lid: 0, lidAdd: 0, fluffAdd: 0, sleek: 0, ruffle: 0, throat: 0,
       tpitch: 1.6 * breath + 1.2 * noise(T * 0.6, 8) * calm, tyaw: 1.6 * noise(T * 0.45, 9) * q, tfan: 0, wingR: 0, wingL: 0, spR: 0, spL: 0, hold: 0, hyawL: 0, hpitchL: 0, hrollL: 0, hyawW: null, bx: 0, crest: MD.crest || 0, fore: T < foreUntil ? 1 : 0, leg: -1, legK: 0, tap: 0, tapF: 0, whip: 0};
     o.hy += MD.ext * (T < stillUntil ? 0.3 : 1); o.lidAdd = MD.lid || 0; o.fluffAdd = MD.fl;
     if (micro) { const p = (T - micro.t0) / micro.dur; if (p >= 1 || act || asleep) micro = null; else { const e = envl(p, 0.25, 0.3); if (micro.k === 'beak') o.jaw = 0.15 * e * (0.5 + 0.5 * Math.sin(T * 2 * PI * micro.hz)); else { o.tfan = 0.5 * e; o.tpitch += 4 * e; } } }
@@ -2243,14 +2244,14 @@ const makeBird = () => {
       (u, q) => { const side = Math.abs(2 * q - 1); return mixc(mixc(mixc([36, 36, 42], [76, 76, 84], 0.55 * sstep(0.6, 1, u)), [92, 92, 100], 0.22 * (1 - sstep(0.04, 0.25, side)) * sstep(0.15, 0.7, u)), [16, 16, 20], 0.55 * sstep(0.86, 1, side)); }, {glow: 1, nn: 1});
     // the cere: a small band of bare pale skin over the root of the bill, with the two nostrils in it
     const cer = (u, q) => { const la = (-70 + 160 * u) * RAD, lo = (-100 + 200 * q) * RAD, cl = Math.pow(Math.cos(la), 0.5), d = [Math.sin(lo) * cl, Math.sin(la), Math.cos(lo) * cl]; return [d, d[0] * AGB.cw, AGB.cy + d[1] * (d[1] > 0 ? 2.0 : 1.4)]; };
-    grid(1, 14, 30, (u, q) => { const [d, x, y] = cer(u, q); return [x, y, AGB.cz + d[2] * 1.7, ...norm([d[0] / AGB.cw, d[1] / 2, d[2] / 1.7])]; },
-      (u, q) => { const [, x, y] = cer(u, q), dx = Math.abs(x) - 1.7, dy = y - AGB.cy - 0.9, nr = Math.exp(-(dx * dx + dy * dy) / 0.45); return mixc(mixc(hex('#d6d3cd'), [150, 148, 146], 0.4 * sstep(0.3, -1.4, y - AGB.cy)), [40, 34, 34], 0.9 * nr); });
+    grid(1, 14, 30, (u, q) => { const [d, x, y] = cer(u, q); return [x, y, AGB.cz + d[2] * 2.2, ...norm([d[0] / AGB.cw, d[1] / 2, d[2] / 2.2])]; },
+      (u, q) => { const [, x, y] = cer(u, q), dx = Math.abs(x) - 1.7, dy = y - AGB.cy - 0.9, nr = Math.exp(-(dx * dx + dy * dy) / 0.45); return mixc(mixc(mixc([232, 230, 224], [190, 188, 184], 0.35 * sstep(0.4, 1, Math.abs(x) / AGB.cw)), [150, 148, 146], 0.35 * sstep(0.3, -1.4, y - AGB.cy)), [40, 34, 34], 0.9 * nr); });   // the same pale skin as the face patch, so the two read as one
     return out;
   }
-  const AGB = {top: [[5.2, 14.2], [7.8, 21.6], [3.8, 28.6], [-10.8, 23.2]], bot: [[-4.4, 14.6], [-4.4, 20.6], [-5.4, 24.6], [-10.8, 23.2]], w: 4.8, lw: 3.8, ly: -6.6, ld: 5, lz: 16.8, ll: 5.4, cw: 4.4, cy: 5.1, cz: 14.3};
+  const AGB = {top: [[5.2, 14.2], [7.8, 21.6], [3.8, 28.6], [-10.8, 23.2]], bot: [[-4.4, 14.6], [-4.4, 20.6], [-5.4, 24.6], [-10.8, 23.2]], w: 4.8, lw: 3.8, ly: -6.6, ld: 5, lz: 16.8, ll: 5.4, cw: 6.2, cy: 5.3, cz: 14.0};
   // ... and its bare face. AGP(th, ps), in degrees round the head from the beak: under 1 inside the patch. It reaches from the root of the beak back past the eye,
   // deepest in front where it meets the beak. The patch is drawn as smooth skin with a clean edge (Kyle: colour borders on real birds are crisp).
-  const AGF = {u: 44, back: 32, front: 33, v: 2.5, h: 16, hf: 6};
+  const AGF = {u: 46, back: 40, front: 35, v: 0.5, h: 18, hf: 6};
   const agUV = (th, ps) => { const a = Math.abs(((ps % 360) + 540) % 360 - 180); return [th, (a - 72) * Math.sin(Math.max(8, th) * RAD)]; };
   const agH = u => AGF.h + AGF.hf * clamp((AGF.u - u) / AGF.front, 0, 1);
   const AGP = (th, ps) => { const [u, v] = agUV(th, ps), x = (u - AGF.u) / (u < AGF.u ? AGF.front : AGF.back), y = (v - AGF.v) / agH(u); return x * x + y * y; };
