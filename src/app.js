@@ -108,6 +108,7 @@ function herRate() {
   return u < 0.5 ? [r, r] : u < 0.75 ? [r * rand(0.96, 0.99), r * rand(1.03, 1.07)] : [r * rand(1.02, 1.05), r * rand(0.93, 0.97)];
 }
 function say(clip, opts = {}) {
+  if (!clipOk(clip)) return 0;   // never another kind of bird's sound, near or far
   const buf = bufs.get(clip.id); if (!buf) return 0;
   const [r1, r2] = clip.xc === 'her' && !opts.far ? herRate() : [opts.rate || 1, opts.rate || 1];
   const p = play(buf, {rate: r1, rate2: r2, level: opts.level, far: opts.far, queue: !opts.far}), d = p.end;
@@ -152,6 +153,7 @@ function choose(kind, pitch, any) {
 // rhythm and the faint sound of the air between notes, and sometimes runs straight on into a second stretch.
 let RUNS = null;
 function warble(o = {}) {
+  if (!budgieVoice()) return 0;
   if (!RUNS) {
     RUNS = [];
     for (const c of LIB.calls) { const N = c.notes || []; if (c.xc === 'pk' || c.kind === 'typecall' || c.kind === 'typesong' || N.length < (c.kind === 'own' ? 1 : 2)) continue;   // the Phrases clips are played whole, never cut into runs
@@ -232,6 +234,7 @@ function noteWarble(calls, target, want, lvl, start) {
 }
 // A run of single clean notes from one close bird: a two- to four-note call, or a burst of chatter, each note a touch different
 function chirpRun(n, target, lvl) {
+  if (!budgieVoice()) return 0;
   let d = 0;
   for (let i = 0; i < n; i++) {
     // her quick scratchy burst, mixed in now and then (and more once the two of them are chatting back and forth)
@@ -311,12 +314,14 @@ async function budgify(buf, high = st.phraseHigh) {
 let TALKLONG = [];   // long chatters in the budgie voice: {id, text, vars}
 const livePhrases = () => PHRASES.filter(p => !(p.builtin && (st.offPhrases || []).includes(p.id)));
 function sayPhrase(p, o = {}) {
+  if (!budgieVoice()) return 0;   // phrases are said in the budgie's voice
   const live = livePhrases(); if (!ctx || (!p && !live.length)) return 0; p = p || pick(live);
   const q = play(p.vars ? pick(p.vars) : p.buf, {rate: rand(0.97, 1.04), level: o.level == null ? 0.8 : o.level, fadeIn: 0.01, fadeOut: 0.02}), d = q.end;
   if (!o.queued) { markOutput(d * 1000 + 80); lastSoundEnd = Date.now() + d * 1000; }
   return d;
 }
 function sayLong(o = {}) {
+  if (!budgieVoice()) return 0;
   if (!ctx || !TALKLONG.length) return 0; const t = pick(TALKLONG);
   const q = play(pick(t.vars), {rate: rand(0.98, 1.02), level: o.level == null ? 0.8 : o.level, fadeIn: 0.02, fadeOut: 0.06}), d = q.end;
   markOutput(d * 1000 + 80); lastSoundEnd = Date.now() + d * 1000; return d;
@@ -502,7 +507,14 @@ const Mic = {stream: null, an: null, timer: null, fd: null, floor: null, lowFloo
 // The browser's microphone question is only ever raised by a tap on the status pill (Kyle, 2026-12-09: in a private window it came up at every wake and threw the app out of full screen).
 // Waking the bird starts listening by itself only where the microphone is already allowed.
 async function micState() { try { return (await navigator.permissions.query({name: 'microphone'})).state; } catch (e) { return 'unknown'; } }
+// Battery (2026-12-17): two starts could overlap (waking, and the music check every 0.7 s), and the second one overwrote the first, whose
+// microphone and 50-a-second sound check then ran on for good, even with the bird asleep. Now only one start runs at a time, and a start
+// that finds the bird gone to sleep (or a stop) while it waited for the microphone lets go of what it got.
 async function startListening(asked) {
+  if (Mic.on || Mic.starting) return Mic.on; Mic.starting = true; const gen = Mic.gen;
+  try { return await startListening1(asked, gen); } finally { Mic.starting = false; }
+}
+async function startListening1(asked, gen) {
   ensureAudio();
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { micUnavailable(); return false; }
   if (!asked && (await micState()) === 'prompt') { Mic.ask = true; setStatus(); return false; }
@@ -510,14 +522,15 @@ async function startListening(asked) {
   try {
     Mic.stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
   } catch (e) { micUnavailable(); return false; }
+  if (gen !== Mic.gen || !awake) { Mic.stream.getTracks().forEach(t => t.stop()); Mic.stream = null; return false; }   // stopped (or asleep) while the phone was asking
   const src = ctx.createMediaStreamSource(Mic.stream);
   Mic.an = ctx.createAnalyser(); Mic.an.fftSize = 1024; Mic.an.smoothingTimeConstant = 0;
   src.connect(Mic.an); Mic.fd = new Float32Array(Mic.an.frequencyBinCount);
-  Mic.floor = null; Mic.lowHist = []; Mic.timer = setInterval(detect, 20); Mic.on = true; $('#micNote').hidden = true;
+  Mic.floor = null; Mic.lowHist = []; clearInterval(Mic.timer); Mic.timer = setInterval(detect, 20); Mic.on = true; $('#micNote').hidden = true;
   return true;
 }
 function stopListening() {
-  clearInterval(Mic.timer); Mic.timer = null; Mic.on = false; Mic.cur = null;
+  Mic.gen = (Mic.gen || 0) + 1; clearInterval(Mic.timer); Mic.timer = null; Mic.on = false; Mic.cur = null;
   if (Mic.stream) Mic.stream.getTracks().forEach(t => t.stop());
   Mic.stream = null; $('#levelBar').style.width = '0'; $('#levelTxt').textContent = 'mic off';
 }
@@ -600,14 +613,16 @@ let recentCalls = [];
 // Left alone, a bird dozes. After ten minutes with no touch and no call heard from your bird (Kyle, 2026-12-14, to save battery; music no longer
 // keeps it up, the song plays on), Perchy tucks in and sleeps by itself, and the picture goes still. It is still listening: a call or a touch wakes it.
 const NAP_AFTER = 10 * 60 * 1000; let lastStim = Date.now(), napping = false;
-function stim() { lastStim = Date.now(); if (!napping) return; napping = false; if (awake) { for (const b of FL) b.setAsleep(false); setCap('Waking up'); nextCallOut = Math.max(nextCallOut, Date.now() + 8000); } setStatus(); }
+function stim() { lastStim = Date.now(); if (!napping) return; napping = false; if (ctx && ctx.state === 'suspended' && !lifeQuiet()) ctx.resume().catch(() => {}); if (awake) { for (const b of FL) b.setAsleep(false); setCap('Waking up'); nextCallOut = Math.max(nextCallOut, Date.now() + 8000); } setStatus(); }
 function napCheck() {
   if (!awake || napping) return; const now = Date.now();
   if (song || staging || now < singing || performance.now() < outputUntil && now - lastHeardAt < 5000) { lastStim = Math.max(lastStim, now - NAP_AFTER + 60000); return; }   // music or a conversation keeps it up, and for a minute after
   if (now - lastStim < NAP_AFTER) return;
   napping = true; hush(); for (const b of FL) b.setAsleep(true); setCap('Dozing · tap to wake'); setStatus();
 }
-document.addEventListener('pointerdown', e => { if (!(e.target.closest && e.target.closest('#restBtn'))) stim(); }, true);   // any touch on the app counts (the Sleep button has its own say)
+// Any touch on the app keeps the bird from dozing off, but only a touch on the picture (touched) or the Wake button wakes a bird that has
+// already dozed off: a tap on the radio, a menu or a slider leaves it asleep (Kyle, 2026-12-17: turning on the radio must not wake the bird)
+document.addEventListener('pointerdown', e => { if (!(e.target.closest && e.target.closest('#restBtn'))) lastStim = Date.now(); }, true);
 let awake = false, wakeLock = null, lastReplyAt = 0, pending = null, streak = 0, lastHeardAt = 0, missedCallOuts = 0, nextCallOut = 0, nextFlock = 0;
 function describe(f) { return (isWarble(f) ? 'Warble' : 'Call') + ' · ' + kHz(f.pitch) + ' · ' + f.syl + (f.syl === 1 ? ' note' : ' notes') + ' · ' + f.dur.toFixed(2) + ' s'; }
 function setCap(t) { $('#cap').textContent = t === 'Listening' || t === 'Quiet hours' ? '' : t; }   // the line under the clock says what the bird is doing; the mic state is the badge's job, so nothing is said twice
@@ -718,6 +733,7 @@ function callOut(manual) {
 }
 function scheduleCallOut() { nextCallOut = Date.now() + (missedCallOuts > 5 ? rand(150, 300) : rand(40, 95)) * 1000; }
 function playFlock() {
+  if (!budgieVoice()) return;   // the passing flock is budgies: it only passes a budgie
   const ids = [...bedBufs.keys()]; if (!ids.length) return;
   // a random 8 to 14 second stretch of a longer real flock recording, so it is rarely the same twice, faded in and out
   const buf = bedBufs.get(pick(ids)), len = Math.min(buf.duration, rand(8, 14)), off = rand(0, buf.duration - len), now = ctx.currentTime;
@@ -728,8 +744,19 @@ function playFlock() {
   setCap('A flock passing'); setTimeout(() => { if (awake) setCap(quietNow() ? 'Quiet hours' : 'Listening'); }, len * 1000);
 }
 // Once a second: the gentle things Perchy does unprompted.
+// Battery (2026-12-17): the phone's sound engine kept running, silent, the whole time the bird slept, which keeps the phone's audio
+// hardware awake. With the bird asleep or dozing, the microphone off, no rain sound and nothing said for a few seconds it is now paused;
+// any tap that makes a sound (ensureAudio), waking, or a rain sound being wanted starts it again. The radio and act songs never use it.
+const sceneSndWanted = () => st.rainSnd !== false && sceneHasSnd(st.room);   // Home's rain or any scene's own sounds (PR 123) keep it running
+const audioIdle = () => (!awake || napping) && !rainSnd && !scnNow && !sceneSndWanted() && !Mic.on && !Mic.starting && !LIVE.size && ctx.currentTime > voiceFree + 2;
+let idleN = 0;
+function idleAudio() {
+  if (!ctx) return;
+  if (ctx.state === 'running') { if (audioIdle()) { if (++idleN >= 4) { idleN = 0; ctx.suspend().catch(() => {}); } } else idleN = 0; }
+  else if (ctx.state === 'suspended' && !audioIdle() && !lifeQuiet() && !document.hidden) ctx.resume().catch(() => {});
+}
 function tick() {
-  napCheck(); setStatus();
+  napCheck(); setStatus(); voiceUi(); idleAudio();
   if (!awake || napping || quietNow() || !bufs.size || lifeQuiet() || document.body.classList.contains('bird-away')) return;
   const now = Date.now(), busy = performance.now() < outputUntil + 1500 || Mic.cur || now - lastHeardAt < 5000;
   if (busy) return;
@@ -737,6 +764,7 @@ function tick() {
   if (S.set.callOut && now > nextCallOut) { callOut(false); scheduleCallOut(); }
 }
 async function pretendCall() {
+  if (!budgieVoice()) return;
   await loadSounds();
   const r = Math.random(), clip = choose(r < 0.45 ? 'chirp' : r < 0.7 ? 'phrase' : 'chatter', rand(2800, 3300)); if (!clip) return;
   const d = say(clip, {level: 0.5, far: true});
@@ -782,7 +810,7 @@ async function wake() {
 }
 let wlAsk = false;
 async function requestWakeLock() { if (wlAsk) return; wlAsk = true; try { if (navigator.wakeLock && awake && !moOn() && !wakeLock && document.body.classList.contains('solo')) { const w = await navigator.wakeLock.request('screen'); w.addEventListener('release', () => { if (wakeLock === w) wakeLock = null; }); if (document.body.classList.contains('solo') && awake) wakeLock = w; else w.release(); } } catch (e) {} wlAsk = false; }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && awake) { requestWakeLock(); if (ctx && ctx.state === 'suspended') ctx.resume(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && awake) { requestWakeLock(); if (ctx && ctx.state === 'suspended' && !audioIdle()) ctx.resume(); } });
 
 const st = S.set;
 $('#wakeBtn').onclick = wake;
@@ -1041,7 +1069,13 @@ const allBirds = () => [...Bird.PRESETS, ...st.birds];
 // Which kinds of bird have a voice of their own. Every sound is a real recording, and so far only the budgie has any: a kind with none
 // stays silent (Kyle, 2026-12-13) and its sound buttons are hidden. Add a kind here when its recordings arrive.
 const VOICED = new Set(['budgie', 'potoo', 'tiel', 'macaw']);
-const hasVoice = () => VOICED.has(typeOf(st));
+// The voice belongs to the bird whose beak moves: the first bird on screen, whatever kind it is right now (Kyle, 2026-12-17: "the birds
+// should only use their voice, the macaw shouldn't sound like a budgy"). Every budgie sound, the passing budgie flock included, is for a
+// budgie only, and each low-level player below checks this itself, so no path can slip a budgie sound into another bird.
+const voiceType = () => { try { return Bird.getSpec().type || 'budgie'; } catch (e) { return typeOf(st); } };
+const budgieVoice = () => voiceType() === 'budgie';
+const clipOk = c => { const own = TYPE_VOICE[c.xc] ? c.xc : 'budgie'; return own === voiceType(); };   // a clip belongs to one kind of bird
+const hasVoice = () => VOICED.has(voiceType());
 // A kind other than the budgie has one sound of its own, its call, in real recordings tagged with the kind's name (kind 'typecall' in the
 // sound library). It never chirps, warbles, talks or sings like a budgie. How it uses the call is its own too: a common potoo sings its
 // slow falling whistles mostly after dark, seldom answers, and leaves long silences.
@@ -1051,7 +1085,7 @@ const hasVoice = () => VOICED.has(typeOf(st));
 const TYPE_VOICE = {potoo: {name: 'Potoo call', answer: 0.3, dayCall: 0.25, wait: [45, 150], song: 0}, tiel: {name: 'Cockatiel', answer: 0.85, dayCall: 1, wait: [0, 10], song: 0.4},
   // a macaw's squawk is loud and it does not chatter: it answers about half the time, one or two squawks, and is quiet for a good while between
   macaw: {name: 'Macaw squawk', answer: 0.5, dayCall: 0.6, wait: [25, 90], song: 0, twice: 0.35}};
-const ownVoice = () => { const ty = typeOf(st); return ty !== 'budgie' && VOICED.has(ty) ? ty : ''; };
+const ownVoice = () => { const ty = voiceType(); return ty !== 'budgie' && VOICED.has(ty) ? ty : ''; };
 const typeSongs = () => LIB.calls.some(c => c.kind === 'typesong' && c.xc === ownVoice());
 function typeCall(level, long) {
   const ty = ownVoice(), kind = long && typeSongs() ? 'typesong' : 'typecall', all = LIB.calls.filter(c => c.kind === kind && c.xc === ty && bufs.has(c.id)), fresh = all.filter(c => !recent.slice(-3).includes(c.id));
@@ -1094,7 +1128,7 @@ function chooseBird(id) {
   es.bird = b.id; es.spec = Object.assign({}, b, keep, {cere: es.cere}); es.edited = false; EB.setSpec(es.spec); fillControls(EB.getSpec()); $('#birdName').value = own ? b.name : '';
   if (es === st) $('#stage').setAttribute('aria-label', 'Perchy, a ' + b.name.toLowerCase() + ({jay: '', too: ' cockatoo', tiel: ' cockatiel', love: ' lovebird', agrey: ' African grey parrot', conure: '', canary: ' canary', macaw: ' macaw', caique: ' caique', lori: ' lorikeet', potoo: '', toucan: ''}[b.type] ?? ' budgie') + ' on a branch'); renderBirds(); save();
 }
-const SHIP = new Set(['budgie', 'tiel', 'macaw', 'potoo']);   // the bird types offered at launch (Kyle's pick, 2026-12-13); the others stay in bird.js for later, and saved birds of those types still show
+const SHIP = new Set(['budgie', 'tiel', 'macaw', 'potoo', 'lori', 'love']);   // the bird types offered (Kyle's launch pick, 2026-12-13, plus the lorikeet and lovebird once they had their own shapes, 2026-12-18); the others stay in bird.js for later, and saved birds of those types still show
 const shipped = b => SHIP.has(b.type || 'budgie');
 $('#typePick').querySelectorAll('option').forEach(o => { if (o.value !== '__saved' && !SHIP.has(o.value)) o.remove(); });
 let savedView = false;   // Bird type "Saved": the menu beside it lists the saved birds in place of the varieties
@@ -1264,7 +1298,7 @@ function ambientBus() {
   const on = !Bird.sceneOn; if (on !== ambient.on) { ambient.on = on; const t = ctx.currentTime; ambient.gain.cancelScheduledValues(t); ambient.gain.setValueAtTime(ambient.gain.value, t); ambient.gain.linearRampToValueAtTime(on ? 1 : 0, t + 1.6); }
   return ambient;
 }
-setInterval(() => { if (ambient && ctx) ambientBus(); }, 150);
+setInterval(() => { if (ambient && ctx && ctx.state === 'running') ambientBus(); }, 150);
 function rainSound() {
   const want = !moOn() && st.room === 'rain' && (st.homeWx || 'rain') === 'rain' && st.rainSnd !== false && ctx && ctx.state === 'running' && RAIN_SND, amt = sceneAmt(st.room);
   if (!want) { if (rainSnd) { const r = rainSnd; rainSnd = null; r.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.2); setTimeout(() => { try { for (const l of Object.values(r.layers)) l.src.stop(); r.bus.disconnect(); } catch (e) {} }, 1500); } return; }
@@ -1564,7 +1598,7 @@ const SONG = {bpm: 88, intro: 4, beats: 40};
 let song = null;
 // the bar under the bird: what is playing (an act's song or the radio), and where in it we are
 function songBar() {
-  const sk = $('#songSeek'); if (!sk) return; const playing = !!(song && song.el) || !!(radio && radio.el && radio.el.getAttribute('src')), on = playing || document.body.classList.contains('mode-radio');   // in Radio the progress bar always shows, also before the first song
+  const sk = $('#songSeek'); if (!sk) return; const playing = !!(song && song.el) || !!(radio && radio.el && radio.el.getAttribute('src')), on = playing || document.body.classList.contains('mode-radio') || document.body.classList.contains('radio-peek');   // in Radio the progress bar always shows, also before the first song
   document.body.classList.toggle('song-on', on); sk.hidden = !on; const nm = sk.querySelector('.now'); if (!nm) return;
   let txt = ''; if (song && song.el) { txt = '🎵 ' + (song.title || 'Song'); }
   else if (radio && radio.last) { const tr = radioTrack(radio.last); txt = '📻 ' + (tr ? tr.title : '') + ' · ' + stationFor(radio.last).name; }
@@ -1960,7 +1994,7 @@ function musicMood(src) {
 function radioWarble(r) {
   clearTimeout(r.wt); r.wt = setTimeout(() => {
     if (radio !== r) return; radioWarble(r);
-    if (!awake || song || staging || lifeQuiet() || Date.now() < (r.busy || 0) || mixG('bird') === 0 || r.el.paused || quietNow() || !bufs.size || Mic.cur || ctx.currentTime < voiceFree + 1.5 || Date.now() < singing) return;
+    if (!awake || napping || song || staging || lifeQuiet() || Date.now() < (r.busy || 0) || mixG('bird') === 0 || r.el.paused || quietNow() || !bufs.size || Mic.cur || ctx.currentTime < voiceFree + 1.5 || Date.now() < singing) return;
     const d = warble({sec: rand(1.6, 4.5), level: rand(0.5, 0.72), words: false}); if (!(d > 0)) return;
     pending = {id: null, t: Date.now() + d * 1000}; $('#lastReply').textContent = 'Warbled along with the radio · ' + d.toFixed(2) + ' s';
     if (Math.random() < 0.5) setTimeout(() => Bird.startAct('bob', performance.now()), rand(200, 700));
@@ -1976,7 +2010,7 @@ function radioGroove(r) {
   clearTimeout(r.gt); r.gt = setTimeout(() => {
     if (radio !== r) return; radioGroove(r);
     const el = r.el, tp = TEMPO[(el.getAttribute('src') || '').replace(/^.*?(songs\/)/, '$1')];
-    if (!awake || song || staging || lifeQuiet() || !tp || el.paused || el.currentTime < 4 || !(el.duration - el.currentTime > 25) || Date.now() < (r.busy || 0)) return;
+    if (!awake || napping || song || staging || lifeQuiet() || !tp || el.paused || el.currentTime < 4 || !(el.duration - el.currentTime > 25) || Date.now() < (r.busy || 0)) return;
     const beat = 60 / tp.bpm, per = beat * (tp.bpm > 96 ? 2 : 1), n = Math.round(rand(10, 20) / per);
     const k = Math.ceil((el.currentTime - tp.off) / per + 0.05), wait = (tp.off + k * per - el.currentTime) * 1000;
     r.busy = Date.now() + wait + n * per * 1000 + 2000;
@@ -1990,7 +2024,7 @@ function radioBang(r) {
   clearInterval(r.hb); r.hb = setInterval(() => {
     if (radio !== r) { clearInterval(r.hb); return; }
     const el = r.el, tp = TEMPO[(el.getAttribute('src') || '').replace(/^.*?(songs\/)/, '$1')];
-    if (!awake || song || staging || lifeQuiet() || !tp || !tp.hot || !tp.hot.length || el.paused || Date.now() < (r.busy || 0)) return;
+    if (!awake || napping || song || staging || lifeQuiet() || !tp || !tp.hot || !tp.hot.length || el.paused || Date.now() < (r.busy || 0)) return;
     const now = el.currentTime, seg = tp.hot.find(s => now >= s[0] - 0.5 && now < s[1] - 6); if (!seg) return;
     const beat = 60 / tp.bpm, per = beat, n = Math.max(8, Math.round(Math.min(seg[1] - now - 1, rand(10, 18)) / per));   // a bang on every beat: 1, 2, 3, 4
     const k = Math.ceil((now - tp.off) / per + 0.05), wait = (tp.off + k * per - now) * 1000, secs = n * per * 1000;
@@ -2002,7 +2036,7 @@ function radioBang(r) {
 function playRadio() {
   if (radio) { stopRadio(); return; }
   if (staging) { toast('One moment, the birds are changing over'); return; }
-  ensureAudio(); if (!awake) { Promise.resolve(wake()).then(() => { if (awake && !radio) playRadio(); else if (!awake) toast('Wake Perchy first'); }).catch(() => toast('Wake Perchy first')); return; }
+  ensureAudio();   // the radio no longer wakes a sleeping or dozing bird (Kyle, 2026-12-17): it sleeps on, and the music plays
   if (song) { shuf = null; stopSong(); }                        // a performance ends: the act flies off and your own birds come back
   // the radio plays straight from the phone's own music player, not through the app's sound engine, so the songs sound as they do anywhere else
   const el = new Audio(); el.preload = 'auto'; el.volume = radioVol();
@@ -2233,24 +2267,29 @@ $('#songBtn').onclick = playSong;
     else if (m === 'acts') { if (!song && !staging) playSong(); }
     fsBtns(); modeChanged(was, m);
   }
+  // The Radio menu always shows the progress bar and the play row, also while Radio is off (Kyle, 2026-12-17): peek() is that state, and any button
+  // of the play row then turns Radio on first, keeping the menu open
+  const peek = () => (st.fsMode || 'bird') !== 'radio' && document.body.classList.contains('stb-open');
+  const radioUp = () => { if (!peek()) return false; goMode('radio'); setTimeout(() => { if (stb.hidden) openBrowser(); modeSwSync(); fsBtns(); }, 160); modeSwSync(); return true; };
   function playPause() {
+    if (radioUp()) { setTimeout(fsBtns, 60); return; }
     if ((st.fsMode || 'bird') === 'radio') { if (!radio) playRadio(); else if (radio.el.paused) radio.el.play().catch(() => {}); else { radio.userPaused = true; radio.el.pause(); } }
     else if (!song) { if (!staging) playSong(); } else if (song.el) { if (song.el.paused) song.el.play().catch(() => {}); else song.el.pause(); }
     setTimeout(fsBtns, 60);
   }
   // Shuffle likes: the songs you starred, from every station, in a random order
   function shuffleLikes() {
-    if ((st.fsMode || 'bird') === 'acts') {   // in Acts: the act songs you starred, and every song of an act you starred (Kyle, 2026-12-14)
+    if ((st.fsMode || 'bird') === 'acts' && !peek()) {   // in Acts: the act songs you starred, and every song of an act you starred (Kyle, 2026-12-14)
       const l = grpSongs('fav').map(x => x[0]); if (!l.length) { toast('No liked songs yet. Tap ☆ on a song or an act in the Acts menu'); return; }
       shuf = {act: '', list: l, likes: true, queue: [], last: song ? st.song : ''}; toast('★ Shuffling the songs you liked'); nextShuffle(); setTimeout(fsBtns, 60); return; }
     if (!(st.favTr || []).some(id => radioTrack(id) && radioTrack(id).src && vocalOk(id))) { toast('No liked songs yet. Tap ☆ on a song to like it'); return; }
     st.radioFav = true; st.radioSet = null; st.radioAll = true; save(); toast('★ Shuffling the songs you liked');
-    if ((st.fsMode || 'bird') !== 'radio') setMode('radio'); else if (radio) { radio.queue = []; radioNext(); } else playRadio();
+    if (radioUp()) { } else if ((st.fsMode || 'bird') !== 'radio') setMode('radio'); else if (radio) { radio.queue = []; radioNext(); } else playRadio();
     setTimeout(fsBtns, 60);
   }
-  function stepMode(d) { if ((st.fsMode || 'bird') === 'radio') { if (!radio) { playRadio(); return; } if (d > 0) radioNext(); else radioBack(); } else stepSong(d); setTimeout(fsBtns, 60); }
+  function stepMode(d) { if (radioUp()) { setTimeout(fsBtns, 60); return; } if ((st.fsMode || 'bird') === 'radio') { if (!radio) { playRadio(); return; } if (d > 0) radioNext(); else radioBack(); } else stepSong(d); setTimeout(fsBtns, 60); }
   function shuffleMode(all) {
-    if ((st.fsMode || 'bird') === 'radio') { st.radioFav = false; st.radioSet = null; st.radioAll = !!all; save(); if (radio) { radio.queue = []; radioNext(); } else playRadio(); toast(all ? '🔀 Shuffling every station' : '🔀 Shuffling ' + stationOf(st.station).name); }
+    if ((st.fsMode || 'bird') === 'radio' || peek()) { st.radioFav = false; st.radioSet = null; st.radioAll = !!all; save(); if (radioUp()) { } else if (radio) { radio.queue = []; radioNext(); } else playRadio(); toast(all ? '🔀 Shuffling every station' : '🔀 Shuffling ' + stationOf(st.station).name); }
     else { const a = st.act || ((songAct(st.song || 'perch') || {}).act_id) || ''; if (all) startShuffle(''); else if (a) startShuffle(a); else startShuffle(''); }
     setTimeout(fsBtns, 60);
   }
@@ -2263,16 +2302,16 @@ $('#songBtn').onclick = playSong;
     tMic.querySelector('.lb').textContent = st.micOff ? 'Mic off' : 'Mic'; tMic.classList.toggle('red', !!st.micOff);
     modeBtn.textContent = m === 'bird' ? '🎲 Random bird ▾' : m === 'radio' ? (st.radioAll ? '🔀 All genres' : stationOf(st.station).name) + ' ▾' : ((allActs().find(x => x.act_id === st.act) || {}).display_name || 'All performers') + ' ▾';
     tRep.classList.toggle('on', !!st.repeat); tRep.setAttribute('aria-pressed', String(!!st.repeat));
-    document.body.classList.toggle('fs-music', m !== 'bird'); for (const k of ['bird', 'radio', 'acts']) document.body.classList.toggle('mode-' + k, m === k);
+    const dm = peek() ? 'radio' : m; document.body.classList.toggle('radio-peek', peek()); document.body.classList.toggle('fs-music', dm !== 'bird'); for (const k of ['bird', 'radio', 'acts']) document.body.classList.toggle('mode-' + k, m === k);
     for (const t of [tBird, tRadio, tActs]) { const on = xpOn(t.dataset.m); t.classList.toggle('on', on); t.setAttribute('aria-pressed', String(on)); }   // Bird and Radio are switches: both on is the bird with music, Radio alone is Music Only
     modeBtn.setAttribute('aria-label', m === 'bird' ? 'Random bird and wearables' : m === 'radio' ? 'Radio stations: ' + modeBtn.textContent : 'Performers and songs'); if (m === 'radio') modeBtn.textContent = '📻 ' + modeBtn.textContent;
     uiTick();
-    const el = m === 'radio' ? radio && radio.el : song && song.el, playing = m === 'radio' ? !!radio && !radio.el.paused : !!song && !!song.el && !song.el.paused;
+    const el = dm === 'radio' ? radio && radio.el : song && song.el, playing = dm === 'radio' ? !!radio && !radio.el.paused : !!song && !!song.el && !song.el.paused;
     tPlay.textContent = playing ? '⏸' : '▶'; tPlay.classList.toggle('on', playing);
-    tAll.innerHTML = '🔀<small>All</small>'; tThis.innerHTML = '🔀<small>' + (m === 'radio' ? 'Station' : 'Act') + '</small>';
-    tAll.setAttribute('aria-label', m === 'radio' ? 'Shuffle every station' : 'Shuffle every act'); tThis.setAttribute('aria-label', m === 'radio' ? 'Shuffle this station' : 'Shuffle this act');
-    tFav.hidden = m === 'bird'; tFav.classList.toggle('on', m === 'radio' ? !!radio && !!st.radioFav : !!shuf && !!shuf.likes);
-    tAll.classList.toggle('on', m === 'radio' ? !!radio && !!st.radioAll && !st.radioFav : !!shuf && !shuf.act && !shuf.likes); tThis.classList.toggle('on', m === 'radio' ? !!radio && !st.radioAll : !!shuf && !!shuf.act);
+    tAll.innerHTML = '🔀<small>All</small>'; tThis.innerHTML = '🔀<small>' + (dm === 'radio' ? 'Station' : 'Act') + '</small>';
+    tAll.setAttribute('aria-label', dm === 'radio' ? 'Shuffle every station' : 'Shuffle every act'); tThis.setAttribute('aria-label', dm === 'radio' ? 'Shuffle this station' : 'Shuffle this act');
+    tFav.hidden = dm === 'bird'; tFav.classList.toggle('on', dm === 'radio' ? !!radio && !!st.radioFav : !!shuf && !!shuf.likes);
+    tAll.classList.toggle('on', dm === 'radio' ? !!radio && !!st.radioAll && !st.radioFav : !!shuf && !shuf.act && !shuf.likes); tThis.classList.toggle('on', dm === 'radio' ? !!radio && !st.radioAll : !!shuf && !!shuf.act); songBar();
     void el;
   }
   UI = {setMode, fsBtns, closeAll, openP, radioRow, playPause, stepMode, shuffleMode, mixP, actMenu};
