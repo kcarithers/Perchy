@@ -891,6 +891,10 @@ body:is(.no-voice,.own-voice) #sheetBody[data-k="talk"]>.card:is([data-sec="phr"
 .top>.brand{flex:0 0 auto}.top .maker{white-space:nowrap}
 /* the progress bar is one height with or without a song, so the Radio menu around it is too */
 body:not(.solo) #songSeek{min-height:74px;align-content:center}#stb .stbsheet{gap:6px;padding-top:8px}.stage>#actMenu{gap:6px;padding-top:8px}
+/* Random (Kyle, 2026-12-18): Bird, Variant, Shape in a row of three, then Wearables and No wearables at half width; a bird type with one colouring has no Variant, and all four are half width */
+#sheetBody[data-k="bird"][data-v="rand"]>.dicerow{grid-template-columns:repeat(6,minmax(0,1fr))!important}#sheetBody[data-k="bird"][data-v="rand"] .dicerow .btn{grid-column:span 2}
+#sheetBody[data-k="bird"][data-v="rand"] .dicerow :is(#diceWear,#clearWear),#sheetBody[data-k="bird"][data-v="rand"] .dicerow.novar .btn{grid-column:span 3}
+#sheetBody[data-k="bird"] .dicerow #diceCol[hidden]{display:none!important}#sheetBody[data-k="bird"]:not([data-v="rand"]) #diceCol{display:none}
 </style>
 </head>
 <body data-tab="bird">
@@ -984,7 +988,7 @@ body:not(.solo) #songSeek{min-height:74px;align-content:center}#stb .stbsheet{ga
           <label class="bgpick" title="Any colour">Other<input type="color" id="cerePick" value="#5b86d8" aria-label="Any cere colour"></label>
         </div>
         <div data-topic="bird" id="wearBox" class="wearbox"></div>
-        <div data-topic="bird" class="row dicerow"><button type="button" class="btn" id="diceBird">Bird</button><button type="button" class="btn" id="diceSpec">Species</button><button type="button" class="btn" id="diceCol">Color</button><button type="button" class="btn" id="diceShape">Shape</button><button type="button" class="btn" id="diceWear">Wearables</button><button type="button" class="btn" id="clearWear">No wearables</button></div>
+        <div data-topic="bird" class="row dicerow"><button type="button" class="btn" id="diceBird">Bird</button><button type="button" class="btn" id="diceCol">Variant</button><button type="button" class="btn" id="diceShape">Shape</button><button type="button" class="btn" id="diceWear">Wearables</button><button type="button" class="btn" id="clearWear">No wearables</button></div>
         <div data-topic="bird" class="design" id="custom" hidden>
           <div class="swatches">
             <label>Body<input type="color" data-k="body"></label>
