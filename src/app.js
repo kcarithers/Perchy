@@ -1097,7 +1097,7 @@ function typeCall(level, long) {
 function voiceUi() { const on = hasVoice(); document.body.classList.toggle('no-voice', !on); document.body.classList.toggle('own-voice', !!ownVoice()); document.body.classList.toggle('own-song', !!ownVoice() && typeSongs()); if ((!on || ownVoice()) && ctx && Date.now() < singing) hush(); }
 const typeOf = e => ((e.spec && e.spec.type) || (allBirds().find(b => b.id === e.bird) || {}).type || 'budgie');
 const SPEC_KEYS = ['body', 'face', 'marks', 'cheek', 'cere', 'markAmt', 'size', 'build', 'fluff', 'tailLen', 'barStart', 'cap', 'wear'];
-function fillControls(sp) { document.querySelectorAll('#custom [data-k]').forEach(el => { const k = el.dataset.k; el.value = k === 'quick' && (sp.quick == null || sp.quick === '') ? EB.pace.quickDef : sp[k]; }); renderWear(sp.wear || ''); }
+function fillControls(sp) { document.querySelectorAll('#custom [data-k]').forEach(el => { const k = el.dataset.k; el.value = k === 'quick' && (sp.quick == null || sp.quick === '') ? EB.pace.quickDef : sp[k]; }); renderWear(sp.wear || ''); diceVar(); }
 const CERE0 = '#5b86d8';                                        // the cere is its own choice (blue unless you change it); a variety never changes it
 if (!/^#[0-9a-f]{6}$/i.test(st.cere || '')) { const mine = st.birds.find(b => b.id === st.bird); st.cere = mine && mine.cere ? mine.cere : CERE0; }
  let cbarRefresh = null;   // repaints the Type page's colour buttons when the bird changes
@@ -1178,13 +1178,13 @@ function randomWear() {
     if (Math.random() < 0.45) parts.push(pick('neck')); if (Math.random() < 0.22 || !parts.length) parts.push(pick('chest'));
     w = parts.filter(x => have.has(x)).join('+');
   }
-  setWear(w); toast('Wearing: ' + (w.split('+').map(id => (Bird.WEARS.find(x => x[0] === id) || [])[1]).filter(Boolean).join(', ').toLowerCase() || 'nothing'));
+  setWear(w);
 }
 // Random shape: same species and colouring, a new size, build, fluffiness and tail (and forehead, on a budgie)
 function randomShape() {
   if (diceBusy()) return; const cur = Object.assign({}, EB.getSpec(), es.spec || {}), base = allBirds().find(b => b.id === es.bird) || {}, r2 = (a, b) => Math.round((a + Math.random() * (b - a)) * 100) / 100;
   const sp = Object.assign({}, cur, {size: base.size ? Math.round(base.size * r2(0.94, 1.08) * 100) / 100 : r2(0.86, 1.14), build: r2(0.2, 0.85), fluff: r2(0.05, 0.6), tailLen: r2(0.8, 1.25)}); if (typeOf(es) === 'budgie') sp.cap = Math.random() < 0.4 ? Math.round(Math.random() * 20) / 20 : 0;
-  es.spec = sp; es.edited = true; EB.setSpec(sp); fillControls(EB.getSpec()); renderBirds(); save(); toast('🎲 A new shape');
+  es.spec = sp; es.edited = true; EB.setSpec(sp); fillControls(EB.getSpec()); renderBirds(); save();
 }
 const SHAPE_K = ['size', 'build', 'fluff', 'tailLen', 'cap'];
 function budgieCols(sp) {                                     // a budgie of its own: the green kinds have a yellow face, the blue kinds a white one, as real budgies do
@@ -1197,12 +1197,14 @@ function budgieCols(sp) {                                     // a budgie of its
 }
 function shapeOf(base, ty) { const r2 = (a, b) => Math.round((a + Math.random() * (b - a)) * 100) / 100, o = {size: base.size ? Math.round(base.size * r2(0.94, 1.08) * 100) / 100 : r2(0.86, 1.14), build: r2(0.2, 0.85), fluff: r2(0.05, 0.6), tailLen: r2(0.8, 1.25)}; if (ty === 'budgie') o.cap = Math.random() < 0.4 ? Math.round(Math.random() * 20) / 20 : 0; return o; }
 function diceTypes() { return [...new Set(Bird.PRESETS.filter(b => !b.own && shipped(b)).map(b => b.type || 'budgie'))]; }
-function diceSet(base, sp, msg) { const cur = es.spec || EB.getSpec(); Object.assign(sp, {cere: es.cere, wear: cur.wear || ''}); es.bird = base.id; es.spec = sp; es.edited = true; EB.setSpec(sp); fillControls(EB.getSpec()); $('#birdName').value = ''; renderBirds(); save(); toast('🎲 ' + msg); }
+function diceSet(base, sp, msg) { const cur = es.spec || EB.getSpec(); Object.assign(sp, {cere: es.cere, wear: cur.wear || ''}); es.bird = base.id; es.spec = sp; es.edited = true; EB.setSpec(sp); fillControls(EB.getSpec()); $('#birdName').value = ''; renderBirds(); save(); }   // no pop-up note: the bird itself shows the change (Kyle, 2026-12-18)
 // Kyle, 2026-12-13: Random bird = everything about the bird (species, colouring, shape); the other buttons change one thing each
 function randomBird() {
   if (diceBusy()) return; const ty = pickOf(diceTypes()), base = pickOf(Bird.PRESETS.filter(b => !b.own && (b.type || 'budgie') === ty)), sp = Object.assign({}, base);
   if (ty === 'budgie' && Math.random() < 0.75) budgieCols(sp); Object.assign(sp, shapeOf(base, ty)); diceSet(base, sp, 'A new bird');
 }
+// Variant shows only for a bird type with more than one colouring (Kyle, 2026-12-18); without it the four buttons are half width
+function diceVar() { const ty = typeOf(es), many = ty === 'budgie' || Bird.PRESETS.filter(b => !b.own && (b.type || 'budgie') === ty).length > 1, b = $('#diceCol'); if (b) { b.hidden = !many; b.parentNode.classList.toggle('novar', !many); } }
 function randomSpecies() {                                    // another species in its usual colours and shape
   if (diceBusy()) return; const now = typeOf(es), all = diceTypes(), others = all.filter(t => t !== now), ty = pickOf(others.length ? others : all);
   const base = pickOf(Bird.PRESETS.filter(b => !b.own && (b.type || 'budgie') === ty)); diceSet(base, Object.assign({}, base), base.name);
@@ -1214,7 +1216,7 @@ function randomColor() {                                      // same species an
   if (!others.length) { toast('This species has one colouring'); return; }
   const base = pickOf(others); diceSet(base, Object.assign({}, base, keep), 'New colours');
 }
-$('#diceBird').onclick = randomBird; $('#diceSpec').onclick = randomSpecies; $('#diceCol').onclick = randomColor; $('#diceShape').onclick = randomShape; $('#diceWear').onclick = randomWear; $('#clearWear').onclick = () => setWear('');
+$('#diceBird').onclick = randomBird; $('#diceCol').onclick = randomColor; $('#diceShape').onclick = randomShape; $('#diceWear').onclick = randomWear; $('#clearWear').onclick = () => setWear('');
 let specT;
 
 document.querySelectorAll('#custom [data-k]').forEach(el => { el.oninput = () => {
