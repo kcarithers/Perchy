@@ -24,6 +24,14 @@ const makeBird = () => {
   let SIZE_POW = Math.log(1.5) / Math.log(85 / 18);
   const FIT = {lori: 1.12};   // a kind whose model is drawn smaller than a budgie's at the same size (the lorikeet stood no taller than a budgie)
   const baseSize = t => Math.pow((LEN[t] || 18) / 18, SIZE_POW) * (FIT[t] || 1);
+  // Breathing by size (Kyle, 2026-12-18: a budgie's breaths show, its chest and tail rise and fall, but not every bird's do). Real birds breathe
+  // slower the heavier they are (resting rate goes with weight to the -0.26 power: a budgie about 75 a minute, a macaw about 30), and a big bird's
+  // breaths move its thick plumage far less for its size. So each kind gets a rate and a depth from its weight (grams), with a budgie as 1.
+  // A potoo sits frozen like a dead branch, so it hardly shows a breath at all.
+  const MASS = {budgie: 35, canary: 20, love: 50, caique: 150, jay: 85, lori: 125, conure: 110, tiel: 90, agrey: 420, potoo: 200, too: 800, toucan: 600, macaw: 1100};
+  const BREATH_DEPTH = {potoo: 0.25};
+  let BREATH_POW = 0.35;   // how fast the depth falls with weight: 0.35 leaves a macaw about a third of a budgie's breath
+  const breathOf = t => { const r = (MASS[t] || 35) / 35; return [Math.pow(r, -0.26), BREATH_DEPTH[t] != null ? BREATH_DEPTH[t] : Math.min(1.1, Math.pow(r, -BREATH_POW))]; };
   const PRESETS = [
     {id: 'sky', name: 'Sky blue', body: '#45bfe6', face: '#f7f7f3', cheek: '#5a4fd0', cere: '#b98f66'},
     {id: 'queeny', name: 'Queeny (with crown)', body: '#45bfe6', face: '#f7f7f3', cheek: '#5a4fd0', cere: '#b98f66', wear: 'crown', own: 1},   // Kyle's own bird: offered beside the saved birds, not among the varieties
@@ -844,7 +852,7 @@ const makeBird = () => {
     calm += ((T < freezeUntil && !act ? 0 : 1) - calm) * Math.min(1, dt * 3);
     if (!asleep && !held && !act && queue.length) start(...queue.shift());
     if (!asleep && !held && !act && !speaking && T > nextIdle && T > stillUntil && T > freezeUntil) { const k = pickW(MD.acts, lastAct, a => habit('acts', a)); if (habit('acts', k) > 0) start(k); else nextIdle = T + rr(2, 5); }   // a move this kind of bird never makes is skipped
-    const rate = (asleep ? 5 : 8.2) * (1 + 0.22 * noise(T * 0.11, 11)); bphase += dt * rate; breath = (Math.sin(bphase) + 0.18 * Math.sin(2 * bphase + 0.6)) * (asleep ? 1.25 : 1);   // never quite regular
+    const BR = breathOf(spec.type), rate = (asleep ? 5 : 8.2) * BR[0] * (1 + 0.22 * noise(T * 0.11, 11)); bphase += dt * rate; breath = (Math.sin(bphase) + 0.18 * Math.sin(2 * bphase + 0.6)) * (asleep ? 1.25 : 1) * BR[1];   // never quite regular
     // what the bird would do left alone: breathe, shift its weight, keep its head busy
     const q = calm * L;                                          // the body holds a posture and corrects it now and then, with only a trace of drift between
     const o = {perch: c.perch.t, byaw: baseYaw + post.byaw + 1.3 * noise(T * 0.31, 1) * q, bpitch: post.bpitch + (G ? G.lean || 0 : TOO ? 7 : 0) + 0.7 * noise(T * 0.4, 2) * q, broll: post.broll + 0.6 * noise(T * 0.27, 3) * q, by: post.by + 0.25 * breath - (G && G.sit || 0),
