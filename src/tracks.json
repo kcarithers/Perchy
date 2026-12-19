@@ -7868,6 +7868,472 @@
      "bow": 1
     }
    ]
+  },
+  {
+   "track_id": "antonio_potootti_sotto_la_luna",
+   "act_id": "antonio_potootti",
+   "title": "Sotto la Luna",
+   "bpm": 66,
+   "time_signature": "4/4",
+   "duration_sec": 169.9,
+   "move_set_version": "14_core_moves_v1",
+   "performer_slots": {
+    "center": "antonio"
+   },
+   "audio": "songs/sotto-la-luna.mp3",
+   "backdrop": "songs/opera-stage.jpg",
+   "timing_note": "Section times estimated from the recording (2026-12-19) without a vocal-only file; refine with the isolated vocal when there is one.",
+   "events": [
+    {
+     "section": "intro",
+     "start": 0,
+     "end": 15.4,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.22,
+     "eyes_wide": true,
+     "cue_note": "Gentle piano arpeggios: relaxed romantic stance, head slightly down"
+    },
+    {
+     "section": "verse_1",
+     "start": 15.4,
+     "end": 16.5,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.3,
+     "eyes_wide": true,
+     "cue_note": "Soft pre-entrance breath, head lifts toward the audience",
+     "chest": 0.8,
+     "head_up": 0.15
+    },
+    {
+     "section": "verse_1",
+     "start": 16.5,
+     "end": 24,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.45,
+     "eyes_wide": true,
+     "cue_note": "Vieni con me, fuori sotto la luna... warm, intimate, slight inviting wing gesture",
+     "beak_max": 0.4,
+     "head_up": 0.1,
+     "wings": 0.15
+    },
+    {
+     "section": "verse_1",
+     "start": 24,
+     "end": 30,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.52,
+     "eyes_wide": true,
+     "cue_note": "Una magia, una canzone d amor: warm vibrato on amor, gentle head lift",
+     "beak_max": 0.5,
+     "head_up": 0.25
+    },
+    {
+     "section": "verse_1",
+     "start": 30,
+     "end": 30.8,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.32,
+     "eyes_wide": true,
+     "cue_note": "Phrase breath",
+     "chest": 0.7,
+     "head_up": 0.15
+    },
+    {
+     "section": "verse_1",
+     "start": 30.8,
+     "end": 37.5,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.48,
+     "eyes_wide": true,
+     "cue_note": "Guarda le stelle come brillano: gaze up toward the starlight",
+     "beak_max": 0.45,
+     "head_up": 0.45
+    },
+    {
+     "section": "verse_1",
+     "start": 37.5,
+     "end": 38.2,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.32,
+     "eyes_wide": true,
+     "cue_note": "Phrase breath",
+     "chest": 0.7,
+     "head_up": 0.2
+    },
+    {
+     "section": "verse_1",
+     "start": 38.2,
+     "end": 44,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.46,
+     "eyes_wide": true,
+     "cue_note": "Senti il profumo della notte: intimate taper, leaning in",
+     "beak_max": 0.4,
+     "head_up": 0.05
+    },
+    {
+     "section": "verse_1",
+     "start": 39.5,
+     "end": 41.5,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.3,
+     "eyes_wide": true,
+     "cue_note": "Lean slightly forward",
+     "move": "peer",
+     "pre_trigger_sec": 0.2
+    },
+    {
+     "section": "verse_1",
+     "start": 44,
+     "end": 47.6,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.4,
+     "eyes_wide": true,
+     "cue_note": "Strings swell: still, listening",
+     "head_up": 0.15
+    },
+    {
+     "section": "chorus_1",
+     "start": 47.6,
+     "end": 48.9,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.45,
+     "eyes_wide": true,
+     "cue_note": "Pre-chorus breath, fuller chest",
+     "chest": 1,
+     "head_up": 0.25
+    },
+    {
+     "section": "chorus_1",
+     "start": 48.9,
+     "end": 55,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.68,
+     "eyes_wide": true,
+     "cue_note": "Guarda le lucciole che danzano: neck extends, wings open modestly",
+     "beak_max": 0.6,
+     "head_up": 0.4,
+     "wings": 0.3
+    },
+    {
+     "section": "chorus_1",
+     "start": 55,
+     "end": 61.5,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.72,
+     "eyes_wide": true,
+     "cue_note": "Come se il mondo ti stesse a guardar: projecting tenor, sweeping head pan",
+     "beak_max": 0.65,
+     "head_up": 0.4,
+     "wings": 0.25
+    },
+    {
+     "section": "chorus_1",
+     "start": 56.5,
+     "end": 59,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.5,
+     "eyes_wide": true,
+     "cue_note": "Sweeping head pan",
+     "move": "turn",
+     "pre_trigger_sec": 0.2
+    },
+    {
+     "section": "chorus_1",
+     "start": 61.5,
+     "end": 62.2,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.44,
+     "eyes_wide": true,
+     "cue_note": "Quick controlled inhale",
+     "chest": 0.8,
+     "head_up": 0.3
+    },
+    {
+     "section": "chorus_1",
+     "start": 62.2,
+     "end": 69.5,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.75,
+     "eyes_wide": true,
+     "cue_note": "E gli alberi sembrano ballare: pronounced warm vibrato",
+     "beak_max": 0.7,
+     "head_up": 0.5,
+     "gape": 1.15,
+     "wings": 0.2
+    },
+    {
+     "section": "interlude",
+     "start": 69.5,
+     "end": 75,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.38,
+     "eyes_wide": true,
+     "cue_note": "Woodwind and piano: wings settle back to the sides"
+    },
+    {
+     "section": "verse_2",
+     "start": 75,
+     "end": 76,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.34,
+     "eyes_wide": true,
+     "cue_note": "Pre-verse breath",
+     "chest": 0.8,
+     "head_up": 0.1
+    },
+    {
+     "section": "verse_2",
+     "start": 76,
+     "end": 87,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.5,
+     "eyes_wide": true,
+     "cue_note": "La luna si specchia nel fiume: tender, narrative",
+     "beak_max": 0.45,
+     "head_up": 0.15
+    },
+    {
+     "section": "verse_2",
+     "start": 80,
+     "end": 82.5,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.3,
+     "eyes_wide": true,
+     "cue_note": "Small head turn",
+     "move": "turn",
+     "pre_trigger_sec": 0.2
+    },
+    {
+     "section": "verse_2",
+     "start": 87,
+     "end": 87.8,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.38,
+     "eyes_wide": true,
+     "cue_note": "Phrase breath",
+     "chest": 0.8,
+     "head_up": 0.15
+    },
+    {
+     "section": "verse_2",
+     "start": 87.8,
+     "end": 97.5,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.62,
+     "eyes_wide": true,
+     "cue_note": "Ti dicesse si, ti amo ancor: heartfelt hold on ancor",
+     "beak_max": 0.6,
+     "head_up": 0.4,
+     "gape": 1.1
+    },
+    {
+     "section": "bridge",
+     "start": 97.5,
+     "end": 100.5,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.78,
+     "eyes_wide": true,
+     "cue_note": "Strings and brass surge: chest broadens, posture lifts",
+     "move": "forehead",
+     "pre_trigger_sec": 0.2,
+     "chest": 0.9,
+     "head_up": 0.3
+    },
+    {
+     "section": "bridge",
+     "start": 100.5,
+     "end": 101.3,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.58,
+     "eyes_wide": true,
+     "cue_note": "Deep dramatic breath",
+     "chest": 1,
+     "head_up": 0.35
+    },
+    {
+     "section": "bridge",
+     "start": 101.3,
+     "end": 106.8,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.85,
+     "eyes_wide": true,
+     "cue_note": "La luna piena splende nel cielo: neck extends, wings rise",
+     "beak_max": 0.8,
+     "head_up": 0.65,
+     "wings": 0.5,
+     "gape": 1.2
+    },
+    {
+     "section": "bridge",
+     "start": 106.8,
+     "end": 115.8,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.94,
+     "eyes_wide": true,
+     "cue_note": "Una magia, una canzone d amor: soaring high note, huge mouth, head high",
+     "beak_max": 1,
+     "gape": 1.45,
+     "head_up": 0.9,
+     "wings": 0.6
+    },
+    {
+     "section": "final_chorus",
+     "start": 115.8,
+     "end": 116.6,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.6,
+     "eyes_wide": true,
+     "cue_note": "Full operatic inhale",
+     "chest": 1,
+     "head_up": 0.5,
+     "wings": 0.4
+    },
+    {
+     "section": "final_chorus",
+     "start": 116.6,
+     "end": 128,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.96,
+     "eyes_wide": true,
+     "cue_note": "Guarda le lucciole: full peak, wide wings, commanding",
+     "beak_max": 1,
+     "gape": 1.5,
+     "head_up": 0.95,
+     "wings": 1
+    },
+    {
+     "section": "final_chorus",
+     "start": 128,
+     "end": 128.7,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.55,
+     "eyes_wide": true,
+     "cue_note": "Energized inhale",
+     "chest": 1,
+     "head_up": 0.6,
+     "wings": 0.7
+    },
+    {
+     "section": "final_chorus",
+     "start": 128.7,
+     "end": 134,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.88,
+     "eyes_wide": true,
+     "cue_note": "E gli alberi sembrano ballare: rich, wide vowels",
+     "beak_max": 0.85,
+     "gape": 1.25,
+     "head_up": 0.7,
+     "wings": 0.7
+    },
+    {
+     "section": "final_chorus",
+     "start": 134,
+     "end": 143.2,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.92,
+     "eyes_wide": true,
+     "cue_note": "La dolce melodia dell amor: long final note with shimmering vibrato",
+     "beak_max": 1,
+     "gape": 1.45,
+     "head_up": 1,
+     "wings": 1
+    },
+    {
+     "section": "final_chorus",
+     "start": 143.2,
+     "end": 145.5,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.45,
+     "eyes_wide": true,
+     "cue_note": "Release: mouth closes softly, tender upward gaze held",
+     "head_up": 0.45
+    },
+    {
+     "section": "outro",
+     "start": 145.5,
+     "end": 159.8,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.3,
+     "eyes_wide": true,
+     "cue_note": "Solo cello: gentle breathing, listening",
+     "chest": 0.5,
+     "head_up": 0.1
+    },
+    {
+     "section": "outro",
+     "start": 159.8,
+     "end": 169.9,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.15,
+     "eyes_wide": true,
+     "cue_note": "Hall decay: slow bow into a serene rest",
+     "bow": 1
+    }
+   ]
   }
  ]
 }
