@@ -8334,6 +8334,430 @@
      "bow": 1
     }
    ]
+  },
+  {
+   "track_id": "antonio_potootti_il_vento_del_mattino",
+   "act_id": "antonio_potootti",
+   "title": "Il Vento del Mattino",
+   "bpm": 83,
+   "time_signature": "4/4",
+   "duration_sec": 192.2,
+   "move_set_version": "14_core_moves_v1",
+   "performer_slots": {
+    "center": "antonio"
+   },
+   "audio": "songs/il-vento-del-mattino.mp3",
+   "backdrop": "songs/opera-stage.jpg",
+   "timing_note": "Section times estimated from the recording (2026-12-19) without a vocal-only file.",
+   "events": [
+    {
+     "section": "intro",
+     "start": 0,
+     "end": 10,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.54,
+     "eyes_wide": true,
+     "cue_note": "Buoyant staccato strings: upright, nimble stance, head bobbing to the pulse",
+     "move": "head_bob",
+     "pre_trigger_sec": 0.2
+    },
+    {
+     "section": "intro",
+     "start": 10,
+     "end": 12.5,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.66,
+     "eyes_wide": true,
+     "cue_note": "Crisp orchestral punctuation: perky head tilt, chest puff",
+     "move": "forehead",
+     "pre_trigger_sec": 0.2,
+     "chest": 0.6
+    },
+    {
+     "section": "verse_1",
+     "start": 12.5,
+     "end": 13.3,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.44,
+     "eyes_wide": true,
+     "cue_note": "Snappy pre-entrance breath",
+     "chest": 1,
+     "head_up": 0.15
+    },
+    {
+     "section": "verse_1",
+     "start": 13.3,
+     "end": 16,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.64,
+     "eyes_wide": true,
+     "cue_note": "Opening syllabic attack, lively eyes",
+     "beak_max": 0.55,
+     "head_up": 0.15
+    },
+    {
+     "section": "verse_1",
+     "start": 16,
+     "end": 38,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.68,
+     "eyes_wide": true,
+     "cue_note": "Agile patter over pizzicato strings and bassoon",
+     "beak_max": 0.5,
+     "head_up": 0.1
+    },
+    {
+     "section": "verse_1",
+     "start": 21,
+     "end": 23,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.4,
+     "eyes_wide": true,
+     "cue_note": "Quick glance",
+     "move": "turn",
+     "pre_trigger_sec": 0.2
+    },
+    {
+     "section": "verse_1",
+     "start": 31,
+     "end": 33,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.4,
+     "eyes_wide": true,
+     "cue_note": "Quick glance",
+     "move": "turn",
+     "pre_trigger_sec": 0.2
+    },
+    {
+     "section": "verse_1",
+     "start": 38,
+     "end": 38.6,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.42,
+     "eyes_wide": true,
+     "cue_note": "Quick catch-breath",
+     "chest": 0.8
+    },
+    {
+     "section": "verse_1",
+     "start": 38.6,
+     "end": 48,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.72,
+     "eyes_wide": true,
+     "cue_note": "Second patter stanza, playful and pompous",
+     "beak_max": 0.55,
+     "head_up": 0.2
+    },
+    {
+     "section": "verse_1",
+     "start": 48,
+     "end": 50,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.76,
+     "eyes_wide": true,
+     "cue_note": "Brass punctuation: sharp chest bounce",
+     "move": "forehead",
+     "pre_trigger_sec": 0.2,
+     "chest": 0.9
+    },
+    {
+     "section": "chorus_1",
+     "start": 50,
+     "end": 50.8,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.54,
+     "eyes_wide": true,
+     "cue_note": "Energized pre-chorus breath",
+     "chest": 1,
+     "head_up": 0.3
+    },
+    {
+     "section": "chorus_1",
+     "start": 50.8,
+     "end": 62,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.82,
+     "eyes_wide": true,
+     "cue_note": "Booming refrain: cavernous cheerful vowels, wings out",
+     "beak_max": 0.8,
+     "gape": 1.2,
+     "head_up": 0.45,
+     "wings": 0.45
+    },
+    {
+     "section": "chorus_1",
+     "start": 62,
+     "end": 62.6,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.48,
+     "eyes_wide": true,
+     "cue_note": "Snappy inhale",
+     "chest": 0.9,
+     "head_up": 0.35,
+     "wings": 0.3
+    },
+    {
+     "section": "chorus_1",
+     "start": 62.6,
+     "end": 69.9,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.86,
+     "eyes_wide": true,
+     "cue_note": "Refrain cadence hold with rolling vibrato",
+     "beak_max": 0.9,
+     "gape": 1.3,
+     "head_up": 0.6,
+     "wings": 0.4
+    },
+    {
+     "section": "verse_2",
+     "start": 69.9,
+     "end": 70.6,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.44,
+     "eyes_wide": true,
+     "cue_note": "Agile pre-verse breath",
+     "chest": 0.9
+    },
+    {
+     "section": "verse_2",
+     "start": 70.6,
+     "end": 90,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.7,
+     "eyes_wide": true,
+     "cue_note": "Skipping patter returns, jaunty",
+     "beak_max": 0.5,
+     "head_up": 0.15
+    },
+    {
+     "section": "verse_2",
+     "start": 74,
+     "end": 76.5,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.4,
+     "eyes_wide": true,
+     "cue_note": "Jaunty side glance",
+     "move": "turn",
+     "pre_trigger_sec": 0.2
+    },
+    {
+     "section": "verse_2",
+     "start": 83,
+     "end": 85.5,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.4,
+     "eyes_wide": true,
+     "cue_note": "Jaunty side glance",
+     "move": "turn",
+     "pre_trigger_sec": 0.2
+    },
+    {
+     "section": "verse_2",
+     "start": 90,
+     "end": 101.8,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.84,
+     "eyes_wide": true,
+     "cue_note": "Rising build: leans in, neck extending",
+     "beak_max": 0.75,
+     "gape": 1.15,
+     "head_up": 0.5
+    },
+    {
+     "section": "verse_2",
+     "start": 91,
+     "end": 93,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.5,
+     "eyes_wide": true,
+     "cue_note": "Leans forward eagerly",
+     "move": "peer",
+     "pre_trigger_sec": 0.2
+    },
+    {
+     "section": "interlude",
+     "start": 101.8,
+     "end": 113.8,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.78,
+     "eyes_wide": true,
+     "cue_note": "Orchestral ritornello: maestro-style head nods",
+     "move": "head_bob",
+     "pre_trigger_sec": 0.2
+    },
+    {
+     "section": "interlude",
+     "start": 113.8,
+     "end": 116.5,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.28,
+     "eyes_wide": true,
+     "cue_note": "Rhetorical pause: freeze with raised chin",
+     "head_up": 0.6
+    },
+    {
+     "section": "bridge",
+     "start": 116.5,
+     "end": 117.3,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.6,
+     "eyes_wide": true,
+     "cue_note": "Deep bridge breath",
+     "chest": 1,
+     "head_up": 0.3
+    },
+    {
+     "section": "bridge",
+     "start": 117.3,
+     "end": 130.8,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.86,
+     "eyes_wide": true,
+     "cue_note": "Commanding low statement over timpani: imposing, upright",
+     "beak_max": 0.8,
+     "gape": 1.2,
+     "head_up": 0.4,
+     "chest": 0.5
+    },
+    {
+     "section": "final_chorus",
+     "start": 130.8,
+     "end": 131.6,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.66,
+     "eyes_wide": true,
+     "cue_note": "Full pre-climax breath",
+     "chest": 1,
+     "head_up": 0.5
+    },
+    {
+     "section": "final_chorus",
+     "start": 131.6,
+     "end": 151.8,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.99,
+     "eyes_wide": true,
+     "cue_note": "Full-tutti peak: wide jaw, full wing flare, head high",
+     "beak_max": 1,
+     "gape": 1.45,
+     "head_up": 0.85,
+     "wings": 1
+    },
+    {
+     "section": "final_chorus",
+     "start": 151.8,
+     "end": 158,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.96,
+     "eyes_wide": true,
+     "cue_note": "Top of the basso range, vigorous vibrato",
+     "beak_max": 1,
+     "gape": 1.5,
+     "head_up": 1,
+     "wings": 1
+    },
+    {
+     "section": "final_chorus",
+     "start": 158,
+     "end": 172,
+     "target": "center",
+     "singers": [
+      "center"
+     ],
+     "intensity": 0.97,
+     "eyes_wide": true,
+     "cue_note": "Ringing final basso hold",
+     "beak_max": 1,
+     "gape": 1.45,
+     "head_up": 0.9,
+     "wings": 0.9
+    },
+    {
+     "section": "final_chorus",
+     "start": 172,
+     "end": 172.8,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.58,
+     "eyes_wide": true,
+     "cue_note": "Crisp release at the orchestral cutoff",
+     "head_up": 0.4
+    },
+    {
+     "section": "outro",
+     "start": 172.8,
+     "end": 186.5,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.8,
+     "eyes_wide": true,
+     "cue_note": "Triumphant cadence chords: chest accents",
+     "move": "forehead",
+     "pre_trigger_sec": 0.2,
+     "chest": 0.8,
+     "head_up": 0.3
+    },
+    {
+     "section": "outro",
+     "start": 186.5,
+     "end": 192.2,
+     "target": "center",
+     "singers": [],
+     "intensity": 0.38,
+     "eyes_wide": true,
+     "cue_note": "Hall decay: sweeping theatrical bow",
+     "bow": 1
+    }
+   ]
   }
  ]
 }
